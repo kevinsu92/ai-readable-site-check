@@ -53,15 +53,15 @@ const fail = (reason: FailReason, message: string, extra: Partial<ApiFail> = {})
 /** 화면에 그대로 쓸 수 있는 사람 말 */
 export function describeFailure(f: ApiFail): string {
   switch (f.reason) {
-    case "no_key": return "이 배포에는 GenRank API 키가 설정되어 있지 않아 저장해 둔 표본으로 보여 드립니다.";
-    case "build_phase": return "빌드 중에는 이 항목을 API로 읽지 않고 저장본을 씁니다. 첫 방문 때 새 값으로 바뀝니다.";
-    case "timeout": return "GenRank 응답이 8초 안에 오지 않아 저장본으로 보여 드립니다. 잠시 뒤 다시 시도해 주세요.";
-    case "rate_limited": return `GenRank 호출 한도에 걸려 잠시 쉽니다${f.retryAfter ? `(약 ${f.retryAfter}초 뒤 재시도 가능)` : ""}. 저장본으로 보여 드립니다.`;
-    case "quota_low": return "오늘 GenRank 호출 여유가 적어 저장본으로 보여 드립니다. 내일 다시 자동으로 읽어 옵니다.";
-    case "not_found": return "GenRank에서 찾지 못했습니다.";
-    case "unauthorized": return "GenRank가 이 서버의 키를 받아들이지 않았습니다. 저장본으로 보여 드립니다.";
-    case "unavailable": return "GenRank 서버가 일시적으로 응답하지 않아 저장본으로 보여 드립니다.";
-    default: return "GenRank에 연결하지 못해 저장본으로 보여 드립니다.";
+    case "no_key": return "지금은 GenRank에 연결하지 않고 저장해 둔 값을 보여 드려요.";
+    case "build_phase": return "아직 GenRank에서 새로 읽지 않은 값이에요. 첫 방문 때 새 값으로 바뀌어요.";
+    case "timeout": return "GenRank 응답이 늦어 저장해 둔 값을 보여 드려요. 잠시 뒤 다시 시도해 주세요.";
+    case "rate_limited": return `지금 GenRank 조회가 많아 저장해 둔 값을 보여 드려요${f.retryAfter ? `(약 ${f.retryAfter}초 뒤 다시 읽어요)` : ""}.`;
+    case "quota_low": return "오늘 GenRank 조회를 많이 해서 저장해 둔 값을 보여 드려요. 내일 다시 새로 읽어요.";
+    case "not_found": return "GenRank에서 찾지 못했어요.";
+    case "unauthorized": return "GenRank 연결에 문제가 있어 저장해 둔 값을 보여 드려요.";
+    case "unavailable": return "GenRank가 잠시 응답하지 않아 저장해 둔 값을 보여 드려요.";
+    default: return "GenRank에 연결하지 못해 저장해 둔 값을 보여 드려요.";
   }
 }
 

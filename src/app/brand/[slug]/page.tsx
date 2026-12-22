@@ -81,7 +81,7 @@ export default async function BrandPage({ params }: P) {
               <Badge score={score} />
             </div>
             <p className="hint" data-testid="score-basis">
-              열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "API(overview)로 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트 robots.txt·llms.txt·sitemap 기준이며, AI 크롤러 9종을 같은 계산식으로 점수화했습니다. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 시점과 접속 주체가 달라 다를 수 있습니다.
+              열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트 robots.txt·llms.txt·sitemap 기준이며, AI 크롤러 9종을 같은 계산식으로 점수화했습니다. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 시점과 접속 주체가 달라 다를 수 있습니다.
             </p>
             <div className="tablewrap">
               <table className="crawltable">
@@ -112,7 +112,7 @@ export default async function BrandPage({ params }: P) {
             )}
           </>
         )}
-        <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="순위·사이트 읽기(overview)" />
+        <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="순위와 사이트 읽기 결과" />
         <SourceNote what="reading" href={genrankBrandUrl(b.slug)} label="GenRank.com" />
       </article>
       {ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0) && (

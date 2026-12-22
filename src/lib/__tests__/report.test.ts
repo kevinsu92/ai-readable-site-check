@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { AI_CRAWLERS } from "../readiness.ts";
+import { buildReport, gradeOf, type ReportInput } from "../report.ts";
+
+const all = (state: "open" | "partial" | "closed" | null) => AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state }));
+const base = (o: Partial<ReportInput> = {}): ReportInput => ({
+  score: 100, https: true, robots: { status: 200, outcome: "ok" }, perCrawler: all("open"), sitemap: { found: true, listedInRobots: true }, llms: { found: true, exists: true },
+  probe: { state: "done", baseline: { kind: "allowed", status: 200 }, rows: [{ label: "GPTBot", actual: { status: 200, kind: "allowed" }, mismatch: null }] }, ...o,
+});
+
+test("전부 정상이면 '잘 읽혀요'와 '고칠 것이 없어요'가 함께 나오고 항목은 모두 열림", () => {
+  const r = buildReport(base());
+  assert.equal(r.grade, "good");
+  assert.equal(r.todo.key, "none");
+  assert.ok(r.items.every((i) => i.tone === "ok"));
+  assert.ok(r.items.length >= 5 && r.items.length <= 7);
+});
+test("robots 가 '일부'면 '고칠 곳이 없어요'가 나오지 않는다(예전 vercel.com 모순)", () => {
+  const r = buildReport(base({ score: 92, perCrawler: all("partial").map((c, i) => (i < 2 ? c : { ...c, state: "open" as const })) }));
+  const crawl = r.items.find((i) => i.key === "crawlers")!;
+  assert.equal(crawl.tone, "warn");
+  assert.match(crawl.text, /2종이 일부 경로를 제한/);
+  assert.notEqual(r.todo.key, "none");
+  assert.equal(r.fixesNeeded, true);
+});
+test("차단된 크롤러가 있으면 막힘 + 지금 할 일은 robots.txt 파일", () => {
+  const r = buildReport(base({ score: 55, perCrawler: all("closed") }));
+  assert.equal(r.items.find((i) => i.key === "crawlers")!.tone, "bad");
+  assert.equal(r.todo.key, "bot-block");
+  assert.equal(r.todo.file, "robots");
+  assert.equal(r.grade, "poor");
+});
+test("robots 는 열려 있는데 서버가 403 으로 거절하면 파일이 아니라 서버 확인이 할 일", () => {
+  const r = buildReport(base({ probe: { state: "done", baseline: { kind: "allowed", status: 200 }, rows: [{ label: "GPTBot", actual: { status: 403, kind: "blocked" }, mismatch: "x" }] } }));
+  assert.equal(r.items.find((i) => i.key === "server")!.tone, "bad");
+  assert.equal(r.todo.key, "server");
+  assert.equal(r.todo.file, undefined);
+  assert.notEqual(r.grade, "good");
+});
+test("RFC 9309: robots.txt 5xx 는 막힘", () => {
+  const r = buildReport(base({ score: 40, robots: { status: 503, outcome: "unreachable" }, perCrawler: all("closed") }));
+  assert.equal(r.items.find((i) => i.key === "robots")!.tone, "bad");
+});
+test("llms.txt 없음·형식 미흡·sitemap 없음의 할 일과 문구", () => {
+  assert.equal(buildReport(base({ llms: { found: false, exists: false } })).todo.key, "llms");
+  const w = buildReport(base({ llms: { found: false, exists: true } }));
+  assert.match(w.items.find((i) => i.key === "llms")!.text, /형식이 미흡/);
+  assert.equal(buildReport(base({ sitemap: { found: false, listedInRobots: false } })).todo.key, "sitemap");
+});
+test("시뮬레이션을 끄거나 기준 응답이 막혔으면 서버 항목은 해당 없음(판정하지 않음)", () => {
+  assert.equal(buildReport(base({ probe: { state: "skipped", rows: [] } })).items.find((i) => i.key === "server")!.tone, "na");
+  assert.equal(buildReport(base({ probe: { state: "done", baseline: { kind: "blocked", status: 403 }, rows: [] } })).items.find((i) => i.key === "server")!.tone, "na");
+});
+test("등급 경계와 상한: 막힌 항목이 있으면 90점이어도 '잘 읽혀요'가 아니다", () => {
+  assert.equal(gradeOf(90, false).label, "잘 읽혀요");
+  assert.equal(gradeOf(89, false).label, "대체로 읽혀요");
+  assert.equal(gradeOf(59, false).label, "막혀 있어요");
+  assert.equal(gradeOf(95, true).grade, "fair");
+  assert.equal(gradeOf(null, false).grade, "na");
+});

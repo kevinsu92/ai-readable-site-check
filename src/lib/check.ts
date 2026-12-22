@@ -2,6 +2,8 @@ import { AI_CRAWLERS, fixes, readiness, stamps, type Stamps } from "./readiness"
 import { safeGet } from "./safe-fetch";
 import { judge, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse";
 import { validateLlms } from "./llms-validate";
+import { buildLlmsDraft, parseHome } from "./llms-draft";
+import { buildReport, type Report } from "./report";
 import { probeAgents, type ProbeSummary } from "./ua-probe";
 import { SITE_URL } from "./genrank";
 import { findBrandByHost, getCategory, getDataset } from "./data";
@@ -21,6 +23,10 @@ export interface CheckResult {
   robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[]; outcome: RobotsFetchOutcome; truncated: boolean; rfcNote?: string };
   llms: { status: number | null; found: boolean; exists: boolean; links: number; note?: string };
   portalBots: { label: string; state: CrawlerState | null }[];
+  /** 총평·항목 체크리스트·지금 할 일(화면은 이것만 쓴다) */
+  report: Report;
+  /** 홈페이지에서 읽은 값으로 만든 llms.txt 초안 */
+  llmsDraft: { text: string; needsInput: boolean };
   /** UA별 실제 응답 실측(선언 vs 실제). 생략·속도 제한이면 state 로 표시 */
   probe: ProbeSummary;
   sitemap: { status: number | null; found: boolean; listedInRobots: boolean; note?: string };
@@ -45,7 +51,7 @@ export type CheckError = { error: "timeout" | "unreachable"; message: string };
 export async function runCheck(host: string, opts: { withGenrank?: boolean; withProbe?: boolean } = {}): Promise<CheckResult | CheckError> {
   // GenRank 조회는 사이트 읽기와 동시에 시작한다(둘 다 네트워크 대기). 공유 카드(OG)는 조회를 생략한다.
   const lookup: Promise<DomainLookup> = opts.withGenrank === false ? Promise.resolve({ state: "unavailable", reason: "skipped" }) : lookupDomain(host).catch(() => ({ state: "unavailable", reason: "network", message: "GenRank에 연결하지 못했습니다." }));
-  const [robots, llms, sitemap] = await Promise.all([safeGet(host, "/robots.txt"), safeGet(host, "/llms.txt"), safeGet(host, "/sitemap.xml")]);
+  const [robots, llms, sitemap, home] = await Promise.all([safeGet(host, "/robots.txt"), safeGet(host, "/llms.txt"), safeGet(host, "/sitemap.xml"), safeGet(host, "/", { maxBytes: 200_000, totalMs: 6000 })]);
 
   if (robots.error === "blocked" || (robots.status === null && llms.status === null && sitemap.status === null)) {
     const timeout = robots.error === "timeout";
@@ -86,6 +92,12 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     llms_txt: llmsOk,
     https: robots.finalHost === host || robots.status !== null, // https 로 먼저 요청해 응답을 받았다
   };
+  const llmsDraft = buildLlmsDraft(host, home.status === 200 ? parseHome(home.text, host) : null, sitemapOk || sitemapListed);
+  const scoreNow = readiness(reading);
+  const report = buildReport({
+    score: scoreNow, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed }, llms: { found: llmsOk, exists: llmsCheck.exists },
+    perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state: crawlers?.[c.token] ?? null })), probe,
+  });
   const brand = findBrandByHost(host);
   const genrankLive = await lookup;
   const score = readiness(reading);
@@ -110,6 +122,8 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     llms: { status: llms.status, found: llmsOk, exists: llmsCheck.exists, links: llmsCheck.links, note: llmsCheck.note },
     portalBots,
     probe,
+    llmsDraft,
+    report,
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
     score: readiness(reading),
     stamps: stamps(reading),

@@ -8,11 +8,11 @@ export function StatusLine({ s, every, href, what }: { s: DataStatus; every: str
     <p className={`source status status-${s.source}`} role="status">
       {s.source === "live" ? (
         <>
-          <b>● GenRank API에서 읽음</b> · {what} · {s.fetchedAt ? kstDateTime(s.fetchedAt) : ""}{s.week ? ` · 측정 ${formatWeek(s.week)}` : ""} · {every}마다 다시 읽음 · <a href={href} rel="noopener">GenRank 원문</a>
+          <b>GenRank.com에서 읽음</b> · {what} · {s.fetchedAt ? kstDateTime(s.fetchedAt) : ""}{s.week ? ` · 측정 ${formatWeek(s.week)}` : ""} · {every}마다 새로 읽어요 · <a href={href} rel="noopener">GenRank 원문</a>
         </>
       ) : (
         <>
-          <b>○ 저장본</b> · {what}{s.week ? ` · 측정 ${formatWeek(s.week)}` : ""}{s.why ? ` · ${s.why}` : ""} · <a href={href} rel="noopener">GenRank 원문</a>
+          <b>저장해 둔 값</b> · {what}{s.week ? ` · 측정 ${formatWeek(s.week)}` : ""}{s.why ? ` · ${s.why}` : ""} · <a href={href} rel="noopener">GenRank 원문</a>
         </>
       )}
     </p>

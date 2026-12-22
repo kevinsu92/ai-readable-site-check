@@ -116,7 +116,7 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 
 | URL | 내용 |
 |---|---|
-| `/` | 도메인 점검 입력(서버 렌더 form + 예시 링크), 인용 출처 발견, 다음 행동 |
+| `/` | 도메인 점검(서버 렌더 입력창·예시 링크) → 같은 자리에서 등급·항목 체크리스트·지금 할 일 1개·수정 파일 → 근거 한 줄 → 더 보기 링크 |
 | `/categories` | 카테고리별 열림 점수, 브랜드 검색 |
 | `/category/[key]` | 순위 × 준비도 표 (ItemList JSON-LD) |
 | `/brand/[slug]` | 크롤러별 상태, 고칠 곳, 카테고리 순위 |
@@ -148,6 +148,10 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 - 브랜드 3개 미만인 카테고리는 얇은 페이지라 `noindex` + sitemap 제외(`src/lib/data.ts` `THIN_MIN`).
 - `/api/*` 는 robots.txt 대신 `X-Robots-Tag: noindex` 로 색인에서 제외합니다(AI 크롤러 규칙을 깨끗하게 유지).
 - FAQ 화면 문구와 `FAQPage` JSON-LD 는 같은 데이터(`src/components/Faq.tsx`)에서 만듭니다. 수치는 모두 `dataset.json`·`stats.json` 에서만 읽습니다.
+
+## 보안 헤더
+
+`next.config.mjs` 의 `headers()` 가 모든 응답에 Content-Security-Policy(`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'` …), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy` 를 붙입니다. 정적 페이지의 인라인 하이드레이션 스크립트 때문에 `script-src` 에는 `'unsafe-inline'` 이 남습니다(nonce 는 모든 페이지를 요청 시 렌더링해야 해 쓰지 않음). `test:meta` 가 헤더를 검사합니다.
 
 ## 테스트와 CI
 

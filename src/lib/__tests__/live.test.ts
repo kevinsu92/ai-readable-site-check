@@ -15,7 +15,7 @@ test("키가 없으면 liveRanks 는 저장본 상태(이유: 키 없음)", asyn
   const r = await liveRanks("cat-a", "2026-12-20");
   assert.equal(r.ranks, null);
   assert.equal(r.status.source, "saved");
-  assert.match(r.status.why ?? "", /키가 설정되어 있지 않아/);
+  assert.match(r.status.why ?? "", /GenRank에 연결하지 않고/);
 });
 test("liveRanks 성공: 측정 주와 순위를 돌려준다", async () => {
   globalThis.fetch = (async () => body({ week_start: "2026-12-27", total: 500, rankings: [{ id: "a", slug: "a", name: "A", rank: 3, score: 1, previous_rank: 4 }] })) as typeof fetch;
@@ -30,7 +30,7 @@ test("liveOverview 실패(타임아웃)는 저장본 + 사람 말 이유", async
   const r = await liveOverview("x", "2026-12-20");
   assert.equal(r.data, null);
   assert.equal(r.status.source, "saved");
-  assert.match(r.status.why ?? "", /8초/);
+  assert.match(r.status.why ?? "", /응답이 늦어/);
 });
 test("lookupDomain: 도메인으로 검색 → overview → 인용 출처·순위·함께 언급", async () => {
   const urls: string[] = [];
@@ -63,7 +63,7 @@ test("lookupDomain: 결과 없음 → not_found, 키 없음 → unavailable(캐�
   delete process.env.GENRANK_API_KEY;
   const u = await lookupDomain("nokey.test");
   assert.equal(u.state, "unavailable");
-  assert.match(u.message ?? "", /키가 설정되어 있지 않아/);
+  assert.match(u.message ?? "", /GenRank에 연결하지 않고/);
 });
 
 test("liveCitedHook: /sources 상위 도메인을 저장된 robots 확인 결과와 맞춰 다시 센다", async () => {

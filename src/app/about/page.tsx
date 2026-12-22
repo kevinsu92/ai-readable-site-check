@@ -8,6 +8,7 @@ import { Stamp3 } from "@/components/Stamp";
 import { Badge } from "@/components/Badge";
 import { getDataset } from "@/lib/data";
 import { REFS } from "@/lib/research";
+import { Faq, FAQ_BLOCKED, FAQ_GPTBOT, FAQ_LLMS, FAQ_PRIVACY } from "@/components/Faq";
 import { ci, FINDING_DEF, getStats, pct, sampleLine, type Rate } from "@/lib/stats";
 import { getCategories, getFindings } from "@/lib/data";
 
@@ -141,6 +142,7 @@ export default async function About() {
         <li>점검 결과: 서버에는 저장하지 않고, 점검 이력은 이 브라우저에만 저장됩니다.</li>
         <li>특정 브랜드를 보증하거나 비방하지 않습니다.</li>
       </ul>
+      <Faq items={[FAQ_BLOCKED, FAQ_LLMS, FAQ_GPTBOT, FAQ_PRIVACY]} />
       <SourceNote what="reading" />
     </>
   );

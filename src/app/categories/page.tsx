@@ -40,7 +40,7 @@ export default function Categories() {
       </section>
       <section aria-labelledby="ch">
         <h2 id="ch">순위가 높으면 사이트도 열려 있을까</h2>
-        <RankReadyChart points={pts} caption={`AI 순위(카테고리 내 최고)와 찍힌 도장 수 — 측정 ${pts.length}곳`} />
+        <RankReadyChart points={pts} caption={`AI 순위(카테고리 내 최고)와 열림 표시 수 — 측정 ${pts.length}곳`} />
         <SourceNote what="reading" />
       </section>
       <section id="cats" aria-labelledby="c">

@@ -74,7 +74,7 @@ export default async function CategoryPage({ params }: P) {
         <Empty title="아직 이 카테고리의 데이터가 없습니다."><p><Link className="btn" href="/">처음으로</Link></p></Empty>
       ) : (
         <>
-          <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 도장이 많이 찍혀 있나? (측정 ${pts.length}곳)`} />
+          <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 열림 표시가 많나? (측정 ${pts.length}곳)`} />
           <ol className="cards">
             {rows.map((r) => (
               <li key={r.id} className="bookcard">

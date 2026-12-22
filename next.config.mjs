@@ -6,12 +6,42 @@ if (process.env.NODE_ENV === "production" && noSiteUrl) {
   console.warn(`[경고] ${msg} 배포 전에 설정하세요.`);
 }
 
+// 보안 헤더. Next 의 정적 페이지는 하이드레이션용 인라인 <script> 를 쓰고, 페이지마다 내용이 달라 해시로 고정할 수 없으며
+// nonce 는 모든 페이지를 요청 시 렌더링해야 하므로(정적·ISR 포기) 쓰지 않는다. 그래서 script-src 는 'unsafe-inline' 을 허용하고,
+// 나머지 출처(이미지·폰트·연결·폼·프레임·base·object)는 모두 같은 출처로 좁힌다. 개발 서버(HMR)에만 'unsafe-eval' 을 더한다.
+const isDev = process.env.NODE_ENV !== "production";
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=(), interest-cohort=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
   // API 는 색인 대상이 아니다: robots.txt 규칙 대신 응답 헤더로 막아 AI 크롤러 그룹을 깨끗하게 유지한다.
   async headers() {
-    return [{ source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    ];
   },
   // /api/check 만 서버리스(동적), 나머지는 전부 빌드 타임 정적 생성.
   // 점검 결과를 GenRank 브랜드와 연결하려고 /api/check 에 데이터 파일을 함께 번들한다.

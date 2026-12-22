@@ -48,7 +48,28 @@ const bad1 = await get("/check?domain=" + encodeURIComponent("not a domain"));
 ok(/올바른 도메인이 아니에요/.test(bad1), "/check?domain=잘못된값: 서버 렌더 오류 안내가 없음");
 console.log("ok  /check?domain=잘못된값 → 서버 렌더 오류 안내");
 // AI 봇 시뮬레이션 고지(입력창 옆)와 /about#ua-simulation, 선행 연구 절이 있어야 한다.
-ok(/시뮬레이션한 요청 5회/.test(home) && /GenRankCheck-Simulation/.test(home), "홈: 시뮬레이션 요청 5회 고지가 첫 HTML 에 없음");
+ok(/시뮬레이션한 요청 5회/.test(home) && /about#ua-simulation/.test(home), "홈: 시뮬레이션 요청 5회 고지와 /about#ua-simulation 링크가 첫 HTML 에 없음");
+// UX: 홈은 짧아야 한다 — H2 3개 이하, 본문 250어절 이하, 결과 영역(aria-live)과 근거 한 줄이 있어야 한다.
+const h2s = (home.match(/<h2[ >]/g) ?? []).length;
+const bodyText = home.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<header[\s\S]*?<\/header>/g, " ").replace(/<footer[\s\S]*?<\/footer>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const words = bodyText.split(" ").length;
+ok(h2s <= 3, `홈: h2 ${h2s}개 (3개 이하여야 함)`);
+ok(words <= 250, `홈: 본문 ${words}어절 (250어절 이하여야 함)`);
+ok(/data-testid="result-region"/.test(home) && /aria-live="polite"/.test(home), "홈: 결과 영역(aria-live)이 첫 HTML 에 없음");
+ok(/class="findline"/.test(home), "홈: 근거 한 줄(findline)이 없음");
+ok(!/GenRank API|호출 여유|sources-all|status 200|\/entities\/search|ISR/.test(home), "홈: 개발자 용어가 화면에 남아 있음");
+ok(!/placeholder="example\.com"/.test(home), "홈: example.com placeholder 가 남아 있음");
+console.log(`ok  홈 길이: h2 ${h2s}개 · 본문 ${words}어절 · 결과 영역·근거 한 줄 있음 · 개발자 용어 없음`);
+// 보안 헤더(MDN Observatory 권고): CSP·nosniff·Referrer-Policy·X-Frame-Options·Permissions-Policy·HSTS
+const hr = await fetch(BASE + "/");
+const hh = (k) => hr.headers.get(k) ?? "";
+ok(/default-src 'self'/.test(hh("content-security-policy")) && /frame-ancestors 'none'/.test(hh("content-security-policy")) && /object-src 'none'/.test(hh("content-security-policy")), "보안 헤더: CSP(default-src 'self', frame-ancestors 'none', object-src 'none')가 없음");
+ok(hh("x-content-type-options") === "nosniff", "보안 헤더: X-Content-Type-Options: nosniff 없음");
+ok(hh("referrer-policy") === "strict-origin-when-cross-origin", "보안 헤더: Referrer-Policy 없음");
+ok(hh("x-frame-options") === "DENY", "보안 헤더: X-Frame-Options: DENY 없음");
+ok(/camera=\(\)/.test(hh("permissions-policy")), "보안 헤더: Permissions-Policy 없음");
+ok(/max-age=\d+/.test(hh("strict-transport-security")), "보안 헤더: Strict-Transport-Security 없음");
+console.log("ok  보안 헤더 6종(CSP·nosniff·Referrer-Policy·X-Frame-Options·Permissions-Policy·HSTS)");
 const about = await get("/about");
 ok(/id="ua-simulation"/.test(about), "/about: #ua-simulation 절이 없음");
 const refLinks = (about.match(/<li id="ref-[^"]+"><a href="https:\/\/[^"]+"/g) ?? []).length;

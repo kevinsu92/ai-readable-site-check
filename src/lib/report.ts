@@ -1,0 +1,94 @@
+// 점검 결과 → 사용자에게 보여 줄 총평·항목 체크리스트·'지금 할 일 1개'. 화면은 이 한 곳의 판정만 쓴다
+// (항목 상태와 총평·할 일이 어긋나지 않게: 예전에는 robots 가 '일부'인데 '고칠 곳이 없어요'가 나왔다).
+import { AI_CRAWLERS } from "./readiness.ts";
+import type { CrawlerState } from "./types.ts";
+
+export type Tone = "ok" | "warn" | "bad" | "na";
+export interface Item { key: string; tone: Tone; text: string; state: "열림" | "주의" | "막힘" | "해당 없음" }
+export interface Todo { key: "bot-block" | "server" | "https" | "robots" | "llms" | "sitemap" | "review" | "none"; text: string; file?: "robots" | "llms" }
+export type Grade = "good" | "fair" | "poor" | "na";
+
+export interface ReportInput {
+  score: number | null;
+  https: boolean;
+  robots: { status: number | null; outcome: "ok" | "unavailable" | "unreachable" | "unknown" };
+  perCrawler: { token: string; ua: string; state: CrawlerState | null }[];
+  sitemap: { found: boolean; listedInRobots: boolean };
+  llms: { found: boolean; exists?: boolean };
+  probe?: { state: string; baseline?: { kind: string; status: number | null }; rows: { label: string; actual: { status: number | null; kind: string }; mismatch: string | null }[] };
+}
+export interface Report { score: number | null; grade: Grade; label: string; items: Item[]; todo: Todo; fixesNeeded: boolean }
+
+const ST: Record<Tone, Item["state"]> = { ok: "열림", warn: "주의", bad: "막힘", na: "해당 없음" };
+const item = (key: string, tone: Tone, text: string): Item => ({ key, tone, text, state: ST[tone] });
+const names = (xs: string[]) => (xs.length <= 3 ? xs.join(", ") : `${xs.slice(0, 3).join(", ")} 등`);
+
+export function gradeOf(score: number | null, hasBad: boolean): { grade: Grade; label: string } {
+  if (score === null) return { grade: "na", label: "점검하지 못했어요" };
+  let g: Grade = score >= 90 ? "good" : score >= 60 ? "fair" : "poor";
+  if (hasBad && g === "good") g = "fair"; // 막힌 항목이 있으면 '잘 읽혀요'가 될 수 없다
+  return { grade: g, label: g === "good" ? "잘 읽혀요" : g === "fair" ? "대체로 읽혀요" : "막혀 있어요" };
+}
+
+export function buildReport(r: ReportInput): Report {
+  const items: Item[] = [];
+  const n = AI_CRAWLERS.length;
+
+  // 1 robots.txt
+  if (r.robots.outcome === "ok") items.push(item("robots", "ok", "robots.txt가 있어요"));
+  else if (r.robots.outcome === "unavailable") items.push(item("robots", "warn", r.robots.status === 404 || r.robots.status === 410 || r.robots.status === 200 ? "robots.txt가 없어요(없어도 괜찮지만 허용 의사를 남기면 좋아요)" : `robots.txt가 ${r.robots.status}를 돌려줘요`));
+  else if (r.robots.outcome === "unreachable") items.push(item("robots", "bad", "robots.txt가 서버 오류(5xx)를 내서 AI 크롤러가 전부 막힌 것으로 취급돼요"));
+  else items.push(item("robots", "na", "robots.txt를 읽지 못했어요"));
+
+  // 2 AI 크롤러(선언)
+  const states = r.perCrawler.map((c) => ({ ua: c.ua, state: c.state }));
+  const closed = states.filter((c) => c.state === "closed").map((c) => c.ua);
+  const partial = states.filter((c) => c.state === "partial").map((c) => c.ua);
+  if (states.every((c) => c.state === null)) items.push(item("crawlers", "na", "AI 크롤러 허용 여부를 판정하지 못했어요"));
+  else if (closed.length) items.push(item("crawlers", "bad", `AI 크롤러 ${n}종 중 ${closed.length}종이 막혀 있어요(${names(closed)})`));
+  else if (partial.length) items.push(item("crawlers", "warn", `AI 크롤러 ${n}종 중 ${partial.length}종이 일부 경로를 제한해요(${names(partial)})`));
+  else items.push(item("crawlers", "ok", `AI 크롤러 ${n}종을 막지 않아요`));
+
+  // 3 sitemap
+  if (r.sitemap.found) items.push(item("sitemap", "ok", "sitemap.xml이 열려요"));
+  else if (r.sitemap.listedInRobots) items.push(item("sitemap", "warn", "sitemap.xml은 직접 열리지 않지만 robots.txt가 안내해요"));
+  else items.push(item("sitemap", "warn", "sitemap.xml이 없어요"));
+
+  // 4 llms.txt
+  if (r.llms.found) items.push(item("llms", "ok", "llms.txt가 있어요"));
+  else if (r.llms.exists) items.push(item("llms", "warn", "llms.txt가 있지만 제목·링크 형식이 미흡해요"));
+  else items.push(item("llms", "warn", "llms.txt가 없어요"));
+
+  // 5 서버의 실제 응답(AI 봇 UA)
+  const p = r.probe;
+  let serverBlocked: string[] = [];
+  if (!p || p.state !== "done") items.push(item("server", "na", "AI 봇 UA 응답은 확인하지 않았어요"));
+  else if (p.baseline?.kind !== "allowed") items.push(item("server", "na", "서버가 기본 요청도 허용하지 않아 AI 봇 응답을 비교하지 못했어요"));
+  else {
+    serverBlocked = p.rows.filter((x) => x.actual.kind === "blocked").map((x) => `${x.label} ${x.actual.status}`);
+    if (serverBlocked.length) items.push(item("server", "bad", `서버가 AI 봇 요청을 거절해요(${names(serverBlocked)})`));
+    else if (p.rows.some((x) => x.actual.kind === "unknown")) items.push(item("server", "warn", "일부 AI 봇 요청은 응답을 판정하지 못했어요(429·5xx·시간 초과)"));
+    else items.push(item("server", "ok", "서버가 AI 봇 요청을 거절하지 않아요"));
+  }
+
+  // 6 https
+  items.push(item("https", r.https ? "ok" : "bad", r.https ? "https로 접속돼요" : "https로 접속되지 않아요"));
+
+  const hasBad = items.some((i) => i.tone === "bad");
+  const { grade, label } = gradeOf(r.score, hasBad);
+
+  // 지금 할 일 1개: 가장 큰 문제 순
+  let todo: Todo;
+  const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
+  if (byKey.robots.tone === "bad" || byKey.crawlers.tone === "bad") todo = { key: "bot-block", text: "AI 크롤러를 허용하는 robots.txt로 바꾸기", file: "robots" };
+  else if (byKey.server.tone === "bad") todo = { key: "server", text: "서버(방화벽·CDN)가 AI 봇 요청을 거절하는지 확인하기" };
+  else if (byKey.https.tone === "bad") todo = { key: "https", text: "https로 접속되게 설정하기" };
+  else if (byKey.robots.tone === "warn") todo = { key: "robots", text: "robots.txt 만들어 AI 크롤러 허용 의사 남기기", file: "robots" };
+  else if (byKey.llms.tone === "warn") todo = { key: "llms", text: r.llms.exists ? "llms.txt에 제목과 링크 목록 채우기" : "llms.txt 올리기(소개 한 줄과 주요 페이지)", file: "llms" };
+  else if (byKey.sitemap.tone === "warn") todo = { key: "sitemap", text: "sitemap.xml을 만들고 robots.txt에 Sitemap 줄 넣기", file: "robots" };
+  else if (byKey.crawlers.tone === "warn") todo = { key: "review", text: "일부 경로 제한이 의도한 것인지 확인하기" };
+  else if (byKey.server.tone === "warn") todo = { key: "review", text: "응답이 불안정한 AI 봇 요청이 없는지 잠시 뒤 다시 점검하기" };
+  else todo = { key: "none", text: "고칠 것이 없어요. 한 달 뒤 다시 점검해 보세요." };
+
+  return { score: r.score, grade, label, items, todo, fixesNeeded: todo.key !== "none" };
+}
