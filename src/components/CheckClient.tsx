@@ -141,6 +141,12 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     setTimeout(() => setShareMsg(""), 6000);
   }
   const [monthly, setMonthly] = useState(false);
+  const moreRef = useRef<HTMLDetailsElement>(null);
+  /** 접힌 '자세히 보기'를 열고 해당 항목으로 이동(요약 줄의 링크용) */
+  function openMore(id: string) {
+    if (moreRef.current) moreRef.current.open = true;
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
   const [copyMsg, setCopyMsg] = useState("");
   async function copyFile(text: string) {
     try { await navigator.clipboard.writeText(text); setCopyMsg("복사했어요. 사이트 최상위에 올려 주세요."); }
@@ -256,6 +262,10 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <li key={i.key} className={i.tone}><span className="txt">{i.text}</span> <b className="st">{i.state}</b></li>
             ))}
           </ul>
+          <ul className="sumlines" data-testid="summary-lines">
+            <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
+            <li data-testid="summary-probe"><ProbeLine p={r.probe} onOpen={() => openMore("probe-section")} /></li>
+          </ul>
           <div className="todo" data-testid="todo">
             <p className="todo-k">지금 할 일</p>
             <p className="todo-t">{rep!.todo.text}</p>
@@ -279,7 +289,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           </details>
           <p className="vmeta">점검 {kstDateTime(r.checkedAt)} · <button type="button" className="linkbtn" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 복사</button> · {shareMsg || "서버에는 저장하지 않고, 점검 이력은 이 브라우저에만 저장됩니다."}</p>
 
-          <details className="more">
+          <details className="more" ref={moreRef}>
             <summary>자세히 보기: AI 봇별 판정 · 지난번 비교 · GenRank 정보 · 공유 카드</summary>
             {diff && (
               <aside className="card" aria-label="지난번 점검과 비교">
@@ -377,7 +387,7 @@ function VerdictBody({ v, g, host }: { v?: Verdict; g?: GenrankLive; host: strin
 function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null; verdict?: Verdict }) {
   if (!c || score === null) return null;
   return (
-    <aside className="card" aria-label="같은 카테고리 비교" data-testid="compare-card">
+    <aside className="card" id="compare-card" aria-label="같은 카테고리 비교" data-testid="compare-card">
       <h3>같은 카테고리 상위 브랜드와 비교</h3>
       {c.state === "ok" && c.category ? (
         <>
@@ -389,7 +399,7 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
               <tbody>
                 {[...c.rows].sort((a, b) => (a.you ? 0 : 1) - (b.you ? 0 : 1) || (a.rank ?? 99) - (b.rank ?? 99)).map((r) => (
                   <tr key={r.id ?? "you"} className={r.you ? "self" : undefined}>
-                    <td>{r.you ? "—" : r.rank}</td>
+                    <td>{r.you ? "나" : r.rank}</td>
                     <th scope="row">{r.name}{r.you ? " (점검한 사이트)" : ""}</th>
                     <td>{r.ready === null ? "측정 전" : `${r.ready}점`}</td>
                   </tr>
@@ -418,7 +428,7 @@ function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: numb
   if (p.state === "rate_limited") return <p className="hint" role="status">{p.note}</p>;
   const mism = p.rows.filter((r) => r.mismatch);
   return (
-    <section aria-label="선언 대 실제 응답" data-testid="probe-section">
+    <section id="probe-section" aria-label="선언 대 실제 응답" data-testid="probe-section">
       <h3>선언 vs 실제: AI 봇 UA로 홈페이지를 요청한 응답</h3>
       <p className="hint">기준(일반 브라우저) 응답: {p.baseline?.status ?? "응답 없음"} · {p.baseline ? KIND_LABEL[p.baseline.kind] : ""} · 측정 {p.at ? kstDateTime(p.at) : ""} · AI 봇을 시뮬레이션한 요청이며 응답 코드만 봅니다(24시간 캐시).</p>
       {mism.length > 0 ? (
@@ -448,5 +458,46 @@ function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: numb
       )}
       <p className="hint">차단·챌린지는 401·403·451, 판정 불가는 429·5xx·404·시간 초과입니다. 판정 불가는 허용도 차단도 아닌 별도 상태입니다.</p>
     </section>
+  );
+}
+
+/** 결과 위쪽에 바로 보이는 한 줄 요약 ①: 같은 카테고리 상위와의 비교(집계 문장, 브랜드 이름 없음) */
+function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number | null; verdict?: Verdict; onOpen: () => void }) {
+  if (!c || score === null) return <>같은 카테고리 비교는 점수를 계산하지 못해 하지 않았어요.</>;
+  if (c.state === "ok" && c.category) {
+    const others = c.rows.filter((x) => !x.you && x.ready !== null) as { ready: number }[];
+    if (others.length >= 3) {
+      const avg = Math.round(others.reduce((a, x) => a + x.ready, 0) / others.length);
+      return (
+        <>
+          <b>같은 카테고리({c.category.name}) AI 추천 상위 {others.length}곳 평균 {avg}점, 내 사이트는 {score}점</b>이에요(이 표본·robots.txt 기준).{" "}
+          <button type="button" className="linkbtn" data-testid="open-compare" onClick={onOpen}>비교 표 보기</button>
+        </>
+      );
+    }
+    return <>같은 카테고리({c.category.name}) 상위 10곳 중 사이트를 읽은 곳이 3곳 미만이라 평균은 내지 않았어요. <button type="button" className="linkbtn" onClick={onOpen}>비교 표 보기</button></>;
+  }
+  const standing = c.sample ? ` 대신 저장 표본 ${c.sample.n}곳 중 ${c.sample.lowerPct}%보다 높아요.` : "";
+  if (c.state === "no_category") return <>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 없어요." : "GenRank 순위에 등록된 사이트가 아니라 카테고리 비교는 없어요."}{standing}</>;
+  return <>{c.message ?? "카테고리 비교를 하지 못했어요."}{standing}</>;
+}
+
+/** 한 줄 요약 ②: AI 봇 UA 응답이 robots.txt 선언과 같은지 */
+function ProbeLine({ p, onOpen }: { p?: ProbeSummary; onOpen: () => void }) {
+  if (!p || p.state === "skipped") return <>AI 봇 UA 응답은 확인하지 않았어요(시뮬레이션을 껐어요).</>;
+  if (p.state === "rate_limited") return <>AI 봇 UA 응답은 요청이 많아 확인하지 못했어요. 잠시 뒤 다시 점검해 보세요.</>;
+  if (p.baseline?.kind !== "allowed") return <>서버가 일반 브라우저 요청도 허용하지 않아 AI 봇 UA 응답을 비교하지 못했어요.</>;
+  const mism = p.rows.filter((x) => x.mismatch);
+  if (mism.length === 0) return <><b>AI 봇 UA로 요청한 응답이 robots.txt 선언과 일치해요</b>({p.rows.length}종 확인).{" "}<button type="button" className="linkbtn" onClick={onOpen}>선언 vs 실제 보기</button></>;
+  // 어긋남을 두 종류로 나눠 말한다: 금지라고 썼는데 서버는 열려 있음 / 허용이라고 썼는데 서버가 막음 (비난이 아니라 선언과 집행이 다르다는 뜻)
+  const openedDespiteBan = mism.filter((x) => x.declared === "closed" && x.actual.kind === "allowed").map((x) => x.label);
+  const blockedDespiteAllow = mism.filter((x) => (x.declared === "open" || x.declared === "partial") && x.actual.kind === "blocked").map((x) => `${x.label} ${x.actual.status}`);
+  return (
+    <>
+      <b>AI 봇 UA로 요청하니 {p.rows.length}종 중 {mism.length}종에서 선언과 다른 응답이 나왔어요</b>
+      {openedDespiteBan.length > 0 && <>(금지로 선언했지만 서버는 응답함: {openedDespiteBan.join(", ")})</>}
+      {blockedDespiteAllow.length > 0 && <>(허용으로 선언했지만 서버가 막음: {blockedDespiteAllow.join(", ")})</>}.{" "}
+      <button type="button" className="linkbtn" data-testid="open-probe" onClick={onOpen}>선언 vs 실제 보기</button>
+    </>
   );
 }
