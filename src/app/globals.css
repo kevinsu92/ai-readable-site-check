@@ -279,3 +279,24 @@ pre{margin:0;padding:var(--s3);background:var(--code-bg);color:var(--code-fg);bo
 
 .card label.check,.checkform label.check,fieldset label.check{display:flex;gap:var(--s2);align-items:flex-start;font-weight:400;font-size:var(--t-body);margin:0 0 12px}
 .card label.check b,fieldset label.check b{font-weight:700}
+
+/* ---- 8차 보강: 개발 신규 훅 ---- */
+button.linkbtn{display:inline;min-height:0;padding:0;background:none;border:0;border-radius:0;color:var(--accent);font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;white-space:normal;transition:none}
+button.linkbtn:hover{background:none;color:var(--stamp);border:0}
+button.linkbtn:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.vmeta{margin:0 0 var(--s3)}
+details.more{margin:var(--s4) 0;border-top:1px solid var(--ink)}
+details.more>summary{font-size:var(--t-body)}
+details.more>:not(summary){margin-top:var(--s3)}
+.probe-notice{display:block;margin:var(--s2) 0 0}
+.probe-notice label.check{margin:var(--s2) 0 0;font-size:var(--t-small);font-weight:500;color:var(--fg)}
+.more-links{max-width:var(--read);margin:var(--s5) 0 0}
+.more-links h2{margin-top:0}
+.more-links ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.more-links li{border-bottom:1px solid var(--rule)}
+.more-links a{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:var(--hit);padding:12px 0;color:var(--fg);text-decoration:none;font-weight:500}
+.more-links a::after{content:"→";color:var(--stamp);flex:none}
+.more-links a:hover{color:var(--stamp)}
+fieldset.intent{border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:var(--s3)}
+fieldset.intent legend{font-weight:700;font-size:15px}
+.findline{max-width:34em}

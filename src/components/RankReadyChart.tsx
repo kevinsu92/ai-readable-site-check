@@ -5,7 +5,7 @@ export interface Pt { rank: number; name: string; stamps: Stamps }
 
 const W = 400, H = 240, L = 36, B = 30, T = 34, R = 12;
 
-/** x = AI 순위(1이 왼쪽), y = 찍힌 도장 수 0~3. 모양: 3 채운 원 · 2 반원 · 1 마름모 외곽 · 0 × (색은 보조) */
+/** x = AI 순위(1이 왼쪽), y = 열림 표시 수 0~3. 모양: 3 채운 원 · 2 반원 · 1 마름모 외곽 · 0 × (색은 보조) */
 export function RankReadyChart({ points, caption }: { points: Pt[]; caption: string }) {
   const pts = points.map((p) => ({ ...p, n: stampCount(p.stamps) }));
   if (pts.length < 5) return <p className="empty">표본이 5곳 미만이라 차트를 그리지 않습니다.</p>;
@@ -33,7 +33,7 @@ export function RankReadyChart({ points, caption }: { points: Pt[]; caption: str
         {[1, Math.round(maxRank / 2), maxRank].map((r) => (
           <text key={r} x={x(r)} y={H - 12} textAnchor="middle" fontSize="12" fill="var(--ink-2)">{r}위</text>
         ))}
-        <text x={L} y={12} fontSize="11.5" fill="var(--ink-2)">찍힌 도장 수(robots·sitemap·llms.txt)</text>
+        <text x={L} y={12} fontSize="11.5" fill="var(--ink-2)">열림 표시 수(robots·sitemap·llms.txt)</text>
         {pts.map((p, i) => shape(p.n, x(p.rank) + ((i * 7) % 5) - 2, y(p.n) + (((i * 5) % 7) - 3), i))}
       </svg>
       <ul className="legend" aria-label="범례">
@@ -46,7 +46,7 @@ export function RankReadyChart({ points, caption }: { points: Pt[]; caption: str
         <summary>표로 보기</summary>
         <div className="tablewrap">
           <table>
-            <thead><tr><th scope="col">순위</th><th scope="col">브랜드</th><th scope="col">찍힌 도장</th></tr></thead>
+            <thead><tr><th scope="col">순위</th><th scope="col">브랜드</th><th scope="col">열림 표시</th></tr></thead>
             <tbody>{pts.map((p) => (<tr key={p.rank + p.name}><td>{p.rank}</td><td>{p.name}</td><td>{p.n} / 3</td></tr>))}</tbody>
           </table>
         </div>
