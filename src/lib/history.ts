@@ -1,9 +1,9 @@
 // 점검 이력(브라우저 localStorage) 병합 규칙: 새로고침·재제출로 같은 결과가 쌓이지 않게 한다.
 import { kstDate } from "./date.ts";
 
-export interface Snap { at: string; score: number | null; llms: boolean; sitemap: boolean; crawlers: Record<string, string | null> }
+export interface Snap { at: string; score: number | null; llms: boolean; sitemap: boolean; crawlers: Record<string, string | null>; botChars?: number | null }
 
-const sig = (s: Snap) => JSON.stringify([s.score, s.llms, s.sitemap, s.crawlers]);
+const sig = (s: Snap) => JSON.stringify([s.score, s.llms, s.sitemap, s.crawlers, s.botChars ?? null]);
 
 /**
  * 같은 분 안의 재점검이거나, 같은 날(KST)에 결과가 완전히 같으면 마지막 기록을 '갱신'만 하고 새로 쌓지 않는다.

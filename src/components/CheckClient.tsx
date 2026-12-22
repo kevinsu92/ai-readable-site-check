@@ -12,6 +12,7 @@ import type { Stamps } from "@/lib/readiness";
 import { CONTENT_SIGNAL, allowFor, buildLlms, buildRobots, type Intent } from "@/lib/generate";
 import IntentPicker from "./IntentPicker";
 import type { ProbeSummary } from "@/lib/ua-probe";
+import type { BotView, BotSuspicion } from "@/lib/bot-view";
 import type { CrawlerState } from "@/lib/types";
 import type { Verdict } from "@/lib/verdict";
 import type { Report } from "@/lib/report";
@@ -28,6 +29,8 @@ function diffText(prev: Snap, r: Result): string[] {
   if (prev.score !== null && r.score !== null && prev.score !== r.score) out.push(`준비도 ${prev.score} → ${r.score}점 (${r.score > prev.score ? "+" : ""}${r.score - prev.score})`);
   if (prev.llms !== r.llms.found) out.push(`llms.txt ${r.llms.found ? "추가됨" : "사라짐"}`);
   if (prev.sitemap !== (r.sitemap.found || r.sitemap.listedInRobots)) out.push(`sitemap ${r.sitemap.found || r.sitemap.listedInRobots ? "추가됨" : "사라짐"}`);
+  const nowChars = r.botView?.state === "done" ? r.botView.view.textChars : null;
+  if (typeof prev.botChars === "number" && nowChars !== null && prev.botChars !== nowChars) out.push(`AI 봇이 읽는 글자 ${prev.botChars.toLocaleString("ko-KR")}자 → ${nowChars.toLocaleString("ko-KR")}자`);
   for (const c of r.perCrawler) {
     const was = prev.crawlers[c.token];
     if (was && c.state && was !== c.state) out.push(`${NAME[c.token]} ${CRAWLER_LABEL[was as CrawlerState]} → ${CRAWLER_LABEL[c.state]}`);
@@ -61,6 +64,7 @@ interface Result {
   uaSample?: { domains: number; n: number; k: number; rate: number; measuredOn: string } | null;
   llmsDraft: { text: string; needsInput: boolean };
   probe?: ProbeSummary;
+  botView?: { state: "done"; status: number; view: BotView; judge: BotSuspicion } | { state: "skipped" | "unavailable"; status: number | null; note: string };
   portalBots?: { label: string; state: CrawlerState | null }[];
   verdict?: Verdict;
   genrankReading?: { score: number | null; readAt: string | null; source: "live" | "saved" } | null;
@@ -121,7 +125,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     if (state.kind !== "done") return;
     const r = state.r;
     const h = loadHist();
-    const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, score: r.score, llms: r.llms.found, sitemap: r.sitemap.found || r.sitemap.listedInRobots, crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
+    const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, score: r.score, llms: r.llms.found, botChars: r.botView?.state === "done" ? r.botView.view.textChars : null, sitemap: r.sitemap.found || r.sitemap.listedInRobots, crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
     setDiff(merged.previous ? { at: merged.previous.at, lines: diffText(merged.previous, r) } : null);
     const list = merged.list;
     delete h[r.host];
@@ -261,6 +265,9 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <ul className="sumlines" data-testid="summary-lines">
             <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
             <li data-testid="summary-genrank"><GenrankLine v={r.verdict} /></li>
+            {r.botView?.state === "done" && r.botView.judge.level !== "ok" && (
+              <li data-testid="summary-botview"><b>{r.botView.judge.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요" : "JavaScript 로만 그린 내용이 많을 수 있어요"}</b>{" · "}<button type="button" className="linkbtn" onClick={() => openMore("botview-section")}>봇이 읽는 글자 보기</button></li>
+            )}
             <li data-testid="summary-probe"><ProbeLine p={r.probe} onOpen={() => openMore("probe-section")} /></li>
           </ul>
           <ul className="checklist" data-testid="checklist">
@@ -315,6 +322,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             </div>
             {r.robots.rfcNote && <p className="hint" data-testid="rfc-note">{r.robots.rfcNote}.</p>}
             {r.robots.truncated && <p className="hint">robots.txt 가 500KiB 를 넘어 앞부분만 해석했습니다.</p>}
+            <BotViewSection b={r.botView} />
             <ProbeSection p={r.probe} sample={r.uaSample ?? null} />
             {r.portalBots && r.portalBots.length > 0 && (
               <p data-testid="portal-bots"><b>한국 포털·검색 봇(robots.txt 선언 기준)</b>: {r.portalBots.map((b) => `${b.label} ${b.state ? CRAWLER_LABEL[b.state] : "판정 불가"}`).join(" · ")}</p>
@@ -482,6 +490,38 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
   const standing = c.sample ? ` 대신 저장 표본 ${c.sample.n}곳 중 ${c.sample.lowerPct}%보다 높아요.` : "";
   if (c.state === "no_category") return <>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 없어요." : "GenRank 순위에 등록된 사이트가 아니라 카테고리 비교는 없어요."}{standing}</>;
   return <>{c.message ?? "카테고리 비교를 하지 못했어요."}{standing}</>;
+}
+
+/** 사람이 보는 화면 vs AI 봇이 JavaScript 없이 읽는 글자 */
+function BotViewSection({ b }: { b?: Result["botView"] }) {
+  if (!b) return null;
+  if (b.state !== "done") return <section id="botview-section" aria-label="AI 봇이 읽는 글자" data-testid="botview-section"><h3>AI 봇이 보는 내 홈페이지</h3><p className="hint">{b.note}</p></section>;
+  const v = b.view;
+  const j = b.judge;
+  return (
+    <section id="botview-section" aria-label="AI 봇이 읽는 글자" data-testid="botview-section">
+      <h3>AI 봇이 보는 내 홈페이지</h3>
+      <p>
+        <b data-testid="bot-chars">AI 봇이 읽는 글자 {v.textChars.toLocaleString("ko-KR")}자</b>
+        {" · "}링크 {v.links}개 · 구조화 데이터(JSON-LD) {v.jsonLd ? `${v.jsonLd}개` : "없음"} · 스크립트가 HTML의 {Math.round(v.scriptShare * 100)}%
+      </p>
+      {j.level !== "ok" && (
+        <div className="empty" role="status" style={{ textAlign: "left" }} data-testid="botview-warn">
+          <p><b>{j.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요." : "JavaScript 로만 그려지는 내용이 많을 수 있어요."}</b> {j.reason}</p>
+          <p className="hint">단정하는 것은 아니에요. 사람이 보는 화면에는 글이 가득해도, 이 점검처럼 JavaScript 를 실행하지 않고 HTML 만 읽으면 위 글자만 보여요. 봇마다 JavaScript 를 실행하는지는 달라요. 중요한 소개 문장·상품명·가격은 HTML 안에 글자로 넣어 두면 어떤 봇이든 읽을 수 있어요.</p>
+        </div>
+      )}
+      <dl className="botview">
+        <dt>제목</dt><dd>{v.title || "없음"}</dd>
+        <dt>설명(meta description)</dt><dd>{v.description || "없음"}</dd>
+        <dt>큰 제목(h1)</dt><dd>{v.h1.length ? v.h1.join(" / ") : "없음"}</dd>
+        {v.headings.length > 0 && (<><dt>소제목(h2·h3)</dt><dd>{v.headings.join(" / ")}</dd></>)}
+        <dt>noscript 안내</dt><dd>{v.noscriptChars ? `${v.noscriptChars.toLocaleString("ko-KR")}자` : "없음"}</dd>
+        <dt>본문 앞부분</dt><dd>{v.preview || "읽히는 글자가 없어요"}</dd>
+      </dl>
+      <p className="hint">GPTBot 을 흉내 낸 요청 1회로 받은 홈페이지 HTML(최대 200KB)에서 글자를 뽑았어요. JavaScript 는 실행하지 않았고 서버에는 저장하지 않아요. 요청 끝에는 ‘GenRankCheck-Simulation’ 표시가 붙어요.</p>
+    </section>
+  );
 }
 
 /** 한 줄 요약: GenRank 에서 읽은 순위·인용 (브랜드로 등록된 경우에만) */

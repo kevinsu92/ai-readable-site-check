@@ -4,7 +4,8 @@ import { judge, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./ro
 import { validateLlms } from "./llms-validate";
 import { buildLlmsDraft, parseHome } from "./llms-draft";
 import { buildReport, type Report } from "./report";
-import { probeAgents, type ProbeSummary } from "./ua-probe";
+import { probeAgents, PROBE_AGENTS, simUa, type ProbeSummary } from "./ua-probe";
+import { extractBotView, judgeBotView, type BotView, type BotSuspicion } from "./bot-view";
 import { SITE_URL } from "./genrank";
 import { findBrandByHost, getCategory, getDataset } from "./data";
 import { decideVerdict, type Verdict } from "./verdict";
@@ -32,6 +33,8 @@ export interface CheckResult {
   llmsDraft: { text: string; needsInput: boolean };
   /** UA별 실제 응답 실측(선언 vs 실제). 생략·속도 제한이면 state 로 표시 */
   probe: ProbeSummary;
+  /** AI 봇(GPTBot 시뮬레이션)이 JavaScript 없이 홈 HTML 에서 읽는 글자. 시뮬레이션을 끄면 skipped */
+  botView: { state: "done"; status: number; view: BotView; judge: BotSuspicion } | { state: "skipped" | "unavailable"; status: number | null; note: string };
   sitemap: { status: number | null; found: boolean; listedInRobots: boolean; note?: string };
   score: number | null;
   stamps: Stamps;
@@ -51,7 +54,7 @@ export interface CheckResult {
 export type CheckError = { error: "timeout" | "unreachable"; message: string };
 
 /** 호스트(이미 parseDomain 통과)의 robots.txt·llms.txt·sitemap.xml 을 읽어 판정한다. 결과는 저장하지 않는다. */
-export async function runCheck(host: string, opts: { withGenrank?: boolean; withProbe?: boolean } = {}): Promise<CheckResult | CheckError> {
+export async function runCheck(host: string, opts: { withGenrank?: boolean; withProbe?: boolean; withBotView?: boolean } = {}): Promise<CheckResult | CheckError> {
   // GenRank 조회는 사이트 읽기와 동시에 시작한다(둘 다 네트워크 대기). 공유 카드(OG)는 조회를 생략한다.
   const lookup: Promise<DomainLookup> = opts.withGenrank === false ? Promise.resolve({ state: "unavailable", reason: "skipped" }) : lookupDomain(host).catch(() => ({ state: "unavailable", reason: "network", message: "GenRank에 연결하지 못했습니다." }));
   const [robots, llms, sitemap, home] = await Promise.all([safeGet(host, "/robots.txt"), safeGet(host, "/llms.txt"), safeGet(host, "/sitemap.xml"), safeGet(host, "/", { maxBytes: 200_000, totalMs: 6000 })]);
@@ -82,10 +85,20 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const sitemapListed = (parsed?.sitemaps.length ?? 0) > 0;
 
   // 선언(robots) 대 실제(UA별 응답): 이 서버가 시뮬레이션 UA 5개로 홈페이지를 1회씩 요청한다(헤더만 읽음, 24시간 캐시).
+  const botViewP: Promise<CheckResult["botView"]> = (opts.withBotView ?? opts.withProbe) === false
+    ? Promise.resolve({ state: "skipped" as const, status: null, note: "시뮬레이션을 껐어요." })
+    : safeGet(host, "/", { userAgent: simUa(PROBE_AGENTS.find((a) => a.token === "gptbot")!, SITE_URL), maxBytes: 200_000, totalMs: 6000 }).then((r): CheckResult["botView"] => {
+        if (r.status === null) return { state: "unavailable", status: null, note: "홈페이지를 AI 봇 요청으로 읽지 못했어요." };
+        if (r.status !== 200) return { state: "unavailable", status: r.status, note: `AI 봇 요청에 응답 코드 ${r.status}이 돌아와 본문을 읽지 못했어요.` };
+        if (!/html|xml|text\//i.test(r.contentType) && r.contentType) return { state: "unavailable", status: r.status, note: "홈페이지가 HTML 이 아니라서 글자를 뽑지 않았어요." };
+        const view = extractBotView(r.text);
+        return { state: "done", status: r.status, view, judge: judgeBotView(view) };
+      }, (): CheckResult["botView"] => ({ state: "unavailable", status: null, note: "홈페이지를 AI 봇 요청으로 읽지 못했어요." }));
   const probe: ProbeSummary = opts.withProbe === false
     ? { state: "skipped", rows: [] }
     : await probeAgents(host, SITE_URL, { gptbot: crawlers?.["gptbot"] ?? null, claudebot: crawlers?.["claudebot"] ?? null, "oai-searchbot": crawlers?.["oai-searchbot"] ?? null, perplexitybot: crawlers?.["perplexitybot"] ?? null });
 
+  const botView = await botViewP;
   const reading: Reading = {
     robots: robotsOk || robotsDenied ? "found" : "none",
     robots_state: robotsOk || robotsDenied ? "found" : robotsMissing ? "none" : "unreadable",
@@ -125,6 +138,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     llms: { status: llms.status, found: llmsOk, exists: llmsCheck.exists, links: llmsCheck.links, note: llmsCheck.note },
     portalBots,
     probe,
+    botView,
     llmsDraft,
     report,
     uaSample: (() => { const u = uaProbeView(); const d = u?.differs.all; return u && d ? { domains: u.domains, n: d.n, k: d.k, rate: d.rate, measuredOn: u.measuredOn } : null; })(),

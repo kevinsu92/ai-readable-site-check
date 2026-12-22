@@ -62,6 +62,16 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 | `/brand/[slug]` | 읽기 결과·카테고리 순위 블록 아래 | `/ko-kr/e/{slug}` |
 | `/crawlers` | 인용 출처 행마다, 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/sources` |
 
+## AI 봇이 보는 내 페이지 (`src/lib/bot-view.ts`)
+
+점검 결과의 "AI 봇이 보는 내 홈페이지" 칸은 사람이 보는 화면과 **JavaScript 를 실행하지 않고 HTML 만 읽었을 때 남는 글자**를 나란히 따져 보게 합니다.
+
+- 서버가 GPTBot 을 흉내 낸 요청 1회(끝에 `GenRankCheck-Simulation` 표시, 기존 SSRF 방어 `safeGet` 재사용, 본문 최대 200KB·총 6초)로 홈페이지 HTML 을 받아 `extractBotView` 로 제목·meta description·h1~h3·본문 앞 300자·링크 수·JSON-LD 개수·noscript 글자·스크립트 비율·**읽히는 글자 수**를 뽑습니다. 저장하지 않습니다.
+- `judgeBotView` 는 단정하지 않고 근거 수치와 함께 ‘의심’만 냅니다: 읽히는 글자 50자 미만 → "AI 봇에게 비어 보이는 사이트일 수 있어요", 300자 미만이면서 스크립트가 HTML 의 50% 이상이거나 5개 이상 → "JavaScript 로만 그린 내용이 많을 수 있어요". 이 기준은 이 앱이 정한 경험칙이며 외부 연구로 검증된 임계값이 아닙니다.
+- 이 점검은 JavaScript 를 실행하지 않은 결과일 뿐이며, 각 봇이 JavaScript 를 실행하는지는 이 앱이 주장하지 않습니다(화면에도 "봇마다 달라요"라고 씁니다).
+- "지난번 대비" 비교에 ‘AI 봇이 읽는 글자’ 변화가 들어가고, 공유 카드(`/api/og`)에도 글자 수가 들어갑니다(시뮬레이션을 끄면 `/check` 에서는 이 칸이 빠집니다).
+- 테스트: `src/lib/__tests__/bot-view.test.ts` (추출·판정·닫히지 않은 태그/거대한 입력의 처리 시간·엔티티).
+
 ### 쓴 GenRank API 경로 (서버 코드에서 실제 호출 — `src/lib/genrank-api.ts`)
 
 | 경로 | 용도 | 호출하는 곳 |

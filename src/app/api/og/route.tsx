@@ -15,12 +15,12 @@ export async function GET(req: NextRequest) {
     const host = parseDomain(req.nextUrl.searchParams.get("domain") ?? "");
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
     if (!allow(`og-ip:${ip}`, 20) || !allow(`host:${host}`, 5)) return fallback();
-    const r = await runCheck(host, { withGenrank: false, withProbe: false });
+    const r = await runCheck(host, { withGenrank: false, withProbe: false, withBotView: true });
     if ("error" in r) return fallback();
     const img = ogImage({
       kicker: (() => { const st = sampleStanding(r.score); return st ? `내 사이트 AI 크롤러 점검 · 저장 표본 ${st.n}곳 중 ${st.lowerPct}%보다 높음` : "내 사이트 AI 크롤러 점검"; })(),
       title: r.host,
-      note: `robots ${L[r.stamps.robots]} · sitemap ${L[r.stamps.sitemap]} · llms.txt ${L[r.stamps.llms]}`,
+      note: `robots ${L[r.stamps.robots]} · sitemap ${L[r.stamps.sitemap]} · llms.txt ${L[r.stamps.llms]}${r.botView.state === "done" ? ` · AI 봇이 읽는 글자 ${r.botView.view.textChars.toLocaleString("ko-KR")}자` : ""}`,
       big: r.score === null ? undefined : String(r.score),
       stamps: "준비도 / 100",
     });
