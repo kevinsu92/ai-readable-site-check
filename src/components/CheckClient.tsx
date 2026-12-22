@@ -89,7 +89,7 @@ type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: 
 
 // 서버가 첫 HTML 에 입력창·예시 링크를 그대로 렌더링한다(useSearchParams 를 쓰지 않는다). JS 가 없으면 form 이 /check?domain= 으로 이동하고,
 // /check 페이지는 서버에서 점검 결과를 렌더링해 initialResult 로 넘긴다. JS 가 있으면 같은 form 이 제자리에서 결과를 보여 준다(점진적 향상).
-export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null }: { embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null }) {
+export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "" }: { embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string }) {
   const router = useRouter();
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
@@ -214,7 +214,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
         </div>
         <p className="hint probe-notice" data-testid="probe-notice">
           AI 봇 시뮬레이션 요청 5회(응답 코드만) <a href="/about#ua-simulation">자세히</a>{" "}
-          <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>끄기</span></label>
+          <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>시뮬레이션 끄기</span></label>
         </p>
         <p id="dom-h" className="hint">robots.txt·llms.txt·sitemap 3가지를 읽어요. 서버에는 저장하지 않아요.</p>
       </form>
@@ -225,7 +225,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       {state.kind === "idle" && (
         <p className="examples">
           내 사이트 전에 결과부터 보려면:{" "}
-          {([["daangn.com", "당근"], ["patagonia.co.kr", "파타고니아"]] as const).map(([d, n]) => (
+          {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["daangn.com", "당근"], ["patagonia.co.kr", "파타고니아"]] as const).map(([d, n]) => (
             <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}>{n}({d}) 점검 결과 보기</a>
           ))}
         </p>

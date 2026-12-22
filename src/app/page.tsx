@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/ui";
 import { SITE_URL, GENRANK_ORIGIN, formatWeek, genrankSourcesUrl } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
 import { liveCitedHook } from "@/lib/live";
+import { selfHost } from "@/lib/self-host";
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
 
@@ -37,7 +38,7 @@ export default async function Home() {
         <div id="check" className="homecheck">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
-          <CheckClient embedded />
+          <CheckClient embedded selfHost={selfHost()} />
         </div>
         {hook && (
           <p className="findline" data-testid="findline">
