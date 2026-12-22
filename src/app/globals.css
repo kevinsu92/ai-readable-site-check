@@ -317,3 +317,12 @@ fieldset.intent legend{font-weight:700;font-size:15px}
 @media (max-width:359px){.vscore{font-size:52px;padding:6px 12px}.vlabel{font-size:20px}}
 .examples .btn small{display:block;font-size:12px;font-weight:400;color:var(--mute);overflow-wrap:anywhere}
 .examples .btn span{display:block}
+
+/* ---- 11차: 등급과 체크리스트 사이의 요약 두 줄 ---- */
+.sumlines{list-style:none;margin:calc(-1*var(--s2)) 0 var(--s4);padding:var(--s3) 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:grid;gap:var(--s2)}
+.sumlines li{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
+.sumlines li b{color:var(--fg);font-weight:600}
+/* 문장 끝 버튼: 줄바꿈돼도 눌리는 영역을 44px 로 넓힘(보이는 크기는 그대로) */
+button.linkbtn{position:relative}
+button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+.sumlines{border-bottom:0;margin-bottom:var(--s3);padding-bottom:0}
