@@ -315,3 +315,5 @@ fieldset.intent legend{font-weight:700;font-size:15px}
 @media (max-width:359px){.bookcard .nm small,.bookcard .nm small a{white-space:normal}.bookcard .sc{font-size:16px}}
 @media (max-width:359px){.top nav{flex-wrap:wrap;overflow-x:visible}.top nav a{padding:0 6px;font-size:13.5px;min-height:36px}}
 @media (max-width:359px){.vscore{font-size:52px;padding:6px 12px}.vlabel{font-size:20px}}
+.examples .btn small{display:block;font-size:12px;font-weight:400;color:var(--mute);overflow-wrap:anywhere}
+.examples .btn span{display:block}
