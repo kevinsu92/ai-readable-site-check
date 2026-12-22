@@ -1,0 +1,123 @@
+import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/genrank";
+import { JsonLd, Crumbs, SourceNote } from "@/components/ui";
+import { GENRANK_API_DOCS, GENRANK_TERMS } from "@/lib/genrank";
+import { selfCheck } from "@/lib/self";
+import { Stamp3 } from "@/components/Stamp";
+import { Badge } from "@/components/Badge";
+import { getDataset } from "@/lib/data";
+import { ci, getStats, pct, sampleLine, type Rate } from "@/lib/stats";
+import { getCategories, getFindings } from "@/lib/data";
+
+export const metadata: Metadata = {
+  title: "방법·표본·한계",
+  description: "데이터 출처(GenRank.com), 표본 크기와 95% 신뢰구간, 준비도 점수 계산 방식, 한계와 갱신 주기.",
+  alternates: { canonical: "/about" },
+  openGraph: { url: "/about" },
+};
+
+const ROWS: [string, string][] = [
+  ["llms_txt", "llms.txt 보유"],
+  ["sitemap_xml", "sitemap.xml 보유"],
+  ["any_core_ai_crawler_closed", "핵심 AI 크롤러 중 하나 이상 차단"],
+  ["all_core_ai_open", "핵심 AI 크롤러 전부 허용"],
+  ["genrank_bot_blocked_status", "서버가 자동 접속에 403 등 응답"],
+];
+
+export default async function About() {
+  const me = await selfCheck();
+  const m = getDataset().meta;
+  const st = getStats();
+  const o = st?.overall;
+  const bands = Object.entries(st?.by_rank_band ?? {});
+  const findings = getFindings();
+  return (
+    <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "AboutPage", name: "AI에게 읽히는 사이트인가", inLanguage: "ko", url: `${SITE_URL}/about` }} />
+      <Crumbs items={[{ href: "/", label: "홈" }, { label: "방법·표본·한계" }]} />
+      <h1>방법·표본·한계</h1>
+      <h2>데이터</h2>
+      <p>
+        순위와 사이트 읽기 정보는 <a href="https://www.genrank.com">GenRank.com</a> API(<a href={GENRANK_API_DOCS}>문서</a>)에서 빌드 전에 수집한 정적 파일입니다. 이용자가 페이지를 열 때 API를 호출하지 않습니다. 순위는 {m.week_start} 주({m.language === "ko" ? "한국어" : "영어"} 인덱스, 방법론 {m.methodology_version}), 사이트 읽기는 GenRank가 월 1회 측정한 값에, 이 프로젝트가 공개 사이트를 직접 열어 본 결과를 교차 검증으로 더했습니다. 이용 조건은 <a href={GENRANK_TERMS}>GenRank 약관</a>을 따릅니다.
+      </p>
+      <h2>표본 — 이 수치가 말하는 범위</h2>
+      {st?.sample ? (
+        <>
+          <p>{sampleLine(getCategories().length)}. 전체 카테고리·브랜드를 다룬 것이 아니라 일부 카테고리의 상위권 표본입니다. GenRank가 웹사이트를 저장한 브랜드만 포함해 대형·공식 사이트로 쏠려 있을 수 있습니다. 표본이 작아 신뢰구간이 넓으니 “경향”으로 읽어 주세요.</p>
+          {o && (
+            <div className="tablewrap">
+              <table>
+                <caption className="sr">항목별 비율과 95% 신뢰구간</caption>
+                <thead><tr><th scope="col">항목</th><th scope="col">비율</th><th scope="col">표본</th><th scope="col">95% 신뢰구간</th></tr></thead>
+                <tbody>
+                  {ROWS.map(([k, label]) => {
+                    const r = o[k] as Rate | undefined;
+                    return r && typeof r === "object" ? (
+                      <tr key={k}><td>{label}</td><td>{pct(r.rate)}</td><td>{r.k} / {r.n}</td><td>{ci(r).replace("95% 신뢰구간 ", "")}</td></tr>
+                    ) : null;
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {st.tests?.top10_vs_rest_any_core_closed && (
+            <p>상위 10위와 나머지의 AI 크롤러 차단 비율 차이는 통계적으로 구별되지 않았습니다(p={st.tests.top10_vs_rest_any_core_closed.p_two_sided}, n={st.tests.top10_vs_rest_any_core_closed.n_a}/{st.tests.top10_vs_rest_any_core_closed.n_b}). 순위와 준비도의 상관을 주장하지 않습니다.</p>
+          )}
+        </>
+      ) : (
+        <p>이 빌드에는 표본 통계(stats.json)가 없습니다.</p>
+      )}
+      {findings.length > 0 && (
+        <>
+          <h2>발견과 근거</h2>
+          <ul className="findings">
+            {findings.map((f) => <li key={f.id}><b className="num">{f.value}</b> {f.label}<small>{f.detail}</small></li>)}
+          </ul>
+        </>
+      )}
+      {bands.length > 0 && (
+        <>
+          <h2>순위 구간별 비교</h2>
+          <p>카테고리 내 순위 구간별로 사이트를 직접 확인한 결과입니다. 구간별 표본이 작아 신뢰구간이 넓고, 구간 사이 차이는 대부분 통계적으로 확정되지 않았습니다.</p>
+          <ul className="cards">
+            {bands.map(([band, v]) => {
+              const cl = v.any_core_ai_crawler_closed as Rate | undefined;
+              const lt = v.llms_txt as Rate | undefined;
+              const sb = v.genrank_bot_blocked_status as Rate | undefined;
+              return (
+                <li key={band} className="bookcard">
+                  <span className="rk">{String(v.brands)}</span>
+                  <span className="nm"><strong>{band}</strong><small>브랜드 {String(v.brands)}곳 · 직접 확인 {String(v.probed)}곳</small></span>
+                  <span className="st">{cl ? `AI 크롤러 차단 ${cl.k}/${cl.n}(${ci(cl).replace("95% 신뢰구간 ", "")})` : ""}{lt ? ` · llms.txt ${pct(lt.rate)}` : ""}{sb ? ` · 서버 403 ${pct(sb.rate)}` : ""}</span>
+                  <span className="sc" />
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      <h2 id="self">이 사이트의 AI 준비도 점검 결과</h2>
+      <p>이 사이트도 /check 와 같은 판정 로직으로 빌드할 때 스스로 점검합니다(<code>src/lib/self.ts</code>).</p>
+      <p><Badge score={me.score} /> <Stamp3 stamps={me.stamps} labels /></p>
+      {me.todo.length > 0 ? <ul>{me.todo.map((t) => <li key={t}>{t}</li>)}</ul> : <p>고칠 곳이 없습니다.</p>}
+      <p className="hint">이 값은 빌드 때 계산한 것입니다. 배포된 사이트의 실제 /robots.txt 를 지금 읽어 보려면 {SITE_URL.startsWith("http://localhost") ? "배포 후 " : ""}<a href={`/check?domain=${encodeURIComponent(me.host)}`}>배포본 점검하기</a>를 누르세요.</p>
+      {!me.reading.https && <p className="hint">https 항목은 배포 주소가 https 일 때 통과합니다(지금 주소: {me.host}).</p>}
+      <h2>준비도 점수(0~100)</h2>
+      <p>이 앱이 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다.</p>
+      <ul>
+        <li>robots.txt 존재 20점</li>
+        <li>AI 크롤러 9종 허용 비율 40점 (일부 허용은 절반, robots.txt가 없으면 기본 허용으로 만점, 판독 불가는 절반)</li>
+        <li>sitemap 15점 · llms.txt 15점 · https 10점</li>
+      </ul>
+      <h2>읽는 법과 한계</h2>
+      <ul>
+        {(st?.limitations ?? []).map((l) => <li key={l}>{l}</li>)}
+        <li>상관은 인과가 아닙니다. 크롤러를 열었다고 순위가 오른다는 뜻이 아닙니다.</li>
+        <li>측정되지 않은 사이트는 “—”로 두고 평균에서 제외합니다.</li>
+        <li>사이트가 자동 접속을 막으면(403 등) 읽지 못한 것이지 “없다”는 뜻이 아닙니다. GenRank 값과 직접 확인값이 다를 수 있습니다(시점·접속 주체 차이).</li>
+        <li>특정 브랜드를 보증하거나 비방하지 않습니다.</li>
+      </ul>
+      <SourceNote what="reading" />
+    </>
+  );
+}

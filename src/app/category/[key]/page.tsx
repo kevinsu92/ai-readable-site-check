@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCategories, getCategory, categoryRows, categorySummary, getDataset, isThinCategory } from "@/lib/data";
+import { Crumbs, Empty, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
+import { Stamp3 } from "@/components/Stamp";
+import { RankReadyChart } from "@/components/RankReadyChart";
+import { Badge } from "@/components/ui";
+import { stamps } from "@/lib/readiness";
+import { genrankBrandUrl, genrankCategoryUrl, SITE_URL } from "@/lib/genrank";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return getCategories().map((c) => ({ key: c.key }));
+}
+type P = { params: Promise<{ key: string }> };
+
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { key } = await params;
+  const c = getCategory(key);
+  if (!c) return {};
+  const s = categorySummary(key);
+  const title = isThinCategory(key) ? `${c.name} AI 추천 브랜드의 AI 크롤러 준비도` : `${c.name} AI 추천 상위 ${s.rows}곳, AI 크롤러에 열려 있을까`;
+  const description = `AI가 ${c.name} 카테고리에서 추천한 상위 ${s.rows}개 브랜드 중 ${s.measured}곳의 robots.txt·llms.txt·sitemap 상태. 상위권 평균 ${s.topAvg ?? "—"}점, 하위권 평균 ${s.bottomAvg ?? "—"}점. 출처 GenRank.com.`;
+  return { title, description, alternates: { canonical: `/category/${key}` }, openGraph: { title, description, url: `/category/${key}`, type: "article" }, ...(isThinCategory(key) ? { robots: { index: false, follow: true } } : {}) };
+}
+
+export default async function CategoryPage({ params }: P) {
+  const { key } = await params;
+  const c = getCategory(key);
+  if (!c) notFound();
+  const rows = categoryRows(key);
+  const s = categorySummary(key);
+  const others = getCategories().filter((x) => x.key !== key).slice(0, 6);
+  const url = `${SITE_URL}/category/${key}`;
+  const pts = rows.filter((r) => r.brand.reading).map((r) => ({ rank: r.rank, name: r.brand.name, stamps: stamps(r.brand.reading) }));
+  const gap = s.topAvg !== null && s.bottomAvg !== null ? s.topAvg - s.bottomAvg : null;
+  return (
+    <>
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [
+        { "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: c.name, item: url } ] },
+        { "@type": "Dataset", name: `${c.name} AI 추천 상위 브랜드의 AI 크롤러 준비도`, inLanguage: "ko", url,
+          description: `AI 답변에서 ${c.name} 카테고리 상위로 추천된 ${rows.length}개 브랜드의 robots.txt·llms.txt·sitemap 상태.`,
+          creator: { "@type": "Organization", name: "GenRank.com", url: "https://www.genrank.com" }, isBasedOn: genrankCategoryUrl(key),
+          temporalCoverage: getDataset().meta.week_start, dateModified: getDataset().meta.generated_at },
+        { "@type": "ItemList", name: `${c.name} AI 추천 순위`, url, numberOfItems: rows.length,
+          itemListElement: rows.map((r) => ({ "@type": "ListItem", position: r.rank, name: r.brand.name, url: `${SITE_URL}/brand/${encodeURIComponent(r.brand.slug)}` })) },
+      ] }} />
+      <Crumbs items={[{ href: "/", label: "홈" }, { label: c.name }]} />
+      <h1>{c.name}</h1>
+      <p className="lead">
+        {s.measured < 4 ? (
+          <>AI가 추천한 상위 {s.rows}개 브랜드 중 사이트를 읽은 {s.measured}곳의 평균 준비도는 <b>{s.topAvg ?? "—"}</b>점입니다. 표본이 작아 순위별 비교는 하지 않습니다.</>
+        ) : (
+          <>AI가 추천한 상위 {s.rows}개 브랜드의 사이트 준비도. 상위권 평균 <b>{s.topAvg ?? "—"}</b>점 · 하위권 평균 <b>{s.bottomAvg ?? "—"}</b>점{gap !== null ? (gap > 0 ? ` (상위권이 ${gap}점 높음)` : gap < 0 ? ` (하위권이 ${-gap}점 높음)` : " (차이 없음)") : ""}.</>
+        )}
+      </p>
+      <SampleBanner />
+      {rows.length === 0 ? (
+        <Empty title="아직 이 카테고리의 데이터가 없습니다."><p><Link className="btn" href="/">처음으로</Link></p></Empty>
+      ) : (
+        <>
+          <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 도장이 많이 찍혀 있나? (측정 ${pts.length}곳)`} />
+          <ol className="cards">
+            {rows.map((r) => (
+              <li key={r.id} className="bookcard">
+                <span className="rk" aria-label={`${r.rank}위`}>{r.rank}</span>
+                <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener">GenRank 원문 · {getDataset().meta.week_start} 주</a></small></span>
+                <span className="st"><Stamp3 stamps={stamps(r.brand.reading)} /></span>
+                <span className="sc"><Badge score={r.ready} /></span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <SourceNote href={genrankCategoryUrl(key)} label="순위 원본 보기" />
+      <p><Link className="btn" href="/check">내 사이트도 점검하기</Link></p>
+      <h2>다른 카테고리</h2>
+      <ul className="inline">{others.map((o) => <li key={o.key}><Link href={`/category/${o.key}`}>{o.name}</Link></li>)}</ul>
+    </>
+  );
+}

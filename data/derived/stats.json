@@ -1,0 +1,3295 @@
+{
+  "generated_at": "2026-12-21T16:23:27.795Z",
+  "source": "GenRank.com (language=ko). robots/llms/sitemap는 공개 사이트 직접 GET 결과와 교차 검증",
+  "sample": {
+    "overviews_collected": 635,
+    "without_website": 470,
+    "api_errors": 0,
+    "brands_with_site": 165,
+    "probed_reachable": 156,
+    "with_genrank_reading": 165,
+    "categories_collected": 49,
+    "week_start": "2026-12-20",
+    "methodology_version": "7.2",
+    "genrank_reading_measured": [
+      "2026-12-21",
+      "2026-12-21"
+    ],
+    "direct_probe_dates": [
+      "2026-12-21",
+      "2026-12-21"
+    ]
+  },
+  "overall": {
+    "brands": 165,
+    "probed": 156,
+    "robots_txt_found": {
+      "n": 156,
+      "k": 147,
+      "rate": 0.942,
+      "ci95": [
+        0.894,
+        0.969
+      ]
+    },
+    "any_core_ai_crawler_closed": {
+      "n": 156,
+      "k": 9,
+      "rate": 0.058,
+      "ci95": [
+        0.031,
+        0.106
+      ]
+    },
+    "gptbot_closed": {
+      "n": 147,
+      "k": 8,
+      "rate": 0.054,
+      "ci95": [
+        0.028,
+        0.104
+      ]
+    },
+    "claudebot_closed": {
+      "n": 147,
+      "k": 8,
+      "rate": 0.054,
+      "ci95": [
+        0.028,
+        0.104
+      ]
+    },
+    "google_extended_closed": {
+      "n": 147,
+      "k": 7,
+      "rate": 0.048,
+      "ci95": [
+        0.023,
+        0.095
+      ]
+    },
+    "all_core_ai_open": {
+      "n": 156,
+      "k": 41,
+      "rate": 0.263,
+      "ci95": [
+        0.2,
+        0.337
+      ]
+    },
+    "llms_txt": {
+      "n": 156,
+      "k": 71,
+      "rate": 0.455,
+      "ci95": [
+        0.379,
+        0.533
+      ]
+    },
+    "sitemap_xml": {
+      "n": 156,
+      "k": 108,
+      "rate": 0.692,
+      "ci95": [
+        0.616,
+        0.759
+      ]
+    },
+    "genrank_bot_blocked_status": {
+      "n": 165,
+      "k": 15,
+      "rate": 0.091,
+      "ci95": [
+        0.056,
+        0.145
+      ]
+    }
+  },
+  "by_rank_band": {
+    "1-10위": {
+      "brands": 41,
+      "probed": 39,
+      "robots_txt_found": {
+        "n": 39,
+        "k": 38,
+        "rate": 0.974,
+        "ci95": [
+          0.868,
+          0.995
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 39,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.09
+        ]
+      },
+      "gptbot_closed": {
+        "n": 38,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.092
+        ]
+      },
+      "claudebot_closed": {
+        "n": 38,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.092
+        ]
+      },
+      "google_extended_closed": {
+        "n": 38,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.092
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 39,
+        "k": 11,
+        "rate": 0.282,
+        "ci95": [
+          0.165,
+          0.438
+        ]
+      },
+      "llms_txt": {
+        "n": 39,
+        "k": 16,
+        "rate": 0.41,
+        "ci95": [
+          0.271,
+          0.566
+        ]
+      },
+      "sitemap_xml": {
+        "n": 39,
+        "k": 25,
+        "rate": 0.641,
+        "ci95": [
+          0.484,
+          0.773
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 41,
+        "k": 7,
+        "rate": 0.171,
+        "ci95": [
+          0.085,
+          0.313
+        ]
+      }
+    },
+    "11-30위": {
+      "brands": 60,
+      "probed": 57,
+      "robots_txt_found": {
+        "n": 57,
+        "k": 52,
+        "rate": 0.912,
+        "ci95": [
+          0.811,
+          0.962
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 57,
+        "k": 6,
+        "rate": 0.105,
+        "ci95": [
+          0.049,
+          0.211
+        ]
+      },
+      "gptbot_closed": {
+        "n": 52,
+        "k": 5,
+        "rate": 0.096,
+        "ci95": [
+          0.042,
+          0.206
+        ]
+      },
+      "claudebot_closed": {
+        "n": 52,
+        "k": 5,
+        "rate": 0.096,
+        "ci95": [
+          0.042,
+          0.206
+        ]
+      },
+      "google_extended_closed": {
+        "n": 52,
+        "k": 5,
+        "rate": 0.096,
+        "ci95": [
+          0.042,
+          0.206
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 57,
+        "k": 10,
+        "rate": 0.175,
+        "ci95": [
+          0.098,
+          0.294
+        ]
+      },
+      "llms_txt": {
+        "n": 57,
+        "k": 23,
+        "rate": 0.404,
+        "ci95": [
+          0.286,
+          0.533
+        ]
+      },
+      "sitemap_xml": {
+        "n": 57,
+        "k": 36,
+        "rate": 0.632,
+        "ci95": [
+          0.502,
+          0.745
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 60,
+        "k": 5,
+        "rate": 0.083,
+        "ci95": [
+          0.036,
+          0.181
+        ]
+      }
+    },
+    "31-100위": {
+      "brands": 64,
+      "probed": 60,
+      "robots_txt_found": {
+        "n": 60,
+        "k": 57,
+        "rate": 0.95,
+        "ci95": [
+          0.863,
+          0.983
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 60,
+        "k": 3,
+        "rate": 0.05,
+        "ci95": [
+          0.017,
+          0.137
+        ]
+      },
+      "gptbot_closed": {
+        "n": 57,
+        "k": 3,
+        "rate": 0.053,
+        "ci95": [
+          0.018,
+          0.144
+        ]
+      },
+      "claudebot_closed": {
+        "n": 57,
+        "k": 3,
+        "rate": 0.053,
+        "ci95": [
+          0.018,
+          0.144
+        ]
+      },
+      "google_extended_closed": {
+        "n": 57,
+        "k": 2,
+        "rate": 0.035,
+        "ci95": [
+          0.01,
+          0.119
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 60,
+        "k": 20,
+        "rate": 0.333,
+        "ci95": [
+          0.227,
+          0.459
+        ]
+      },
+      "llms_txt": {
+        "n": 60,
+        "k": 32,
+        "rate": 0.533,
+        "ci95": [
+          0.409,
+          0.654
+        ]
+      },
+      "sitemap_xml": {
+        "n": 60,
+        "k": 47,
+        "rate": 0.783,
+        "ci95": [
+          0.664,
+          0.869
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 64,
+        "k": 3,
+        "rate": 0.047,
+        "ci95": [
+          0.016,
+          0.129
+        ]
+      }
+    }
+  },
+  "tests": {
+    "top10_vs_rest_any_core_closed": {
+      "n_a": 38,
+      "n_b": 109,
+      "diff": -0.083,
+      "p_two_sided": 0.1137
+    },
+    "top30_vs_rest_any_core_closed": {
+      "n_a": 90,
+      "n_b": 57,
+      "diff": 0.014,
+      "p_two_sided": 1
+    },
+    "top10_vs_rest_llms": null,
+    "top10_vs_rest_llms_txt": {
+      "top10": {
+        "n": 39,
+        "k": 16,
+        "rate": 0.41,
+        "ci95": [
+          0.271,
+          0.566
+        ]
+      },
+      "rest": {
+        "n": 117,
+        "k": 55,
+        "rate": 0.47,
+        "ci95": [
+          0.382,
+          0.56
+        ]
+      }
+    },
+    "top10_vs_rest_sitemap": {
+      "top10": {
+        "n": 39,
+        "k": 25,
+        "rate": 0.641,
+        "ci95": [
+          0.484,
+          0.773
+        ]
+      },
+      "rest": {
+        "n": 117,
+        "k": 83,
+        "rate": 0.709,
+        "ci95": [
+          0.622,
+          0.784
+        ]
+      }
+    }
+  },
+  "by_category": [
+    {
+      "key": "products-sports-camping",
+      "name": "캠핑 및 등산 장비",
+      "brands": 15,
+      "probed": 15,
+      "robots_txt_found": {
+        "n": 15,
+        "k": 15,
+        "rate": 1,
+        "ci95": [
+          0.796,
+          1
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 15,
+        "k": 3,
+        "rate": 0.2,
+        "ci95": [
+          0.07,
+          0.452
+        ]
+      },
+      "gptbot_closed": {
+        "n": 15,
+        "k": 2,
+        "rate": 0.133,
+        "ci95": [
+          0.037,
+          0.379
+        ]
+      },
+      "claudebot_closed": {
+        "n": 15,
+        "k": 2,
+        "rate": 0.133,
+        "ci95": [
+          0.037,
+          0.379
+        ]
+      },
+      "google_extended_closed": {
+        "n": 15,
+        "k": 2,
+        "rate": 0.133,
+        "ci95": [
+          0.037,
+          0.379
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 15,
+        "k": 1,
+        "rate": 0.067,
+        "ci95": [
+          0.012,
+          0.298
+        ]
+      },
+      "llms_txt": {
+        "n": 15,
+        "k": 4,
+        "rate": 0.267,
+        "ci95": [
+          0.109,
+          0.52
+        ]
+      },
+      "sitemap_xml": {
+        "n": 15,
+        "k": 9,
+        "rate": 0.6,
+        "ci95": [
+          0.357,
+          0.802
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 15,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.204
+        ]
+      }
+    },
+    {
+      "key": "services-professional-it",
+      "name": "IT 서비스 및 지원",
+      "brands": 38,
+      "probed": 35,
+      "robots_txt_found": {
+        "n": 35,
+        "k": 33,
+        "rate": 0.943,
+        "ci95": [
+          0.814,
+          0.984
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 35,
+        "k": 3,
+        "rate": 0.086,
+        "ci95": [
+          0.03,
+          0.224
+        ]
+      },
+      "gptbot_closed": {
+        "n": 33,
+        "k": 3,
+        "rate": 0.091,
+        "ci95": [
+          0.031,
+          0.236
+        ]
+      },
+      "claudebot_closed": {
+        "n": 33,
+        "k": 3,
+        "rate": 0.091,
+        "ci95": [
+          0.031,
+          0.236
+        ]
+      },
+      "google_extended_closed": {
+        "n": 33,
+        "k": 3,
+        "rate": 0.091,
+        "ci95": [
+          0.031,
+          0.236
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 35,
+        "k": 9,
+        "rate": 0.257,
+        "ci95": [
+          0.142,
+          0.421
+        ]
+      },
+      "llms_txt": {
+        "n": 35,
+        "k": 13,
+        "rate": 0.371,
+        "ci95": [
+          0.232,
+          0.537
+        ]
+      },
+      "sitemap_xml": {
+        "n": 35,
+        "k": 27,
+        "rate": 0.771,
+        "ci95": [
+          0.61,
+          0.879
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 38,
+        "k": 3,
+        "rate": 0.079,
+        "ci95": [
+          0.027,
+          0.208
+        ]
+      }
+    },
+    {
+      "key": "services-professional-consulting",
+      "name": "컨설팅 회사",
+      "brands": 30,
+      "probed": 28,
+      "robots_txt_found": {
+        "n": 28,
+        "k": 26,
+        "rate": 0.929,
+        "ci95": [
+          0.774,
+          0.98
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 28,
+        "k": 2,
+        "rate": 0.071,
+        "ci95": [
+          0.02,
+          0.226
+        ]
+      },
+      "gptbot_closed": {
+        "n": 26,
+        "k": 2,
+        "rate": 0.077,
+        "ci95": [
+          0.021,
+          0.241
+        ]
+      },
+      "claudebot_closed": {
+        "n": 26,
+        "k": 2,
+        "rate": 0.077,
+        "ci95": [
+          0.021,
+          0.241
+        ]
+      },
+      "google_extended_closed": {
+        "n": 26,
+        "k": 2,
+        "rate": 0.077,
+        "ci95": [
+          0.021,
+          0.241
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 28,
+        "k": 8,
+        "rate": 0.286,
+        "ci95": [
+          0.153,
+          0.471
+        ]
+      },
+      "llms_txt": {
+        "n": 28,
+        "k": 16,
+        "rate": 0.571,
+        "ci95": [
+          0.391,
+          0.735
+        ]
+      },
+      "sitemap_xml": {
+        "n": 28,
+        "k": 21,
+        "rate": 0.75,
+        "ci95": [
+          0.566,
+          0.873
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 30,
+        "k": 1,
+        "rate": 0.033,
+        "ci95": [
+          0.006,
+          0.167
+        ]
+      }
+    },
+    {
+      "key": "products-fashion-accessories",
+      "name": "패션 잡화",
+      "brands": 34,
+      "probed": 33,
+      "robots_txt_found": {
+        "n": 33,
+        "k": 33,
+        "rate": 1,
+        "ci95": [
+          0.896,
+          1
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 33,
+        "k": 2,
+        "rate": 0.061,
+        "ci95": [
+          0.017,
+          0.196
+        ]
+      },
+      "gptbot_closed": {
+        "n": 33,
+        "k": 2,
+        "rate": 0.061,
+        "ci95": [
+          0.017,
+          0.196
+        ]
+      },
+      "claudebot_closed": {
+        "n": 33,
+        "k": 2,
+        "rate": 0.061,
+        "ci95": [
+          0.017,
+          0.196
+        ]
+      },
+      "google_extended_closed": {
+        "n": 33,
+        "k": 1,
+        "rate": 0.03,
+        "ci95": [
+          0.005,
+          0.153
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 33,
+        "k": 5,
+        "rate": 0.152,
+        "ci95": [
+          0.067,
+          0.309
+        ]
+      },
+      "llms_txt": {
+        "n": 33,
+        "k": 12,
+        "rate": 0.364,
+        "ci95": [
+          0.222,
+          0.534
+        ]
+      },
+      "sitemap_xml": {
+        "n": 33,
+        "k": 19,
+        "rate": 0.576,
+        "ci95": [
+          0.408,
+          0.728
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 34,
+        "k": 10,
+        "rate": 0.294,
+        "ci95": [
+          0.168,
+          0.462
+        ]
+      }
+    },
+    {
+      "key": "products-fashion-bags",
+      "name": "핸드백 및 지갑",
+      "brands": 26,
+      "probed": 26,
+      "robots_txt_found": {
+        "n": 26,
+        "k": 24,
+        "rate": 0.923,
+        "ci95": [
+          0.759,
+          0.979
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 26,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.129
+        ]
+      },
+      "gptbot_closed": {
+        "n": 24,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.138
+        ]
+      },
+      "claudebot_closed": {
+        "n": 24,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.138
+        ]
+      },
+      "google_extended_closed": {
+        "n": 24,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.138
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 26,
+        "k": 1,
+        "rate": 0.038,
+        "ci95": [
+          0.007,
+          0.189
+        ]
+      },
+      "llms_txt": {
+        "n": 26,
+        "k": 10,
+        "rate": 0.385,
+        "ci95": [
+          0.224,
+          0.575
+        ]
+      },
+      "sitemap_xml": {
+        "n": 26,
+        "k": 14,
+        "rate": 0.538,
+        "ci95": [
+          0.355,
+          0.712
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 26,
+        "k": 6,
+        "rate": 0.231,
+        "ci95": [
+          0.11,
+          0.421
+        ]
+      }
+    },
+    {
+      "key": "services-education-music",
+      "name": "음악학원",
+      "brands": 21,
+      "probed": 20,
+      "robots_txt_found": {
+        "n": 20,
+        "k": 17,
+        "rate": 0.85,
+        "ci95": [
+          0.64,
+          0.948
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 20,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.161
+        ]
+      },
+      "gptbot_closed": {
+        "n": 17,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.184
+        ]
+      },
+      "claudebot_closed": {
+        "n": 17,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.184
+        ]
+      },
+      "google_extended_closed": {
+        "n": 17,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.184
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 20,
+        "k": 5,
+        "rate": 0.25,
+        "ci95": [
+          0.112,
+          0.469
+        ]
+      },
+      "llms_txt": {
+        "n": 20,
+        "k": 10,
+        "rate": 0.5,
+        "ci95": [
+          0.299,
+          0.701
+        ]
+      },
+      "sitemap_xml": {
+        "n": 20,
+        "k": 14,
+        "rate": 0.7,
+        "ci95": [
+          0.481,
+          0.855
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 21,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.155
+        ]
+      }
+    },
+    {
+      "key": "services-health-oriental",
+      "name": "한의원",
+      "brands": 19,
+      "probed": 17,
+      "robots_txt_found": {
+        "n": 17,
+        "k": 16,
+        "rate": 0.941,
+        "ci95": [
+          0.73,
+          0.99
+        ]
+      },
+      "any_core_ai_crawler_closed": {
+        "n": 17,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.184
+        ]
+      },
+      "gptbot_closed": {
+        "n": 16,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.194
+        ]
+      },
+      "claudebot_closed": {
+        "n": 16,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.194
+        ]
+      },
+      "google_extended_closed": {
+        "n": 16,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.194
+        ]
+      },
+      "all_core_ai_open": {
+        "n": 17,
+        "k": 9,
+        "rate": 0.529,
+        "ci95": [
+          0.31,
+          0.738
+        ]
+      },
+      "llms_txt": {
+        "n": 17,
+        "k": 12,
+        "rate": 0.706,
+        "ci95": [
+          0.469,
+          0.867
+        ]
+      },
+      "sitemap_xml": {
+        "n": 17,
+        "k": 13,
+        "rate": 0.765,
+        "ci95": [
+          0.527,
+          0.904
+        ]
+      },
+      "genrank_bot_blocked_status": {
+        "n": 19,
+        "k": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0.168
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "브랜드 표본은 GenRank가 웹사이트를 저장한 엔티티(조회 635개 중 약 26%)만 포함: 대형·공식 사이트가 있는 브랜드로 쏠림(선택 편향).",
+    "상품명형 이름(숫자 포함·3어절 이상)을 제외하고 카테고리별 사이트 보유 적중률이 높은 후보를 먼저 호출해 카테고리·순위 표본이 균등 추출이 아님.",
+    "카테고리는 브랜드 수 많은 리프 중 중분류당 최대 2개, 순위는 카테고리 상위 100위까지만 수집.",
+    "순위 주 2026-12-20(메소돌로지 7.2) 단일 시점. GenRank reading은 월 1회 측정(2026-12-21), 직접 확인은 2026-12-22 KST 단일 시점.",
+    "robots.txt 파싱은 User-agent 그룹과 Disallow/Allow 단순 규칙(와일드카드·경로 우선순위 미반영). closed=루트 전체 차단, partial=일부 경로 차단. GenRank의 open은 partial을 포함하므로 open/partial 불일치는 정의 차이.",
+    "직접 확인은 단일 UA(GenRankReadinessResearch/1.0)·단일 시도: 서버 403/타임아웃은 확인불가로 처리, WAF가 UA별로 다르게 응답할 수 있음.",
+    "인용 가중은 국내 질문 전체 인용 응답 수 기준 상위 100개 도메인, 네이버 계열이 가중치의 약 35%. 가중 비율의 신뢰구간은 산출하지 않음.",
+    "순위 vs 크롤러 허용의 상관은 인과가 아님. 표본이 작아 구간이 넓음."
+  ],
+  "closed_but_top10": [
+    {
+      "name": "셀린느",
+      "host": "celine.com",
+      "category": "핸드백 및 지갑",
+      "category_key": "products-fashion-bags",
+      "rank": 1,
+      "closed": [],
+      "reason": "서버가 GenRank 수집봇에 응답 거부(status 403)"
+    },
+    {
+      "name": "루이 비통",
+      "host": "kr.louisvuitton.com",
+      "category": "핸드백 및 지갑",
+      "category_key": "products-fashion-bags",
+      "rank": 2,
+      "closed": [],
+      "reason": "서버가 GenRank 수집봇에 응답 거부(status 403)"
+    },
+    {
+      "name": "Hermès",
+      "host": "hermes.com",
+      "category": "패션 잡화",
+      "category_key": "products-fashion-accessories",
+      "rank": 2,
+      "closed": [],
+      "reason": "서버가 GenRank 수집봇에 응답 거부(status 403)"
+    },
+    {
+      "name": "프라다",
+      "host": "prada.com",
+      "category": "핸드백 및 지갑",
+      "category_key": "products-fashion-bags",
+      "rank": 3,
+      "closed": [],
+      "reason": "서버가 GenRank 수집봇에 응답 거부(status 연결실패)"
+    },
+    {
+      "name": "Deloitte Anjin",
+      "host": "deloitte.com",
+      "category": "컨설팅 회사",
+      "category_key": "services-professional-consulting",
+      "rank": 6,
+      "closed": [],
+      "reason": "서버가 GenRank 수집봇에 응답 거부(status 연결실패)"
+    },
+    {
+      "name": "SK shieldus",
+      "host": "skshieldus.com",
+      "category": "IT 서비스 및 지원",
+      "category_key": "services-professional-it",
+      "rank": 7,
+      "closed": [],
+      "reason": "서버가 GenRank 수집봇에 응답 거부(status 403)"
+    },
+    {
+      "name": "뉴발란스",
+      "host": "newbalance.com",
+      "category": "신발 및 스니커즈",
+      "category_key": "products-fashion-shoes",
+      "rank": 8,
+      "closed": [],
+      "reason": "서버가 GenRank 수집봇에 응답 거부(status 403)"
+    }
+  ],
+  "cited_sources": {
+    "note": "sources-all(국내 질문 전체) 상위 100 도메인의 인용 응답 수(responses)로 가중. union은 national·regional·all·카테고리 인용 도메인 합집합(비가중).",
+    "top100_weighted": {
+      "domains": 100,
+      "probed": 98,
+      "robots_found": {
+        "n": 98,
+        "k": 92,
+        "rate": 0.939,
+        "ci95": [
+          0.873,
+          0.972
+        ]
+      },
+      "any_core_ai_crawler_closed_of_robots_found": {
+        "n": 92,
+        "k": 34,
+        "rate": 0.37,
+        "ci95": [
+          0.278,
+          0.472
+        ]
+      },
+      "gptbot_closed": {
+        "n": 92,
+        "k": 33,
+        "rate": 0.359,
+        "ci95": [
+          0.268,
+          0.461
+        ]
+      },
+      "claudebot_closed": {
+        "n": 92,
+        "k": 29,
+        "rate": 0.315,
+        "ci95": [
+          0.229,
+          0.416
+        ]
+      },
+      "google_extended_closed": {
+        "n": 92,
+        "k": 23,
+        "rate": 0.25,
+        "ci95": [
+          0.173,
+          0.347
+        ]
+      },
+      "perplexitybot_closed": {
+        "n": 92,
+        "k": 18,
+        "rate": 0.196,
+        "ci95": [
+          0.127,
+          0.288
+        ]
+      },
+      "robots_403_429": {
+        "n": 98,
+        "k": 4,
+        "rate": 0.041,
+        "ci95": [
+          0.016,
+          0.1
+        ]
+      },
+      "llms_txt": {
+        "n": 98,
+        "k": 28,
+        "rate": 0.286,
+        "ci95": [
+          0.206,
+          0.382
+        ]
+      },
+      "sitemap_xml": {
+        "n": 98,
+        "k": 48,
+        "rate": 0.49,
+        "ci95": [
+          0.393,
+          0.587
+        ]
+      },
+      "citation_weighted": {
+        "closed_core_share_of_probed": 0.557,
+        "robots_403_429_share_of_probed": 0.021,
+        "llms_txt_share": 0.122,
+        "sitemap_share": 0.291
+      }
+    },
+    "union_unweighted": {
+      "domains": 387,
+      "probed": 373,
+      "robots_found": {
+        "n": 373,
+        "k": 348,
+        "rate": 0.933,
+        "ci95": [
+          0.903,
+          0.954
+        ]
+      },
+      "any_core_ai_crawler_closed_of_robots_found": {
+        "n": 348,
+        "k": 119,
+        "rate": 0.342,
+        "ci95": [
+          0.294,
+          0.393
+        ]
+      },
+      "gptbot_closed": {
+        "n": 348,
+        "k": 114,
+        "rate": 0.328,
+        "ci95": [
+          0.28,
+          0.379
+        ]
+      },
+      "claudebot_closed": {
+        "n": 348,
+        "k": 100,
+        "rate": 0.287,
+        "ci95": [
+          0.242,
+          0.337
+        ]
+      },
+      "google_extended_closed": {
+        "n": 348,
+        "k": 84,
+        "rate": 0.241,
+        "ci95": [
+          0.199,
+          0.289
+        ]
+      },
+      "perplexitybot_closed": {
+        "n": 348,
+        "k": 73,
+        "rate": 0.21,
+        "ci95": [
+          0.17,
+          0.256
+        ]
+      },
+      "robots_403_429": {
+        "n": 373,
+        "k": 9,
+        "rate": 0.024,
+        "ci95": [
+          0.013,
+          0.045
+        ]
+      },
+      "llms_txt": {
+        "n": 373,
+        "k": 102,
+        "rate": 0.273,
+        "ci95": [
+          0.231,
+          0.321
+        ]
+      },
+      "sitemap_xml": {
+        "n": 373,
+        "k": 239,
+        "rate": 0.641,
+        "ci95": [
+          0.591,
+          0.688
+        ]
+      }
+    },
+    "by_type_top100": {
+      "portal": {
+        "domains": 6,
+        "probed": 6,
+        "robots_found": {
+          "n": 6,
+          "k": 6,
+          "rate": 1,
+          "ci95": [
+            0.61,
+            1
+          ]
+        },
+        "any_core_ai_crawler_closed_of_robots_found": {
+          "n": 6,
+          "k": 4,
+          "rate": 0.667,
+          "ci95": [
+            0.3,
+            0.903
+          ]
+        },
+        "gptbot_closed": {
+          "n": 6,
+          "k": 4,
+          "rate": 0.667,
+          "ci95": [
+            0.3,
+            0.903
+          ]
+        },
+        "claudebot_closed": {
+          "n": 6,
+          "k": 4,
+          "rate": 0.667,
+          "ci95": [
+            0.3,
+            0.903
+          ]
+        },
+        "google_extended_closed": {
+          "n": 6,
+          "k": 4,
+          "rate": 0.667,
+          "ci95": [
+            0.3,
+            0.903
+          ]
+        },
+        "perplexitybot_closed": {
+          "n": 6,
+          "k": 3,
+          "rate": 0.5,
+          "ci95": [
+            0.188,
+            0.812
+          ]
+        },
+        "robots_403_429": {
+          "n": 6,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.39
+          ]
+        },
+        "llms_txt": {
+          "n": 6,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.39
+          ]
+        },
+        "sitemap_xml": {
+          "n": 6,
+          "k": 1,
+          "rate": 0.167,
+          "ci95": [
+            0.03,
+            0.564
+          ]
+        },
+        "citation_weighted": {
+          "closed_core_share_of_probed": 0.962,
+          "robots_403_429_share_of_probed": 0,
+          "llms_txt_share": 0,
+          "sitemap_share": 0.019
+        }
+      },
+      "directory": {
+        "domains": 44,
+        "probed": 43,
+        "robots_found": {
+          "n": 43,
+          "k": 40,
+          "rate": 0.93,
+          "ci95": [
+            0.814,
+            0.976
+          ]
+        },
+        "any_core_ai_crawler_closed_of_robots_found": {
+          "n": 40,
+          "k": 16,
+          "rate": 0.4,
+          "ci95": [
+            0.263,
+            0.554
+          ]
+        },
+        "gptbot_closed": {
+          "n": 40,
+          "k": 16,
+          "rate": 0.4,
+          "ci95": [
+            0.263,
+            0.554
+          ]
+        },
+        "claudebot_closed": {
+          "n": 40,
+          "k": 12,
+          "rate": 0.3,
+          "ci95": [
+            0.181,
+            0.454
+          ]
+        },
+        "google_extended_closed": {
+          "n": 40,
+          "k": 10,
+          "rate": 0.25,
+          "ci95": [
+            0.142,
+            0.402
+          ]
+        },
+        "perplexitybot_closed": {
+          "n": 40,
+          "k": 7,
+          "rate": 0.175,
+          "ci95": [
+            0.087,
+            0.32
+          ]
+        },
+        "robots_403_429": {
+          "n": 43,
+          "k": 2,
+          "rate": 0.047,
+          "ci95": [
+            0.013,
+            0.155
+          ]
+        },
+        "llms_txt": {
+          "n": 43,
+          "k": 14,
+          "rate": 0.326,
+          "ci95": [
+            0.205,
+            0.475
+          ]
+        },
+        "sitemap_xml": {
+          "n": 43,
+          "k": 23,
+          "rate": 0.535,
+          "ci95": [
+            0.389,
+            0.675
+          ]
+        },
+        "citation_weighted": {
+          "closed_core_share_of_probed": 0.552,
+          "robots_403_429_share_of_probed": 0.043,
+          "llms_txt_share": 0.204,
+          "sitemap_share": 0.521
+        }
+      },
+      "other": {
+        "domains": 25,
+        "probed": 25,
+        "robots_found": {
+          "n": 25,
+          "k": 24,
+          "rate": 0.96,
+          "ci95": [
+            0.805,
+            0.993
+          ]
+        },
+        "any_core_ai_crawler_closed_of_robots_found": {
+          "n": 24,
+          "k": 2,
+          "rate": 0.083,
+          "ci95": [
+            0.023,
+            0.258
+          ]
+        },
+        "gptbot_closed": {
+          "n": 24,
+          "k": 1,
+          "rate": 0.042,
+          "ci95": [
+            0.007,
+            0.202
+          ]
+        },
+        "claudebot_closed": {
+          "n": 24,
+          "k": 2,
+          "rate": 0.083,
+          "ci95": [
+            0.023,
+            0.258
+          ]
+        },
+        "google_extended_closed": {
+          "n": 24,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.138
+          ]
+        },
+        "perplexitybot_closed": {
+          "n": 24,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.138
+          ]
+        },
+        "robots_403_429": {
+          "n": 25,
+          "k": 1,
+          "rate": 0.04,
+          "ci95": [
+            0.007,
+            0.195
+          ]
+        },
+        "llms_txt": {
+          "n": 25,
+          "k": 13,
+          "rate": 0.52,
+          "ci95": [
+            0.335,
+            0.7
+          ]
+        },
+        "sitemap_xml": {
+          "n": 25,
+          "k": 18,
+          "rate": 0.72,
+          "ci95": [
+            0.524,
+            0.857
+          ]
+        },
+        "citation_weighted": {
+          "closed_core_share_of_probed": 0.056,
+          "robots_403_429_share_of_probed": 0.017,
+          "llms_txt_share": 0.298,
+          "sitemap_share": 0.405
+        }
+      },
+      "social": {
+        "domains": 5,
+        "probed": 5,
+        "robots_found": {
+          "n": 5,
+          "k": 5,
+          "rate": 1,
+          "ci95": [
+            0.566,
+            1
+          ]
+        },
+        "any_core_ai_crawler_closed_of_robots_found": {
+          "n": 5,
+          "k": 3,
+          "rate": 0.6,
+          "ci95": [
+            0.231,
+            0.882
+          ]
+        },
+        "gptbot_closed": {
+          "n": 5,
+          "k": 3,
+          "rate": 0.6,
+          "ci95": [
+            0.231,
+            0.882
+          ]
+        },
+        "claudebot_closed": {
+          "n": 5,
+          "k": 3,
+          "rate": 0.6,
+          "ci95": [
+            0.231,
+            0.882
+          ]
+        },
+        "google_extended_closed": {
+          "n": 5,
+          "k": 3,
+          "rate": 0.6,
+          "ci95": [
+            0.231,
+            0.882
+          ]
+        },
+        "perplexitybot_closed": {
+          "n": 5,
+          "k": 3,
+          "rate": 0.6,
+          "ci95": [
+            0.231,
+            0.882
+          ]
+        },
+        "robots_403_429": {
+          "n": 5,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.434
+          ]
+        },
+        "llms_txt": {
+          "n": 5,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.434
+          ]
+        },
+        "sitemap_xml": {
+          "n": 5,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.434
+          ]
+        },
+        "citation_weighted": {
+          "closed_core_share_of_probed": 0.222,
+          "robots_403_429_share_of_probed": 0,
+          "llms_txt_share": 0,
+          "sitemap_share": 0
+        }
+      },
+      "shopping": {
+        "domains": 4,
+        "probed": 4,
+        "robots_found": {
+          "n": 4,
+          "k": 2,
+          "rate": 0.5,
+          "ci95": [
+            0.15,
+            0.85
+          ]
+        },
+        "any_core_ai_crawler_closed_of_robots_found": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "gptbot_closed": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "claudebot_closed": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "google_extended_closed": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "perplexitybot_closed": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "robots_403_429": {
+          "n": 4,
+          "k": 1,
+          "rate": 0.25,
+          "ci95": [
+            0.046,
+            0.699
+          ]
+        },
+        "llms_txt": {
+          "n": 4,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.49
+          ]
+        },
+        "sitemap_xml": {
+          "n": 4,
+          "k": 1,
+          "rate": 0.25,
+          "ci95": [
+            0.046,
+            0.699
+          ]
+        },
+        "citation_weighted": {
+          "closed_core_share_of_probed": 0.682,
+          "robots_403_429_share_of_probed": 0.087,
+          "llms_txt_share": 0,
+          "sitemap_share": 0.076
+        }
+      },
+      "community": {
+        "domains": 6,
+        "probed": 6,
+        "robots_found": {
+          "n": 6,
+          "k": 6,
+          "rate": 1,
+          "ci95": [
+            0.61,
+            1
+          ]
+        },
+        "any_core_ai_crawler_closed_of_robots_found": {
+          "n": 6,
+          "k": 4,
+          "rate": 0.667,
+          "ci95": [
+            0.3,
+            0.903
+          ]
+        },
+        "gptbot_closed": {
+          "n": 6,
+          "k": 4,
+          "rate": 0.667,
+          "ci95": [
+            0.3,
+            0.903
+          ]
+        },
+        "claudebot_closed": {
+          "n": 6,
+          "k": 4,
+          "rate": 0.667,
+          "ci95": [
+            0.3,
+            0.903
+          ]
+        },
+        "google_extended_closed": {
+          "n": 6,
+          "k": 4,
+          "rate": 0.667,
+          "ci95": [
+            0.3,
+            0.903
+          ]
+        },
+        "perplexitybot_closed": {
+          "n": 6,
+          "k": 3,
+          "rate": 0.5,
+          "ci95": [
+            0.188,
+            0.812
+          ]
+        },
+        "robots_403_429": {
+          "n": 6,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.39
+          ]
+        },
+        "llms_txt": {
+          "n": 6,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.39
+          ]
+        },
+        "sitemap_xml": {
+          "n": 6,
+          "k": 3,
+          "rate": 0.5,
+          "ci95": [
+            0.188,
+            0.812
+          ]
+        },
+        "citation_weighted": {
+          "closed_core_share_of_probed": 0.783,
+          "robots_403_429_share_of_probed": 0,
+          "llms_txt_share": 0,
+          "sitemap_share": 0.399
+        }
+      },
+      "public": {
+        "domains": 3,
+        "probed": 2,
+        "robots_found": {
+          "n": 2,
+          "k": 2,
+          "rate": 1,
+          "ci95": [
+            0.342,
+            1
+          ]
+        },
+        "any_core_ai_crawler_closed_of_robots_found": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "gptbot_closed": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "claudebot_closed": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "google_extended_closed": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "perplexitybot_closed": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "robots_403_429": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "llms_txt": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "sitemap_xml": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "citation_weighted": {
+          "closed_core_share_of_probed": 0,
+          "robots_403_429_share_of_probed": 0,
+          "llms_txt_share": 0,
+          "sitemap_share": 0.535
+        }
+      },
+      "media": {
+        "domains": 5,
+        "probed": 5,
+        "robots_found": {
+          "n": 5,
+          "k": 5,
+          "rate": 1,
+          "ci95": [
+            0.566,
+            1
+          ]
+        },
+        "any_core_ai_crawler_closed_of_robots_found": {
+          "n": 5,
+          "k": 3,
+          "rate": 0.6,
+          "ci95": [
+            0.231,
+            0.882
+          ]
+        },
+        "gptbot_closed": {
+          "n": 5,
+          "k": 3,
+          "rate": 0.6,
+          "ci95": [
+            0.231,
+            0.882
+          ]
+        },
+        "claudebot_closed": {
+          "n": 5,
+          "k": 2,
+          "rate": 0.4,
+          "ci95": [
+            0.118,
+            0.769
+          ]
+        },
+        "google_extended_closed": {
+          "n": 5,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.434
+          ]
+        },
+        "perplexitybot_closed": {
+          "n": 5,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.434
+          ]
+        },
+        "robots_403_429": {
+          "n": 5,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.434
+          ]
+        },
+        "llms_txt": {
+          "n": 5,
+          "k": 1,
+          "rate": 0.2,
+          "ci95": [
+            0.036,
+            0.624
+          ]
+        },
+        "sitemap_xml": {
+          "n": 5,
+          "k": 1,
+          "rate": 0.2,
+          "ci95": [
+            0.036,
+            0.624
+          ]
+        },
+        "citation_weighted": {
+          "closed_core_share_of_probed": 0.393,
+          "robots_403_429_share_of_probed": 0,
+          "llms_txt_share": 0.137,
+          "sitemap_share": 0.472
+        }
+      },
+      "reference": {
+        "domains": 2,
+        "probed": 2,
+        "robots_found": {
+          "n": 2,
+          "k": 2,
+          "rate": 1,
+          "ci95": [
+            0.342,
+            1
+          ]
+        },
+        "any_core_ai_crawler_closed_of_robots_found": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "gptbot_closed": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "claudebot_closed": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "google_extended_closed": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "perplexitybot_closed": {
+          "n": 2,
+          "k": 1,
+          "rate": 0.5,
+          "ci95": [
+            0.095,
+            0.905
+          ]
+        },
+        "robots_403_429": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "llms_txt": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "sitemap_xml": {
+          "n": 2,
+          "k": 0,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.658
+          ]
+        },
+        "citation_weighted": {
+          "closed_core_share_of_probed": 0.523,
+          "robots_403_429_share_of_probed": 0,
+          "llms_txt_share": 0,
+          "sitemap_share": 0
+        }
+      }
+    },
+    "week_start": "2026-12-20",
+    "top100_domains": [
+      {
+        "domain": "blog.naver.com",
+        "answers": 11010,
+        "type": "portal",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:02:59.716Z"
+      },
+      {
+        "domain": "map.naver.com",
+        "answers": 3510,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:57.995Z"
+      },
+      {
+        "domain": "place.naver.com",
+        "answers": 3479,
+        "type": "directory",
+        "robots_state": "unreadable",
+        "core_blocked": 0,
+        "scope": "unknown",
+        "checked_at": "2026-12-21T16:03:58.027Z"
+      },
+      {
+        "domain": "genrank.com",
+        "answers": 3379,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:03:00.612Z"
+      },
+      {
+        "domain": "youtube.com",
+        "answers": 3068,
+        "type": "social",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:03:01.238Z"
+      },
+      {
+        "domain": "daangn.com",
+        "answers": 2777,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:38.726Z"
+      },
+      {
+        "domain": "my-doctor.io",
+        "answers": 1405,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:38.985Z"
+      },
+      {
+        "domain": "modoodoc.com",
+        "answers": 1091,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:39.197Z"
+      },
+      {
+        "domain": "product.shopping.naver.com",
+        "answers": 969,
+        "type": "shopping",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:00.316Z"
+      },
+      {
+        "domain": "pf.kakao.com",
+        "answers": 884,
+        "type": "social",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:39.216Z"
+      },
+      {
+        "domain": "cafe.naver.com",
+        "answers": 877,
+        "type": "community",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:20.446Z"
+      },
+      {
+        "domain": "instagram.com",
+        "answers": 795,
+        "type": "social",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:43.077Z"
+      },
+      {
+        "domain": "diningcode.com",
+        "answers": 707,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:39.425Z"
+      },
+      {
+        "domain": "cashdoc.me",
+        "answers": 631,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:39.688Z"
+      },
+      {
+        "domain": "reddit.com",
+        "answers": 620,
+        "type": "community",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:00.586Z"
+      },
+      {
+        "domain": "kin.naver.com",
+        "answers": 524,
+        "type": "community",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:13.227Z"
+      },
+      {
+        "domain": "soomgo.com",
+        "answers": 521,
+        "type": "directory",
+        "robots_state": "unreadable",
+        "core_blocked": 0,
+        "scope": "unknown",
+        "checked_at": "2026-12-21T16:02:53.648Z"
+      },
+      {
+        "domain": "siksinhot.com",
+        "answers": 492,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:39.755Z"
+      },
+      {
+        "domain": "brunch.co.kr",
+        "answers": 471,
+        "type": "portal",
+        "robots_state": "found",
+        "core_blocked": 3,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:01.680Z"
+      },
+      {
+        "domain": "goodoc.co.kr",
+        "answers": 455,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 3,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:39.896Z"
+      },
+      {
+        "domain": "a-ha.io",
+        "answers": 444,
+        "type": "community",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:03:01.067Z"
+      },
+      {
+        "domain": "kr.trip.com",
+        "answers": 442,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:03:58.062Z"
+      },
+      {
+        "domain": "hira.or.kr",
+        "answers": 428,
+        "type": "public",
+        "robots_state": "unreadable",
+        "core_blocked": 0,
+        "scope": "unknown",
+        "checked_at": "2026-12-21T16:04:40.076Z"
+      },
+      {
+        "domain": "news.jkn.co.kr",
+        "answers": 410,
+        "type": "media",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:40.112Z"
+      },
+      {
+        "domain": "namu.wiki",
+        "answers": 392,
+        "type": "reference",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:18.305Z"
+      },
+      {
+        "domain": "classup.io",
+        "answers": 362,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:40.206Z"
+      },
+      {
+        "domain": "en.wikipedia.org",
+        "answers": 357,
+        "type": "reference",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:03:28.365Z"
+      },
+      {
+        "domain": "ajd.co.kr",
+        "answers": 351,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:40.357Z"
+      },
+      {
+        "domain": "medinics.kr",
+        "answers": 327,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 2,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:40.476Z"
+      },
+      {
+        "domain": "miso.kr",
+        "answers": 320,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:40.618Z"
+      },
+      {
+        "domain": "v.daum.net",
+        "answers": 284,
+        "type": "portal",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:20.175Z"
+      },
+      {
+        "domain": "academy.prompie.com",
+        "answers": 253,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 3,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:41.250Z"
+      },
+      {
+        "domain": "soonwidot.co.kr",
+        "answers": 247,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:40.688Z"
+      },
+      {
+        "domain": "doctornow.co.kr",
+        "answers": 247,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:40.965Z"
+      },
+      {
+        "domain": "glowpick.com",
+        "answers": 245,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:41.035Z"
+      },
+      {
+        "domain": "mediwelfare.net",
+        "answers": 239,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:41.037Z"
+      },
+      {
+        "domain": "google.com",
+        "answers": 238,
+        "type": "portal",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:12.435Z"
+      },
+      {
+        "domain": "clien.net",
+        "answers": 233,
+        "type": "community",
+        "robots_state": "found",
+        "core_blocked": 3,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:51.816Z"
+      },
+      {
+        "domain": "woondoc.com",
+        "answers": 227,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:41.315Z"
+      },
+      {
+        "domain": "note.com",
+        "answers": 226,
+        "type": "portal",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:41.546Z"
+      },
+      {
+        "domain": "shopping.google.com",
+        "answers": 220,
+        "type": "shopping",
+        "robots_state": "none",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:41.926Z"
+      },
+      {
+        "domain": "academy.hakwonsin.co.kr",
+        "answers": 220,
+        "type": "directory",
+        "robots_state": "unreadable",
+        "core_blocked": 0,
+        "scope": "unknown",
+        "checked_at": "2026-12-21T16:04:42.018Z"
+      },
+      {
+        "domain": "play.google.com",
+        "answers": 220,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:42.175Z"
+      },
+      {
+        "domain": "medieus.com",
+        "answers": 216,
+        "type": "directory",
+        "robots_state": "none",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:42.354Z"
+      },
+      {
+        "domain": "apps.apple.com",
+        "answers": 211,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:42.664Z"
+      },
+      {
+        "domain": "tilnote.io",
+        "answers": 211,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 2,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:42.775Z"
+      },
+      {
+        "domain": "nosearch.com",
+        "answers": 209,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 1,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:42.794Z"
+      },
+      {
+        "domain": "goodhosrank.com",
+        "answers": 196,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 1,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:42.985Z"
+      },
+      {
+        "domain": "yugacrew.com",
+        "answers": 193,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:43.145Z"
+      },
+      {
+        "domain": "da-gym.co.kr",
+        "answers": 193,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:43.249Z"
+      },
+      {
+        "domain": "facebook.com",
+        "answers": 188,
+        "type": "social",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:32.186Z"
+      },
+      {
+        "domain": "mobile.hidoc.co.kr",
+        "answers": 183,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 1,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:43.875Z"
+      },
+      {
+        "domain": "cafe.daum.net",
+        "answers": 179,
+        "type": "community",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:03:16.375Z"
+      },
+      {
+        "domain": "findsemusa.com",
+        "answers": 172,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:44.119Z"
+      },
+      {
+        "domain": "app.drivingplus.me",
+        "answers": 169,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:44.745Z"
+      },
+      {
+        "domain": "service.mycle.co.kr",
+        "answers": 167,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:45.065Z"
+      },
+      {
+        "domain": "ban-life.com",
+        "answers": 163,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:03.616Z"
+      },
+      {
+        "domain": "goifuneral.co.kr",
+        "answers": 157,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:45.224Z"
+      },
+      {
+        "domain": "myteatime.kr",
+        "answers": 156,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:45.425Z"
+      },
+      {
+        "domain": "learns.academy",
+        "answers": 154,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 3,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:45.834Z"
+      },
+      {
+        "domain": "drivingteacher.co.kr",
+        "answers": 152,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:46.074Z"
+      },
+      {
+        "domain": "threads.com",
+        "answers": 147,
+        "type": "social",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:46.225Z"
+      },
+      {
+        "domain": "ddocdoc.com",
+        "answers": 146,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:46.446Z"
+      },
+      {
+        "domain": "mamedene.com",
+        "answers": 145,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:47.027Z"
+      },
+      {
+        "domain": "mom-mom.net",
+        "answers": 144,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:01.109Z"
+      },
+      {
+        "domain": "picjjang.com",
+        "answers": 135,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:47.295Z"
+      },
+      {
+        "domain": "hancome.kr",
+        "answers": 134,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 3,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:47.354Z"
+      },
+      {
+        "domain": "bemypet.kr",
+        "answers": 131,
+        "type": "other",
+        "robots_state": "unreadable",
+        "core_blocked": 0,
+        "scope": "unknown",
+        "checked_at": "2026-12-21T16:04:47.875Z"
+      },
+      {
+        "domain": "besttimes.co.kr",
+        "answers": 129,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:48.147Z"
+      },
+      {
+        "domain": "welfarehello.com",
+        "answers": 129,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:48.199Z"
+      },
+      {
+        "domain": "lawtalk.co.kr",
+        "answers": 129,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 1,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:48.225Z"
+      },
+      {
+        "domain": "mycle.co.kr",
+        "answers": 129,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:48.685Z"
+      },
+      {
+        "domain": "news.nate.com",
+        "answers": 128,
+        "type": "portal",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:57.676Z"
+      },
+      {
+        "domain": "esquirekorea.co.kr",
+        "answers": 125,
+        "type": "media",
+        "robots_state": "found",
+        "core_blocked": 1,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:19.025Z"
+      },
+      {
+        "domain": "oliveyoung.co.kr",
+        "answers": 123,
+        "type": "shopping",
+        "robots_state": "unreadable",
+        "core_blocked": 0,
+        "scope": "unknown",
+        "checked_at": "2026-12-21T16:04:48.715Z"
+      },
+      {
+        "domain": "mk.co.kr",
+        "answers": 119,
+        "type": "media",
+        "robots_state": "found",
+        "core_blocked": 2,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:03:56.776Z"
+      },
+      {
+        "domain": "hankyung.com",
+        "answers": 117,
+        "type": "media",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:49.166Z"
+      },
+      {
+        "domain": "korean.visitkorea.or.kr",
+        "answers": 115,
+        "type": "public",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:17.628Z"
+      },
+      {
+        "domain": "yklawfirm.co.kr",
+        "answers": 113,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:49.350Z"
+      },
+      {
+        "domain": "prod.danawa.com",
+        "answers": 108,
+        "type": "shopping",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:49.645Z"
+      },
+      {
+        "domain": "mohazi.net",
+        "answers": 108,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:03:49.645Z"
+      },
+      {
+        "domain": "keyzard.cc",
+        "answers": 107,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:18.196Z"
+      },
+      {
+        "domain": "kimcaddie.com",
+        "answers": 107,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 4,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:49.815Z"
+      },
+      {
+        "domain": "gangmom.kr",
+        "answers": 104,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:49.975Z"
+      },
+      {
+        "domain": "hwahae.co.kr",
+        "answers": 104,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:50.035Z"
+      },
+      {
+        "domain": "gocamping.or.kr",
+        "answers": 100,
+        "type": "public",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:50.073Z"
+      },
+      {
+        "domain": "114.co.kr",
+        "answers": 99,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:50.365Z"
+      },
+      {
+        "domain": "tire-pick.com",
+        "answers": 99,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:50.455Z"
+      },
+      {
+        "domain": "joongang.co.kr",
+        "answers": 97,
+        "type": "media",
+        "robots_state": "found",
+        "core_blocked": 2,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:50.545Z"
+      },
+      {
+        "domain": "vipgunma.com",
+        "answers": 96,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:50.706Z"
+      },
+      {
+        "domain": "clickup.com",
+        "answers": 93,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:50.925Z"
+      },
+      {
+        "domain": "daycarekorea.com",
+        "answers": 93,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 1,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:50.985Z"
+      },
+      {
+        "domain": "daeryunlaw.com",
+        "answers": 88,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:51.126Z"
+      },
+      {
+        "domain": "meongsiljang.com",
+        "answers": 87,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:51.325Z"
+      },
+      {
+        "domain": "makangs.com",
+        "answers": 87,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:51.605Z"
+      },
+      {
+        "domain": "iwedding.co.kr",
+        "answers": 86,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:51.868Z"
+      },
+      {
+        "domain": "directwedding.co.kr",
+        "answers": 86,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "none",
+        "checked_at": "2026-12-21T16:04:52.155Z"
+      },
+      {
+        "domain": "pandarank.net",
+        "answers": 84,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:52.214Z"
+      },
+      {
+        "domain": "clinics.seoul.kr",
+        "answers": 83,
+        "type": "other",
+        "robots_state": "found",
+        "core_blocked": 0,
+        "scope": "partial",
+        "checked_at": "2026-12-21T16:04:52.645Z"
+      },
+      {
+        "domain": "themuselab.kr",
+        "answers": 83,
+        "type": "directory",
+        "robots_state": "found",
+        "core_blocked": 3,
+        "scope": "full",
+        "checked_at": "2026-12-21T16:04:53.115Z"
+      }
+    ],
+    "scope_definition": "scope: full=핵심 AI 크롤러 4종(gptbot·claudebot·google-extended·perplexitybot) 중 하나 이상이 'Disallow: /'(루트 전체 차단, Allow: / 없음); partial=전체 차단은 없으나 4종 중 하나 이상에 특정 경로만 Disallow; none=robots.txt 없음(404) 또는 4종 모두 차단 없음; unknown=robots.txt를 읽지 못함(403/429/연결실패). core_blocked=4종 중 'full'로 막힌 수.",
+    "closed_core_share_excluding_naver": {
+      "family_definition": "네이버 계열 = 호스트가 naver.com, naver.net, nate.com, daum.net, kakao.com 이거나 그 하위 도메인(blog/cafe/map/kin/product.shopping.naver.com 포함). tistory.com은 제외.",
+      "excluded_domains": 10,
+      "weighted": {
+        "share": 0.321,
+        "domains": 89,
+        "closed_domains": 27,
+        "answers_closed": 9598,
+        "answers_total": 29931
+      },
+      "unweighted": {
+        "n": 83,
+        "k": 27,
+        "rate": 0.325,
+        "ci95": [
+          0.234,
+          0.432
+        ]
+      },
+      "method": "가중=sources-all(국내 질문 전체) 인용 응답 수(answers) 가중, 분모=직접 확인 가능한 도메인 전체(robots.txt 없음·읽기 실패 포함, 차단 아님으로 계산). 비가중=robots.txt가 확인된 도메인 중 핵심 4종 중 하나 이상 full 차단 비율(Wilson 95% CI). 단일 UA·단일 시점(2026-12-22 KST)."
+    },
+    "top_closed": [
+      {
+        "host": "blog.naver.com",
+        "type": "portal",
+        "responses": 11010,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "map.naver.com",
+        "type": "directory",
+        "responses": 3510,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "daangn.com",
+        "type": "directory",
+        "responses": 2777,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "product.shopping.naver.com",
+        "type": "shopping",
+        "responses": 969,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "cafe.naver.com",
+        "type": "community",
+        "responses": 877,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "instagram.com",
+        "type": "social",
+        "responses": 795,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "diningcode.com",
+        "type": "directory",
+        "responses": 707,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "reddit.com",
+        "type": "community",
+        "responses": 620,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "kin.naver.com",
+        "type": "community",
+        "responses": 524,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "brunch.co.kr",
+        "type": "portal",
+        "responses": 471,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended"
+        ]
+      },
+      {
+        "host": "goodoc.co.kr",
+        "type": "directory",
+        "responses": 455,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "namu.wiki",
+        "type": "reference",
+        "responses": 392,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "medinics.kr",
+        "type": "directory",
+        "responses": 327,
+        "closed": [
+          "gptbot",
+          "claudebot"
+        ]
+      },
+      {
+        "host": "v.daum.net",
+        "type": "portal",
+        "responses": 284,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended",
+          "perplexitybot"
+        ]
+      },
+      {
+        "host": "academy.prompie.com",
+        "type": "directory",
+        "responses": 253,
+        "closed": [
+          "gptbot",
+          "claudebot",
+          "google-extended"
+        ]
+      }
+    ]
+  },
+  "server_blocked_genrankbot": [
+    {
+      "name": "셀린느",
+      "host": "celine.com",
+      "status": 403,
+      "best_rank": 1
+    },
+    {
+      "name": "루이 비통",
+      "host": "kr.louisvuitton.com",
+      "status": 403,
+      "best_rank": 2
+    },
+    {
+      "name": "Hermès",
+      "host": "hermes.com",
+      "status": 403,
+      "best_rank": 2
+    },
+    {
+      "name": "프라다",
+      "host": "prada.com",
+      "status": 0,
+      "best_rank": 3
+    },
+    {
+      "name": "Deloitte Anjin",
+      "host": "deloitte.com",
+      "status": 0,
+      "best_rank": 6
+    },
+    {
+      "name": "SK shieldus",
+      "host": "skshieldus.com",
+      "status": 403,
+      "best_rank": 7
+    },
+    {
+      "name": "뉴발란스",
+      "host": "newbalance.com",
+      "status": 403,
+      "best_rank": 8
+    },
+    {
+      "name": "유니클로",
+      "host": "uniqlo.com",
+      "status": 0,
+      "best_rank": 17
+    },
+    {
+      "name": "COS",
+      "host": "cos.com",
+      "status": 403,
+      "best_rank": 20
+    },
+    {
+      "name": "BAGGU",
+      "host": "baggu.com",
+      "status": 429,
+      "best_rank": 22
+    },
+    {
+      "name": "아디다스",
+      "host": "adidas.co.kr",
+      "status": 403,
+      "best_rank": 25
+    },
+    {
+      "name": "프리모아",
+      "host": "freemoa.net",
+      "status": 0,
+      "best_rank": 26
+    },
+    {
+      "name": "H&M",
+      "host": "www2.hm.com",
+      "status": 403,
+      "best_rank": 45
+    },
+    {
+      "name": "이글루코퍼레이션",
+      "host": "igloo.co.kr",
+      "status": 0,
+      "best_rank": 49
+    },
+    {
+      "name": "Ray-Ban",
+      "host": "ray-ban.com",
+      "status": 403,
+      "best_rank": 74
+    }
+  ],
+  "cross_validation": {
+    "n_both": 156,
+    "robots_found_mismatch": 11,
+    "llms_txt_mismatch": 2,
+    "sitemap_mismatch": 23,
+    "crawler_state_compared": 548,
+    "closed_vs_notclosed_mismatch": 0,
+    "open_vs_partial_definition_diff": 357,
+    "genrank_unreadable_or_blocked": 16
+  }
+}

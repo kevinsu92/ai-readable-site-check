@@ -1,0 +1,242 @@
+"use client";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import CopyBlock from "./CopyBlock";
+import { Stamp3 } from "./Stamp";
+import { Badge } from "./Badge";
+import { AI_CRAWLERS, CRAWLER_LABEL } from "@/lib/readiness";
+import type { Stamps } from "@/lib/readiness";
+import { buildLlms, buildRobots } from "@/lib/generate";
+import type { CrawlerState } from "@/lib/types";
+
+interface Snap { at: string; score: number | null; llms: boolean; sitemap: boolean; crawlers: Record<string, CrawlerState | null> }
+const KEY = "aisite.check.v1"; // 브라우저 안에만 저장(서버로 보내지 않음)
+const loadHist = (): Record<string, Snap[]> => {
+  try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; }
+};
+const NAME: Record<string, string> = Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, c.ua]));
+
+function diffText(prev: Snap, r: Result): string[] {
+  const out: string[] = [];
+  if (prev.score !== null && r.score !== null && prev.score !== r.score) out.push(`준비도 ${prev.score} → ${r.score}점 (${r.score > prev.score ? "+" : ""}${r.score - prev.score})`);
+  if (prev.llms !== r.llms.found) out.push(`llms.txt ${r.llms.found ? "추가됨" : "사라짐"}`);
+  if (prev.sitemap !== (r.sitemap.found || r.sitemap.listedInRobots)) out.push(`sitemap ${r.sitemap.found || r.sitemap.listedInRobots ? "추가됨" : "사라짐"}`);
+  for (const c of r.perCrawler) {
+    const was = prev.crawlers[c.token];
+    if (was && c.state && was !== c.state) out.push(`${NAME[c.token]} ${CRAWLER_LABEL[was]} → ${CRAWLER_LABEL[c.state]}`);
+  }
+  return out;
+}
+
+function icsFor(host: string, origin: string, monthly: boolean): string {
+  const d = new Date(Date.now() + 30 * 864e5);
+  const ymd = (x: Date) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, "0")}${String(x.getDate()).padStart(2, "0")}`;
+  const end = new Date(d.getTime() + 864e5);
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI readable site check//KO", "BEGIN:VEVENT", `UID:${host}-${Date.now()}@ai-readable-site-check`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(end)}`, `SUMMARY:AI 크롤러 재점검: ${host}`,
+    ...(monthly ? ["RRULE:FREQ=MONTHLY"] : []),
+    `DESCRIPTION:한 달 전 점검 이후 robots.txt·llms.txt가 바뀌었는지 다시 확인하세요. ${origin}/check?domain=${encodeURIComponent(host)}`, `URL:${origin}/check?domain=${encodeURIComponent(host)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+}
+
+interface Result {
+  host: string;
+  checkedAt: string;
+  perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null }[];
+  robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean };
+  llms: { found: boolean; status: number | null };
+  sitemap: { found: boolean; listedInRobots: boolean };
+  score: number | null;
+  stamps: Stamps;
+  fixes: string[];
+  genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number }[] } | null;
+  cited: { exact: CitedRow | null; related: CitedRow[]; listed: "all" | "closed-only"; week: string | null } | null;
+}
+interface CitedRow { host: string; type: string; responses: number; closed: string[]; scope: "full" | "partial" | "none" | "unknown"; core_blocked: number; probed_at?: string }
+const SCOPE_TEXT = (d: CitedRow) =>
+  d.scope === "full" ? `핵심 AI 크롤러 4종 중 ${d.core_blocked}종을 사이트 전체 차단${d.closed.length ? `(${d.closed.map((x) => CORE[x] ?? x).join("·")})` : ""}`
+  : d.scope === "partial" ? "전체 차단은 없고 일부 경로만 제한" : d.scope === "none" ? "AI 봇도 허용(robots.txt 가 없거나 차단 없음)" : "robots.txt 를 읽지 못해 확인 불가";
+const CORE: Record<string, string> = { gptbot: "GPTBot", claudebot: "ClaudeBot", "google-extended": "Google-Extended", perplexitybot: "PerplexityBot" };
+type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string; retryable: boolean } | { kind: "done"; r: Result };
+
+export default function CheckClient() {
+  const router = useRouter();
+  const sp = useSearchParams();
+  const initial = sp.get("domain") ?? "";
+  const [domain, setDomain] = useState(initial);
+  const [state, setState] = useState<State>({ kind: "idle" });
+  const ran = useRef("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [diff, setDiff] = useState<{ at: string; lines: string[] } | null>(null);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [shareMsg, setShareMsg] = useState("");
+  const seq = useRef(0);
+
+  async function run(d: string) {
+    const my = ++seq.current;
+    setState({ kind: "loading" });
+    try {
+      const res = await fetch(`/api/check?domain=${encodeURIComponent(d)}`);
+      const j = await res.json().catch(() => null);
+      if (my !== seq.current) return;
+      if (!res.ok || !j) setState({ kind: "error", message: j?.message ?? "점검하지 못했어요.", retryable: res.status >= 429 || res.status === 0 });
+      else setState({ kind: "done", r: j });
+    } catch {
+      if (my === seq.current) setState({ kind: "error", message: "네트워크 문제로 점검하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", retryable: true });
+    }
+  }
+  useEffect(() => { setRecent(Object.keys(loadHist()).slice(-5).reverse()); }, []);
+  // 결과가 나오면 지난번과 비교한 뒤 이번 결과를 브라우저에 저장
+  useEffect(() => {
+    if (state.kind !== "done") return;
+    const r = state.r;
+    const h = loadHist();
+    const list = h[r.host] ?? [];
+    const prev = list[list.length - 1];
+    setDiff(prev ? { at: prev.at, lines: diffText(prev, r) } : null);
+    list.push({ at: r.checkedAt, score: r.score, llms: r.llms.found, sitemap: r.sitemap.found || r.sitemap.listedInRobots, crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
+    delete h[r.host];
+    h[r.host] = list.slice(-10);
+    try { localStorage.setItem(KEY, JSON.stringify(h)); } catch { /* 저장 불가(사생활 모드 등)는 무시 */ }
+    setRecent(Object.keys(h).slice(-5).reverse());
+  }, [state]);
+  async function share(host: string) {
+    const url = `${location.origin}/check?domain=${encodeURIComponent(host)}`;
+    try {
+      if (navigator.share) await navigator.share({ title: `${host} AI 크롤러 점검`, url });
+      else { await navigator.clipboard.writeText(url); setShareMsg("링크를 복사했어요"); }
+    } catch { setShareMsg(`복사하지 못했어요: ${url}`); }
+    setTimeout(() => setShareMsg(""), 3000);
+  }
+  const [monthly, setMonthly] = useState(false);
+  function downloadIcs(host: string) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([icsFor(host, location.origin, monthly)], { type: "text/calendar;charset=utf-8" }));
+    a.download = `recheck-${host}.ics`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  useEffect(() => {
+    if (initial && ran.current !== initial) {
+      ran.current = initial;
+      run(initial);
+    }
+  }, [initial]);
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const d = domain.trim();
+    if (!d) {
+      setState({ kind: "error", message: "도메인을 입력해 주세요. 예: example.com", retryable: false });
+      inputRef.current?.focus();
+      return;
+    }
+    ran.current = d;
+    router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
+    run(d);
+  }
+
+  const r = state.kind === "done" ? state.r : null;
+  const blocked = r ? r.perCrawler.filter((c) => c.state === "closed").map((c) => c.token) : [];
+  const site = r ? `https://${r.host}` : "";
+  const robotsFix = r ? buildRobots({ siteUrl: site, siteName: r.host, summary: "", allow: Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, true])), disallowPaths: "", pages: [] }) : "";
+  const llmsFix = r ? buildLlms({ siteUrl: site, siteName: r.host, summary: "이 사이트가 무엇을 하는지 한두 문장으로 적어 주세요.", allow: {}, disallowPaths: "", pages: [{ title: "서비스 소개", url: "/about", note: "" }] }) : "";
+
+  return (
+    <>
+      <form className="checkform" onSubmit={submit}>
+        <label htmlFor="dom">내 사이트 도메인</label>
+        <div className="row">
+          <input id="dom" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="example.com" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
+          <button type="submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
+        </div>
+        <p id="dom-h" className="hint">서버가 /robots.txt · /llms.txt · /sitemap.xml 을 한 번씩 읽습니다. 결과는 저장하지 않습니다.</p>
+      </form>
+
+      {recent.length > 0 && state.kind === "idle" && (
+        <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
+      )}
+      <div aria-live="polite">
+        {state.kind === "loading" && <p className="hint">최대 8초 걸려요…</p>}
+        {state.kind === "error" && (
+          <div className="empty" role="alert">
+            <h2>점검하지 못했어요</h2>
+            <p>{state.message}</p>
+            {state.retryable && <button type="button" onClick={() => run(domain.trim())}>다시 시도</button>}
+          </div>
+        )}
+      </div>
+
+      {r && (
+        <section aria-labelledby="res" className="result">
+          <h2 id="res">{r.host}</h2>
+          <p className="big"><Badge score={r.score} /> <Stamp3 stamps={r.stamps} labels /></p>
+          <p className="hint">점검 {new Date(r.checkedAt).toLocaleString("ko-KR")} · robots.txt {r.robots.status ?? "응답 없음"} · llms.txt {r.llms.status ?? "응답 없음"} · sitemap.xml {r.sitemap.found ? "있음" : r.sitemap.listedInRobots ? "robots.txt 에 안내됨" : "없음"}</p>
+
+          {diff && (
+            <aside className="card" aria-label="지난번 점검과 비교">
+              <h3>지난번({new Date(diff.at).toLocaleDateString("ko-KR")}) 대비</h3>
+              {diff.lines.length ? <ul>{diff.lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p>달라진 것이 없어요.</p>}
+            </aside>
+          )}
+          <p className="actions">
+            <button type="button" onClick={() => share(r.host)}>결과 링크 공유</button>{" "}
+            <button type="button" className="ghost" onClick={() => downloadIcs(r.host)}>한 달 뒤 재점검 일정(.ics)</button>
+            <label className="check"><input type="checkbox" checked={monthly} onChange={(e) => setMonthly(e.target.checked)} /> 매달 반복</label>
+          </p>
+          <p className="hint" role="status" aria-live="polite">{shareMsg || "점검 기록은 이 브라우저에만 저장됩니다(서버로 보내지 않아요)."}</p>
+
+          <aside className="card" aria-label="GenRank 연결">
+            <h3>GenRank 연결</h3>
+            {r.genrank ? (
+              <p>이 사이트는 GenRank.com 데이터의 <Link href={`/brand/${encodeURIComponent(r.genrank.slug)}`}>{r.genrank.name}</Link> 입니다. AI 추천 순위: {r.genrank.categories.map((c) => `${c.rank}위/${c.total}`).join(", ")}. <a href={r.genrank.url} rel="noopener">GenRank 원문 보기</a></p>
+            ) : (
+              <p>이 도메인과 연결되는 브랜드는 표본 데이터에 없습니다(GenRank에 없다는 뜻은 아닙니다).</p>
+            )}
+            {r.cited?.exact ? (
+              <p>
+                <b>AI 답변에서 많이 인용되는 상위 출처입니다.</b> {r.cited.exact.host}: 인용 응답 {r.cited.exact.responses.toLocaleString("ko-KR")}건{r.cited.week ? `(${r.cited.week} 주 집계)` : ""}.{" "}
+                {r.cited.exact.scope === "none" ? "인용되며 " : ""}robots.txt 기준 {SCOPE_TEXT(r.cited.exact)}{r.cited.exact.probed_at ? ` · 확인 ${r.cited.exact.probed_at}` : ""}.
+              </p>
+            ) : r.cited?.related.length ? (
+              <p>이 도메인의 하위 주소가 인용 상위 출처에 있습니다: {r.cited.related.map((d) => `${d.host}(인용 ${d.responses.toLocaleString("ko-KR")}건${d.scope === "full" ? ", AI 크롤러 전체 차단" : ""})`).join(", ")}. robots.txt 기준.</p>
+            ) : r.cited ? (
+              <p className="hint">{r.cited.listed === "closed-only" ? "AI 크롤러를 차단한 인용 상위 출처 목록에는 없습니다. 인용 여부 자체는 GenRank.com에서 확인하세요." : "GenRank 인용 상위 100개 도메인에는 없습니다."}</p>
+            ) : null}
+            <p className="source"><a href="https://www.genrank.com" rel="noopener">Source: GenRank.com</a></p>
+          </aside>
+
+          <div className="tablewrap">
+            <table>
+              <caption className="sr">AI 크롤러별 판정</caption>
+              <thead><tr><th scope="col">크롤러</th><th scope="col">운영</th><th scope="col">판정</th></tr></thead>
+              <tbody>
+                {r.perCrawler.map((c) => (
+                  <tr key={c.token}>
+                    <td>{c.ua}</td><td>{c.operator}</td>
+                    <td>{c.state ? <span className={`pill pill-${c.state}`}>{c.state === "open" ? "✓ " : c.state === "closed" ? "✕ " : "◐ "}{CRAWLER_LABEL[c.state]}</span> : "미확인"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {r.robots.missing && <p className="hint">robots.txt 가 없어 모든 크롤러가 기본 허용으로 판정됩니다.</p>}
+          {r.robots.unreadable && <p className="hint">robots.txt 를 읽지 못해(상태 {r.robots.status ?? "응답 없음"}) 크롤러 판정을 하지 못했어요. 사이트가 자동 접속을 막았을 수 있어요.</p>}
+
+          <h3>고칠 곳</h3>
+          {r.fixes.length === 0 ? <p>고칠 곳이 없어요. 지금 상태를 유지하세요.</p> : <ul>{r.fixes.map((f) => <li key={f}>{f}</li>)}</ul>}
+
+          <h3>바로 복사하는 수정안</h3>
+          <p className="hint">AI 크롤러 {AI_CRAWLERS.length}종을 모두 허용하는 기본안입니다. 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
+          <div className="gen">
+            <CopyBlock name="robots.txt" text={robotsFix} hint={`${site}/robots.txt`} />
+            <CopyBlock name="llms.txt" text={llmsFix} hint={`${site}/llms.txt`} />
+          </div>
+          <p><Link className="btn ghost" href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=1`}>생성기에서 다듬기</Link></p>
+        </section>
+      )}
+    </>
+  );
+}

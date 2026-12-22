@@ -1,0 +1,41 @@
+import { JsonLd } from "./ui";
+
+export interface FaqItem { q: string; a: string }
+
+/** 화면에 보이는 질문·답과 FAQPage JSON-LD 를 같은 데이터에서 만든다(둘이 어긋나지 않게). */
+export function Faq({ id = "faq", title = "자주 묻는 질문", items }: { id?: string; title?: string; items: FaqItem[] }) {
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "ko", mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })) }} />
+      {items.map((i) => (
+        <div key={i.q} className="faqitem">
+          <h3>{i.q}</h3>
+          <p>{i.a}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+export const FAQ_BLOCKED: FaqItem = {
+  q: "AI 크롤러를 차단했는지 어떻게 확인하나요?",
+  a: "사이트의 /robots.txt 를 열어 User-agent: GPTBot 같은 줄 아래에 Disallow: / 가 있는지 봅니다. 이 사이트의 점검 기능은 GPTBot·ClaudeBot·Google-Extended 등 9종을 자동으로 판정합니다. 다만 서버가 자동 접속 자체를 403 등으로 막는 경우는 robots.txt 만으로 알 수 없습니다.",
+};
+export const FAQ_LLMS: FaqItem = {
+  q: "llms.txt는 무엇이고 어떻게 만드나요?",
+  a: "llms.txt 는 사이트 루트에 두는 마크다운 파일로, 사이트 이름·한 줄 소개·주요 페이지 링크를 AI에게 안내하려는 제안 형식입니다. 모든 AI 서비스가 읽는다고 보장되지는 않습니다. 생성기에 주소와 주요 페이지를 입력하면 복사할 수 있는 파일이 만들어집니다.",
+};
+export const FAQ_GPTBOT: FaqItem = {
+  q: "robots.txt에서 GPTBot을 허용하려면 어떻게 하나요?",
+  a: "robots.txt 에 User-agent: GPTBot 줄을 쓰고 그 아래에 Allow: / 를 적습니다. 생성기에서 크롤러를 체크하면 해당 줄이 만들어집니다. 허용할지 말지는 콘텐츠를 학습·검색에 쓰이게 할지에 대한 운영 정책에 따라 정하세요.",
+};
+export const FAQ_PRIVACY: FaqItem = {
+  q: "점검한 결과가 서버에 저장되나요?",
+  a: "저장하지 않습니다. 서버는 입력한 도메인의 robots.txt·llms.txt·sitemap.xml 을 한 번 읽어 판정만 돌려주고, 점검 기록은 이 브라우저의 localStorage 에만 남습니다.",
+};
+export const FAQ_WHERE: FaqItem = {
+  q: "만든 파일은 어디에 올리나요?",
+  a: "사이트 최상위 경로에 올려 https://내도메인/robots.txt, https://내도메인/llms.txt 로 열리게 합니다. 올린 뒤 점검 페이지에서 다시 확인해 보세요.",
+};

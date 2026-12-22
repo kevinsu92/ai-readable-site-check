@@ -1,0 +1,34 @@
+name: Refresh data (manual / weekly)
+# 주 1회 수집→분석을 돌려 결과를 아티팩트로만 올린다. 데이터를 저장소에 자동 커밋하지 않는다
+# (검토 후 직접 data/derived 를 갱신해 커밋). GenRank 키는 저장소 secrets 의 GENRANK_API_KEY.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1" # 월요일 03:00 UTC = 12:00 KST (GenRank 주간 갱신 이후)
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Collect (GenRank API, 호출 상한 준수)
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          test -n "$GENRANK_API_KEY" || { echo "secrets.GENRANK_API_KEY 가 없습니다"; exit 1; }
+          node scripts/collect.mjs
+          node scripts/sources.mjs
+      - name: Probe public sites
+        run: node scripts/probe.mjs
+      - name: Analyze
+        run: node scripts/analyze.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: derived-data
+          path: data/derived/
+          retention-days: 14

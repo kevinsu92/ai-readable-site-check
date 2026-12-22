@@ -1,0 +1,128 @@
+# AI에게 읽히는 사이트인가
+
+**배포 전날, 쇼핑몰·블로그 운영자가 “AI 검색에 내 사이트가 읽히는지” 1분 만에 확인하고, 고칠 robots.txt·llms.txt를 바로 복사해 가는 도구.**
+
+> **핵심 발견** — AI가 가장 많이 인용하는 국내 사이트 100곳 중 robots.txt를 확인한 92곳에서 **34곳(37%, 95% 신뢰구간 28~47%)이 AI 크롤러를 robots.txt로 막았다**(GPTBot·ClaudeBot·Google-Extended·PerplexityBot 중 하나 이상). 인용 횟수로 가중하면 56%(네이버 계열을 빼면 32%). 순위 집계 2026-12-20 주, 직접 확인 2026-12-22. 출처: [GenRank.com](https://www.genrank.com). 수치는 `data/FINDINGS.md`·`data/derived/stats.json` 기준이며 빌드 때 화면에 다시 만들어집니다.
+
+[GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 모든 페이지는 빌드 타임 정적 생성이고(`/check`, `/api/*` 만 동적), 이용자가 페이지를 열 때 GenRank API를 호출하지 않습니다. 키 없이도 구동됩니다.
+
+| 홈 | 점검 결과 | 카테고리 |
+|---|---|---|
+| ![홈 390px](public/screenshots/home-390.png) | ![점검 390px](public/screenshots/check-390.png) | ![카테고리 390px](public/screenshots/category-390.png) |
+
+(모바일 390px 화면, Playwright 캡처)
+
+### 한계 (먼저 읽어 주세요)
+
+- 표본(화면과 같은 한 줄): 브랜드 조회 635 → 사이트 저장 165 → 직접 확인 156 · 인용 상위 100개 도메인 중 robots.txt 확인 92. 일부 카테고리의 상위권이라 대형·공식 사이트로 쏠려 있고 신뢰구간이 넓습니다. llms.txt 보유율은 직접 확인한 브랜드 사이트 기준 45%(71/156곳) 하나만 대표값으로 씁니다(순위 구간별 41%·47%는 구간별 값).
+- 상관은 인과가 아닙니다. robots.txt 차단은 학습·검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
+- 준비도 점수(0~100)는 이 앱이 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다. 자세한 내용은 `/about`.
+
+### 배포 후 체크리스트
+
+1. `NEXT_PUBLIC_SITE_URL=https://내도메인` 설정(Vercel 기본 도메인이면 자동). 없으면 Vercel·CI 빌드는 실패합니다.
+2. `curl -s https://내도메인/sitemap.xml | head` 로 도메인이 맞는지 확인
+3. `https://내도메인/robots.txt` 에 AI 크롤러 허용 규칙, `/llms.txt` 에 절대 주소 링크가 있는지 확인
+4. 푸터의 “이 사이트의 AI 준비도”가 100점(https)인지 확인
+5. `/check?domain=내도메인` 으로 자기 점검, 공유 카드(OG) 미리보기 확인
+
+## 실행
+
+```bash
+npm ci          # package-lock.json 기준 설치
+npm run dev        # http://localhost:3000
+npm run build && npm start   # 정적 생성 결과 확인
+npm run typecheck
+npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 22.18+)
+```
+
+**배포 주소 설정:** canonical·sitemap·OG·llms.txt 의 주소는 `NEXT_PUBLIC_SITE_URL` → (Vercel) `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` → `http://localhost:3000` 순서로 정합니다. Vercel에서는 자동으로 잡히지만, 커스텀 도메인을 쓰면 `NEXT_PUBLIC_SITE_URL=https://내도메인` 을 설정하세요(공개돼도 되는 값). 아무것도 없으면 로컬 빌드는 경고만 내고, **Vercel·CI 빌드는 localhost 가 박히는 것을 막기 위해 실패**합니다.
+
+배포 후 체크리스트: `curl -s https://내도메인/sitemap.xml | head` 로 도메인이 맞는지, `/robots.txt` 에 AI 크롤러 허용 규칙이 있는지 확인하세요.
+
+## 데이터 갱신 (키 필요)
+
+1. https://www.genrank.com/api-key 에서 본인 키(`grk_…`)를 발급합니다(무료).
+2. `.env` 에 `GENRANK_API_KEY=grk_...` 를 적습니다. **이 파일은 커밋하지 않습니다(`.gitignore` 포함). 키는 서버·스크립트에서만 쓰며 브라우저 번들에 들어가지 않습니다.**
+3. 수집: `node scripts/collect.mjs` → `data/raw/**` (호출 상한·재개 지원, 주 1회 갱신 권장).
+4. 분석·정리 결과를 `data/derived/dataset.json` 으로 내보냅니다. 이 파일이 있으면 앱이 샘플 대신 이를 읽습니다.
+5. `npm run build` 후 배포합니다.
+
+### `data/derived/dataset.json` 계약
+
+`src/lib/types.ts` 의 `Dataset` 참고. 요약:
+
+| 필드 | 내용 |
+|---|---|
+| `meta` | `week_start`, `methodology_version`, `language`, `generated_at`, `reading_measured`(월), `sample`(실데이터면 false) |
+| `categories[]` | `key`, `name`, `total`, `rankings[]`(`id`,`rank`,`score`,`previous_rank`) |
+| `brands[]` | `id`, `slug`, `name`, `host`, `reading`(robots·crawlers·sitemap·llms_txt·https 또는 null), `categories[]` |
+| `findings[]` | 홈에 보여 줄 핵심 발견(`label`,`value`,`detail`) |
+
+## 사용하는 GenRank API 경로 (수집 스크립트에서만 호출)
+
+| 경로 | 용도 |
+|---|---|
+| `/categories` | 카테고리 목록 |
+| `/categories/{key}/rankings` | 주간 순위 (순위·전주 순위) |
+| `/entities/{id}/overview` | 브랜드 종합 + `entity.site.reading` |
+
+모든 요청은 `Authorization: Bearer`, `language=ko`. 한도(분10/일100/월1000)에 맞춰 응답을 파일로 캐시합니다. 문서: https://www.genrank.com/api/v2/docs.md
+
+## 화면과 URL
+
+| URL | 내용 |
+|---|---|
+| `/` | 요약 수치, 카테고리 목록 |
+| `/category/[key]` | 순위 × 준비도 표 (ItemList JSON-LD) |
+| `/brand/[slug]` | 크롤러별 상태, 고칠 곳, 카테고리 순위 |
+| `/check?domain=` | **내 사이트 점검**: 도메인의 robots.txt·llms.txt·sitemap 을 읽어 AI 크롤러 9종 허용/차단 판정 + 복사용 수정안 + GenRank 순위 연결 |
+| `/generate` | robots.txt · llms.txt 생성기 (입력은 브라우저 안에서만 처리, `?site=&block=` 로 미리 채움) |
+| `/about` | 출처·점수 계산·한계 |
+| `/api/og?domain=` | 점검 결과 공유 카드(PNG). 서버가 도메인을 다시 점검해 그려 위조할 수 없음, 1시간 캐시 |
+| `/crawlers` | AI 크롤러별 허용·일부·차단 브랜드 수 + **출처 사이트 지도**(AI가 많이 인용하는 도메인의 robots.txt 기준 AI 크롤러 차단, 신뢰구간·한계 표기) |
+| `/llms.txt`, `/llms-full.txt` | 카테고리·브랜드 링크를 담은 AI용 안내 파일(절대 주소) |
+| `/sitemap.xml`, `/robots.txt`, `/llms.txt` | 이 사이트 자체도 AI에게 열려 있음 |
+
+## 서버 라우트 `/api/check` (유일한 동적 라우트)
+
+`GET /api/check?domain=example.com` — 서버리스 함수가 대상 사이트의 `/robots.txt`, `/llms.txt`, `/sitemap.xml` 을 가져와 판정합니다. GenRank API 는 호출하지 않고(키 불필요), 결과는 저장하지 않습니다(`Cache-Control: no-store`). SSRF 방어(`src/lib/safe-fetch.ts`):
+
+- http/https · 포트 80/443 만, 계정 정보·IP 리터럴·`localhost`/`.internal` 등 거부
+- DNS 해석 결과의 **모든 IP** 를 검사(사설·루프백·링크로컬·CGNAT·IPv6 ULA·IPv4-mapped 차단)하고, 검사한 IP 로만 연결(연결 시점 lookup 고정 → DNS rebinding 방지)
+- 리다이렉트 최대 3회, 매 홉 재검사 · 타임아웃 8초 · 응답 512KB 제한
+- 총 시간 상한 10초(리다이렉트·본문 읽기 포함, 소켓 무활동 8초) — 본문을 아주 천천히 보내는 서버도 끊김
+- IPv6 는 16바이트로 파싱해 판정(압축·비압축·IPv4 꼬리·매핑·NAT64·6to4·Teredo·site-local 모두 차단)
+- 분당 호출 제한: 도메인당 5회, IP당 10회. **한계:** 서버리스 인스턴스 메모리 기반이라 동시 확장·콜드스타트마다 초기화되는 베스트에포트입니다. 외부 서비스(Redis 등)에 의존하지 않기 위한 선택이며, 운영 시에는 **Vercel Firewall → Rate Limiting 규칙**(예: Path `/api/check`·`/api/og`, IP당 분당 10회, 초과 시 429)을 함께 켜 주세요. 코드 변경 없이 적용됩니다.
+
+## 검색 노출 메모
+
+- 브랜드 3개 미만인 카테고리는 얇은 페이지라 `noindex` + sitemap 제외(`src/lib/data.ts` `THIN_MIN`).
+- `/api/*` 는 robots.txt 대신 `X-Robots-Tag: noindex` 로 색인에서 제외합니다(AI 크롤러 규칙을 깨끗하게 유지).
+- FAQ 화면 문구와 `FAQPage` JSON-LD 는 같은 데이터(`src/components/Faq.tsx`)에서 만듭니다. 수치는 모두 `dataset.json`·`stats.json` 에서만 읽습니다.
+
+## 테스트와 CI
+
+`npm test` 는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts`(준비도 점수·robots 파서·생성기 주입 방지·SSRF IP/도메인 판정) 56건(준비도·robots 파서·생성기 주입 방지·SSRF 판정·로컬 서버 기반 리다이렉트/크기/시간 상한·레이트리밋·통계 헬퍼)을 실행합니다. `.github/workflows/ci.yml` 이 push·PR마다 `npm ci → typecheck → test → build` 를 돌립니다. `.github/workflows/refresh.yml` 은 주 1회(월요일 12:00 KST)·수동으로 수집→분석을 돌려 `data/derived` 를 **아티팩트로만** 올립니다(API 키는 저장소 secrets `GENRANK_API_KEY`, 데이터 자동 커밋 없음). 수동으로 갱신할 때는 위 “데이터 갱신” 절차를 주 1회(GenRank 갱신은 일요일 KST 시작) 따르세요. 이 사이트 자신도 빌드 때 같은 점검 로직으로 스스로를 점검해 푸터·`/about#self` 에 결과를 표시합니다.
+
+## 재방문·공유 (`/check`)
+
+- 결과 링크 공유(`/check?domain=…`, 공유 카드 OG 포함, `noindex`) — 이 때문에 `/check` 는 요청 시 렌더링됩니다.
+- 점검 이력은 **브라우저 localStorage에만** 저장하고, 다시 점검하면 "지난번 대비 변화"(점수·크롤러 상태·llms.txt·sitemap)를 보여 줍니다.
+- 한 달 뒤 재점검 일정(.ics) 다운로드.
+
+## 점수와 출처 표기
+
+- 준비도 0~100점은 GenRank가 아니라 **이 앱이 계산한 파생 지표**입니다(`src/lib/readiness.ts`, `/about` 에 공식 공개).
+- 모든 데이터 블록 아래에 `Source: GenRank.com`, 측정 주, GenRank 페이지 링크를 표시합니다. 링크 경로 패턴은 `src/lib/genrank.ts` 한 곳에서 관리합니다.
+- 순위 상관은 인과가 아니며, 특정 브랜드를 보증하지 않습니다.
+
+## 사용한 AI 도구
+
+Claude (Claude Code) 를 이용해 코드를 작성했습니다.
+
+## 라이선스·출처·문의
+
+- 코드: MIT ([LICENSE](LICENSE)). 데이터(순위·사이트 읽기)는 [GenRank.com](https://www.genrank.com) 소유이며 [약관](https://www.genrank.com/terms#data-license)을 따릅니다. 화면의 모든 수치에 `Source: GenRank.com` 을 표기합니다.
+- 사용한 AI 도구: Claude (Claude Code) 로 코드를 작성하고 검토했습니다.
+- 문의·오류 제보: 저장소 Issues.

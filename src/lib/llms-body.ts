@@ -1,0 +1,44 @@
+import { getBrands, getCategories, getDataset, categorySummary, isThinCategory } from "./data";
+import { readiness } from "./readiness";
+import { SITE_URL, GENRANK_ORIGIN } from "./genrank";
+
+const one = (s: string) => s.replace(/[\r\n\[\]()]+/g, " ").trim();
+
+export function llmsTxt(): string {
+  const m = getDataset().meta;
+  const cats = getCategories().filter((c) => !isThinCategory(c.key));
+  const brands = getBrands().filter((b) => b.reading).slice(0, 150);
+  return `# AI에게 읽히는 사이트인가
+
+> GenRank.com의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(robots.txt, llms.txt, sitemap)를 함께 보여 주고, 내 사이트를 점검해 고칠 robots.txt·llms.txt를 만들어 주는 도구. 순위 측정 주: ${m.week_start}.
+
+## 주요 페이지
+
+- [AI 크롤러 차단 확인](${SITE_URL}/check): 도메인을 넣으면 AI 크롤러 9종의 허용·차단을 판정
+- [llms.txt·robots.txt 생성기](${SITE_URL}/generate): 브라우저에서 만들어 복사
+- [AI 크롤러별 현황](${SITE_URL}/crawlers): 표본에서 크롤러별 허용·차단 수
+- [방법·표본·한계](${SITE_URL}/about): 데이터 출처, 표본 크기, 점수 계산 방식
+
+## 카테고리
+
+${cats.map((c) => `- [${one(c.name)}](${SITE_URL}/category/${c.key}): AI 추천 상위 ${categorySummary(c.key).rows}개 브랜드의 사이트 준비도`).join("\n")}
+
+## 브랜드
+
+${brands.map((b) => `- [${one(b.name)}](${SITE_URL}/brand/${encodeURIComponent(b.slug)}): 준비도 ${readiness(b.reading)}점`).join("\n")}
+
+## 출처
+
+- [GenRank.com](${GENRANK_ORIGIN}): 순위·사이트 읽기 원천 데이터
+`;
+}
+
+export function llmsFullTxt(): string {
+  return `${llmsTxt()}
+## 이 사이트가 하는 일
+
+- 같은 질문을 여러 AI에 매주 던져 집계한 GenRank.com 순위와, 해당 브랜드 사이트가 AI 크롤러에 열려 있는지를 나란히 보여 줍니다.
+- 준비도 점수(0~100)는 이 사이트가 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다.
+- 표본은 일부 카테고리의 상위권이라 신뢰구간이 넓습니다. 상관은 인과가 아닙니다.
+`;
+}

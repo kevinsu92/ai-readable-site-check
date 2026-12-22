@@ -1,0 +1,107 @@
+import Link from "next/link";
+import { getBrands, getCategories, categorySummary, overallStats, getFindings, getDataset, allPoints, isThinCategory } from "@/lib/data";
+import { RankReadyChart } from "@/components/RankReadyChart";
+import { stamps } from "@/lib/readiness";
+import SourceMap from "@/components/SourceMap";
+import { sampleLine, getStats, citedHook, llmsShare, naverFree, pct } from "@/lib/stats";
+import { Faq, FAQ_BLOCKED, FAQ_LLMS, FAQ_GPTBOT, type FaqItem } from "@/components/Faq";
+import { JsonLd, SampleBanner, SourceNote } from "@/components/ui";
+import CategoryList from "@/components/CategoryList";
+import SearchBox, { type SearchItem } from "@/components/SearchBox";
+import { SITE_URL, GENRANK_ORIGIN, formatWeek } from "@/lib/genrank";
+
+import type { Metadata } from "next";
+export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
+
+export default function Home() {
+  const cats = getCategories();
+  const st = overallStats();
+  const findings = getFindings();
+  const m = getDataset().meta;
+  const catName = new Map(cats.map((c) => [c.key, c.name]));
+  const items: SearchItem[] = getBrands().map((b) => ({
+    slug: b.slug, name: b.name, host: b.host, cat: catName.get(b.categories[0]?.key) ?? "", rank: b.categories[0]?.rank ?? 0,
+  }));
+
+  const t = getStats()?.tests?.top10_vs_rest_any_core_closed;
+  const faqCorr: FaqItem[] = t ? [{ q: "AI 추천 순위가 높으면 사이트도 AI에게 더 열려 있나요?", a: `이번 표본(상위 10위 ${t.n_a}곳, 나머지 ${t.n_b}곳)에서는 핵심 AI 크롤러 차단 비율의 차이가 통계적으로 구별되지 않았습니다(p=${t.p_two_sided}). 표본이 작아 단정할 수는 없습니다. 출처: GenRank.com 순위와 직접 확인.` }] : [];
+  const hook = citedHook();
+  const nf = naverFree();
+  const llms = llmsShare();
+  const hero = findings[0];
+  const pts = allPoints().map((p) => ({ rank: p.rank, name: p.name, stamps: stamps(p.reading) }));
+  return (
+    <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "AI에게 읽히는 사이트인가", url: SITE_URL, inLanguage: "ko", isBasedOn: GENRANK_ORIGIN }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", name: "AI 추천 브랜드의 AI 크롤러 준비도 표본", inLanguage: "ko",
+        description: "AI 답변에 오른 브랜드 사이트의 robots.txt·AI 크롤러 허용·sitemap·llms.txt 상태와 AI 추천 순위. 일부 카테고리의 상위권 표본입니다.",
+        url: SITE_URL, creator: { "@type": "Organization", name: "GenRank.com", url: GENRANK_ORIGIN }, isBasedOn: GENRANK_ORIGIN,
+        temporalCoverage: m.week_start, dateModified: m.generated_at }} />
+      <section className="hero">
+        <p className="eyebrow">측정 {formatWeek(m.week_start)} · <a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a></p>
+        <p className="moment">배포 전날, 쇼핑몰·블로그 운영자가 “AI 검색에 내 사이트가 읽히는지” 1분 만에 확인하는 도구입니다.</p>
+        {hook ? (
+          <>
+            <h1>AI가 가장 많이 인용하는 사이트 {hook.domains}곳 중 robots.txt를 확인한 {hook.robotsN}곳에서 <span className="num">{hook.closed}곳({pct(hook.rate)})</span>이 AI 크롤러를 막았다</h1>
+            <p>95% 신뢰구간 {Math.round(hook.ci[0] * 100)}~{Math.round(hook.ci[1] * 100)}%{hook.weighted !== undefined ? ` · 인용 횟수로 가중하면 ${pct(hook.weighted)}` : ""}{nf ? `, 네이버 계열을 빼면 ${Math.round(nf.weighted.share * 100)}%(가중 ${(nf.weighted.share * 100).toFixed(1)}%, 비가중 ${nf.unweighted.k}/${nf.unweighted.n}곳)` : ""}. ‘막았다’는 robots.txt 에서 GPTBot·ClaudeBot·Google-Extended·PerplexityBot 중 하나 이상이 사이트 전체(Disallow: /)를 막은 경우입니다. 일부 경로만 제한한 곳은 포함하지 않았습니다.</p>
+            <p className="basis">{sampleLine(cats.length)} · 집계 {hook.when} 주 · 출처 GenRank.com · robots.txt 차단은 학습·검색 이용 여부나 법적 효력을 뜻하지 않고, 인용과 크롤링 허용은 별개입니다 · <Link href="/about">표본·한계</Link></p>
+          </>
+        ) : hero ? (
+          <>
+            <h1><span className="num">{hero.value}</span>{/^[의가이은는]/.test(hero.label) ? "" : " "}{hero.label}</h1>
+            <p>{hero.detail}</p>
+            <p className="basis">{hero.basis}{sampleLine(cats.length) ? ` · ${sampleLine(cats.length)}` : ""} · <Link href="/about">한계 보기</Link></p>
+          </>
+        ) : (
+          <>
+            <h1>AI가 추천하는 브랜드 사이트, AI에게 열려 있을까?</h1>
+            <p>robots.txt · sitemap · llms.txt 상태를 순위와 함께 봅니다. {sampleLine(cats.length)}</p>
+          </>
+        )}
+        <div className="cta">
+          <Link className="btn" href="/check">내 사이트 점검하기</Link>
+          <Link className="btn ghost" href="/generate">robots·llms.txt 만들기</Link>
+        </div>
+      </section>
+      <SampleBanner />
+      <SearchBox items={items} />
+      <section aria-labelledby="f">
+        <h2 id="f">한눈에</h2>
+        <ul className="stats">
+          <li><b>{st.measured}</b><span>GenRank가 사이트를 읽은 브랜드</span></li>
+          <li><b>{st.openShare === null ? "—" : `${st.openShare}%`}</b><span>준비도 80점 이상(이 앱의 점수)</span></li>
+          <li><b>{llms ? pct(llms.rate) : "—"}</b><span>llms.txt 보유{llms ? ` (직접 확인 ${llms.n}곳 중 ${llms.k}곳)` : ""}</span></li>
+        </ul>
+        <p className="hint">{sampleLine(cats.length)}</p>
+        <SourceNote what="reading" />
+      </section>
+      {findings.filter((f) => !(hook && f.id === "cited-sources-closed")).length > 0 && (
+        <section aria-labelledby="fd">
+          <h2 id="fd">이번 측정에서 본 것</h2>
+          <ul className="findings">
+            {findings.filter((f) => !(hook && f.id === "cited-sources-closed")).map((f) => (
+              <li key={f.id}><b className="num">{f.value}</b>{/^[의가이은는]/.test(f.label) ? "" : " "}{f.label}<small>{f.detail}</small>{f.basis ? <small>{f.basis}</small> : null}</li>
+            ))}
+          </ul>
+          <SourceNote what="reading" />
+        </section>
+      )}
+      <SourceMap compact />
+      <section aria-labelledby="ch">
+        <h2 id="ch">순위가 높으면 사이트도 열려 있을까</h2>
+        <RankReadyChart points={pts} caption={`AI 순위(카테고리 내 최고)와 찍힌 도장 수 — 측정 ${pts.length}곳`} />
+        <SourceNote what="reading" />
+      </section>
+      <section id="cats" aria-labelledby="c">
+        <h2 id="c">카테고리별 준비도</h2>
+        {cats.length === 0 ? (
+          <div className="empty"><h2>표시할 카테고리가 없습니다.</h2><p>README의 데이터 갱신 절차를 확인하세요.</p></div>
+        ) : (
+          <CategoryList week={m.week_start} items={cats.map((c) => { const x = categorySummary(c.key); return { key: c.key, name: c.name, rows: x.rows, measured: x.measured, topAvg: x.topAvg, bottomAvg: x.bottomAvg, thin: isThinCategory(c.key) }; })} />
+        )}
+        <SourceNote />
+      </section>
+      <Faq items={[FAQ_BLOCKED, FAQ_LLMS, FAQ_GPTBOT, ...faqCorr]} />
+    </>
+  );
+}

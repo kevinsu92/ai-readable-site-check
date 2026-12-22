@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import { crawlerTable, getDataset } from "@/lib/data";
+import { AI_CRAWLERS } from "@/lib/readiness";
+import { Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
+import { SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
+import SourceMap from "@/components/SourceMap";
+import { pct, wilson } from "@/lib/stats";
+
+export const metadata: Metadata = {
+  title: "AI 크롤러별 허용·차단 현황 — GPTBot·ClaudeBot 표본 집계",
+  description: "AI 답변에 오른 브랜드 사이트 표본에서 GPTBot, ClaudeBot, Google-Extended 등 AI 크롤러를 허용·차단한 곳의 수와 95% 신뢰구간. 출처 GenRank.com.",
+  alternates: { canonical: "/crawlers" },
+  openGraph: { url: "/crawlers", title: "AI 크롤러별 허용·차단 현황" },
+};
+
+export default function Crawlers() {
+  const m = getDataset().meta;
+  const rows = crawlerTable(AI_CRAWLERS.map((c) => c.token));
+  const n = rows[0]?.n ?? 0;
+  const name = new Map(AI_CRAWLERS.map((c) => [c.token, c]));
+  return (
+    <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", name: "AI 크롤러별 허용·차단 현황(표본)", inLanguage: "ko", url: `${SITE_URL}/crawlers`,
+        description: `GenRank.com이 읽은 ${n}개 브랜드 사이트의 robots.txt 기준 AI 크롤러 허용·차단 집계.`,
+        creator: { "@type": "Organization", name: "GenRank.com", url: GENRANK_ORIGIN }, isBasedOn: GENRANK_ORIGIN, temporalCoverage: m.week_start, dateModified: m.generated_at }} />
+      <Crumbs items={[{ href: "/", label: "홈" }, { label: "크롤러별 현황" }]} />
+      <h1>AI 크롤러별 허용·차단 현황</h1>
+      <h2 className="sr">브랜드 표본</h2>
+      <p className="lead">AI 크롤러는 robots.txt 의 User-agent 규칙으로 허용·차단됩니다. 아래는 GenRank.com 이 사이트를 읽은 브랜드 {n}곳 표본에서 크롤러별로 집계한 값입니다.</p>
+      <SampleBanner />
+      {n === 0 ? (
+        <div className="empty"><h2>집계할 표본이 없습니다.</h2><p>데이터 갱신 후 다시 확인하세요.</p></div>
+      ) : (
+        <>
+          <ul className="cards">
+            {rows.map((r) => {
+              const c = name.get(r.token)!;
+              const read = r.open + r.partial + r.closed;
+              const [lo, hi] = wilson(r.closed, read);
+              return (
+                <li key={r.token} className="bookcard">
+                  <span className="rk">{r.closed}</span>
+                  <span className="nm"><strong>{c.ua}</strong><small>{c.operator} · {c.purpose}</small></span>
+                  <span className="st">허용 {r.open} · 일부 {r.partial} · 차단 {r.closed} / 확인 {read}곳{read ? ` · 95% 신뢰구간 ${Math.round(lo * 100)}~${Math.round(hi * 100)}%` : ""}</span>
+                  <span className="sc">{read ? pct(r.closed / read) : "—"}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <h2>읽을 때 주의할 점</h2>
+          <ul>
+            <li>표본은 {n}곳이며 일부 카테고리의 상위권에 치우쳐 있어 전체 사이트의 비율이 아닙니다. 신뢰구간이 넓습니다.</li>
+            <li>robots.txt 의 규칙만 본 값입니다. 서버가 자동 접속을 403 등으로 막는 경우는 반영되지 않고, 읽지 못한 사이트(unreadable)는 집계에서 빠집니다. robots.txt 가 없는 사이트는 모든 AI 크롤러 허용으로 셉니다.</li>
+            <li>일부는 특정 경로만 막은 경우이고, 차단은 사이트 전체(/)를 막은 경우입니다.</li>
+          </ul>
+        </>
+      )}
+      <SourceMap />
+      <SourceNote what="reading" />
+    </>
+  );
+}
