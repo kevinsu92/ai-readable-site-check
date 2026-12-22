@@ -53,6 +53,7 @@ interface Result {
   fixes: string[];
   genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number }[] } | null;
   genrankLive?: GenrankLive;
+  compare?: Compare;
   cited: { exact: CitedRow | null; related: CitedRow[]; listed: "all" | "closed-only"; week: string | null } | null;
 }
 interface GenrankLive {
@@ -62,6 +63,12 @@ interface GenrankLive {
   sources?: { domain: string; type: string; answers: number }[];
   coMentions?: { name: string; slug: string; answers: number }[];
   trend?: { category: string; points: { week_start: string; rank: number }[] } | null;
+}
+interface Compare {
+  state: "ok" | "no_category" | "unavailable"; message?: string;
+  category?: { key: string; name: string; total?: number }; week?: string | null;
+  rows: { id: string | null; name: string; rank: number | null; ready: number | null; you?: boolean }[];
+  sentence?: string; sample: { n: number; lowerPct: number } | null;
 }
 interface CitedRow { host: string; type: string; responses: number; closed: string[]; scope: "full" | "partial" | "none" | "unknown"; core_blocked: number; probed_at?: string }
 const SCOPE_TEXT = (d: CitedRow) =>
@@ -113,11 +120,15 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
   }, [state]);
   async function share(host: string) {
     const url = `${location.origin}/check?domain=${encodeURIComponent(host)}`;
+    // 먼저 링크를 복사해 결과가 항상 눈에 보이는 메시지로 남게 하고, 공유 시트가 있는 기기(휴대전화)에서는 이어서 연다.
     try {
-      if (navigator.share) await navigator.share({ title: `${host} AI 크롤러 점검`, url });
-      else { await navigator.clipboard.writeText(url); setShareMsg("링크를 복사했어요"); }
-    } catch { setShareMsg(`복사하지 못했어요: ${url}`); }
-    setTimeout(() => setShareMsg(""), 3000);
+      await navigator.clipboard.writeText(url);
+      setShareMsg(`링크를 복사했어요: ${url}`);
+    } catch {
+      setShareMsg(`복사하지 못했어요. 이 주소를 직접 복사하세요: ${url}`);
+    }
+    if (navigator.share) navigator.share({ title: `${host} AI 크롤러 점검`, url }).catch(() => {});
+    setTimeout(() => setShareMsg(""), 6000);
   }
   const [monthly, setMonthly] = useState(false);
   function downloadIcs(host: string) {
@@ -134,6 +145,13 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
       run(initial);
     }
   }, [initial]);
+
+  function runExample(d: string) {
+    setDomain(d);
+    ran.current = d;
+    if (!embedded) router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
+    run(d);
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -159,14 +177,22 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
       <form className="checkform" onSubmit={submit}>
         <label htmlFor="dom">내 사이트 도메인</label>
         <div className="row">
-          <input id="dom" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="example.com" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
-          <button type="submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
+          <input id="dom" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="example.com" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
+          <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
         </div>
         <p id="dom-h" className="hint">서버가 /robots.txt · /llms.txt · /sitemap.xml 을 한 번씩 읽고, 같은 도메인을 GenRank API(/entities/search)로도 조회합니다. 결과는 저장하지 않습니다.</p>
       </form>
 
       {recent.length > 0 && state.kind === "idle" && (
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
+      )}
+      {state.kind === "idle" && (
+        <p className="examples">
+          예시로 바로 보기:{" "}
+          {["daangn.com", "patagonia.co.kr"].map((d) => (
+            <button key={d} type="button" className="ghost" data-testid="example-domain" onClick={() => runExample(d)}>예: {d} 눌러 보기</button>
+          ))}
+        </p>
       )}
       <div aria-live="polite">
         {state.kind === "loading" && <p className="hint" aria-busy="true">사이트의 robots.txt·llms.txt·sitemap 과 GenRank API 를 읽는 중입니다(최대 10초)…</p>}
@@ -180,7 +206,7 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
       </div>
 
       {r && (
-        <section aria-labelledby="res" className="result">
+        <section aria-labelledby="res" className="result" data-testid="check-result">
           <h2 id="res">{r.host}</h2>
           <p className="big"><Badge score={r.score} /> <Stamp3 stamps={r.stamps} labels /></p>
           <p className="hint">점검 {kstDateTime(r.checkedAt)} · robots.txt {r.robots.status ?? "응답 없음"} · llms.txt {r.llms.status ?? "응답 없음"} · sitemap.xml {r.sitemap.found ? "있음" : r.sitemap.listedInRobots ? "robots.txt 에 안내됨" : "없음"}</p>
@@ -192,12 +218,13 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
             </aside>
           )}
           <p className="actions">
-            <button type="button" onClick={() => share(r.host)}>결과 링크 공유</button>{" "}
+            <button type="button" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 공유</button>{" "}
             <button type="button" className="ghost" onClick={() => downloadIcs(r.host)}>한 달 뒤 재점검 일정(.ics)</button>
             <label className="check"><input type="checkbox" checked={monthly} onChange={(e) => setMonthly(e.target.checked)} /> 매달 반복</label>
           </p>
           <p className="hint" role="status" aria-live="polite">{shareMsg || "점검 기록은 이 브라우저에만 저장됩니다(서버로 보내지 않아요)."}</p>
 
+          <CompareCard c={r.compare} score={r.score} />
           <GenrankLiveCard g={r.genrankLive} host={r.host} />
           <aside className="card" aria-label="GenRank 연결">
             <h3>GenRank 연결</h3>
@@ -275,6 +302,37 @@ function GenrankLiveCard({ g, host }: { g?: GenrankLive; host: string }) {
         <p className="hint">{g.message ?? "GenRank API 조회를 하지 못했습니다."} 아래 ‘GenRank 연결’은 저장해 둔 표본과 대조한 결과입니다.</p>
       )}
       <p className="source"><a href="https://www.genrank.com" rel="noopener">Source: GenRank.com API</a></p>
+    </aside>
+  );
+}
+
+/** 같은 카테고리 AI 추천 상위 10곳과 준비도를 한 목록에 놓고, 한 문장으로 요약한다 */
+function CompareCard({ c, score }: { c?: Compare; score: number | null }) {
+  if (!c || score === null) return null;
+  return (
+    <aside className="card" aria-label="같은 카테고리 비교" data-testid="compare-card">
+      <h3>같은 카테고리 상위 브랜드와 비교</h3>
+      {c.state === "ok" && c.category ? (
+        <>
+          {c.sentence ? <p><b>{c.sentence}</b></p> : <p className="hint">상위 10곳 중 사이트를 읽은 곳이 3곳 미만이라 문장으로 요약하지 않습니다.</p>}
+          <ul className="cards">
+            {[...c.rows].sort((a, b) => (a.you ? 0 : 1) - (b.you ? 0 : 1) || (a.rank ?? 99) - (b.rank ?? 99)).map((r) => (
+              <li key={r.id ?? "you"} className="bookcard" style={r.you ? { borderColor: "var(--ink)", borderWidth: 2 } : undefined}>
+                <span className="rk">{r.you ? "나" : r.rank}</span>
+                <span className="nm"><strong>{r.name}</strong><small>{r.you ? "점검한 사이트" : `${c.category!.name} AI 추천 ${r.rank}위`}</small></span>
+                <span className="st" />
+                <span className="sc">{r.ready === null ? "측정 전" : `${r.ready}점`}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">Source: GenRank.com</a>{c.week ? ` · 순위 측정 ${c.week} 주` : ""} · 준비도는 이 앱이 robots.txt·llms.txt·sitemap 으로 계산한 값이며 GenRank 점수가 아닙니다.</p>
+        </>
+      ) : c.state === "no_category" ? (
+        <p>GenRank 브랜드가 아니어서 카테고리 비교는 하지 않습니다.</p>
+      ) : (
+        <p className="hint">{c.message ?? "카테고리 비교를 하지 못했습니다."}</p>
+      )}
+      {c.sample && <p data-testid="sample-standing">저장 표본 {c.sample.n}곳(GenRank가 사이트를 읽은 브랜드) 중 <b>{c.sample.lowerPct}%</b>보다 준비도가 높습니다.</p>}
     </aside>
   );
 }

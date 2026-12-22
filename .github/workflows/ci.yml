@@ -17,3 +17,8 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: https://example.com
+      - name: Page meta check (unique title/description, og:image)
+        run: |
+          npx next start -p 3000 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/ >/dev/null && break; sleep 1; done
+          BASE_URL=http://localhost:3000 npm run test:meta

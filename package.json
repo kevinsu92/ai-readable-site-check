@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"src/lib/__tests__/*.test.ts\""
+    "test": "node --test \"src/lib/__tests__/*.test.ts\"",
+    "test:meta": "node src/lib/__tests__/meta.check.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",

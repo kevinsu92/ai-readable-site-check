@@ -118,6 +118,16 @@ export default async function Home() {
         )}
         <SourceNote />
       </section>
+      <section aria-labelledby="mob">
+        <h2 id="mob">휴대전화(390px) 화면</h2>
+        <p className="hint">홈, 점검 결과, 크롤러별 현황을 390px 폭에서 캡처한 화면입니다. 가로 스크롤 없이 한 열로 보입니다.</p>
+        <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 8 }}>
+          {[["home-390.png", "홈: 도메인 입력창과 인용 출처 발견"], ["check-390.png", "점검 결과: 점수, 같은 카테고리 비교, 수정안"], ["crawlers-390.png", "크롤러별 허용·차단 현황"]].map(([f, alt]) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={f} src={`/screenshots/${f}`} alt={alt} width={195} height={422} loading="lazy" style={{ width: 195, height: "auto", border: "1px solid var(--rule)", borderRadius: 6, flex: "0 0 auto" }} />
+          ))}
+        </div>
+      </section>
       <Faq items={[FAQ_BLOCKED, FAQ_LLMS, FAQ_GPTBOT, ...faqCorr]} />
     </>
   );

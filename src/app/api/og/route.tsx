@@ -3,6 +3,7 @@ import { ogImage } from "@/lib/og";
 import { parseDomain } from "@/lib/safe-fetch";
 import { runCheck } from "@/lib/check";
 import { allow } from "@/lib/rate-limit";
+import { sampleStanding } from "@/lib/compare";
 
 // 공유 카드: 도메인을 서버가 직접 다시 점검해 그린다(값을 URL 에 싣지 않으므로 위조할 수 없다). 저장 없음, CDN 1시간 캐시.
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest) {
     const r = await runCheck(host, { withGenrank: false });
     if ("error" in r) return fallback();
     const img = ogImage({
-      kicker: "내 사이트 AI 크롤러 점검",
+      kicker: (() => { const st = sampleStanding(r.score); return st ? `내 사이트 AI 크롤러 점검 · 저장 표본 ${st.n}곳 중 ${st.lowerPct}%보다 높음` : "내 사이트 AI 크롤러 점검"; })(),
       title: r.host,
       note: `robots ${L[r.stamps.robots]} · sitemap ${L[r.stamps.sitemap]} · llms.txt ${L[r.stamps.llms]}`,
       big: r.score === null ? undefined : String(r.score),

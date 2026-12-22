@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "llms.txt 만드는 법 · robots.txt GPTBot 허용 설정 생성기",
   description: "AI 크롤러(GPTBot, ClaudeBot, Google-Extended 등)를 허용하는 robots.txt와 AI가 읽을 페이지를 안내하는 llms.txt를 브라우저에서 바로 만들어 복사하세요.",
   alternates: { canonical: "/generate" },
-  openGraph: { url: "/generate", title: "llms.txt 만드는 법 · robots.txt GPTBot 허용 설정 생성기" },
+  openGraph: { url: "/generate", title: "llms.txt 만드는 법 · robots.txt GPTBot 허용 설정 생성기", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
 };
 
 export default function ToolPage() {

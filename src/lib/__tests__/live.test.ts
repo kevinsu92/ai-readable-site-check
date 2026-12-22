@@ -6,7 +6,7 @@ import { liveOverview, liveRanks, lookupDomain } from "../live.ts";
 const real = globalThis.fetch;
 const env0 = process.env.GENRANK_API_KEY;
 const body = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
-beforeEach(() => { resetApiState(); process.env.GENRANK_API_KEY = "test-key"; });
+beforeEach(() => { resetApiState(); process.env.GENRANK_API_KEY = "grk_test_key_for_unit_tests"; });
 afterEach(() => { globalThis.fetch = real; if (env0 === undefined) delete process.env.GENRANK_API_KEY; else process.env.GENRANK_API_KEY = env0; });
 
 test("키가 없으면 liveRanks 는 저장본 상태(이유: 키 없음)", async () => {

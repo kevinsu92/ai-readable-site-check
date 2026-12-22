@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: "방법·표본·한계",
   description: "데이터 출처(GenRank.com), 표본 크기와 95% 신뢰구간, 준비도 점수 계산 방식, 한계와 갱신 주기.",
   alternates: { canonical: "/about" },
-  openGraph: { url: "/about" },
+  openGraph: { url: "/about", title: "방법·표본·한계", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
 };
 
 const ROWS: [string, string][] = [

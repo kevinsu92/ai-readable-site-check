@@ -5,6 +5,7 @@ import { findBrandByHost } from "./data";
 import { findCited, getStats, type CitedDomain } from "./stats";
 import { genrankBrandUrl } from "./genrank";
 import { lookupDomain, type DomainLookup } from "./live";
+import { compareWithCategory, type Compare } from "./compare";
 import type { CrawlerState, Reading } from "./types";
 
 export interface CheckResult {
@@ -22,6 +23,8 @@ export interface CheckResult {
   /** GenRank 인용 출처 연결: 입력 도메인이 AI 답변에서 많이 인용된 상위 출처 목록에 있는가 */
   /** 입력 도메인을 GenRank API(/entities/search → /overview)로 조회한 결과. 키가 없거나 실패하면 state=unavailable + 사람 말 이유 */
   genrankLive: DomainLookup;
+  /** 같은 카테고리 AI 추천 상위 10곳과의 준비도 비교(없으면 저장 표본 안의 위치만) */
+  compare: Compare;
   cited: { exact: CitedDomain | null; related: CitedDomain[]; listed: "all" | "closed-only"; week: string | null } | null;
 }
 export type CheckError = { error: "timeout" | "unreachable"; message: string };
@@ -56,6 +59,11 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean } = {
     https: robots.finalHost === host || robots.status !== null, // https 로 먼저 요청해 응답을 받았다
   };
   const brand = findBrandByHost(host);
+  const genrankLive = await lookup;
+  const score = readiness(reading);
+  // 비교 기준 카테고리: GenRank 에서 찾은 브랜드의 카테고리 중 가장 좁은(전체 수가 가장 작은) 것
+  const cat = genrankLive.state === "found" ? [...(genrankLive.categories ?? [])].sort((a, b) => a.total - b.total)[0] : undefined;
+  const compare = opts.withGenrank === false ? { state: "unavailable" as const, rows: [], sample: null } : await compareWithCategory({ score, youId: genrankLive.entity?.id, category: cat ? { key: cat.key, name: cat.name } : undefined });
   return {
     host,
     checkedAt: new Date().toISOString(),
@@ -68,7 +76,8 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean } = {
     stamps: stamps(reading),
     fixes: fixes(reading),
     genrank: brand ? { slug: brand.slug, name: brand.name, url: genrankBrandUrl(brand.slug), categories: brand.categories } : null,
-    genrankLive: await lookup,
+    genrankLive,
+    compare,
     cited: (() => {
       const c = findCited(host);
       return c ? { ...c, week: getStats()?.cited_sources?.week_start ?? null } : null;

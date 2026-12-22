@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "AI 크롤러별 허용·차단 현황 — GPTBot·ClaudeBot 표본 집계",
   description: "AI 답변에 오른 브랜드 사이트 표본에서 GPTBot, ClaudeBot, Google-Extended 등 AI 크롤러를 허용·차단한 곳의 수와 95% 신뢰구간. 출처 GenRank.com.",
   alternates: { canonical: "/crawlers" },
-  openGraph: { url: "/crawlers", title: "AI 크롤러별 허용·차단 현황" },
+  openGraph: { url: "/crawlers", title: "AI 크롤러별 허용·차단 현황", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
 };
 
 export default function Crawlers() {

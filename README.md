@@ -25,11 +25,13 @@
 
 [GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 모든 페이지는 빌드 타임 정적 생성이고(`/check`, `/api/*` 만 동적), 이용자가 페이지를 열 때 GenRank API를 호출하지 않습니다. 키 없이도 구동됩니다.
 
-| 홈 | 점검 결과 | 카테고리 |
+| 홈(입력창·예시 버튼) | 점검 결과(같은 카테고리 비교) | 크롤러별 현황 |
 |---|---|---|
-| ![홈 390px](public/screenshots/home-390.png) | ![점검 390px](public/screenshots/check-390.png) | ![카테고리 390px](public/screenshots/category-390.png) |
+| ![홈 390px](public/screenshots/home-390.png) | ![점검 결과 390px](public/screenshots/check-390.png) | ![크롤러별 390px](public/screenshots/crawlers-390.png) |
 
-(모바일 390px 화면, Playwright 캡처)
+(모바일 390px 화면, Playwright 캡처. 홈 하단에도 같은 화면이 있습니다.)
+
+**써 보는 순서(홈에서 끝납니다):** 도메인 입력 또는 “예: daangn.com 눌러 보기” → 점수·AI 크롤러 9종 판정 → **같은 카테고리 AI 추천 상위 10곳과 준비도 비교**(GenRank 브랜드일 때) → robots.txt·llms.txt 수정안 복사 → 결과 링크 공유(공유 카드 OG) · 지난번 대비 · 한 달 뒤 재점검 `.ics`. 요소에는 `data-testid`(`domain-input`, `example-domain`, `check-submit`, `check-result`, `compare-card`, `copy-robots-txt`, `share-link`)가 붙어 있습니다.
 
 ### 한계 (먼저 읽어 주세요)
 
@@ -128,7 +130,9 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 
 ## 테스트와 CI
 
-`npm test` 는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts`(준비도 점수·robots 파서·생성기 주입 방지·SSRF IP/도메인 판정) 56건(준비도·robots 파서·생성기 주입 방지·SSRF 판정·로컬 서버 기반 리다이렉트/크기/시간 상한·레이트리밋·통계 헬퍼)을 실행합니다. `.github/workflows/ci.yml` 이 push·PR마다 `npm ci → typecheck → test → build` 를 돌립니다. `.github/workflows/refresh.yml` 은 주 1회(월요일 12:00 KST)·수동으로 수집→분석을 돌려 `data/derived` 를 **아티팩트로만** 올립니다(API 키는 저장소 secrets `GENRANK_API_KEY`, 데이터 자동 커밋 없음). 수동으로 갱신할 때는 위 “데이터 갱신” 절차를 주 1회(GenRank 갱신은 일요일 KST 시작) 따르세요. 이 사이트 자신도 빌드 때 같은 점검 로직으로 스스로를 점검해 푸터·`/about#self` 에 결과를 표시합니다.
+페이지별 메타(title·description·canonical·og:image 가 각각 고유한지)는 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:meta` 로 확인하며 CI 에도 들어 있습니다.
+
+`npm test` 는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts`(준비도 점수·robots 파서·생성기 주입 방지·SSRF IP/도메인 판정) 82건(준비도·robots 파서·생성기 주입 방지·SSRF 판정·로컬 서버 기반 리다이렉트/크기/시간 상한·레이트리밋·통계 헬퍼)을 실행합니다. `.github/workflows/ci.yml` 이 push·PR마다 `npm ci → typecheck → test → build` 를 돌립니다. `.github/workflows/refresh.yml` 은 주 1회(월요일 12:00 KST)·수동으로 수집→분석을 돌려 `data/derived` 를 **아티팩트로만** 올립니다(API 키는 저장소 secrets `GENRANK_API_KEY`, 데이터 자동 커밋 없음). 수동으로 갱신할 때는 위 “데이터 갱신” 절차를 주 1회(GenRank 갱신은 일요일 KST 시작) 따르세요. 이 사이트 자신도 빌드 때 같은 점검 로직으로 스스로를 점검해 푸터·`/about#self` 에 결과를 표시합니다.
 
 ## 재방문·공유 (`/check`)
 
