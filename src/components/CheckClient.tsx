@@ -355,7 +355,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             </aside>
             <figure className="sharecard">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/og?domain=${encodeURIComponent(r.host)}`} alt={`${r.host} 점검 결과 공유 카드`} width={1200} height={630} loading="lazy" />
+              <img src={`/api/og?domain=${encodeURIComponent(r.host)}${r.probe && r.probe.state !== "skipped" ? "&probe=1" : ""}`} alt={`${r.host} 점검 결과 공유 카드`} width={1200} height={630} loading="lazy" />
               <figcaption>이 카드를 공유하면 {r.host}의 열림 점수와 표시 3칸이 보입니다.</figcaption>
               <div className="actions">
                 <button type="button" className="ghost" onClick={() => downloadIcs(r.host)}>한 달 뒤({addOneMonth(kstDate(new Date()))}) 재점검 일정(.ics)</button>
@@ -508,7 +508,7 @@ function BotViewSection({ b }: { b?: Result["botView"] }) {
       {j.level !== "ok" && (
         <div className="empty" role="status" style={{ textAlign: "left" }} data-testid="botview-warn">
           <p><b>{j.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요." : "JavaScript 로만 그려지는 내용이 많을 수 있어요."}</b> {j.reason}</p>
-          <p className="hint">단정하는 것은 아니에요. 사람이 보는 화면에는 글이 가득해도, 이 점검처럼 JavaScript 를 실행하지 않고 HTML 만 읽으면 위 글자만 보여요. 봇마다 JavaScript 를 실행하는지는 달라요. 중요한 소개 문장·상품명·가격은 HTML 안에 글자로 넣어 두면 어떤 봇이든 읽을 수 있어요.</p>
+          <p className="hint">단정하는 것은 아니에요. 사람이 보는 화면에는 글이 가득해도, 이 점검처럼 JavaScript 를 실행하지 않고 HTML 만 읽으면 위 글자만 보여요. Vercel 의 2024년 12월 17일 글에 따르면 당시 GPTBot·ClaudeBot·PerplexityBot 은 JavaScript 를 실행하지 않았고 Gemini·AppleBot 은 실행했어요(지금은 다를 수 있어요). 중요한 소개 문장·상품명·가격은 HTML 안에 글자로 넣어 두면 어떤 봇이든 읽을 수 있어요.</p>
         </div>
       )}
       <dl className="botview">
@@ -519,7 +519,7 @@ function BotViewSection({ b }: { b?: Result["botView"] }) {
         <dt>noscript 안내</dt><dd>{v.noscriptChars ? `${v.noscriptChars.toLocaleString("ko-KR")}자` : "없음"}</dd>
         <dt>본문 앞부분</dt><dd>{v.preview || "읽히는 글자가 없어요"}</dd>
       </dl>
-      <p className="hint">GPTBot 을 흉내 낸 요청 1회로 받은 홈페이지 HTML(최대 200KB)에서 글자를 뽑았어요. JavaScript 는 실행하지 않았고 서버에는 저장하지 않아요. 요청 끝에는 ‘GenRankCheck-Simulation’ 표시가 붙어요.</p>
+      <p className="hint">GPTBot 을 흉내 낸 요청 1회로 받은 홈페이지 HTML(최대 200KB)에서 글자를 뽑았어요. JavaScript 는 실행하지 않았고 서버에는 저장하지 않아요. 시뮬레이션을 끄면 이 요청도 보내지 않아요. 요청 끝에는 ‘GenRankCheck-Simulation’ 표시가 붙어요.</p>
     </section>
   );
 }

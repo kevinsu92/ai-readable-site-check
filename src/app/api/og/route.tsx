@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const host = parseDomain(req.nextUrl.searchParams.get("domain") ?? "");
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
     if (!allow(`og-ip:${ip}`, 20) || !allow(`host:${host}`, 5)) return fallback();
-    const r = await runCheck(host, { withGenrank: false, withProbe: false, withBotView: true });
+    const r = await runCheck(host, { withGenrank: false, withProbe: false, withBotView: req.nextUrl.searchParams.get("probe") === "1" });
     if ("error" in r) return fallback();
     const img = ogImage({
       kicker: (() => { const st = sampleStanding(r.score); return st ? `내 사이트 AI 크롤러 점검 · 저장 표본 ${st.n}곳 중 ${st.lowerPct}%보다 높음` : "내 사이트 AI 크롤러 점검"; })(),

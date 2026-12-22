@@ -15,11 +15,13 @@ const base: Metadata = {
 };
 
 // ?domain= 이 있으면 공유 카드(OG)가 그 도메인의 점검 결과를 보여 준다. 이 때문에 /check 는 요청 시 렌더링된다.
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ domain?: string | string[] }> }): Promise<Metadata> {
-  const d = (await searchParams).domain;
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ domain?: string | string[]; probe?: string }> }): Promise<Metadata> {
+  const sp0 = await searchParams;
+  const d = sp0.domain;
   const domain = typeof d === "string" ? d.slice(0, 253) : "";
   if (!domain) return base;
-  const img = `/api/og?domain=${encodeURIComponent(domain)}`;
+  // 시뮬레이션을 끈 링크(probe=0)는 공유 카드를 그릴 때도 AI 봇 요청을 보내지 않는다.
+  const img = `/api/og?domain=${encodeURIComponent(domain)}${sp0.probe === "0" ? "" : "&probe=1"}`;
   const title = `${domain} AI 크롤러 점검 결과`;
   return { ...base, title, openGraph: { title, description: base.description ?? "", images: [{ url: img, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", images: [img] }, robots: { index: false } };
 }

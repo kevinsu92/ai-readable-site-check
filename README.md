@@ -66,10 +66,10 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 
 점검 결과의 "AI 봇이 보는 내 홈페이지" 칸은 사람이 보는 화면과 **JavaScript 를 실행하지 않고 HTML 만 읽었을 때 남는 글자**를 나란히 따져 보게 합니다.
 
-- 서버가 GPTBot 을 흉내 낸 요청 1회(끝에 `GenRankCheck-Simulation` 표시, 기존 SSRF 방어 `safeGet` 재사용, 본문 최대 200KB·총 6초)로 홈페이지 HTML 을 받아 `extractBotView` 로 제목·meta description·h1~h3·본문 앞 300자·링크 수·JSON-LD 개수·noscript 글자·스크립트 비율·**읽히는 글자 수**를 뽑습니다. 저장하지 않습니다.
+- 서버가 GPTBot 을 흉내 낸 요청 1회(끝에 `GenRankCheck-Simulation` 표시, 기존 SSRF 방어 `safeGet` 재사용, 본문 최대 200KB·총 6초)로 홈페이지 HTML 을 받아 `extractBotView` 로 제목·meta description·h1~h3·본문 앞 300자·링크 수·JSON-LD 개수·noscript 글자·스크립트 비율·**읽히는 글자 수**를 뽑습니다. 저장하지 않습니다. **시뮬레이션을 끄면(`probe=0`) 이 요청도 보내지 않습니다.** 공유 카드(`/api/og`)는 링크에 `probe=1` 이 있을 때만 이 요청을 보내고, 없으면 글자 수 줄을 빼고 그립니다.
 - `judgeBotView` 는 단정하지 않고 근거 수치와 함께 ‘의심’만 냅니다: 읽히는 글자 50자 미만 → "AI 봇에게 비어 보이는 사이트일 수 있어요", 300자 미만이면서 스크립트가 HTML 의 50% 이상이거나 5개 이상 → "JavaScript 로만 그린 내용이 많을 수 있어요". 이 기준은 이 앱이 정한 경험칙이며 외부 연구로 검증된 임계값이 아닙니다.
-- 이 점검은 JavaScript 를 실행하지 않은 결과일 뿐이며, 각 봇이 JavaScript 를 실행하는지는 이 앱이 주장하지 않습니다(화면에도 "봇마다 달라요"라고 씁니다).
-- "지난번 대비" 비교에 ‘AI 봇이 읽는 글자’ 변화가 들어가고, 공유 카드(`/api/og`)에도 글자 수가 들어갑니다(시뮬레이션을 끄면 `/check` 에서는 이 칸이 빠집니다).
+- 근거(귀속 유지): Vercel 의 2024-12-17 글은 그 시점에 GPTBot·ClaudeBot·PerplexityBot 등은 JavaScript 를 실행하지 않았고 Gemini·AppleBot 은 실행했다고 보고합니다. 2024년 12월 관측이라 지금은 다를 수 있고, 이 앱은 봇별 현재 동작을 주장하지 않습니다.
+- "지난번 대비" 비교에 ‘AI 봇이 읽는 글자’ 변화가 들어가고, 공유 카드에도 글자 수가 들어갑니다.
 - 테스트: `src/lib/__tests__/bot-view.test.ts` (추출·판정·닫히지 않은 태그/거대한 입력의 처리 시간·엔티티).
 
 ### 쓴 GenRank API 경로 (서버 코드에서 실제 호출 — `src/lib/genrank-api.ts`)
@@ -196,7 +196,9 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 
 ## 선언 vs 실제: AI 봇 시뮬레이션 요청
 
-점검할 때 서버는 입력 도메인의 홈페이지(`/`)를 일반 브라우저·GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot UA 로 1회씩(5회) 요청해 **응답 코드만** 읽고(본문은 버림), robots.txt 선언과 비교합니다(`src/lib/ua-probe.ts`). 모든 UA 끝에 `GenRankCheck-Simulation (+배포주소/about#ua-simulation)` 이 붙는 **시뮬레이션**이며, 입력창에 고지하고 끄는 체크박스(`probe=0`)를 둡니다. 도메인당 분당 3회·전체 분당 30회, 24시간 캐시. robots.txt 판정은 RFC 9309(4xx 접근 가능·5xx 전면 금지·500KiB·최장 일치)를 따르고, llms.txt 는 H1·링크 구조까지 검증합니다. 근거 문헌 17건은 `/about#research`.
+> Google-Extended 는 별도 크롤러가 아니라 robots.txt 토큰이고 자체 User-Agent 가 없다고 Google 문서가 밝히므로(Google's common crawlers), 응답을 흉내 내 요청할 수 없습니다. 이 앱은 Google-Extended 를 robots.txt **선언만** 확인합니다(실측 대상은 GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot 4종).
+
+점검할 때 서버는 입력 도메인의 홈페이지(`/`)를 일반 브라우저·GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot UA 로 1회씩(5회) 요청해 **응답 코드만** 읽고(본문은 버림), 별도로 GPTBot UA 1회(6번째 요청)로 홈 HTML 을 받아 ‘AI 봇이 읽는 글자’를 셉니다(아래 절), robots.txt 선언과 비교합니다(`src/lib/ua-probe.ts`). 모든 UA 끝에 `GenRankCheck-Simulation (+배포주소/about#ua-simulation)` 이 붙는 **시뮬레이션**이며, 입력창에 고지하고 끄는 체크박스(`probe=0`)를 둡니다. 도메인당 분당 3회·전체 분당 30회, 24시간 캐시. robots.txt 판정은 RFC 9309(4xx 접근 가능·5xx 전면 금지·500KiB·최장 일치)를 따르고, llms.txt 는 H1·링크 구조까지 검증합니다. 근거 문헌 17건은 `/about#research`.
 
 ## 서버에서 실행되는 곳과 `/api/check`
 
