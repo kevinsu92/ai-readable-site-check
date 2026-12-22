@@ -212,8 +212,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
         </div>
         <p className="hint probe-notice" data-testid="probe-notice">
-          점검하면 <b>AI 봇을 시뮬레이션한 요청 5회</b>가 이 사이트 홈페이지로 가요(응답 코드만 확인). <a href="/about#ua-simulation">자세히</a>{" "}
-          <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> 요청 없이 robots.txt만 점검</label>
+          AI 봇 시뮬레이션 요청 5회(응답 코드만) <a href="/about#ua-simulation">자세히</a>{" "}
+          <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>끄기</span></label>
         </p>
         <p id="dom-h" className="hint">robots.txt·llms.txt·sitemap 3가지를 읽어요. 서버에는 저장하지 않아요.</p>
       </form>
