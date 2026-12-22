@@ -109,3 +109,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/va
 .bar{height:12px;background:var(--rule);border-radius:2px}.bar>i{display:block;height:100%;width:calc(var(--v)*1%);background:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 ```
+
+
+## 8차 개정 요약
+간격 4·8·16·24·40·64, 타입 3단(제목 28→40 / 본문 16 / 보조 13.5), 그림자 제거(괘선·1.5px 테두리), 격자 카드 대신 괘선 목록. 결과는 `.verdict`(큰 등급 `.vscore` → `.checklist` li.ok/warn/bad/na 5~7개, 기호+색+글자 → `.todo` 지금 할 일 1개 → `details.fixcode`). 계산 스크립트: reviews/design-after/contrast.py.

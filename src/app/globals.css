@@ -78,10 +78,10 @@ h2::before{content:"";display:block;width:24px;height:3px;background:var(--stamp
 .homecheck::before{content:"도메인 점검";position:absolute;left:var(--s3);top:-1px;transform:translateY(-100%);background:var(--ink);color:var(--paper);font:600 12px/1 var(--mono);letter-spacing:.04em;padding:6px 10px;border-radius:3px 3px 0 0;white-space:nowrap}
 .checkform label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 .checkform .row{display:flex;gap:var(--s2)}
-.checkform input{flex:1;min-width:0;min-height:56px;font-size:20px;padding:0 var(--s3);border:2px solid var(--ink);margin:0}
+.checkform .row input{flex:1;min-width:0;min-height:56px;font-size:20px;padding:0 var(--s3);border:2px solid var(--ink);margin:0}
 .checkform .row button{flex:none;min-height:56px;padding:0 var(--s4);font-size:17px;background:var(--stamp);border-color:var(--stamp);color:var(--card)}
 .checkform .row button:not(:disabled):hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-@media (max-width:520px){.checkform .row{flex-direction:column}.checkform .row button{width:100%}.checkform input,.checkform .row button{min-height:52px}}
+@media (max-width:520px){.checkform .row{flex-direction:column}.checkform .row button{width:100%}.checkform .row input,.checkform .row button{min-height:52px}}
 .homecheck .hint{margin:var(--s2) 0 0}
 .examples{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:var(--s2) 0 0;font-size:var(--t-small);color:var(--mute)}
 .examples .btn{min-height:36px;padding:4px 12px;font-size:var(--t-small);font-weight:500;margin:0}
@@ -219,11 +219,11 @@ details>:not(summary){margin-bottom:var(--s3)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .btn:active,button:not(:disabled):active{transform:translateY(1px)}
 p>a.btn,p>button{margin:0 var(--s2) var(--s2) 0}
-input:not([type=checkbox]),textarea,select{font:inherit;width:100%;color:var(--fg);background:var(--card);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:10px 12px;margin-top:var(--s1)}
-input:not([type=checkbox]):hover,textarea:hover,select:hover{border-color:var(--ink-2)}
-input:not([type=checkbox]):focus,textarea:focus,select:focus{outline:none;border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 35%,transparent)}
+input:not([type=checkbox]):not([type=radio]),textarea,select{font:inherit;width:100%;color:var(--fg);background:var(--card);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:10px 12px;margin-top:var(--s1)}
+input:not([type=checkbox]):not([type=radio]):hover,textarea:hover,select:hover{border-color:var(--ink-2)}
+input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus{outline:none;border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 35%,transparent)}
 input::placeholder,textarea::placeholder{color:var(--mute);opacity:.85}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);margin-top:5px}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--ink);margin:3px 0 0;flex:none}
 select{width:auto;max-width:100%;min-height:var(--hit);padding:0 32px 0 12px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 fieldset{min-width:0;margin:0 0 var(--s3);padding:var(--s2) var(--s3);border:1.5px solid var(--ctl);border-radius:var(--r-ctl)}
 legend{font-weight:600;font-size:14px;padding:0 6px}
@@ -270,3 +270,12 @@ pre{margin:0;padding:var(--s3);background:var(--code-bg);color:var(--code-fg);bo
 .status b{color:var(--fg)}
 .probe-notice{margin-top:var(--s2)}
 .hide-s{}@media (max-width:520px){.hide-s{display:none}}
+.checkform label.check{display:flex;gap:var(--s2);align-items:flex-start;margin:var(--s3) 0 var(--s2);font-weight:500;font-size:14px}
+.checkform label.check input{margin:3px 0 0;flex:none}
+.probe-notice{font-size:var(--t-small);line-height:1.55}
+.big .badge{font-size:28px;padding:4px 14px}
+.todo-k{font:700 13px/1 var(--font);letter-spacing:0}
+.homecheck::before,.basis::before{font-family:var(--font);letter-spacing:0}
+
+.card label.check,.checkform label.check,fieldset label.check{display:flex;gap:var(--s2);align-items:flex-start;font-weight:400;font-size:var(--t-body);margin:0 0 12px}
+.card label.check b,fieldset label.check b{font-weight:700}
