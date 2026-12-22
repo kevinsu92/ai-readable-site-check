@@ -87,7 +87,7 @@ export function parseDomain(input: string): string {
   try {
     u = new URL(s);
   } catch {
-    throw new BlockedError("올바른 도메인이 아니에요.");
+    throw new BlockedError("올바른 도메인이 아니에요. 예: myshop.co.kr");
   }
   if (u.username || u.password) throw new BlockedError("주소에 계정 정보를 넣을 수 없어요.");
   const host = u.hostname.replace(/\.$/, "");

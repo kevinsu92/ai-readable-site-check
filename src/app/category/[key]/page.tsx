@@ -69,6 +69,7 @@ export default async function CategoryPage({ params }: P) {
         )}
       </p>
       <SampleBanner />
+      <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나옵니다. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페·스포츠 브랜드)가 낮은 순위에 올라 있을 수 있습니다.</p>
       {rows.length === 0 ? (
         <Empty title="아직 이 카테고리의 데이터가 없습니다."><p><Link className="btn" href="/">처음으로</Link></p></Empty>
       ) : (

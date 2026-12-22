@@ -6,6 +6,7 @@ import { AI_CRAWLERS, CRAWLER_LABEL, crawlerStateOf, fixes, readiness, stamps } 
 import { Badge, Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { Stamp3 } from "@/components/Stamp";
 import { liveOverview, toReading } from "@/lib/live";
+import { fmtReadRange } from "@/lib/date";
 import { StatusLine } from "@/components/StatusLine";
 import { getDataset } from "@/lib/data";
 import { genrankBrandUrl, SITE_URL } from "@/lib/genrank";
@@ -79,6 +80,9 @@ export default async function BrandPage({ params }: P) {
               <Stamp3 stamps={stamps(reading)} labels />
               <Badge score={score} />
             </div>
+            <p className="hint" data-testid="score-basis">
+              열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "API(overview)로 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트 robots.txt·llms.txt·sitemap 기준이며, AI 크롤러 9종을 같은 계산식으로 점수화했습니다. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 시점과 접속 주체가 달라 다를 수 있습니다.
+            </p>
             <div className="tablewrap">
               <table className="crawltable">
                 <caption className="sr">AI 크롤러별 허용 상태</caption>

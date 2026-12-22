@@ -16,3 +16,26 @@ export function kstDateTime(v: string | Date): string {
   return Number.isNaN(d.getTime()) ? "" : `${dateFmt.format(d)} ${timeFmt.format(d)} KST`;
 }
 export const kstLabel = (v: string | Date | undefined | null) => (kstDate(v) ? `${kstDate(v)} KST` : "");
+
+/** "YYYY-MM-DD" 에 달력 기준 1개월을 더한다(31일 → 다음 달 말일로 보정). 30일을 더하는 방식이 아니다. */
+export function addOneMonth(ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  const last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  return `${ny}-${String(nm).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+/** "YYYY-MM-DD" 의 다음 날 */
+export function addOneDay(ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + 1));
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+}
+
+/** "2026-12-21 ~ 2026-12-21" 처럼 양끝이 같은 범위는 하루로 줄이고, GenRank reading 날짜는 UTC 기준임을 붙인다 */
+export function fmtReadRange(s: string | null | undefined): string {
+  if (!s) return "";
+  const m = s.match(/^(\S+)\s*~\s*(\S+)$/);
+  const v = m ? (m[1] === m[2] ? m[1] : `${m[1]}~${m[2]}`) : s;
+  return `${v}(UTC)`;
+}

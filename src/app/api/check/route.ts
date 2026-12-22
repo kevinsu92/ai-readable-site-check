@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   try {
     host = parseDomain(req.nextUrl.searchParams.get("domain") ?? "");
   } catch (e) {
-    return json({ error: "bad_domain", message: e instanceof BlockedError ? e.message : "올바른 도메인이 아니에요." }, 400);
+    return json({ error: "bad_domain", message: e instanceof BlockedError ? e.message : "올바른 도메인이 아니에요. 예: myshop.co.kr" }, 400);
   }
   if (!allow(`ip:${ip}`, 10) || !allow(`host:${host}`, 5)) {
     return json({ error: "rate_limited", message: "요청이 많아요. 1분 뒤에 다시 시도해 주세요." }, 429, { "retry-after": "60" });

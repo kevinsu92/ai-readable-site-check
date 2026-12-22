@@ -130,7 +130,7 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 
 ## 서버 라우트 `/api/check` (유일한 동적 라우트)
 
-`GET /api/check?domain=myshop.co.kr` — 서버리스 함수가 대상 사이트의 `/robots.txt`, `/llms.txt`, `/sitemap.xml` 을 가져와 판정합니다. 같은 도메인을 GenRank API(`/entities/search?domain=` → `/overview`)로도 조회해 순위·인용 출처를 붙이고(키가 없거나 실패하면 저장본으로 대조), 점검 결과는 저장하지 않습니다(`Cache-Control: no-store`). `/check?domain=` 페이지는 같은 점검을 서버에서 실행해 JS 없이도 결과가 첫 HTML 에 들어갑니다. SSRF 방어(`src/lib/safe-fetch.ts`):
+`GET /api/check?domain=myshop.co.kr` — 서버리스 함수가 대상 사이트의 `/robots.txt`, `/llms.txt`, `/sitemap.xml` 을 가져와 판정합니다. 같은 도메인을 GenRank API(`/entities/search?domain=` → `/overview`)로도 조회해 순위·인용 출처를 붙이고(키가 없거나 실패하면 저장본으로 대조), 점검 결과는 서버에 저장하지 않고(`Cache-Control: no-store`) 이력은 이 브라우저(localStorage)에만 남습니다. `/check?domain=` 페이지는 같은 점검을 서버에서 실행해 JS 없이도 결과가 첫 HTML 에 들어갑니다. SSRF 방어(`src/lib/safe-fetch.ts`):
 
 - http/https · 포트 80/443 만, 계정 정보·IP 리터럴·`localhost`/`.internal` 등 거부
 - DNS 해석 결과의 **모든 IP** 를 검사(사설·루프백·링크로컬·CGNAT·IPv6 ULA·IPv4-mapped 차단)하고, 검사한 IP 로만 연결(연결 시점 lookup 고정 → DNS rebinding 방지)

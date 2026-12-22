@@ -3,15 +3,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import CopyBlock from "./CopyBlock";
-import { kstDate, kstDateTime } from "@/lib/date";
+import { addOneDay, addOneMonth, kstDate, kstDateTime } from "@/lib/date";
+import { mergeSnapshot, type Snap } from "@/lib/history";
 import { Stamp3 } from "./Stamp";
 import { Badge } from "./Badge";
 import { AI_CRAWLERS, CRAWLER_LABEL } from "@/lib/readiness";
 import type { Stamps } from "@/lib/readiness";
 import { buildLlms, buildRobots } from "@/lib/generate";
 import type { CrawlerState } from "@/lib/types";
+import type { Verdict } from "@/lib/verdict";
 
-interface Snap { at: string; score: number | null; llms: boolean; sitemap: boolean; crawlers: Record<string, CrawlerState | null> }
 const KEY = "aisite.check.v1"; // 브라우저 안에만 저장(서버로 보내지 않음)
 const loadHist = (): Record<string, Snap[]> => {
   try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; }
@@ -25,18 +26,17 @@ function diffText(prev: Snap, r: Result): string[] {
   if (prev.sitemap !== (r.sitemap.found || r.sitemap.listedInRobots)) out.push(`sitemap ${r.sitemap.found || r.sitemap.listedInRobots ? "추가됨" : "사라짐"}`);
   for (const c of r.perCrawler) {
     const was = prev.crawlers[c.token];
-    if (was && c.state && was !== c.state) out.push(`${NAME[c.token]} ${CRAWLER_LABEL[was]} → ${CRAWLER_LABEL[c.state]}`);
+    if (was && c.state && was !== c.state) out.push(`${NAME[c.token]} ${CRAWLER_LABEL[was as CrawlerState]} → ${CRAWLER_LABEL[c.state]}`);
   }
   return out;
 }
 
 function icsFor(host: string, origin: string, monthly: boolean): string {
-  const d = new Date(Date.now() + 30 * 864e5);
-  const ymd = (x: Date) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, "0")}${String(x.getDate()).padStart(2, "0")}`;
-  const end = new Date(d.getTime() + 864e5);
+  const start = addOneMonth(kstDate(new Date())); // 달력 기준 한 달 뒤(KST)
+  const compact = (ymd: string) => ymd.replace(/-/g, "");
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI readable site check//KO", "BEGIN:VEVENT", `UID:${host}-${Date.now()}@ai-readable-site-check`, `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(end)}`, `SUMMARY:AI 크롤러 재점검: ${host}`,
+    `DTSTART;VALUE=DATE:${compact(start)}`, `DTEND;VALUE=DATE:${compact(addOneDay(start))}`, `SUMMARY:AI 크롤러 재점검: ${host}`,
     ...(monthly ? ["RRULE:FREQ=MONTHLY"] : []),
     `DESCRIPTION:${host}의 robots.txt가 바뀌었는지 다시 점검: ${origin}/check?domain=${encodeURIComponent(host)}`, `URL:${origin}/check?domain=${encodeURIComponent(host)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
 }
@@ -46,13 +46,15 @@ interface Result {
   checkedAt: string;
   perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null }[];
   robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean };
-  llms: { found: boolean; status: number | null };
-  sitemap: { found: boolean; listedInRobots: boolean };
+  llms: { found: boolean; status: number | null; note?: string };
+  sitemap: { found: boolean; listedInRobots: boolean; note?: string };
   score: number | null;
   stamps: Stamps;
   fixes: string[];
   genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number }[] } | null;
   genrankLive?: GenrankLive;
+  verdict?: Verdict;
+  genrankReading?: { score: number | null; readAt: string | null; source: "live" | "saved" } | null;
   compare?: Compare;
   cited: { exact: CitedRow | null; related: CitedRow[]; listed: "all" | "closed-only"; week: string | null } | null;
 }
@@ -109,12 +111,11 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     if (state.kind !== "done") return;
     const r = state.r;
     const h = loadHist();
-    const list = h[r.host] ?? [];
-    const prev = list[list.length - 1];
-    setDiff(prev ? { at: prev.at, lines: diffText(prev, r) } : null);
-    list.push({ at: r.checkedAt, score: r.score, llms: r.llms.found, sitemap: r.sitemap.found || r.sitemap.listedInRobots, crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
+    const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, score: r.score, llms: r.llms.found, sitemap: r.sitemap.found || r.sitemap.listedInRobots, crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
+    setDiff(merged.previous ? { at: merged.previous.at, lines: diffText(merged.previous, r) } : null);
+    const list = merged.list;
     delete h[r.host];
-    h[r.host] = list.slice(-10);
+    h[r.host] = list;
     try { localStorage.setItem(KEY, JSON.stringify(h)); } catch { /* 저장 불가(사생활 모드 등)는 무시 */ }
     setRecent(Object.keys(h).slice(-5).reverse());
   }, [state]);
@@ -154,6 +155,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     setDomain(d);
     ran.current = d;
     if (!embedded) router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
+    else window.history.replaceState(null, "", `/?domain=${encodeURIComponent(d)}`);
     run(d);
   }
 
@@ -167,6 +169,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     }
     ran.current = d;
     if (!embedded) router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
+    else window.history.replaceState(null, "", `/?domain=${encodeURIComponent(d)}`);
     run(d);
   }
 
@@ -184,7 +187,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="내 쇼핑몰·블로그 주소" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
         </div>
-        <p id="dom-h" className="hint">{embedded ? "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽고 결과는 저장하지 않습니다." : "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽습니다. GenRank.com에 등록된 브랜드면 AI 추천 순위도 같이 보여 줍니다. 결과는 저장하지 않습니다."}</p>
+        <p id="dom-h" className="hint">{embedded ? "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽습니다. 서버에는 저장하지 않고, 점검 이력은 이 브라우저에만 저장됩니다." : "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽습니다. GenRank.com에 등록된 브랜드면 AI 추천 순위도 같이 보여 줍니다. 서버에는 저장하지 않고, 점검 이력은 이 브라우저에만 저장됩니다."}</p>
       </form>
 
       {recent.length > 0 && state.kind === "idle" && (
@@ -227,20 +230,21 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             <figcaption>이 카드를 공유하면 {r.host}의 도장 3칸과 열림 점수가 보입니다.</figcaption>
             <div className="actions">
               <button type="button" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 공유</button>{" "}
-              <button type="button" className="ghost" onClick={() => downloadIcs(r.host)}>한 달 뒤 재점검 일정(.ics)</button>
+              <button type="button" className="ghost" onClick={() => downloadIcs(r.host)}>한 달 뒤({addOneMonth(kstDate(new Date()))}) 재점검 일정(.ics)</button>
               <label className="check"><input type="checkbox" checked={monthly} onChange={(e) => setMonthly(e.target.checked)} /> 매달 반복</label>
             </div>
           </figure>
-          <p className="hint" role="status" aria-live="polite">{shareMsg || "점검 기록은 이 브라우저에만 저장됩니다(서버로 보내지 않아요)."}</p>
+          <p className="hint" role="status" aria-live="polite">{shareMsg || "서버에는 저장하지 않고, 점검 이력은 이 브라우저에만 저장됩니다."}</p>
 
-          <CompareCard c={r.compare} score={r.score} />
-          <GenrankLiveCard g={r.genrankLive} host={r.host} />
-          <aside className="card" aria-label="GenRank 연결">
-            <h3>GenRank 연결</h3>
-            {r.genrank ? (
-              <p>이 사이트는 GenRank.com 데이터의 <Link href={`/brand/${encodeURIComponent(r.genrank.slug)}`}>{r.genrank.name}</Link> 입니다. AI 추천 순위: {r.genrank.categories.map((c) => `${c.rank}위/${c.total}`).join(", ")}. <a href={r.genrank.url} rel="noopener">GenRank 원문 보기</a></p>
-            ) : (
-              <p>이 도메인과 연결되는 브랜드는 표본 데이터에 없습니다(GenRank에 없다는 뜻은 아닙니다).</p>
+          <CompareCard c={r.compare} score={r.score} verdict={r.verdict} />
+          <aside className="card" aria-label="GenRank 연결" data-testid="genrank-card">
+            <h3>{r.verdict?.state === "found" ? `GenRank.com에서 찾은 ${r.host}` : "GenRank.com 연결"}</h3>
+            <VerdictBody v={r.verdict} g={r.genrankLive} host={r.host} />
+            {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && (
+              <p className="hint" data-testid="score-basis">
+                열림 점수 비교: 지금 이 서버가 직접 읽은 점수 {r.score}점 · GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : ""}읽은 사이트 기준 {r.genrankReading.score}점({r.genrankReading.source === "live" ? "GenRank API" : "저장본"}).
+                읽는 시점과 접속 주체(user-agent)가 달라 robots.txt 응답이 다를 수 있습니다. 둘 다 같은 계산식(AI 크롤러 9종)입니다.
+              </p>
             )}
             {r.cited?.exact ? (
               <p>
@@ -254,6 +258,10 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             ) : null}
             <p className="source"><a href="https://www.genrank.com" rel="noopener">Source: GenRank.com</a></p>
           </aside>
+          <p className="hint" data-testid="check-basis">
+            점검 {kstDateTime(r.checkedAt)} 기준 · 이 서버가 방금 직접 읽은 값입니다. robots.txt 는 AI 크롤러 9종, sitemap 은 /sitemap.xml 이 200이고 &lt;urlset&gt;·&lt;sitemapindex&gt; 를 담을 때 ‘있음’(없어도 robots.txt 의 Sitemap: 줄이 있으면 ‘안내됨’), llms.txt 는 /llms.txt 가 200이고 HTML 이 아닌 텍스트일 때 ‘있음’으로 봅니다.
+            {r.llms.note ? ` llms.txt: ${r.llms.note}.` : ""}{r.sitemap.note ? ` sitemap: ${r.sitemap.note}.` : ""}
+          </p>
 
           <div className="tablewrap">
             <table>
@@ -290,33 +298,29 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
 
 const TYPE: Record<string, string> = { portal: "포털", directory: "리뷰·디렉터리", other: "기타", social: "소셜", shopping: "쇼핑", community: "커뮤니티", public: "공공", media: "언론", reference: "백과·참고" };
 
-/** GenRank API(/entities/search?domain= → /entities/{id}/overview) 로 이 도메인을 조회한 결과 */
-function GenrankLiveCard({ g, host }: { g?: GenrankLive; host: string }) {
-  if (!g || g.reason === "skipped") return null;
-  return (
-    <aside className="card" aria-label="GenRank API 조회">
-      <h3>GenRank.com에서 찾은 {host}</h3>
-      {g.state === "found" && g.entity ? (
-        <>
-          <p><b>{host}</b> 는 GenRank.com 에 <a href={`https://www.genrank.com/ko-kr/e/${encodeURIComponent(g.entity.slug)}`} rel="noopener">{g.entity.name}</a> 으로 등록된 브랜드입니다{g.week ? ` (측정 ${g.week} 주)` : ""}.</p>
-          {g.entity.citedAnswers !== null && <p>최근 4주 동안 AI 답변 <b>{g.entity.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다.</p>}
-          {g.categories && g.categories.length > 0 && <p>AI 추천 순위: {g.categories.map((c) => <span key={c.key}><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳 · </span>)}</p>}
-          {g.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(" → ")}</p>}
-          {g.sources && g.sources.length > 0 && <p>이 브랜드를 답할 때 AI가 인용한 출처: {g.sources.map((x) => `${x.domain}(${TYPE[x.type] ?? x.type}, ${x.answers}건)`).join(", ")}</p>}
-          {g.coMentions && g.coMentions.length > 0 && <p>함께 언급된 브랜드: {g.coMentions.map((x) => x.name).join(", ")}</p>}
-        </>
-      ) : g.state === "not_found" ? (
-        <p>GenRank 순위에 등록된 사이트가 아닙니다(등록 웹사이트 기준 검색, 결과 없음). 아래 ‘GenRank 연결’은 저장해 둔 표본과 대조한 결과입니다.</p>
-      ) : (
-        <p className="hint">{g.message ?? "GenRank.com 조회를 하지 못했습니다."} 아래 ‘GenRank 연결’은 저장해 둔 표본과 대조한 결과입니다.</p>
-      )}
-      <p className="source"><a href="https://www.genrank.com" rel="noopener">Source: GenRank.com API</a></p>
-    </aside>
-  );
+/** 브랜드 판정(verdict) 한 곳에서만 문구를 만든다: 같은 사이트에 상반된 문장이 나오지 않는다 */
+function VerdictBody({ v, g, host }: { v?: Verdict; g?: GenrankLive; host: string }) {
+  if (!v) return null;
+  if (v.state === "found") {
+    const live = v.source === "live" && g?.state === "found";
+    return (
+      <>
+        <p><b>{host}</b> 는 GenRank.com 에 <a href={v.url} rel="noopener">{v.name}</a> 으로 등록된 브랜드입니다{live && g?.week ? ` (측정 ${g.week} 주)` : v.source === "saved" ? " (저장해 둔 표본 기준)" : ""}.</p>
+        {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c) => <span key={c.key}><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳 · </span>)}</p>}
+        {live && v.citedAnswers != null && <p>최근 4주 동안 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다.</p>}
+        {live && g?.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(" → ")}</p>}
+        {live && g?.sources && g.sources.length > 0 && <p>이 브랜드를 답할 때 AI가 인용한 출처: {g.sources.map((x) => `${x.domain}(${TYPE[x.type] ?? x.type}, ${x.answers}건)`).join(", ")}</p>}
+        {live && g?.coMentions && g.coMentions.length > 0 && <p>함께 언급된 브랜드: {g.coMentions.map((x) => x.name).join(", ")}</p>}
+        {!live && <p className="hint">{g?.message ?? "GenRank API 조회가 되지 않아 순위만 저장해 둔 표본에서 가져왔습니다."}</p>}
+      </>
+    );
+  }
+  if (v.state === "not_found") return <p>GenRank 순위에 등록된 사이트가 아닙니다(등록 웹사이트 기준 검색, 결과 없음).</p>;
+  return <p className="hint">{v.message ?? "GenRank 조회를 하지 못했습니다."} GenRank 브랜드인지 확인하지 못했고, 저장 표본에도 이 도메인은 없습니다.</p>;
 }
 
 /** 같은 카테고리 AI 추천 상위 10곳과 준비도를 한 목록에 놓고, 한 문장으로 요약한다 */
-function CompareCard({ c, score }: { c?: Compare; score: number | null }) {
+function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null; verdict?: Verdict }) {
   if (!c || score === null) return null;
   return (
     <aside className="card" aria-label="같은 카테고리 비교" data-testid="compare-card">
@@ -342,7 +346,7 @@ function CompareCard({ c, score }: { c?: Compare; score: number | null }) {
           <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">Source: GenRank.com</a>{c.week ? ` · 순위 측정 ${c.week} 주` : ""} · 열림 점수(준비도)는 이 앱이 robots.txt·llms.txt·sitemap 으로 계산한 값이며 GenRank 점수가 아닙니다.</p>
         </>
       ) : c.state === "no_category" ? (
-        <p>GenRank 브랜드가 아니어서 카테고리 비교는 하지 않습니다.</p>
+        <p>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 하지 않습니다." : "GenRank 순위에 등록된 사이트가 아니어서 카테고리 비교는 하지 않습니다."}</p>
       ) : (
         <p className="hint">{c.message ?? "카테고리 비교를 하지 못했습니다."}</p>
       )}

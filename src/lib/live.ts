@@ -48,6 +48,7 @@ export interface DomainLookup {
   message?: string;
   reason?: string;
   week?: string | null;
+  reading?: Reading | null; // GenRank 가 읽은 사이트(entity.site.reading) — 지금 직접 점검한 결과와 비교하는 데 쓴다
   entity?: { id: string; slug: string; name: string; citedAnswers: number | null };
   categories?: { key: string; name: string; rank: number; total: number }[];
   sources?: { domain: string; type: string; answers: number }[];
@@ -74,6 +75,7 @@ export async function lookupDomain(host: string): Promise<DomainLookup> {
       v = {
         state: "found",
         week: t?.points?.slice(-1)[0]?.week_start ?? d.runs?.[0]?.week_start ?? null,
+        reading: toReading(d.entity.site?.reading),
         entity: { id: e.id, slug: e.slug, name: e.name, citedAnswers: d.entity.site?.cited_answers ?? null },
         categories: (d.categories ?? []).slice(0, 3).map((c) => ({ key: c.key, name: c.name_ko, rank: c.rank, total: c.total })),
         sources: (d.sources ?? []).slice(0, 5).map((x) => ({ domain: x.domain, type: x.type, answers: x.answers })),
