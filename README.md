@@ -159,7 +159,7 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 
 페이지별 메타(title·description·canonical·og:image 가 각각 고유한지)는 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:meta` 로 확인하며 CI 에도 들어 있습니다.
 
-`npm test` 는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts`(준비도 점수·robots 파서·생성기 주입 방지·SSRF IP/도메인 판정) 82건(준비도·robots 파서·생성기 주입 방지·SSRF 판정·로컬 서버 기반 리다이렉트/크기/시간 상한·레이트리밋·통계 헬퍼)을 실행합니다. `.github/workflows/ci.yml` 이 push·PR마다 `npm ci → typecheck → test → build` 를 돌립니다. `.github/workflows/refresh.yml` 은 주 1회(월요일 12:00 KST)·수동으로 수집→분석을 돌려 `data/derived` 를 **아티팩트로만** 올립니다(API 키는 저장소 secrets `GENRANK_API_KEY`, 데이터 자동 커밋 없음). 수동으로 갱신할 때는 위 “데이터 갱신” 절차를 주 1회(GenRank 갱신은 일요일 KST 시작) 따르세요. 이 사이트 자신도 빌드 때 같은 점검 로직으로 스스로를 점검해 푸터·`/about#self` 에 결과를 표시합니다.
+`npm test` 는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts`(준비도 점수·robots 파서·생성기 주입 방지·SSRF IP/도메인 판정) 130건(준비도·robots 파서·생성기 주입 방지·SSRF 판정·로컬 서버 기반 리다이렉트/크기/시간 상한·레이트리밋·통계 헬퍼)을 실행합니다. `.github/workflows/ci.yml` 이 push·PR마다 `npm ci → typecheck → test → build` 를 돌립니다. `.github/workflows/refresh.yml` 은 주 1회(월요일 12:00 KST)·수동으로 수집→분석을 돌려 `data/derived` 를 **아티팩트로만** 올립니다(API 키는 저장소 secrets `GENRANK_API_KEY`, 데이터 자동 커밋 없음). 수동으로 갱신할 때는 위 “데이터 갱신” 절차를 주 1회(GenRank 갱신은 일요일 KST 시작) 따르세요. 이 사이트 자신도 빌드 때 같은 점검 로직으로 스스로를 점검해 푸터·`/about#self` 에 결과를 표시합니다.
 
 ## 재방문·공유 (`/check`)
 
