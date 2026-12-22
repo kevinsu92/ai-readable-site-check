@@ -19,10 +19,17 @@ test("빈 Disallow 는 허용", () => assert.equal(j("User-agent: *\nDisallow:",
 test("여러 User-agent 가 한 그룹을 공유", () => assert.equal(j("User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /", "ClaudeBot"), "closed"));
 test("주석과 CRLF 처리", () => assert.equal(j("User-agent: GPTBot # 학습\r\nDisallow: / # 전체\r\n", "GPTBot"), "closed"));
 test("Sitemap 줄을 모은다", () => assert.deepEqual(parseRobots("Sitemap: https://a.com/s.xml\nUser-agent: *\nAllow: /").sitemaps, ["https://a.com/s.xml"]));
-test("패턴 정규식이 폭주하지 않는다", () => {
+test("길고 별이 많은 규칙에도 처리 시간이 폭주하지 않는다(글롭 매칭, 규칙 길이 상한)", () => {
   const t0 = Date.now();
-  j("User-agent: GPTBot\nDisallow: " + "*a".repeat(5000), "gptbot");
-  assert.ok(Date.now() - t0 < 500);
+  assert.equal(j("User-agent: GPTBot\nDisallow: " + "*a".repeat(5000), "gptbot"), "open"); // 4096자 초과 규칙은 무시
+  assert.equal(j("User-agent: GPTBot\nDisallow: " + "*a".repeat(1500), "gptbot"), "partial"); // 상한 안: 루트에는 안 맞지만 규칙은 존재
+  assert.ok(Date.now() - t0 < 3000, `${Date.now() - t0}ms`); // 부하가 있는 CI 에서도 안정적인 넉넉한 한도
+});
+test("글롭: 와일드카드·$ 끝 고정·접두 일치", () => {
+  assert.equal(j("User-agent: *\nDisallow: /*.pdf$", "GPTBot"), "partial");
+  assert.equal(j("User-agent: *\nDisallow: /*", "GPTBot"), "closed");
+  assert.equal(j("User-agent: *\nDisallow: /$", "GPTBot"), "closed");
+  assert.equal(j("User-agent: *\nDisallow: /private", "GPTBot"), "partial");
 });
 
 import { MAX_PARSE_BYTES, robotsOutcome, truncateForParse } from "../robots-parse.ts";

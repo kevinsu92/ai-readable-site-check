@@ -47,7 +47,7 @@ export function parseRobots(input: string): { groups: Group[]; sitemaps: string[
       lastWasAgent = true;
     } else if (k === "allow" || k === "disallow") {
       lastWasAgent = false;
-      if (cur) cur.rules.push({ allow: k === "allow", path: v });
+      if (cur && v.length <= MAX_PATTERN) cur.rules.push({ allow: k === "allow", path: v }); // 비정상적으로 긴 규칙은 무시
     } else if (k === "sitemap") {
       if (v) sitemaps.push(v);
     } else lastWasAgent = false;
@@ -55,11 +55,27 @@ export function parseRobots(input: string): { groups: Group[]; sitemaps: string[
   return { groups, sitemaps, truncated };
 }
 
+const MAX_PATTERN = 4096; // 이보다 긴 규칙은 비정상으로 보고 무시한다(처리 시간 상한)
+
+/** `*`(임의 문자열)와 끝의 `$`(경로 끝)만 지원하는 글롭 매칭. 정규식을 쓰지 않아 길고 별이 많은 규칙에도 역추적 폭주가 없다. */
+function globMatch(pat: string, s: string): boolean {
+  const anchored = pat.endsWith("$");
+  const p = anchored ? pat.slice(0, -1) : pat + "*"; // 끝에 $ 가 없으면 접두 일치
+  let i = 0, j = 0, star = -1, mark = 0;
+  while (i < s.length) {
+    if (j < p.length && p[j] === "*") { star = j++; mark = i; }
+    else if (j < p.length && p[j] === s[i]) { i++; j++; }
+    else if (star >= 0) { j = star + 1; i = ++mark; }
+    else return false;
+  }
+  while (j < p.length && p[j] === "*") j++;
+  return j === p.length;
+}
+
 function matches(pattern: string, path: string): number {
   // 반환: 일치 시 패턴 길이(우선순위), 아니면 -1. * 와 $ 지원.
-  if (pattern === "") return -1;
-  const re = new RegExp("^" + pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$"));
-  return re.test(path) ? pattern.length : -1;
+  if (pattern === "" || pattern.length > MAX_PATTERN) return -1;
+  return globMatch(pattern, path) ? pattern.length : -1;
 }
 
 /** 크롤러 토큰 하나에 대한 '/' 접근 판정. open=전부 허용 · partial=일부 경로 차단 · closed='/' 차단 */
