@@ -45,7 +45,7 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
               <span className="rk" aria-hidden="true">{MARK[r.scope]}</span>
               <span className="nm">
                 <strong>{r.host}</strong>
-                <small>{r.typeLabel} · 인용 응답 {r.responses.toLocaleString("ko-KR")}건 · 확인 {r.checked}
+                <small>{r.typeLabel} · 인용 응답 {r.responses.toLocaleString("ko-KR")}건 · 확인 {r.checked} KST
                   {r.genrankUrl ? <> · <a href={r.genrankUrl} rel="noopener">GenRank 원문</a></> : null}
                 </small>
               </span>

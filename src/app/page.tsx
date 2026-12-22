@@ -3,7 +3,7 @@ import { getBrands, getCategories, categorySummary, overallStats, getFindings, g
 import { RankReadyChart } from "@/components/RankReadyChart";
 import { stamps } from "@/lib/readiness";
 import SourceMap from "@/components/SourceMap";
-import { sampleLine, getStats, citedHook, llmsShare, naverFree, pct } from "@/lib/stats";
+import { sampleLine, getStats, citedHook, llmsShare, naverFree, pct, FINDING_DEF } from "@/lib/stats";
 import { Faq, FAQ_BLOCKED, FAQ_LLMS, FAQ_GPTBOT, type FaqItem } from "@/components/Faq";
 import { JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import CategoryList from "@/components/CategoryList";
@@ -80,7 +80,7 @@ export default function Home() {
           <h2 id="fd">이번 측정에서 본 것</h2>
           <ul className="findings">
             {findings.filter((f) => !(hook && f.id === "cited-sources-closed")).map((f) => (
-              <li key={f.id}><b className="num">{f.value}</b>{/^[의가이은는]/.test(f.label) ? "" : " "}{f.label}<small>{f.detail}</small>{f.basis ? <small>{f.basis}</small> : null}</li>
+              <li key={f.id}><b className="num">{f.value}</b>{/^[의가이은는]/.test(f.label) ? "" : " "}{f.label}<small>{f.detail}</small>{f.basis ? <small>{f.basis}</small> : null}{FINDING_DEF[f.id] ? <small>정의: {FINDING_DEF[f.id]}</small> : null}</li>
             ))}
           </ul>
           <SourceNote what="reading" />

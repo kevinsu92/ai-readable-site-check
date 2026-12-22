@@ -30,3 +30,12 @@ test("findCited: 하위 도메인·www 정규화", () => {
   if (r?.exact) assert.equal(r.exact.host, "blog.naver.com");
   assert.equal(findCited("this-domain-does-not-exist.example")?.exact ?? null, null);
 });
+
+import { kstDate, kstDateTime } from "../date.ts";
+test("날짜는 KST 로: UTC 12-21 16:02 는 KST 12-22", () => {
+  assert.equal(kstDate("2026-12-21T16:02:59.716Z"), "2026-12-22");
+  assert.equal(kstDate("2026-12-21T14:59:00Z"), "2026-12-21");
+  assert.equal(kstDate("2026-12-20"), "2026-12-20");
+  assert.equal(kstDateTime("2026-12-21T16:02:00Z"), "2026-12-22 01:02 KST");
+  assert.equal(kstDate(undefined), "");
+});

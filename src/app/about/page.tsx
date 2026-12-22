@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SITE_URL } from "@/lib/genrank";
 import { JsonLd, Crumbs, SourceNote } from "@/components/ui";
 import { GENRANK_API_DOCS, GENRANK_TERMS } from "@/lib/genrank";
@@ -6,7 +7,7 @@ import { selfCheck } from "@/lib/self";
 import { Stamp3 } from "@/components/Stamp";
 import { Badge } from "@/components/Badge";
 import { getDataset } from "@/lib/data";
-import { ci, getStats, pct, sampleLine, type Rate } from "@/lib/stats";
+import { ci, FINDING_DEF, getStats, pct, sampleLine, type Rate } from "@/lib/stats";
 import { getCategories, getFindings } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -71,7 +72,7 @@ export default async function About() {
         <>
           <h2>발견과 근거</h2>
           <ul className="findings">
-            {findings.map((f) => <li key={f.id}><b className="num">{f.value}</b> {f.label}<small>{f.detail}</small></li>)}
+            {findings.map((f) => <li key={f.id}><b className="num">{f.value}</b> {f.label}<small>{f.detail}</small>{FINDING_DEF[f.id] ? <small>정의: {FINDING_DEF[f.id]}</small> : null}</li>)}
           </ul>
         </>
       )}
@@ -100,7 +101,8 @@ export default async function About() {
       <p>이 사이트도 /check 와 같은 판정 로직으로 빌드할 때 스스로 점검합니다(<code>src/lib/self.ts</code>).</p>
       <p><Badge score={me.score} /> <Stamp3 stamps={me.stamps} labels /></p>
       {me.todo.length > 0 ? <ul>{me.todo.map((t) => <li key={t}>{t}</li>)}</ul> : <p>고칠 곳이 없습니다.</p>}
-      <p className="hint">이 값은 빌드 때 계산한 것입니다. 배포된 사이트의 실제 /robots.txt 를 지금 읽어 보려면 {SITE_URL.startsWith("http://localhost") ? "배포 후 " : ""}<a href={`/check?domain=${encodeURIComponent(me.host)}`}>배포본 점검하기</a>를 누르세요.</p>
+      <p>배포본(ai-readable-site-check.vercel.app)을 <Link href="/check?domain=ai-readable-site-check.vercel.app">/check</Link> 로 직접 점검한 결과는 <b>100점</b>(AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)이었습니다.</p>
+      <p className="hint">위 배지는 빌드 때 계산한 것입니다. 배포된 사이트의 실제 /robots.txt 를 지금 읽어 보려면 {SITE_URL.startsWith("http://localhost") ? "배포 후 " : ""}<a href={`/check?domain=${encodeURIComponent(me.host)}`}>배포본 점검하기</a>를 누르세요.</p>
       {!me.reading.https && <p className="hint">https 항목은 배포 주소가 https 일 때 통과합니다(지금 주소: {me.host}).</p>}
       <h2>준비도 점수(0~100)</h2>
       <p>이 앱이 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다.</p>

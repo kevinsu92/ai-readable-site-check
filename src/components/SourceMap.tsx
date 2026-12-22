@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { citedDomains, getStats, naverFree, pct, scopeCounts, SCOPE_LABEL, SCOPE_ORDER, TYPE_LABEL, CORE_LABEL } from "@/lib/stats";
+import { citedDomains, getStats, probeDate, naverFree, pct, scopeCounts, SCOPE_LABEL, SCOPE_ORDER, TYPE_LABEL, CORE_LABEL } from "@/lib/stats";
 import { SourceNote } from "./ui";
 import CitedList, { type CitedRowView } from "./CitedList";
 import { GENRANK_ORIGIN, genrankBrandUrl } from "@/lib/genrank";
@@ -22,7 +22,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
   const counts = scopeCounts(list);
   const total = list.length || 1;
   const stats = getStats();
-  const probed = stats?.sample?.direct_probe_dates?.slice(-1)[0] ?? stats?.generated_at?.slice(0, 10) ?? "";
+  const probed = probeDate();
   const types = Object.entries(c.by_type_top100 ?? {}).sort((a, b) => b[1].domains - a[1].domains);
   const r = top.any_core_ai_crawler_closed_of_robots_found;
   const nf = naverFree();
@@ -38,7 +38,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
       <p className="lead">
         GenRank.com 에서 AI 답변이 가장 많이 인용한 국내 도메인 {top.domains}곳 가운데 robots.txt 를 확인한 {r.n}곳 중 <b className="num">{r.k}곳({pct(r.rate)}, 95% 신뢰구간 {ciText(r)})</b>이 핵심 AI 크롤러 4종 중 하나 이상을 <b>사이트 전체(Disallow: /)</b>로 막았습니다. 이 숫자가 아래 막대의 ‘전체 차단’입니다. 차단 여부는 <b>robots.txt 기준</b>이며 학습·검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
       </p>
-      <p className="hint">도메인 이름은 누구나 접속할 수 있는 공개 사이트라 그대로 표시하며, 특정 사이트를 평가하려는 것이 아닙니다. robots.txt 확인일 {probed}.</p>
+      <p className="hint">도메인 이름은 누구나 접속할 수 있는 공개 사이트라 그대로 표시하며, 특정 사이트를 평가하려는 것이 아닙니다. robots.txt 확인일 {probed} KST.</p>
 
       {complete && (
         <figure className="chart">
@@ -107,7 +107,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
             {fullTop.slice(0, 5).map((d) => (
               <li key={d.host} className="bookcard">
                 <span className="rk">✕</span>
-                <span className="nm"><strong>{d.host}</strong><small>{TYPE_LABEL[d.type] ?? d.type} · 인용 응답 {d.responses.toLocaleString("ko-KR")}건 · 확인 {d.probed_at ?? probed}</small></span>
+                <span className="nm"><strong>{d.host}</strong><small>{TYPE_LABEL[d.type] ?? d.type} · 인용 응답 {d.responses.toLocaleString("ko-KR")}건 · 확인 {d.probed_at ?? probed} KST</small></span>
                 <span className="st">핵심 4종 중 {d.core_blocked}종 전체 차단 (robots.txt 기준)</span>
                 <span className="sc" />
               </li>

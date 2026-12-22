@@ -2,6 +2,10 @@
 
 **배포 전날, 쇼핑몰·블로그 운영자가 “AI 검색에 내 사이트가 읽히는지” 1분 만에 확인하고, 고칠 robots.txt·llms.txt를 바로 복사해 가는 도구.**
 
+- **배포:** https://ai-readable-site-check.vercel.app
+- **배포본 자체 점검 100점:** [/check?domain=ai-readable-site-check.vercel.app](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app) (AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)
+- **저장소:** https://github.com/kevinsu92/ai-readable-site-check
+
 > **핵심 발견** — AI가 가장 많이 인용하는 국내 사이트 100곳 중 robots.txt를 확인한 92곳에서 **34곳(37%, 95% 신뢰구간 28~47%)이 AI 크롤러를 robots.txt로 막았다**(GPTBot·ClaudeBot·Google-Extended·PerplexityBot 중 하나 이상). 인용 횟수로 가중하면 56%(네이버 계열을 빼면 32%). 순위 집계 2026-12-20 주, 직접 확인 2026-12-22. 출처: [GenRank.com](https://www.genrank.com). 수치는 `data/FINDINGS.md`·`data/derived/stats.json` 기준이며 빌드 때 화면에 다시 만들어집니다.
 
 [GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 모든 페이지는 빌드 타임 정적 생성이고(`/check`, `/api/*` 만 동적), 이용자가 페이지를 열 때 GenRank API를 호출하지 않습니다. 키 없이도 구동됩니다.
@@ -20,11 +24,11 @@
 
 ### 배포 후 체크리스트
 
-1. `NEXT_PUBLIC_SITE_URL=https://내도메인` 설정(Vercel 기본 도메인이면 자동). 없으면 Vercel·CI 빌드는 실패합니다.
-2. `curl -s https://내도메인/sitemap.xml | head` 로 도메인이 맞는지 확인
+1. 주소 설정: Vercel 기본 도메인에서는 `NEXT_PUBLIC_SITE_URL` 없이도 `VERCEL_PROJECT_PRODUCTION_URL` 로 자동 폴백되어 동작합니다(현재 배포가 이 방식). 커스텀 도메인을 쓸 때만 `NEXT_PUBLIC_SITE_URL=https://내도메인` 을 설정하세요. 어느 쪽도 없으면 Vercel·CI 빌드는 실패합니다.
+2. `curl -s https://ai-readable-site-check.vercel.app/sitemap.xml | head` (내 배포면 내 도메인) 로 도메인이 맞는지 확인
 3. `https://내도메인/robots.txt` 에 AI 크롤러 허용 규칙, `/llms.txt` 에 절대 주소 링크가 있는지 확인
 4. 푸터의 “이 사이트의 AI 준비도”가 100점(https)인지 확인
-5. `/check?domain=내도메인` 으로 자기 점검, 공유 카드(OG) 미리보기 확인
+5. `/check?domain=내도메인` 으로 자기 점검(배포본은 100점), 공유 카드(OG) 미리보기 확인
 
 ## 실행
 

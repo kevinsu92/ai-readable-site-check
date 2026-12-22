@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import CopyBlock from "./CopyBlock";
+import { kstDate, kstDateTime } from "@/lib/date";
 import { Stamp3 } from "./Stamp";
 import { Badge } from "./Badge";
 import { AI_CRAWLERS, CRAWLER_LABEL } from "@/lib/readiness";
@@ -173,11 +174,11 @@ export default function CheckClient() {
         <section aria-labelledby="res" className="result">
           <h2 id="res">{r.host}</h2>
           <p className="big"><Badge score={r.score} /> <Stamp3 stamps={r.stamps} labels /></p>
-          <p className="hint">점검 {new Date(r.checkedAt).toLocaleString("ko-KR")} · robots.txt {r.robots.status ?? "응답 없음"} · llms.txt {r.llms.status ?? "응답 없음"} · sitemap.xml {r.sitemap.found ? "있음" : r.sitemap.listedInRobots ? "robots.txt 에 안내됨" : "없음"}</p>
+          <p className="hint">점검 {kstDateTime(r.checkedAt)} · robots.txt {r.robots.status ?? "응답 없음"} · llms.txt {r.llms.status ?? "응답 없음"} · sitemap.xml {r.sitemap.found ? "있음" : r.sitemap.listedInRobots ? "robots.txt 에 안내됨" : "없음"}</p>
 
           {diff && (
             <aside className="card" aria-label="지난번 점검과 비교">
-              <h3>지난번({new Date(diff.at).toLocaleDateString("ko-KR")}) 대비</h3>
+              <h3>지난번({kstDate(diff.at)}) 대비</h3>
               {diff.lines.length ? <ul>{diff.lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p>달라진 것이 없어요.</p>}
             </aside>
           )}
@@ -198,7 +199,7 @@ export default function CheckClient() {
             {r.cited?.exact ? (
               <p>
                 <b>AI 답변에서 많이 인용되는 상위 출처입니다.</b> {r.cited.exact.host}: 인용 응답 {r.cited.exact.responses.toLocaleString("ko-KR")}건{r.cited.week ? `(${r.cited.week} 주 집계)` : ""}.{" "}
-                {r.cited.exact.scope === "none" ? "인용되며 " : ""}robots.txt 기준 {SCOPE_TEXT(r.cited.exact)}{r.cited.exact.probed_at ? ` · 확인 ${r.cited.exact.probed_at}` : ""}.
+                {r.cited.exact.scope === "none" ? "인용되며 " : ""}robots.txt 기준 {SCOPE_TEXT(r.cited.exact)}{r.cited.exact.probed_at ? ` · 확인 ${r.cited.exact.probed_at} KST` : ""}.
               </p>
             ) : r.cited?.related.length ? (
               <p>이 도메인의 하위 주소가 인용 상위 출처에 있습니다: {r.cited.related.map((d) => `${d.host}(인용 ${d.responses.toLocaleString("ko-KR")}건${d.scope === "full" ? ", AI 크롤러 전체 차단" : ""})`).join(", ")}. robots.txt 기준.</p>

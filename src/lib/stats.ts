@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { kstDate } from "./date.ts";
 import path from "node:path";
 
 // data/derived/stats.json (분석 담당 산출물)을 읽는다. 없거나 필드가 빠져도 화면이 깨지지 않게 모두 선택값으로 취급한다.
@@ -88,11 +89,26 @@ export function citedHook() {
   };
 }
 
+/** 직접 확인(probe)을 마친 날(KST). 도메인별 확인 시각 중 가장 늦은 것을 우선 쓴다. */
+export function probeDate(): string {
+  const s = getStats();
+  const ts = (s?.cited_sources?.top100_domains ?? []).map((d) => d.checked_at).filter(Boolean).sort();
+  return kstDate(ts[ts.length - 1]) || (s?.sample?.direct_probe_dates ?? []).slice(-1)[0] || kstDate(s?.generated_at);
+}
+
+/** 발견마다 ‘무엇을 세었는지’ 한 줄 정의 (정의가 서로 다르므로 각 문장 옆에 같이 보여 준다) */
+export const FINDING_DEF: Record<string, string> = {
+  "cited-sources-closed": "막음 = robots.txt 에서 핵심 4종(GPTBot·ClaudeBot·Google-Extended·PerplexityBot) 중 하나 이상이 사이트 전체(Disallow: /)로 차단된 경우만 집계(전체 차단). 일부 경로만 제한한 곳은 제외.",
+  "rank-vs-block": "막음 = GenRank가 읽은 robots.txt 에서 핵심 4종 중 하나라도 closed(차단)로 판독된 경우. 위 ‘사이트 전체 Disallow: /’ 집계와 정의가 다르다.",
+  "llms-no-gap": "보유 = /llms.txt 와 /sitemap.xml 이 직접 확인에서 응답한 경우. 크롤러 차단 정의와 무관.",
+  "server-block-top": "거절 = GenRank 수집봇이 사이트 서버에서 403 또는 연결 실패를 받은 경우(robots.txt 규칙과 무관).",
+};
+
 export function statsFindings(): ShownFinding[] {
   const s = getStats();
   if (!s) return [];
   const out: ShownFinding[] = [];
-  const when = (s.sample?.direct_probe_dates ?? s.sample?.genrank_reading_measured ?? [])[0] ?? s.generated_at?.slice(0, 10) ?? "";
+  const when = probeDate();
   const llms = s.overall?.llms_txt;
   if (isRate(llms))
     out.push({ id: "llms", value: pct(llms.rate), label: `의 사이트만 llms.txt 를 두었다 (${llms.n}곳 중 ${llms.k}곳)`, detail: "AI 답변에 오른 브랜드 사이트를 직접 열어 본 결과입니다.", basis: `n=${llms.n} · ${ci(llms)} · 측정 ${when}` });
@@ -145,7 +161,7 @@ export function citedDomains(): { list: CitedDomain[]; complete: boolean } {
       complete: true,
       list: c.top100_domains.map((d) => ({
         host: d.domain, type: d.type, responses: d.answers, scope: d.scope, core_blocked: d.core_blocked,
-        closed: closedBy.get(d.domain) ?? [], robots_state: d.robots_state, probed_at: d.checked_at?.slice(0, 10),
+        closed: closedBy.get(d.domain) ?? [], robots_state: d.robots_state, probed_at: kstDate(d.checked_at),
       })),
     };
   }
