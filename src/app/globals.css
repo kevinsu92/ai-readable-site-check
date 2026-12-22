@@ -339,3 +339,67 @@ thead th{border-bottom:1px solid var(--ink)}
 
 /* 제품 문장 h1(숫자 없음) */
 .hero h1:not(:has(.num)){margin:0 0 8px;font-size:clamp(26px,7vw,44px);font-weight:800;line-height:1.2;letter-spacing:-.035em;max-width:20em}
+
+/* ---- 7차: QA3·모의심사3 시각 수정, 격자 해소 ---- */
+/* (1) 라벨: 절대위치 대신 흐름 안에 두고 줄바꿈 금지 */
+.hero .finding,.hero h1:has(.num){padding-top:14px;line-height:1.4;font-size:clamp(16px,4.4vw,22px)}
+.hero .finding::before,.hero h1:has(.num)::before{content:"이번 주 발견";position:static;transform:none;display:block;width:fit-content;white-space:nowrap;margin:0 0 10px}
+.hero .finding .num,.hero h1 .num{display:inline;font-size:clamp(34px,9.5vw,48px);line-height:1;white-space:nowrap;vertical-align:baseline;margin:0 1px}
+.hero>:is(h1:has(.num),.finding)::before{position:static}
+.homecheck::before{content:"도메인 점검";white-space:nowrap}
+/* (2) 줄바꿈 */
+.bookcard .nm small a,.bookcard .nm small,.badge,.tile span,.source{white-space:nowrap}
+.bookcard .nm small{overflow-wrap:normal}
+.badge{white-space:nowrap}
+.badge-l{white-space:nowrap}
+.stats b,.stats span{white-space:normal}
+.stats b{line-height:1}
+p>a.btn,p>button,.actions>*{margin:0 8px 10px 0}
+p>a.btn+a.btn,p>a.btn+button{margin-left:0}
+/* (3) 격자 해소 — 통계: 비대칭(큰 숫자 1 + 작은 줄 2) */
+.stats{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"a b" "a c";gap:0;border:0;border-top:3px double var(--ink);padding:0}
+.stats li{background:none;border:0;border-radius:0;padding:14px 0}
+.stats li:nth-child(1){grid-area:a;padding-right:16px;display:flex;flex-direction:column;justify-content:center}
+.stats li:nth-child(1) b{font-size:clamp(56px,17vw,96px);letter-spacing:-.06em;color:var(--stamp)}
+.stats li:nth-child(2){grid-area:b;border-left:1px solid var(--rule);padding-left:16px;border-bottom:1px solid var(--rule)}
+.stats li:nth-child(3){grid-area:c;border-left:1px solid var(--rule);padding-left:16px}
+.stats li:nth-child(n+2) b{font-size:clamp(24px,6.5vw,32px)}
+.stats li+li{padding-left:16px}
+@media (max-width:420px){.stats li:nth-child(n+2) span{font-size:12px;line-height:1.4}}
+/* 카테고리: 같은 상자 반복 대신 괘선 목록 */
+.grid{display:block;padding:0;border-top:1px solid var(--ink)}
+.grid li{margin:0}
+.tile{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r" "i r" "b b";gap:2px 16px;align-items:baseline;padding:14px 0 12px;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;box-shadow:none;transform:none}
+.tile::before{display:none}
+.tile strong{grid-area:n;font-size:17px}
+.tile>span:nth-of-type(1){grid-area:i;font-size:13px}
+.tile>span.bar{grid-area:b;margin:8px 0 0;height:6px}
+.tile>span:nth-of-type(3){grid-area:r;text-align:right;font-size:13px;line-height:1.5}
+.tile:hover{transform:none;border-bottom-color:var(--ink)}.tile:hover strong{text-decoration:underline;text-underline-offset:3px}
+@media (min-width:720px){.grid{max-width:760px}}
+/* 목록 행: 상자·그림자 제거, 괘선과 위계로 */
+.bookcard{background:none;box-shadow:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:12px 0 12px 16px}
+.bookcard::before{left:0;opacity:.35}
+.cards{margin:12px 0;border-top:1px solid var(--ink)}
+.cards li:last-child .bookcard{border-bottom-color:var(--ink)}
+/* (2) 섹션 구분: 홈이 짧아져도 위계가 읽히도록 */
+main>section+section,main>section+div,main>div+section{margin-top:40px}
+main>section>h2:first-child{margin-top:0}
+main>section+section>h2:first-child{padding-top:18px;border-top:0}
+/* 첫 화면(390x844)에 입력·예시·발견 1줄이 들어오도록 압축 */
+@media (max-width:520px){.top{padding-top:10px;padding-bottom:6px}.top nav a{min-height:40px}.hero{padding-top:12px}.hero .eyebrow{display:none}.hero h1:not(:has(.num)){font-size:26px;margin:0 0 6px}.hero .moment{font-size:14px;margin:0 0 6px}.homecheck{padding:18px 14px 12px;margin-top:26px}.hero .finding,.hero h1:has(.num){margin-top:22px}}
+/* 예시 링크: 작은 칩으로 한 줄에 */
+.examples{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:center;margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.examples .btn{min-height:36px;padding:4px 10px;font-size:13px;margin:0;font-weight:500;border-color:var(--ctl)}
+@media (max-width:520px){
+  .hero h1:not(:has(.num)){font-size:24px}
+  .hero .moment{font-size:13.5px;line-height:1.45}
+  .homecheck .checkform .hint{font-size:12px;margin-top:6px}
+  .checkform input,.checkform .row button{min-height:48px;font-size:17px}
+  .checkform .row{gap:6px}
+  .homecheck{padding:16px 12px 10px}
+  .examples .btn{font-size:12.5px}
+}
+.source,.source a{white-space:normal}
+.tile span{white-space:normal}
+.tile>span:nth-of-type(1),.tile>span:nth-of-type(3){white-space:normal}
