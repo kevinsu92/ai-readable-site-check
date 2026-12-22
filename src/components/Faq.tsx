@@ -3,7 +3,7 @@ import { JsonLd } from "./ui";
 export interface FaqItem { q: string; a: string }
 
 /** 화면에 보이는 질문·답과 FAQPage JSON-LD 를 같은 데이터에서 만든다(둘이 어긋나지 않게). */
-export function Faq({ id = "faq", title = "자주 묻는 질문", items }: { id?: string; title?: string; items: FaqItem[] }) {
+export function Faq({ id = "faq", title = "점검 전에 많이 묻는 것", items }: { id?: string; title?: string; items: FaqItem[] }) {
   if (!items.length) return null;
   return (
     <section aria-labelledby={id}>

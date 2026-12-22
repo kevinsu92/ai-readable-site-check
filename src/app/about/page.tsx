@@ -104,8 +104,8 @@ export default async function About() {
       <p>배포본(ai-readable-site-check.vercel.app)을 <Link href="/check?domain=ai-readable-site-check.vercel.app">/check</Link> 로 직접 점검한 결과는 <b>100점</b>(AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)이었습니다.</p>
       <p className="hint">위 배지는 빌드 때 계산한 것입니다. 배포된 사이트의 실제 /robots.txt 를 지금 읽어 보려면 {SITE_URL.startsWith("http://localhost") ? "배포 후 " : ""}<a href={`/check?domain=${encodeURIComponent(me.host)}`}>배포본 점검하기</a>를 누르세요.</p>
       {!me.reading.https && <p className="hint">https 항목은 배포 주소가 https 일 때 통과합니다(지금 주소: {me.host}).</p>}
-      <h2>준비도 점수(0~100)</h2>
-      <p>이 앱이 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다.</p>
+      <h2>열림 점수(준비도, 0~100)</h2>
+      <p>화면의 ‘열림 점수’는 문서·메타에서 ‘준비도’라고도 부르는 같은 값입니다. 이 앱이 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다.</p>
       <ul>
         <li>robots.txt 존재 20점</li>
         <li>AI 크롤러 9종 허용 비율 40점 (일부 허용은 절반, robots.txt가 없으면 기본 허용으로 만점, 판독 불가는 절반)</li>

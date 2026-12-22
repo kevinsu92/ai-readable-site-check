@@ -25,9 +25,13 @@
 
 [GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 모든 페이지는 빌드 타임 정적 생성이고(`/check`, `/api/*` 만 동적), 이용자가 페이지를 열 때 GenRank API를 호출하지 않습니다. 키 없이도 구동됩니다.
 
-| 홈(입력창·예시 버튼) | 점검 결과(같은 카테고리 비교) | 크롤러별 현황 |
+| 홈(입력창·예시 버튼) | 점검 결과(같은 카테고리 비교) | 크롤러별 차단 현황 |
 |---|---|---|
 | ![홈 390px](public/screenshots/home-390.png) | ![점검 결과 390px](public/screenshots/check-390.png) | ![크롤러별 390px](public/screenshots/crawlers-390.png) |
+
+| 생성기 | 카테고리 |
+|---|---|
+| ![생성기 390px](public/screenshots/generate-390.png) | ![카테고리 390px](public/screenshots/category-390.png) |
 
 (모바일 390px 화면, Playwright 캡처. 홈 하단에도 같은 화면이 있습니다.)
 

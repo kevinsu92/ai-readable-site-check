@@ -38,7 +38,7 @@ function icsFor(host: string, origin: string, monthly: boolean): string {
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI readable site check//KO", "BEGIN:VEVENT", `UID:${host}-${Date.now()}@ai-readable-site-check`, `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(end)}`, `SUMMARY:AI 크롤러 재점검: ${host}`,
     ...(monthly ? ["RRULE:FREQ=MONTHLY"] : []),
-    `DESCRIPTION:한 달 전 점검 이후 robots.txt·llms.txt가 바뀌었는지 다시 확인하세요. ${origin}/check?domain=${encodeURIComponent(host)}`, `URL:${origin}/check?domain=${encodeURIComponent(host)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    `DESCRIPTION:${host}의 robots.txt가 바뀌었는지 다시 점검: ${origin}/check?domain=${encodeURIComponent(host)}`, `URL:${origin}/check?domain=${encodeURIComponent(host)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
 }
 
 interface Result {
@@ -180,7 +180,7 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
           <input id="dom" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="example.com" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
         </div>
-        <p id="dom-h" className="hint">서버가 /robots.txt · /llms.txt · /sitemap.xml 을 한 번씩 읽고, 같은 도메인을 GenRank API(/entities/search)로도 조회합니다. 결과는 저장하지 않습니다.</p>
+        <p id="dom-h" className="hint">{embedded ? "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽고 결과는 저장하지 않습니다." : "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽습니다. GenRank.com에 등록된 브랜드면 AI 추천 순위도 같이 보여 줍니다. 결과는 저장하지 않습니다."}</p>
       </form>
 
       {recent.length > 0 && state.kind === "idle" && (
@@ -195,7 +195,7 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
         </p>
       )}
       <div aria-live="polite">
-        {state.kind === "loading" && <p className="hint" aria-busy="true">사이트의 robots.txt·llms.txt·sitemap 과 GenRank API 를 읽는 중입니다(최대 10초)…</p>}
+        {state.kind === "loading" && <p className="hint" aria-busy="true">robots.txt·llms.txt·sitemap.xml을 읽는 중입니다. 최대 10초.</p>}
         {state.kind === "error" && (
           <div className="empty" role="alert">
             <h2>점검하지 못했어요</h2>
@@ -217,11 +217,16 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
               {diff.lines.length ? <ul>{diff.lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p>달라진 것이 없어요.</p>}
             </aside>
           )}
-          <p className="actions">
-            <button type="button" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 공유</button>{" "}
-            <button type="button" className="ghost" onClick={() => downloadIcs(r.host)}>한 달 뒤 재점검 일정(.ics)</button>
-            <label className="check"><input type="checkbox" checked={monthly} onChange={(e) => setMonthly(e.target.checked)} /> 매달 반복</label>
-          </p>
+          <figure className="sharecard">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/api/og?domain=${encodeURIComponent(r.host)}`} alt={`${r.host} 점검 결과 공유 카드`} width={1200} height={630} loading="lazy" />
+            <figcaption>이 카드를 공유하면 {r.host}의 도장 3칸과 열림 점수가 보입니다.</figcaption>
+            <div className="actions">
+              <button type="button" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 공유</button>{" "}
+              <button type="button" className="ghost" onClick={() => downloadIcs(r.host)}>한 달 뒤 재점검 일정(.ics)</button>
+              <label className="check"><input type="checkbox" checked={monthly} onChange={(e) => setMonthly(e.target.checked)} /> 매달 반복</label>
+            </div>
+          </figure>
           <p className="hint" role="status" aria-live="polite">{shareMsg || "점검 기록은 이 브라우저에만 저장됩니다(서버로 보내지 않아요)."}</p>
 
           <CompareCard c={r.compare} score={r.score} />
@@ -266,7 +271,7 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
           <h3>고칠 곳</h3>
           {r.fixes.length === 0 ? <p>고칠 곳이 없어요. 지금 상태를 유지하세요.</p> : <ul>{r.fixes.map((f) => <li key={f}>{f}</li>)}</ul>}
 
-          <h3>바로 복사하는 수정안</h3>
+          <h3>내 사이트에 붙여 넣을 robots.txt · llms.txt</h3>
           <p className="hint">AI 크롤러 {AI_CRAWLERS.length}종을 모두 허용하는 기본안입니다. 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
           <div className="gen">
             <CopyBlock name="robots.txt" text={robotsFix} hint={`${site}/robots.txt`} />
@@ -286,7 +291,7 @@ function GenrankLiveCard({ g, host }: { g?: GenrankLive; host: string }) {
   if (!g || g.reason === "skipped") return null;
   return (
     <aside className="card" aria-label="GenRank API 조회">
-      <h3>GenRank API 조회</h3>
+      <h3>GenRank.com에서 찾은 {host}</h3>
       {g.state === "found" && g.entity ? (
         <>
           <p><b>{host}</b> 는 GenRank.com 에 <a href={`https://www.genrank.com/ko-kr/e/${encodeURIComponent(g.entity.slug)}`} rel="noopener">{g.entity.name}</a> 으로 등록된 브랜드입니다{g.week ? ` (측정 ${g.week} 주)` : ""}.</p>
@@ -299,7 +304,7 @@ function GenrankLiveCard({ g, host }: { g?: GenrankLive; host: string }) {
       ) : g.state === "not_found" ? (
         <p>GenRank 순위에 등록된 사이트가 아닙니다(등록 웹사이트 기준 검색, 결과 없음). 아래 ‘GenRank 연결’은 저장해 둔 표본과 대조한 결과입니다.</p>
       ) : (
-        <p className="hint">{g.message ?? "GenRank API 조회를 하지 못했습니다."} 아래 ‘GenRank 연결’은 저장해 둔 표본과 대조한 결과입니다.</p>
+        <p className="hint">{g.message ?? "GenRank.com 조회를 하지 못했습니다."} 아래 ‘GenRank 연결’은 저장해 둔 표본과 대조한 결과입니다.</p>
       )}
       <p className="source"><a href="https://www.genrank.com" rel="noopener">Source: GenRank.com API</a></p>
     </aside>
@@ -315,17 +320,22 @@ function CompareCard({ c, score }: { c?: Compare; score: number | null }) {
       {c.state === "ok" && c.category ? (
         <>
           {c.sentence ? <p><b>{c.sentence}</b></p> : <p className="hint">상위 10곳 중 사이트를 읽은 곳이 3곳 미만이라 문장으로 요약하지 않습니다.</p>}
-          <ul className="cards">
-            {[...c.rows].sort((a, b) => (a.you ? 0 : 1) - (b.you ? 0 : 1) || (a.rank ?? 99) - (b.rank ?? 99)).map((r) => (
-              <li key={r.id ?? "you"} className="bookcard" style={r.you ? { borderColor: "var(--ink)", borderWidth: 2 } : undefined}>
-                <span className="rk">{r.you ? "나" : r.rank}</span>
-                <span className="nm"><strong>{r.name}</strong><small>{r.you ? "점검한 사이트" : `${c.category!.name} AI 추천 ${r.rank}위`}</small></span>
-                <span className="st" />
-                <span className="sc">{r.ready === null ? "측정 전" : `${r.ready}점`}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">Source: GenRank.com</a>{c.week ? ` · 순위 측정 ${c.week} 주` : ""} · 준비도는 이 앱이 robots.txt·llms.txt·sitemap 으로 계산한 값이며 GenRank 점수가 아닙니다.</p>
+          <div className="comparetable">
+            <table>
+              <caption className="sr">{c.category.name} AI 추천 상위 10곳과 내 사이트의 열림 점수</caption>
+              <thead><tr><th scope="col">순위</th><th scope="col">사이트</th><th scope="col">열림 점수</th></tr></thead>
+              <tbody>
+                {[...c.rows].sort((a, b) => (a.you ? 0 : 1) - (b.you ? 0 : 1) || (a.rank ?? 99) - (b.rank ?? 99)).map((r) => (
+                  <tr key={r.id ?? "you"} className={r.you ? "self" : undefined}>
+                    <td>{r.you ? "—" : r.rank}</td>
+                    <th scope="row">{r.name}{r.you ? " (점검한 사이트)" : ""}</th>
+                    <td>{r.ready === null ? "측정 전" : `${r.ready}점`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">Source: GenRank.com</a>{c.week ? ` · 순위 측정 ${c.week} 주` : ""} · 열림 점수(준비도)는 이 앱이 robots.txt·llms.txt·sitemap 으로 계산한 값이며 GenRank 점수가 아닙니다.</p>
         </>
       ) : c.state === "no_category" ? (
         <p>GenRank 브랜드가 아니어서 카테고리 비교는 하지 않습니다.</p>

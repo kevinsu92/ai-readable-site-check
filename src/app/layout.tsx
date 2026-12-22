@@ -32,9 +32,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <header className="top">
           <Link href="/" className="brand">AI에게 읽히는 사이트인가</Link>
           <nav aria-label="주요 메뉴">
-            <Link href="/check">내 사이트 점검</Link>
+            <Link href="/check">도메인 점검</Link>
             <Link href="/#cats">카테고리</Link>
-            <Link href="/crawlers">크롤러별</Link>
+            <Link href="/crawlers">크롤러별 차단 현황</Link>
             <Link href="/generate">생성기</Link>
           </nav>
         </header>

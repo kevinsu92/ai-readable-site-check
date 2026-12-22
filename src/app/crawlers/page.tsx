@@ -29,7 +29,7 @@ export default function Crawlers() {
       <p className="lead">AI 크롤러는 robots.txt 의 User-agent 규칙으로 허용·차단됩니다. 아래는 GenRank.com 이 사이트를 읽은 브랜드 {n}곳 표본에서 크롤러별로 집계한 값입니다.</p>
       <SampleBanner />
       {n === 0 ? (
-        <div className="empty"><h2>집계할 표본이 없습니다.</h2><p>데이터 갱신 후 다시 확인하세요.</p></div>
+        <div className="empty"><h2>이번 주 크롤러별 집계가 아직 없습니다.</h2><p>GenRank의 새 주 측정이 반영되면 자동으로 채워집니다.</p></div>
       ) : (
         <>
           <ul className="cards">
