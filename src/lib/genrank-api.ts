@@ -108,6 +108,9 @@ async function request<T>(path: string, params: Record<string, string | number |
       } as RequestInit);
     } catch (e) {
       const name = (e as { name?: string }).name;
+      // 운영 점검용 로그(키·헤더 값은 넣지 않는다): 오류 이름, 원인 코드, 경로만 남긴다.
+      const cause = (e as { cause?: { code?: string; message?: string } }).cause;
+      console.error("[genrank-api] fetch failed", { path, name, code: cause?.code, cause: cause?.message?.slice(0, 120), message: String((e as Error)?.message ?? "").slice(0, 120) });
       return name === "TimeoutError" || name === "AbortError" ? fail("timeout", "응답 시간 초과(8초)") : fail("network", "네트워크 오류");
     }
 
