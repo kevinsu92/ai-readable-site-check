@@ -226,7 +226,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
         <p className="examples">
           내 사이트 전에 결과부터 보려면:{" "}
           {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["daangn.com", "당근"], ["patagonia.co.kr", "파타고니아"]] as const).map(([d, n]) => (
-            <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}>{n}({d}) 점검 결과 보기</a>
+            <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}><span>{n} 점검 결과 보기</span><small>{d}</small></a>
           ))}
         </p>
       )}
