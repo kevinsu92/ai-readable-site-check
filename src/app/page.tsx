@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCategories, getDataset } from "@/lib/data";
-import { citedHook } from "@/lib/stats";
+import { citedHook, pct, uaProbeView } from "@/lib/stats";
 import { JsonLd } from "@/components/ui";
 import { SITE_URL, GENRANK_ORIGIN, formatWeek, genrankSourcesUrl } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
@@ -22,6 +22,7 @@ export default async function Home() {
   const saved = citedHook();
   const src = await liveCitedHook(m.week_start);
   const live = src.hook;
+  const ua = uaProbeView();
   const hook = live ? { domains: live.domains, closed: live.closed, robotsN: live.robotsN, week: live.week ?? m.week_start } : saved && { domains: saved.domains, closed: saved.closed, robotsN: saved.robotsN, week: saved.when ?? m.week_start };
   return (
     <>
@@ -45,6 +46,12 @@ export default async function Home() {
             <small>
               <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a> · {formatWeek(hook.week)} 측정{src.status.source === "live" ? "(이번 주 값을 방금 읽었어요)" : "(저장해 둔 값)"}
             </small>
+          </p>
+        )}
+        {ua?.differs.all && (
+          <p className="findline findsub" data-testid="findsub">
+            선언과 실제 응답은 달라요. 기준 UA는 허용인데 AI UA만 막힌 도메인이 <b>{pct(ua.differs.all.rate)}</b>(판정 가능한 {ua.differs.all.n}곳 중).{" "}
+            <Link href="/crawlers#declared">자세히 →</Link>
           </p>
         )}
       </section>

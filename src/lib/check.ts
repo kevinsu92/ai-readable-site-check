@@ -9,7 +9,7 @@ import { SITE_URL } from "./genrank";
 import { findBrandByHost, getCategory, getDataset } from "./data";
 import { decideVerdict, type Verdict } from "./verdict";
 import { fmtReadRange } from "./date";
-import { findCited, getStats, type CitedDomain } from "./stats";
+import { findCited, getStats, uaProbeView, type CitedDomain } from "./stats";
 import { genrankBrandUrl } from "./genrank";
 import { lookupDomain, type DomainLookup } from "./live";
 import { compareWithCategory, sampleStanding, type Compare } from "./compare";
@@ -23,6 +23,8 @@ export interface CheckResult {
   robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[]; outcome: RobotsFetchOutcome; truncated: boolean; rfcNote?: string };
   llms: { status: number | null; found: boolean; exists: boolean; links: number; note?: string };
   portalBots: { label: string; state: CrawlerState | null }[];
+  /** 연구 표본의 ‘기준 UA는 허용인데 AI UA만 막힌 도메인’ 비율(내 결과와 나란히 보여 주는 맥락, stats.json 에서 읽음) */
+  uaSample: { domains: number; n: number; k: number; rate: number; measuredOn: string } | null;
   /** 총평·항목 체크리스트·지금 할 일(화면은 이것만 쓴다) */
   report: Report;
   /** 홈페이지에서 읽은 값으로 만든 llms.txt 초안 */
@@ -124,6 +126,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     probe,
     llmsDraft,
     report,
+    uaSample: (() => { const u = uaProbeView(); const d = u?.differs.all; return u && d ? { domains: u.domains, n: d.n, k: d.k, rate: d.rate, measuredOn: u.measuredOn } : null; })(),
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
     score: readiness(reading),
     stamps: stamps(reading),

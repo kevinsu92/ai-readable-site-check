@@ -1,0 +1,10038 @@
+{
+ "generated_at": "2026-12-22T14:03:55.338Z",
+ "ua_suffix": "GenRankCheck-Simulation (+https://ai-readable-site-check.vercel.app/about#ua-simulation)",
+ "domains": [
+  {
+   "domain": "10000lab.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "114.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "21ctheageofdiscovery.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "930813.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "9912.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "a-ha.io",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 202
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 202
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 202
+   }
+  },
+  {
+   "domain": "a3sc.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "about.netflix.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "academy.hakwonsin.co.kr",
+   "baseline": {
+    "class": "block",
+    "status": 429
+   },
+   "gptbot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "skipped",
+    "status": 0
+   }
+  },
+  {
+   "domain": "academy.prompie.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "accenture.com",
+   "baseline": {
+    "class": "allow",
+    "status": 301
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 301
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 301
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 301
+   }
+  },
+  {
+   "domain": "acnestudios.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "acquiredentrepreneur.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "adidas.co.kr",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "againpoolvilla.kr",
+   "baseline": {
+    "class": "other",
+    "status": 404
+   },
+   "gptbot": {
+    "class": "other",
+    "status": 404
+   },
+   "claudebot": {
+    "class": "other",
+    "status": 404
+   },
+   "perplexitybot": {
+    "class": "other",
+    "status": 404
+   }
+  },
+  {
+   "domain": "ahnlab.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ajd.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ajmarketing.io",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "aliexpress.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "all.accor.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "allmake.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "allstay.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "amberpurehill.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "ananti.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "animan.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "anotherpla.blogspot.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "apartsearcher.ai",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "app.drivingplus.me",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "app.lottehotel.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "apps.apple.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "apure.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "arcteryx.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "arenakorea.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "asomemusic.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "aspireapp.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "autoreserve.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "avecmusic.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "awisee.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "aws.amazon.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "baby.tali.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "bafta.org",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "baggu.com",
+   "baseline": {
+    "class": "block",
+    "status": 429
+   },
+   "gptbot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "skipped",
+    "status": 0
+   }
+  },
+  {
+   "domain": "balinusadua.holidayinnresorts.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "ban-life.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "banksalad.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "beetlekim.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "beforeopen.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "befreed.ai",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "bemypet.kr",
+   "baseline": {
+    "class": "block",
+    "status": 429
+   },
+   "gptbot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "skipped",
+    "status": 0
+   }
+  },
+  {
+   "domain": "bespinglobal.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "besttimes.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "bfi.org.uk",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "bigwave4u.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "biz.chosun.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "blacktoonjuso.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "blog.lgchem.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "blog.naver.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "blog.opensurvey.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "blog.youtube",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "bluer.co.kr",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "bobmunsa.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "bokri.club",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "bookie.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "bornstar.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "brandatlas.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "brandsignal.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "brooksbrothers.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "browncherry.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "brunch.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "businessimpact.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "busstop924040.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "bwissue.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "byn.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "cafe.daum.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "cafe.naver.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "campline.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "capgemini.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "captainwriting.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "carcarescenter.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "carhartt-wip.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "carriedata.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "cartier.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "cashdoc.me",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "cbmpress.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ccunmusic.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "celine.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "chajooin.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "changli.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "channel-hunt.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "chapterly.ai",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "chicagokoreatimes.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "choicemon.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "chosun.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "cjenm.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "class101.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "classup.io",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "clickup.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "clien.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "clinics.seoul.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "cmbox.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "college.koreadaily.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "comeonkorea.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "comic.naver.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "community.linkareer.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "conmaul.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "content.shopping.naver.com",
+   "baseline": {
+    "class": "other",
+    "status": 404
+   },
+   "gptbot": {
+    "class": "other",
+    "status": 404
+   },
+   "claudebot": {
+    "class": "other",
+    "status": 404
+   },
+   "perplexitybot": {
+    "class": "other",
+    "status": 404
+   }
+  },
+  {
+   "domain": "cooknchefnews.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "coor.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "coordijulia.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "cos.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "cosmopolitan.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "coupang.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "covernat.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "coxnews.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "creatorafterwork.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 429
+   },
+   "claudebot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "skipped",
+    "status": 0
+   }
+  },
+  {
+   "domain": "cubebox.shop",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "cultureengine.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "culturepartners.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "cursaman2.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "da-gym.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "daangn.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "daehanlaw.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "daejeon.ferrorium.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "daeryunlaw.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "dafanew.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "daggle.io",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "daily.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dailygood.org",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "daiso.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "daks.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dategom.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "daycarekorea.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dayoff.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dcinside.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ddocdoc.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "decathlon.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "deloitte.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "delouv.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "denofgeek.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dentstat.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "deok222.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dfy.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "di-bi.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "diningcode.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "directwedding.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "discoverasr.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "display.cjonstyle.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dl.nanet.go.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dmitory.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "dmsqldl5177.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "doctornow.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "documentarytube.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dongnedoc.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "doomildoomil.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "dpg.danawa.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dramastory2.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "dreaminfo.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "drivingteacher.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "drivingzone.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "dugongtee.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "easyticket.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "economy.theplace.io.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "edimakor.hitpaw.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "editorial.rottentomatoes.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "edu-prime.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "ef.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "eland.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "emart.ssg.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "emis.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "empireonline.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "other",
+    "status": 402
+   },
+   "claudebot": {
+    "class": "other",
+    "status": 402
+   },
+   "perplexitybot": {
+    "class": "other",
+    "status": 402
+   }
+  },
+  {
+   "domain": "en.layarhijau.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "en.wikipedia.org",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "enjokolife.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "enjoytip.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "entrepedia.co",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "eodihospital.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "epicmarketingevents.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "esquirekorea.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "evermintpartners.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "everything-pr.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "extmovie.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "ey.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "facebook.com",
+   "baseline": {
+    "class": "other",
+    "status": 400
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "fchamall.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "findsemusa.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "fitpetmall.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "fmkorea.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 429
+   },
+   "claudebot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "skipped",
+    "status": 0
+   }
+  },
+  {
+   "domain": "forbeskorea.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "franchise.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "franchisechatter.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "frei.pe.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ftc.go.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "fujitv.co.jp",
+   "baseline": {
+    "class": "other",
+    "status": 404
+   },
+   "gptbot": {
+    "class": "other",
+    "status": 404
+   },
+   "claudebot": {
+    "class": "other",
+    "status": 404
+   },
+   "perplexitybot": {
+    "class": "other",
+    "status": 404
+   }
+  },
+  {
+   "domain": "fun-comics.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "fxnetworks.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "g-enews.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gabia.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gall.dcinside.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gangmom.kr",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "gaoninfo.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gapjigi.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gbaj.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "genericit.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "genrank.com",
+   "baseline": {
+    "class": "block",
+    "status": 429
+   },
+   "gptbot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "skipped",
+    "status": 0
+   }
+  },
+  {
+   "domain": "gentlemonster.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gflix.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gilbut.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "giordano.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "glowpick.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gocamping.or.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gogumafarm.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "goifuneral.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "goodhosrank.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "goodoc.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "google.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gounnury.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "green-me.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gsshop.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "gyeongju.go.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "other",
+    "status": 404
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "gynews.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hanatour.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hanbit.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hancome.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "hankyung.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "harpersbazaar.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "havyvocal.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "healthtravelinfo.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hermes.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "heypop.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "highki.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hobby.theawesomewaves.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hospital.fitpetmall.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "hot-place.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hotel-iu.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hotel-monkey.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hotplacehunter.co.kr",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "houseinfo.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hujun.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "hwahae.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "hypeauditor.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "i-boss.co.kr",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "ibk.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ibm.com",
+   "baseline": {
+    "class": "other",
+    "status": 404
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "ikidsband.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ilovecharacter.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "image.thenorthfacekorea.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "impactflow.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "inditubedb.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "inflfeed.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "inmuunity.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "innomove.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "instagram.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "intowork.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "inven.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "iteasy.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "iumclinic.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "iwedding.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "jansport.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "jayeon-hanbang.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "jngsystem.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "joongang.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "other",
+    "status": 400
+   },
+   "claudebot": {
+    "class": "other",
+    "status": 400
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "joygryson.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "jueunedu.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "jumpo.shop",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "k-info.me",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "kado.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kangol.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kbthink.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "kca.go.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kevin-cho.tistory.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "keyzard.cc",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 429
+   },
+   "claudebot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "skipped",
+    "status": 0
+   }
+  },
+  {
+   "domain": "kimcaddie.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kimddu.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kin.naver.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kipling.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kjinny0423.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kkday.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "kma.or.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kmac.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kmas.or.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kmong.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "knowmoney.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ko.wikipedia.org",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kobic.net",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kolonsport.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "korea.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "other",
+    "status": 400
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "koreachannels.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "korean.visitkorea.or.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "korean.visitseoul.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kornferry.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kovea.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kpc.or.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kpmg.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kr.burberry.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "kr.hotels.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "kr.linkedin.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kr.louisquatorze.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kr.louisvuitton.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "kr.poizon.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kr.trip.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kurly.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kurve.gg",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "kyobobook.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "laftel.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "lalaho.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "lamusicacad.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "larksuite.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "lawtalk.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "lawus.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "learns.academy",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "letter.wepick.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "levi.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "lgcns.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "lifeblog.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "lingq.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "linkedin.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "littleschmidtproductions.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "llbean.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "longblack.co",
+   "baseline": {
+    "class": "block",
+    "status": 429
+   },
+   "gptbot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "skipped",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "skipped",
+    "status": 0
+   }
+  },
+  {
+   "domain": "longchamp.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "looxent.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "macaronics.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "magazine.hankyung.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mail100hanwon.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "maily.so",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "maisonkitsune.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "makangs.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "mamedene.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mandarinaduck.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "map.naver.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mazzang.info",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "medicaldaily.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "medieus.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "medinics.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mediwelfare.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "megazone.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mementomori.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "meongsiljang.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mercer.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "metizen.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mfjungbo.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "mhns.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "midtvculture.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "millie.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mindbridge.prestlab.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "minhoop.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "minimalworks.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "miso.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mitrade.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mixyouacademy.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mk.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mobiinside.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mobile.hidoc.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mobile.newsis.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "modoodoc.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mohazi.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mollyne.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mom-mom.net",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "momshospital.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "momtestbook.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "montbell.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mruncle.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "msgmon.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "musicschool.kr.yamaha.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "musinsa.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "my-doctor.io",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mycle.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mypetlife.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "mysterytribune.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "myteatime.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "n.news.naver.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "namu.wiki",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "naturehike.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "nbcuniformats.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ncloud.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "netflix.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "newbalance.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "news.jkn.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "news.jtbc.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "news.lguplus.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "news.nate.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "news.tf.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "news1.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "news2day.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "nhncloud.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "nike.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "northpeak.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "nosearch.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "note.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "nttdata.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "nubebe.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "nvlpick.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "oding.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ohou.se",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "oliveyoung.co.kr",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "onejoojoo.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "onyupapa0105.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "page.kakao.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "pandarank.net",
+   "baseline": {
+    "class": "allow",
+    "status": 202
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "parade.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "patagonia.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "pf.kakao.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "picjjang.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "pickle.plus",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "place.udanax.org",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "plan.danawa.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "play.google.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "powervocal.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "prada.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "press.disneyplus.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "price.enuri.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "prod.danawa.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "product.shopping.naver.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "psi.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "pureoclinic.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "pzip.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "rackspace.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "raengs-movie.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "raonjena-world.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "rawrow.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ray-ban.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "real80s.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "recordchina.co.jp",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "reddit.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 429
+   },
+   "perplexitybot": {
+    "class": "skipped",
+    "status": 0
+   }
+  },
+  {
+   "domain": "rentre.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "reumsp.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ridibooks.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "rogerebert.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "rokmedia.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "rolandberger.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "s-core.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "saengki.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 503
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "salomon.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "samsonite.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "samsung.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "samsungsds.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "sartu.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "scma.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "search.11st.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "search.naver.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "secretseoul.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "secui.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "seoulgongmyung.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "serendist.co",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "service.mycle.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "shoeda.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "shop.ntv.co.jp",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "shopify.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "shopping.google.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "shopping.naver.com",
+   "baseline": {
+    "class": "other",
+    "status": 405
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "sihr.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "siksinhot.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "sja-musicedu.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "skshieldus.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "soijeong.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "sojam.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "soomgo.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "soonwidot.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "spao.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "speakable.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "ssg.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "ssoom.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "st-dupont.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "standoil.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "starbucks.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "stman.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "storyofseoul.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "stussy.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "sungsimdang.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "support.google.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "tbs.co.jp",
+   "baseline": {
+    "class": "other",
+    "status": 404
+   },
+   "gptbot": {
+    "class": "other",
+    "status": 404
+   },
+   "claudebot": {
+    "class": "other",
+    "status": 404
+   },
+   "perplexitybot": {
+    "class": "other",
+    "status": 404
+   }
+  },
+  {
+   "domain": "techsuda.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "the-edit.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "thecsr-center.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "theguardian.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "themuselab.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "theqoo.net",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "theseojae.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "thisisneverthat.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "threads.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "tilnote.io",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "tire-pick.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "toktokhan.dev",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "topclass.chosun.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "toptoon.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "tourtoctoc.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "tubeboard.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "tubemon.io",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "uk-a.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "uniqlo.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "unite.ai",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "unpa.me",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "v-kool.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "v.daum.net",
+   "baseline": {
+    "class": "other",
+    "status": 404
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "other",
+    "status": 404
+   }
+  },
+  {
+   "domain": "vcvocal.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "velog.io",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "vipgunma.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "virturlity.tistory.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "vling.net",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "vocalfriends.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "vunque.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "waug.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "wavemi.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "web.getcha.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "web.iqoocca.ai",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "web2002.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "weddingbook.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "wegive.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 302
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 302
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 302
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 302
+   }
+  },
+  {
+   "domain": "welfarehello.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "undetermined",
+    "status": 0
+   }
+  },
+  {
+   "domain": "wikidocs.net",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "wikitree.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "wipro.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "wishket.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "with-piano.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "women119.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "woondoc.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "wwdoctor.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "www2.hm.com",
+   "baseline": {
+    "class": "block",
+    "status": 403
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "yeogi.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "yes24.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "yklawfirm.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "yna.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "yorijori.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "yourhr.co.kr",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "block",
+    "status": 403
+   },
+   "claudebot": {
+    "class": "block",
+    "status": 403
+   },
+   "perplexitybot": {
+    "class": "block",
+    "status": 403
+   }
+  },
+  {
+   "domain": "youtube.com",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "yugacrew.com",
+   "baseline": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "gptbot": {
+    "class": "undetermined",
+    "status": 0
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "zdnet.co.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  },
+  {
+   "domain": "zero.gongbiz.kr",
+   "baseline": {
+    "class": "allow",
+    "status": 200
+   },
+   "gptbot": {
+    "class": "allow",
+    "status": 200
+   },
+   "claudebot": {
+    "class": "allow",
+    "status": 200
+   },
+   "perplexitybot": {
+    "class": "allow",
+    "status": 200
+   }
+  }
+ ]
+}

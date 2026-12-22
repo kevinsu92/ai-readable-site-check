@@ -70,6 +70,14 @@ ok(hh("x-frame-options") === "DENY", "보안 헤더: X-Frame-Options: DENY 없�
 ok(/camera=\(\)/.test(hh("permissions-policy")), "보안 헤더: Permissions-Policy 없음");
 ok(/max-age=\d+/.test(hh("strict-transport-security")), "보안 헤더: Strict-Transport-Security 없음");
 console.log("ok  보안 헤더 6종(CSP·nosniff·Referrer-Policy·X-Frame-Options·Permissions-Policy·HSTS)");
+// 선언 vs 실제: 홈 근거 보조 줄, /crawlers 교차표와 한계, /about 방법·한계(도메인 실명 나열 금지)
+ok(/data-testid="findsub"/.test(home) && /crawlers#declared/.test(home), "홈: 선언 vs 실제 보조 줄(findsub)이 없음");
+const crawlers = await get("/crawlers");
+ok(/id="declared"/.test(crawlers) && /선언 vs 실제/.test(crawlers), "/crawlers: 선언 vs 실제 절(#declared)이 없음");
+ok(/<table/.test(crawlers.slice(crawlers.indexOf('id="declared"'))) && /일치/.test(crawlers) && /어긋남/.test(crawlers), "/crawlers: 교차표(표 + 일치/어긋남 글자 표기)가 없음");
+ok(/단일 위치·단일 시점/.test(crawlers) && /UA만 바꾼 요청/.test(crawlers), "/crawlers: 한계 문구가 같은 화면에 없음");
+ok(/id="ua-method"/.test(await get("/about")), "/about: UA 실측 방법·한계 절(#ua-method)이 없음");
+console.log("ok  선언 vs 실제: 홈 보조 줄 · /crawlers 교차표+한계 · /about 방법");
 const about = await get("/about");
 ok(/id="ua-simulation"/.test(about), "/about: #ua-simulation 절이 없음");
 const refLinks = (about.match(/<li id="ref-[^"]+"><a href="https:\/\/[^"]+"/g) ?? []).length;

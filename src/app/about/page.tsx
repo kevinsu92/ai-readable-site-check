@@ -8,6 +8,7 @@ import { Stamp3 } from "@/components/Stamp";
 import { Badge } from "@/components/Badge";
 import { getDataset } from "@/lib/data";
 import { REFS } from "@/lib/research";
+import { uaProbeView } from "@/lib/stats";
 import { Faq, FAQ_BLOCKED, FAQ_GPTBOT, FAQ_LLMS, FAQ_PRIVACY } from "@/components/Faq";
 import { ci, FINDING_DEF, getStats, pct, sampleLine, type Rate } from "@/lib/stats";
 import { getCategories, getFindings } from "@/lib/data";
@@ -31,6 +32,7 @@ export default async function About() {
   const me = await selfCheck();
   const m = getDataset().meta;
   const st = getStats();
+  const ua = uaProbeView();
   const o = st?.overall;
   const bands = Object.entries(st?.by_rank_band ?? {});
   const findings = getFindings();
@@ -109,6 +111,19 @@ export default async function About() {
         <li>점검 입력창의 ‘시뮬레이션 요청 없이 robots.txt 선언만 점검’을 켜면 이 요청을 보내지 않습니다(주소에 <code>&amp;probe=0</code>).</li>
         <li>판정: 2xx·3xx 허용, 401·403·451 차단 또는 챌린지, 429·5xx·404·시간 초과는 ‘판정 불가’(허용도 차단도 아님). 기준(일반 브라우저) 응답이 허용이 아니면 봇과의 차이를 비교하지 않습니다.</li>
       </ul>
+      {ua && (
+        <>
+          <h2 id="ua-method">UA 실측 표본의 방법과 한계</h2>
+          <p>이 사이트 통계의 ‘선언 vs 실제’({ua.measuredOn} 측정, 표본 {ua.domains.toLocaleString("ko-KR")}곳)는 아래 방법으로 만들었습니다. 도메인별 결과(도메인 이름·분류·상태 코드만)는 저장소의 <code>data/derived/ua-probe.json</code>에 있고, 이 사이트 화면에서는 도메인 이름을 나열하지 않고 집계만 보여 줍니다.</p>
+          <ul>
+            {[ua.method.uas, ua.method.requests, ua.method.classes, ua.method.declaration, ua.method.cross_modes, ua.method.sample_frame].filter(Boolean).map((t) => <li key={t}>{t}</li>)}
+            <li>윤리: 요청은 홈페이지 한 곳을 도메인당 UA별 1회(리다이렉트 제외), 요청 사이 2초 간격으로 보냈고 429를 받으면 그 도메인은 중단했습니다. 응답 본문과 헤더는 저장하지 않았고, 모든 UA에 신원을 밝히는 접미를 붙였습니다.</li>
+          </ul>
+          <p>한계:</p>
+          <ul>{ua.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+          <p>결과는 <Link href="/crawlers#declared">크롤러별 현황의 ‘선언 vs 실제’</Link>에서 볼 수 있습니다.</p>
+        </>
+      )}
       <h2 id="research">방법과 선행 연구</h2>
       <p>점검 규칙은 아래 문서에 근거합니다. 2026-12-22 에 원문 페이지를 열어 제목·날짜·핵심 수치를 확인한 것만 실었고, 확인하지 못한 자료는 뺐습니다. <code>noai</code>·<code>noimageai</code> 메타와 <code>ai.txt</code> 는 신뢰할 출처를 찾지 못해 <b>표준으로 보지 않으며</b> 점검하지 않습니다. 벤더 블로그(HasData)와 초안(aipref)은 참고용으로 표시했습니다.</p>
       <ul className="refs">

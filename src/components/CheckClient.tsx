@@ -57,6 +57,7 @@ interface Result {
   genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number }[] } | null;
   genrankLive?: GenrankLive;
   report: Report;
+  uaSample?: { domains: number; n: number; k: number; rate: number; measuredOn: string } | null;
   llmsDraft: { text: string; needsInput: boolean };
   probe?: ProbeSummary;
   portalBots?: { label: string; state: CrawlerState | null }[];
@@ -302,7 +303,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             </div>
             {r.robots.rfcNote && <p className="hint" data-testid="rfc-note">{r.robots.rfcNote}.</p>}
             {r.robots.truncated && <p className="hint">robots.txt 가 500KiB 를 넘어 앞부분만 해석했습니다.</p>}
-            <ProbeSection p={r.probe} />
+            <ProbeSection p={r.probe} sample={r.uaSample ?? null} />
             {r.portalBots && r.portalBots.length > 0 && (
               <p data-testid="portal-bots"><b>한국 포털·검색 봇(robots.txt 선언 기준)</b>: {r.portalBots.map((b) => `${b.label} ${b.state ? CRAWLER_LABEL[b.state] : "판정 불가"}`).join(" · ")}</p>
             )}
@@ -412,7 +413,7 @@ const KIND_LABEL = { allowed: "허용", blocked: "차단·챌린지", unknown: "
 const DECL_LABEL: Record<string, string> = { open: "허용", partial: "일부 경로 제한", closed: "금지" };
 
 /** 선언(robots.txt) 대 실제(UA별 응답 코드) — 불일치를 따로 강조한다 */
-function ProbeSection({ p }: { p?: ProbeSummary }) {
+function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: number; n: number; k: number; rate: number; measuredOn: string } | null }) {
   if (!p || p.state === "skipped") return <p className="hint">UA별 실제 응답 실측은 건너뛰었습니다(robots.txt 선언만 점검).</p>;
   if (p.state === "rate_limited") return <p className="hint" role="status">{p.note}</p>;
   const mism = p.rows.filter((r) => r.mismatch);
@@ -442,6 +443,9 @@ function ProbeSection({ p }: { p?: ProbeSummary }) {
         </table>
       </div>
       {p.note && <p className="hint">{p.note}</p>}
+      {sample && (
+        <p data-testid="ua-sample">이 연구 표본(판정 가능한 {sample.n}곳, {sample.measuredOn} 측정)에서는 기준 UA는 허용인데 AI UA만 막힌 도메인이 <b>{(sample.rate * 100).toFixed(1)}%</b>였어요. <a href="/crawlers#declared">선언 vs 실제 자세히</a></p>
+      )}
       <p className="hint">차단·챌린지는 401·403·451, 판정 불가는 429·5xx·404·시간 초과입니다. 판정 불가는 허용도 차단도 아닌 별도 상태입니다.</p>
     </section>
   );

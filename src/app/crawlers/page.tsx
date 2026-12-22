@@ -4,6 +4,7 @@ import { AI_CRAWLERS } from "@/lib/readiness";
 import { Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
 import SourceMap from "@/components/SourceMap";
+import UaCross from "@/components/UaCross";
 import { pct, wilson } from "@/lib/stats";
 
 export const metadata: Metadata = {
@@ -56,6 +57,7 @@ export default function Crawlers() {
         </>
       )}
       <SourceMap />
+      <UaCross />
       <SourceNote what="reading" />
     </>
   );
