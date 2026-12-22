@@ -118,6 +118,8 @@ export interface SafeGetOptions {
   allowedPorts?: string[];
   maxBytes?: number;
   totalMs?: number;
+  userAgent?: string; // 시뮬레이션 UA(정직한 접미 포함). 기본은 점검기 UA
+  headersOnly?: boolean; // 응답 헤더(상태 코드)만 읽고 본문은 받지 않고 버린다
 }
 
 export interface FetchResult {
@@ -134,8 +136,15 @@ function once(url: URL, remainingMs: number, o: SafeGetOptions): Promise<{ statu
     const lib = url.protocol === "https:" ? https : http;
     const req = lib.request(
       url,
-      { method: "GET", lookup: o.lookup ?? safeLookup, headers: { "user-agent": "AIReadableSiteCheck/1.0 (+robots/llms.txt checker)", accept: "text/plain,text/xml,*/*;q=0.5", "accept-encoding": "identity" }, timeout: TIMEOUT_MS },
+      { method: "GET", lookup: o.lookup ?? safeLookup, headers: { "user-agent": o.userAgent ?? "AIReadableSiteCheck/1.0 (+robots/llms.txt checker)", accept: "text/plain,text/xml,*/*;q=0.5", "accept-encoding": "identity" }, timeout: TIMEOUT_MS },
       (res) => {
+        if (o.headersOnly) {
+          // 본문은 읽지 않는다: 상태 코드와 헤더만 돌려주고 연결을 끊는다.
+          const out = { status: res.statusCode ?? 0, location: res.headers.location, text: "", truncated: false, contentType: String(res.headers["content-type"] ?? "") };
+          res.destroy();
+          resolve(out);
+          return;
+        }
         const chunks: Buffer[] = [];
         let size = 0;
         let truncated = false;

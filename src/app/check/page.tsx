@@ -23,11 +23,12 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   return { ...base, title, openGraph: { title, description: base.description ?? "", images: [{ url: img, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", images: [img] }, robots: { index: false } };
 }
 
-export default async function CheckPage({ searchParams }: { searchParams: Promise<{ domain?: string | string[] }> }) {
-  const d = (await searchParams).domain;
+export default async function CheckPage({ searchParams }: { searchParams: Promise<{ domain?: string | string[]; probe?: string }> }) {
+  const sp = await searchParams;
+  const d = sp.domain;
   const ip = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   // ?domain= 이 있으면 서버에서 점검해 결과를 첫 HTML 에 넣는다(JS 없이도 보이고, 공유 링크를 연 사람도 바로 본다).
-  const c = typeof d === "string" ? await serverCheck(d, ip) : { domain: "" };
+  const c = typeof d === "string" ? await serverCheck(d, ip, sp.probe !== "0") : { domain: "" };
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "AI에게 읽히는 사이트인가", inLanguage: "ko", url: `${SITE_URL}/check`, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": { "@type": "Offer", price: "0", priceCurrency: "KRW" } }} />

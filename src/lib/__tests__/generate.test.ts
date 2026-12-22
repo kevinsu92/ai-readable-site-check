@@ -41,3 +41,25 @@ test("llms.txt: 제목·인용·링크 구성", () => {
   assert.match(l, /^> 소개$/m);
   assert.match(l, /- \[소개\]\(https:\/\/example\.com\/about\): 설명/);
 });
+
+import { CONTENT_SIGNAL, INTENTS, allowFor } from "../generate.ts";
+test("의도 '검색에는 노출·학습에는 반대': 검색·사용자 봇 허용, 학습 봇 차단", () => {
+  const a = allowFor("search-only");
+  for (const t of ["oai-searchbot", "claude-searchbot", "perplexitybot", "chatgpt-user"]) assert.equal(a[t], true, t);
+  for (const t of ["gptbot", "claudebot", "google-extended", "ccbot", "bytespider"]) assert.equal(a[t], false, t);
+  const r = buildRobots({ ...base, allow: a, contentSignal: CONTENT_SIGNAL["search-only"] });
+  assert.match(r, /User-agent: GPTBot\nDisallow: \//);
+  assert.match(r, /User-agent: OAI-SearchBot\nAllow: \//);
+  assert.match(r, /Content-Signal: search=yes, ai-train=no/);
+  assert.match(r, /법적 강제력이 없습니다/);
+});
+test("전부 허용·전부 차단", () => {
+  assert.ok(Object.values(allowFor("allow-all")).every(Boolean));
+  assert.ok(Object.values(allowFor("block-all")).every((v) => !v));
+  assert.equal(INTENTS.length, 3);
+});
+test("Content-Signal 은 고정 값만 허용(줄 주입 방지)", () => {
+  const r = buildRobots({ ...base, contentSignal: "search=yes\nUser-agent: Evil\nDisallow: /" });
+  assert.doesNotMatch(r, /Evil/);
+  assert.doesNotMatch(r, /Content-Signal/);
+});

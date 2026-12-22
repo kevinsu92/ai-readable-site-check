@@ -21,6 +21,6 @@ export async function GET(req: NextRequest) {
   if (!allow(`ip:${ip}`, 10) || !allow(`host:${host}`, 5)) {
     return json({ error: "rate_limited", message: "요청이 많아요. 1분 뒤에 다시 시도해 주세요." }, 429, { "retry-after": "60" });
   }
-  const r = await runCheck(host);
+  const r = await runCheck(host, { withProbe: req.nextUrl.searchParams.get("probe") !== "0" });
   return "error" in r ? json(r, 502) : json(r);
 }

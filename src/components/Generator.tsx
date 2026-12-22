@@ -3,7 +3,8 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import CopyBlock from "./CopyBlock";
 import { AI_CRAWLERS } from "@/lib/readiness";
-import { buildLlms, buildRobots, siteValid } from "@/lib/generate";
+import { CONTENT_SIGNAL, allowFor, buildLlms, buildRobots, siteValid, type Intent } from "@/lib/generate";
+import IntentPicker from "./IntentPicker";
 
 export default function Generator() {
   const sp = useSearchParams();
@@ -13,14 +14,16 @@ export default function Generator() {
   const [siteName, setSiteName] = useState("우리 서비스");
   const [summary, setSummary] = useState("무엇을 하는 사이트인지 한두 문장으로 적어 주세요.");
   const [allow, setAllow] = useState<Record<string, boolean>>(Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, !blocked.has(c.token) || sp.get("fix") === "1"])));
+  const [intent, setIntent] = useState<Intent | null>(null);
+  const [signal, setSignal] = useState(true);
   const [disallow, setDisallow] = useState("/admin\n/private");
   const [pages, setPages] = useState([
     { title: "서비스 소개", url: "/about", note: "무엇을 하는 곳인지" },
     { title: "가격", url: "/pricing", note: "" },
   ]);
 
-  const opts = { siteUrl, siteName, summary, allow, disallowPaths: disallow, pages };
-  const robots = useMemo(() => buildRobots(opts), [siteUrl, siteName, summary, allow, disallow, pages]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opts = { siteUrl, siteName, summary, allow, disallowPaths: disallow, pages, contentSignal: intent && signal ? CONTENT_SIGNAL[intent] : undefined };
+  const robots = useMemo(() => buildRobots(opts), [siteUrl, siteName, summary, allow, disallow, pages, intent, signal]); // eslint-disable-line react-hooks/exhaustive-deps
   const llms = useMemo(() => buildLlms(opts), [siteUrl, siteName, summary, allow, disallow, pages]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
@@ -40,11 +43,12 @@ export default function Generator() {
           한 줄 소개
           <textarea rows={2} value={summary} onChange={(e) => setSummary(e.target.value)} />
         </label>
+        <IntentPicker intent={intent} onIntent={(i) => { setIntent(i); setAllow(allowFor(i)); }} signal={signal} onSignal={setSignal} />
         <fieldset>
-          <legend>AI 크롤러별 허용</legend>
+          <legend>AI 크롤러별 허용(직접 고르기)</legend>
           {AI_CRAWLERS.map((c) => (
             <label key={c.token} className="check">
-              <input type="checkbox" checked={allow[c.token]} onChange={(e) => setAllow({ ...allow, [c.token]: e.target.checked })} />
+              <input type="checkbox" checked={allow[c.token]} onChange={(e) => { setIntent(null); setAllow({ ...allow, [c.token]: e.target.checked }); }} />
               <span>
                 <strong>{c.ua}</strong> <small>{c.operator} · {c.purpose}</small>
               </span>

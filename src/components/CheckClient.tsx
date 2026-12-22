@@ -9,7 +9,9 @@ import { Stamp3 } from "./Stamp";
 import { Badge } from "./Badge";
 import { AI_CRAWLERS, CRAWLER_LABEL } from "@/lib/readiness";
 import type { Stamps } from "@/lib/readiness";
-import { buildLlms, buildRobots } from "@/lib/generate";
+import { CONTENT_SIGNAL, allowFor, buildLlms, buildRobots, type Intent } from "@/lib/generate";
+import IntentPicker from "./IntentPicker";
+import type { ProbeSummary } from "@/lib/ua-probe";
 import type { CrawlerState } from "@/lib/types";
 import type { Verdict } from "@/lib/verdict";
 
@@ -45,14 +47,16 @@ interface Result {
   host: string;
   checkedAt: string;
   perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null }[];
-  robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean };
-  llms: { found: boolean; status: number | null; note?: string };
+  robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; rfcNote?: string; truncated?: boolean };
+  llms: { found: boolean; status: number | null; exists?: boolean; links?: number; note?: string };
   sitemap: { found: boolean; listedInRobots: boolean; note?: string };
   score: number | null;
   stamps: Stamps;
   fixes: string[];
   genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number }[] } | null;
   genrankLive?: GenrankLive;
+  probe?: ProbeSummary;
+  portalBots?: { label: string; state: CrawlerState | null }[];
   verdict?: Verdict;
   genrankReading?: { score: number | null; readAt: string | null; source: "live" | "saved" } | null;
   compare?: Compare;
@@ -90,13 +94,14 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   const [diff, setDiff] = useState<{ at: string; lines: string[] } | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [shareMsg, setShareMsg] = useState("");
+  const [skipProbe, setSkipProbe] = useState(false);
   const seq = useRef(0);
 
   async function run(d: string) {
     const my = ++seq.current;
     setState({ kind: "loading" });
     try {
-      const res = await fetch(`/api/check?domain=${encodeURIComponent(d)}`);
+      const res = await fetch(`/api/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`);
       const j = await res.json().catch(() => null);
       if (my !== seq.current) return;
       if (!res.ok || !j) setState({ kind: "error", message: j?.message ?? "점검하지 못했어요.", retryable: res.status >= 429 || res.status === 0 });
@@ -132,6 +137,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     setTimeout(() => setShareMsg(""), 6000);
   }
   const [monthly, setMonthly] = useState(false);
+  const [intent, setIntent] = useState<Intent | null>(null);
+  const [signal, setSignal] = useState(true);
   function downloadIcs(host: string) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([icsFor(host, location.origin, monthly)], { type: "text/calendar;charset=utf-8" }));
@@ -176,7 +183,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   const r = state.kind === "done" ? state.r : null;
   const blocked = r ? r.perCrawler.filter((c) => c.state === "closed").map((c) => c.token) : [];
   const site = r ? `https://${r.host}` : "";
-  const robotsFix = r ? buildRobots({ siteUrl: site, siteName: r.host, summary: "", allow: Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, true])), disallowPaths: "", pages: [] }) : "";
+  const robotsFix = r ? buildRobots({ siteUrl: site, siteName: r.host, summary: "", allow: intent ? allowFor(intent) : Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, true])), disallowPaths: "", pages: [], contentSignal: intent && signal ? CONTENT_SIGNAL[intent] : undefined }) : "";
   const llmsFix = r ? buildLlms({ siteUrl: site, siteName: r.host, summary: "이 사이트가 무엇을 하는지 한두 문장으로 적어 주세요.", allow: {}, disallowPaths: "", pages: [{ title: "서비스 소개", url: "/about", note: "" }] }) : "";
 
   return (
@@ -187,6 +194,10 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="내 쇼핑몰·블로그 주소" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
         </div>
+        <p className="hint probe-notice" data-testid="probe-notice">
+          점검하면 <b>AI 봇을 시뮬레이션한 요청 5회</b>(이 사이트 홈페이지를 일반 브라우저·GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot UA로 1회씩, 응답 코드만 확인)가 전송됩니다. 실제 AI 회사의 요청이 아니며 UA 끝에 <code>GenRankCheck-Simulation</code> 이 붙습니다. <a href="/about#ua-simulation">자세히</a>{" "}
+          <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> 시뮬레이션 요청 없이 robots.txt 선언만 점검</label>
+        </p>
         <p id="dom-h" className="hint">{embedded ? "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽습니다. 서버에는 저장하지 않고, 점검 이력은 이 브라우저에만 저장됩니다." : "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽습니다. GenRank.com에 등록된 브랜드면 AI 추천 순위도 같이 보여 줍니다. 서버에는 저장하지 않고, 점검 이력은 이 브라우저에만 저장됩니다."}</p>
       </form>
 
@@ -260,7 +271,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           </aside>
           <p className="hint" data-testid="check-basis">
             점검 {kstDateTime(r.checkedAt)} 기준 · 이 서버가 방금 직접 읽은 값입니다. robots.txt 는 AI 크롤러 9종, sitemap 은 /sitemap.xml 이 200이고 &lt;urlset&gt;·&lt;sitemapindex&gt; 를 담을 때 ‘있음’(없어도 robots.txt 의 Sitemap: 줄이 있으면 ‘안내됨’), llms.txt 는 /llms.txt 가 200이고 HTML 이 아닌 텍스트일 때 ‘있음’으로 봅니다.
-            {r.llms.note ? ` llms.txt: ${r.llms.note}.` : ""}{r.sitemap.note ? ` sitemap: ${r.sitemap.note}.` : ""}
+            {r.llms.note ? ` llms.txt: ${r.llms.note}.` : r.llms.found ? ` llms.txt: 형식 정상(링크 ${r.llms.links ?? 0}개).` : ""} 다만 AI 봇이 llms.txt 를 읽는다는 근거는 약합니다(Ahrefs 2026-06, 13.7만 도메인 분석: 파일의 97%가 한 번도 요청되지 않음).{r.sitemap.note ? ` sitemap: ${r.sitemap.note}.` : ""}
           </p>
 
           <div className="tablewrap">
@@ -280,11 +291,18 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           {r.robots.missing && <p className="hint">robots.txt 가 없어 모든 크롤러가 기본 허용으로 판정됩니다.</p>}
           {r.robots.unreadable && <p className="hint">robots.txt 를 읽지 못해(상태 {r.robots.status ?? "응답 없음"}) 크롤러 판정을 하지 못했어요. 사이트가 자동 접속을 막았을 수 있어요.</p>}
 
+          {r.robots.rfcNote && <p className="hint" data-testid="rfc-note">{r.robots.rfcNote}.</p>}
+          {r.robots.truncated && <p className="hint">robots.txt 가 500KiB 를 넘어 앞부분만 해석했습니다(RFC 9309).</p>}
+          <ProbeSection p={r.probe} />
+          {r.portalBots && r.portalBots.length > 0 && (
+            <p data-testid="portal-bots"><b>한국 포털·검색 봇(robots.txt 선언 기준)</b>: {r.portalBots.map((b) => `${b.label} ${b.state ? CRAWLER_LABEL[b.state] : "판정 불가"}`).join(" · ")}</p>
+          )}
           <h3>고칠 곳</h3>
           {r.fixes.length === 0 ? <p>고칠 곳이 없어요. 지금 상태를 유지하세요.</p> : <ul>{r.fixes.map((f) => <li key={f}>{f}</li>)}</ul>}
 
           <h3>내 사이트에 붙여 넣을 robots.txt · llms.txt</h3>
-          <p className="hint">AI 크롤러 {AI_CRAWLERS.length}종을 모두 허용하는 기본안입니다. 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
+          <IntentPicker intent={intent} onIntent={setIntent} signal={signal} onSignal={setSignal} />
+          <p className="hint">{intent ? "고른 의도대로 만든 안입니다." : `의도를 고르지 않으면 AI 크롤러 ${AI_CRAWLERS.length}종을 모두 허용하는 기본안입니다.`} 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
           <div className="gen">
             <CopyBlock name="robots.txt" text={robotsFix} hint={`${site}/robots.txt`} />
             <CopyBlock name="llms.txt" text={llmsFix} hint={`${site}/llms.txt`} />
@@ -352,5 +370,44 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
       )}
       {c.sample && <p data-testid="sample-standing">저장 표본 {c.sample.n}곳(GenRank가 사이트를 읽은 브랜드) 중 <b>{c.sample.lowerPct}%</b>보다 준비도가 높습니다.</p>}
     </aside>
+  );
+}
+
+const KIND_LABEL = { allowed: "허용", blocked: "차단·챌린지", unknown: "판정 불가" } as const;
+const DECL_LABEL: Record<string, string> = { open: "허용", partial: "일부 경로 제한", closed: "금지" };
+
+/** 선언(robots.txt) 대 실제(UA별 응답 코드) — 불일치를 따로 강조한다 */
+function ProbeSection({ p }: { p?: ProbeSummary }) {
+  if (!p || p.state === "skipped") return <p className="hint">UA별 실제 응답 실측은 건너뛰었습니다(robots.txt 선언만 점검).</p>;
+  if (p.state === "rate_limited") return <p className="hint" role="status">{p.note}</p>;
+  const mism = p.rows.filter((r) => r.mismatch);
+  return (
+    <section aria-label="선언 대 실제 응답" data-testid="probe-section">
+      <h3>선언 vs 실제: AI 봇 UA로 홈페이지를 요청한 응답</h3>
+      <p className="hint">기준(일반 브라우저) 응답: {p.baseline?.status ?? "응답 없음"} · {p.baseline ? KIND_LABEL[p.baseline.kind] : ""} · 측정 {p.at ? kstDateTime(p.at) : ""} · AI 봇을 시뮬레이션한 요청이며 응답 코드만 봅니다(24시간 캐시).</p>
+      {mism.length > 0 ? (
+        <div className="empty" role="status" style={{ textAlign: "left" }} data-testid="probe-mismatch">
+          <b>선언과 실제가 다릅니다</b>
+          <ul>{mism.map((m) => <li key={m.token}><b>{m.label}</b>: {m.mismatch}</li>)}</ul>
+        </div>
+      ) : p.baseline?.kind === "allowed" ? <p>robots.txt 선언과 실제 응답이 어긋나는 봇은 없었습니다.</p> : null}
+      <div className="tablewrap">
+        <table>
+          <caption className="sr">AI 봇별 robots.txt 선언과 실제 응답</caption>
+          <thead><tr><th scope="col">봇</th><th scope="col">robots.txt 선언</th><th scope="col">실제 응답</th></tr></thead>
+          <tbody>
+            {p.rows.map((r) => (
+              <tr key={r.token}>
+                <th scope="row">{r.label}</th>
+                <td>{r.declared ? DECL_LABEL[r.declared] : "선언 없음"}</td>
+                <td>{r.actual.status ?? "응답 없음"} · {KIND_LABEL[r.actual.kind]}{r.mismatch ? " · ⚠ 불일치" : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {p.note && <p className="hint">{p.note}</p>}
+      <p className="hint">차단·챌린지는 401·403·451, 판정 불가는 429·5xx·404·시간 초과입니다. 판정 불가는 허용도 차단도 아닌 별도 상태입니다.</p>
+    </section>
   );
 }

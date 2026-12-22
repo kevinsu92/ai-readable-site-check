@@ -2,7 +2,32 @@ import type { CrawlerState } from "./types";
 
 interface Group { agents: string[]; rules: { allow: boolean; path: string }[] }
 
-export function parseRobots(text: string): { groups: Group[]; sitemaps: string[] } {
+/** RFC 9309 §2.5: 크롤러는 최소 500KiB 를 파싱해야 한다. 우리는 정확히 500KiB(512,000바이트)까지만 읽는다. */
+export const MAX_PARSE_BYTES = 500 * 1024;
+
+export function truncateForParse(text: string): { text: string; truncated: boolean } {
+  const bytes = new TextEncoder().encode(text);
+  if (bytes.length <= MAX_PARSE_BYTES) return { text, truncated: false };
+  return { text: new TextDecoder("utf-8").decode(bytes.slice(0, MAX_PARSE_BYTES)), truncated: true };
+}
+
+/**
+ * RFC 9309 §2.3.1 robots.txt 요청 결과 처리:
+ *  - 2xx → 파싱 · 4xx("unavailable") → 크롤러는 아무 곳이나 접근 가능 · 5xx 와 연결 실패("unreachable") → 전면 금지로 간주.
+ * 단, 우리 쪽 시간 초과·연결 실패는 사이트의 응답이 아니므로 'unknown'(판정 불가)으로 따로 둔다.
+ */
+export type RobotsFetchOutcome = "ok" | "unavailable" | "unreachable" | "unknown";
+export function robotsOutcome(status: number | null, error?: string): RobotsFetchOutcome {
+  if (status === null) return error === "redirects" ? "unavailable" : "unknown";
+  if (status >= 200 && status < 300) return "ok";
+  if (status >= 300 && status < 400) return "unavailable"; // 리다이렉트 한도 초과 등
+  if (status >= 400 && status < 500) return "unavailable";
+  if (status >= 500) return "unreachable";
+  return "unknown";
+}
+
+export function parseRobots(input: string): { groups: Group[]; sitemaps: string[]; truncated: boolean } {
+  const { text, truncated } = truncateForParse(input);
   const groups: Group[] = [];
   const sitemaps: string[] = [];
   let cur: Group | null = null;
@@ -27,7 +52,7 @@ export function parseRobots(text: string): { groups: Group[]; sitemaps: string[]
       if (v) sitemaps.push(v);
     } else lastWasAgent = false;
   }
-  return { groups, sitemaps };
+  return { groups, sitemaps, truncated };
 }
 
 function matches(pattern: string, path: string): number {

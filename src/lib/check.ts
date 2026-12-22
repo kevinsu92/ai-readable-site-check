@@ -1,6 +1,9 @@
 import { AI_CRAWLERS, fixes, readiness, stamps, type Stamps } from "./readiness";
 import { safeGet } from "./safe-fetch";
-import { judge, parseRobots } from "./robots-parse";
+import { judge, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse";
+import { validateLlms } from "./llms-validate";
+import { probeAgents, type ProbeSummary } from "./ua-probe";
+import { SITE_URL } from "./genrank";
 import { findBrandByHost, getCategory, getDataset } from "./data";
 import { decideVerdict, type Verdict } from "./verdict";
 import { fmtReadRange } from "./date";
@@ -15,8 +18,11 @@ export interface CheckResult {
   checkedAt: string;
   reading: Reading;
   perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null }[];
-  robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[] };
-  llms: { status: number | null; found: boolean; note?: string };
+  robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[]; outcome: RobotsFetchOutcome; truncated: boolean; rfcNote?: string };
+  llms: { status: number | null; found: boolean; exists: boolean; links: number; note?: string };
+  portalBots: { label: string; state: CrawlerState | null }[];
+  /** UA별 실제 응답 실측(선언 vs 실제). 생략·속도 제한이면 state 로 표시 */
+  probe: ProbeSummary;
   sitemap: { status: number | null; found: boolean; listedInRobots: boolean; note?: string };
   score: number | null;
   stamps: Stamps;
@@ -36,7 +42,7 @@ export interface CheckResult {
 export type CheckError = { error: "timeout" | "unreachable"; message: string };
 
 /** 호스트(이미 parseDomain 통과)의 robots.txt·llms.txt·sitemap.xml 을 읽어 판정한다. 결과는 저장하지 않는다. */
-export async function runCheck(host: string, opts: { withGenrank?: boolean } = {}): Promise<CheckResult | CheckError> {
+export async function runCheck(host: string, opts: { withGenrank?: boolean; withProbe?: boolean } = {}): Promise<CheckResult | CheckError> {
   // GenRank 조회는 사이트 읽기와 동시에 시작한다(둘 다 네트워크 대기). 공유 카드(OG)는 조회를 생략한다.
   const lookup: Promise<DomainLookup> = opts.withGenrank === false ? Promise.resolve({ state: "unavailable", reason: "skipped" }) : lookupDomain(host).catch(() => ({ state: "unavailable", reason: "network", message: "GenRank에 연결하지 못했습니다." }));
   const [robots, llms, sitemap] = await Promise.all([safeGet(host, "/robots.txt"), safeGet(host, "/llms.txt"), safeGet(host, "/sitemap.xml")]);
@@ -46,20 +52,36 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean } = {
     return { error: timeout ? "timeout" : "unreachable", message: timeout ? "사이트가 8초 안에 응답하지 않았어요." : "사이트에 연결하지 못했어요. 주소를 확인해 주세요." };
   }
 
-  const robotsOk = robots.status === 200 && !/<html[\s>]/i.test(robots.text.slice(0, 500));
-  const robotsMissing = robots.status === 404 || robots.status === 410 || (robots.status === 200 && !robotsOk);
+  // robots.txt 처리는 RFC 9309 를 따른다: 2xx 파싱 · 4xx 는 아무 곳이나 접근 가능 · 5xx 는 전면 금지로 간주 · 우리 쪽 시간 초과는 판정 불가.
+  const outcome: RobotsFetchOutcome = robots.status === 200 && /<html[\s>]/i.test(robots.text.slice(0, 500)) ? "unavailable" : robotsOutcome(robots.status, robots.error);
+  const robotsOk = outcome === "ok";
+  const robotsMissing = outcome === "unavailable";
+  const robotsDenied = outcome === "unreachable";
   const parsed = robotsOk ? parseRobots(robots.text) : null;
-  const crawlers: Record<string, CrawlerState> | null = parsed ? Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, judge(parsed.groups, c.ua)])) : robotsMissing ? Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, "open" as const])) : null;
+  const allOf = (st: CrawlerState): Record<string, CrawlerState> => Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, st]));
+  const crawlers: Record<string, CrawlerState> | null = parsed
+    ? Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, judge(parsed.groups, c.ua)]))
+    : robotsMissing ? allOf("open") : robotsDenied ? allOf("closed") : null;
+  // 한국 포털·검색 봇 표시(점수에는 넣지 않는다)
+  const portalBots = [{ label: "Yeti(네이버)", ua: "Yeti" }, { label: "Daumoa(다음)", ua: "Daumoa" }, { label: "Googlebot", ua: "Googlebot" }].map((b) => ({
+    label: b.label, state: (parsed ? judge(parsed.groups, b.ua) : robotsMissing ? "open" : robotsDenied ? "closed" : null) as CrawlerState | null,
+  }));
 
-  const llmsOk = llms.status === 200 && !/<html[\s>]/i.test(llms.text.slice(0, 500)) && llms.text.trim().length > 0;
+  const llmsCheck = validateLlms(llms.status, llms.text);
+  const llmsOk = llmsCheck.valid;
   const sitemapOk = sitemap.status === 200 && /<(urlset|sitemapindex)[\s>]/i.test(sitemap.text.slice(0, 5000));
   const sitemapListed = (parsed?.sitemaps.length ?? 0) > 0;
 
+  // 선언(robots) 대 실제(UA별 응답): 이 서버가 시뮬레이션 UA 5개로 홈페이지를 1회씩 요청한다(헤더만 읽음, 24시간 캐시).
+  const probe: ProbeSummary = opts.withProbe === false
+    ? { state: "skipped", rows: [] }
+    : await probeAgents(host, SITE_URL, { gptbot: crawlers?.["gptbot"] ?? null, claudebot: crawlers?.["claudebot"] ?? null, "oai-searchbot": crawlers?.["oai-searchbot"] ?? null, perplexitybot: crawlers?.["perplexitybot"] ?? null });
+
   const reading: Reading = {
-    robots: robotsOk ? "found" : "none",
-    robots_state: robotsOk ? "found" : robotsMissing ? "none" : "unreadable",
+    robots: robotsOk || robotsDenied ? "found" : "none",
+    robots_state: robotsOk || robotsDenied ? "found" : robotsMissing ? "none" : "unreadable",
     status: robots.status,
-    crawlers: robotsOk ? crawlers : null,
+    crawlers: robotsOk || robotsDenied ? crawlers : null,
     sitemap: sitemapOk || sitemapListed,
     llms_txt: llmsOk,
     https: robots.finalHost === host || robots.status !== null, // https 로 먼저 요청해 응답을 받았다
@@ -84,8 +106,10 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean } = {
     checkedAt: new Date().toISOString(),
     reading,
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, operator: c.operator, state: crawlers?.[c.token] ?? null })),
-    robots: { status: robots.status, found: robotsOk, missing: robotsMissing, unreadable: !robotsOk && !robotsMissing, sitemaps: parsed?.sitemaps.slice(0, 5) ?? [] },
-    llms: { status: llms.status, found: llmsOk, note: llms.status === 200 && !llmsOk ? "200 응답이지만 HTML 페이지(또는 빈 응답)라 llms.txt 로 보지 않았습니다" : undefined },
+    robots: { status: robots.status, found: robotsOk, missing: robotsMissing, unreadable: !robotsOk && !robotsMissing && !robotsDenied, sitemaps: parsed?.sitemaps.slice(0, 5) ?? [], outcome, truncated: parsed?.truncated ?? false, rfcNote: robotsDenied ? "robots.txt 가 5xx 를 돌려줘 RFC 9309 에 따라 크롤러는 전면 금지로 간주합니다" : robots.status !== null && robots.status >= 400 && robots.status < 500 ? `robots.txt 가 ${robots.status} 를 돌려줘 RFC 9309 에 따라 접근 가능으로 간주합니다(서버가 실제로 막고 있는지는 아래 UA 실측 참고)` : undefined },
+    llms: { status: llms.status, found: llmsOk, exists: llmsCheck.exists, links: llmsCheck.links, note: llmsCheck.note },
+    portalBots,
+    probe,
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
     score: readiness(reading),
     stamps: stamps(reading),

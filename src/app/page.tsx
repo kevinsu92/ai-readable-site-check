@@ -39,8 +39,8 @@ export default async function Home() {
         temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <section className="hero">
         <p className="eyebrow">측정 {formatWeek(m.week_start)} · <a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a></p>
-        <h1>내 사이트, AI 크롤러가 읽을 수 있을까?</h1>
-        <p className="moment">배포 전날 쇼핑몰·블로그를 점검하는 운영자를 위해: 도메인을 넣으면 GPTBot·ClaudeBot이 읽을 수 있는지 보여 주고, 같은 카테고리 AI 추천 상위 10곳과 열림 점수를 견줍니다.</p>
+        <h1>내 사이트에 AI가 들어올 수 있을까?</h1>
+        <p className="moment">도메인을 넣으면 GPTBot·ClaudeBot이 들어올 수 있는지 robots.txt 선언과 실제 응답 코드로 함께 확인하고, 막혔다면 고칠 파일을 만들어 줍니다. GenRank.com 순위·인용 데이터는 참고 정보로 붙습니다.</p>
         <div id="check" className="homecheck">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}

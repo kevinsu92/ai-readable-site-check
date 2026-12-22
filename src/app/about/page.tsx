@@ -7,6 +7,7 @@ import { selfCheck } from "@/lib/self";
 import { Stamp3 } from "@/components/Stamp";
 import { Badge } from "@/components/Badge";
 import { getDataset } from "@/lib/data";
+import { REFS } from "@/lib/research";
 import { ci, FINDING_DEF, getStats, pct, sampleLine, type Rate } from "@/lib/stats";
 import { getCategories, getFindings } from "@/lib/data";
 
@@ -97,6 +98,26 @@ export default async function About() {
           </ul>
         </>
       )}
+      <h2 id="ua-simulation">AI 봇 시뮬레이션 요청(UA 실측)이란</h2>
+      <p>
+        점검할 때 이 서버는 입력한 도메인의 <b>홈페이지(/) 한 곳</b>을 일반 브라우저·GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot의 User-Agent 로 <b>1회씩, 모두 5회</b> 요청하고 <b>응답 코드(상태 줄·헤더)만</b> 읽습니다. 본문은 받지 않고 버립니다. robots.txt 가 선언한 것과 서버가 실제로 돌려주는 응답이 다른지(예: 허용이라 썼는데 403, 금지라 썼는데 200)를 보기 위해서입니다.
+      </p>
+      <ul>
+        <li><b>이것은 시뮬레이션입니다.</b> 실제 OpenAI·Anthropic·Perplexity 의 요청이 아닙니다. 모든 UA 끝에 <code>GenRankCheck-Simulation (+{SITE_URL}/about#ua-simulation)</code> 을 붙이므로 서버 로그에서 구별됩니다. 사이트 운영자는 이 문자열로 차단하거나 문의할 수 있습니다.</li>
+        <li>같은 도메인은 24시간 동안 다시 요청하지 않고(캐시), 도메인당 분당 3회·서비스 전체 분당 30회로 제한합니다. 결과는 서버에 저장하지 않습니다.</li>
+        <li>점검 입력창의 ‘시뮬레이션 요청 없이 robots.txt 선언만 점검’을 켜면 이 요청을 보내지 않습니다(주소에 <code>&amp;probe=0</code>).</li>
+        <li>판정: 2xx·3xx 허용, 401·403·451 차단 또는 챌린지, 429·5xx·404·시간 초과는 ‘판정 불가’(허용도 차단도 아님). 기준(일반 브라우저) 응답이 허용이 아니면 봇과의 차이를 비교하지 않습니다.</li>
+      </ul>
+      <h2 id="research">방법과 선행 연구</h2>
+      <p>점검 규칙은 아래 문서에 근거합니다. 2026-12-22 에 원문 페이지를 열어 제목·날짜·핵심 수치를 확인한 것만 실었고, 확인하지 못한 자료는 뺐습니다. <code>noai</code>·<code>noimageai</code> 메타와 <code>ai.txt</code> 는 신뢰할 출처를 찾지 못해 <b>표준으로 보지 않으며</b> 점검하지 않습니다. 벤더 블로그(HasData)와 초안(aipref)은 참고용으로 표시했습니다.</p>
+      <ul className="refs">
+        {REFS.map((r) => (
+          <li key={r.id} id={`ref-${r.id}`}>
+            <a href={r.url} rel="noopener">{r.title}</a> — {r.org}, {r.date}. {r.summary}
+            <small style={{ display: "block", color: "var(--ink-2)" }}>이 앱에서 쓰는 곳: {r.uses}</small>
+          </li>
+        ))}
+      </ul>
       <h2 id="self">이 사이트의 AI 준비도 점검 결과</h2>
       <p>이 사이트도 /check 와 같은 판정 로직으로 빌드할 때 스스로 점검합니다(<code>src/lib/self.ts</code>).</p>
       <p><Badge score={me.score} /> <Stamp3 stamps={me.stamps} labels /></p>

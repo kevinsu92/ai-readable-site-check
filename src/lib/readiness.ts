@@ -1,16 +1,17 @@
 import type { CrawlerState, Reading } from "./types";
 
 /** 점검·생성기·표에서 쓰는 AI 크롤러 (GenRank crawlers 키와 같은 소문자 토큰) */
-export const AI_CRAWLERS: { token: string; ua: string; operator: string; purpose: string }[] = [
-  { token: "gptbot", ua: "GPTBot", operator: "OpenAI", purpose: "학습" },
-  { token: "oai-searchbot", ua: "OAI-SearchBot", operator: "OpenAI", purpose: "ChatGPT 검색" },
-  { token: "chatgpt-user", ua: "ChatGPT-User", operator: "OpenAI", purpose: "사용자 요청 시 열람" },
-  { token: "claudebot", ua: "ClaudeBot", operator: "Anthropic", purpose: "학습" },
-  { token: "claude-searchbot", ua: "Claude-SearchBot", operator: "Anthropic", purpose: "Claude 검색" },
-  { token: "google-extended", ua: "Google-Extended", operator: "Google", purpose: "Gemini 학습·근거" },
-  { token: "perplexitybot", ua: "PerplexityBot", operator: "Perplexity", purpose: "검색" },
-  { token: "ccbot", ua: "CCBot", operator: "Common Crawl", purpose: "공개 웹 크롤" },
-  { token: "bytespider", ua: "Bytespider", operator: "ByteDance", purpose: "학습" },
+export type CrawlerKind = "train" | "search" | "user"; // 학습용 · 검색(AI 답변 근거) · 사용자 요청 시 열람
+export const AI_CRAWLERS: { token: string; ua: string; operator: string; purpose: string; kind: CrawlerKind }[] = [
+  { token: "gptbot", ua: "GPTBot", operator: "OpenAI", purpose: "학습", kind: "train" },
+  { token: "oai-searchbot", ua: "OAI-SearchBot", operator: "OpenAI", purpose: "ChatGPT 검색", kind: "search" },
+  { token: "chatgpt-user", ua: "ChatGPT-User", operator: "OpenAI", purpose: "사용자 요청 시 열람", kind: "user" },
+  { token: "claudebot", ua: "ClaudeBot", operator: "Anthropic", purpose: "학습", kind: "train" },
+  { token: "claude-searchbot", ua: "Claude-SearchBot", operator: "Anthropic", purpose: "Claude 검색", kind: "search" },
+  { token: "google-extended", ua: "Google-Extended", operator: "Google", purpose: "Gemini 학습·근거", kind: "train" },
+  { token: "perplexitybot", ua: "PerplexityBot", operator: "Perplexity", purpose: "검색", kind: "search" },
+  { token: "ccbot", ua: "CCBot", operator: "Common Crawl", purpose: "공개 웹 크롤", kind: "train" },
+  { token: "bytespider", ua: "Bytespider", operator: "ByteDance", purpose: "학습", kind: "train" },
 ];
 
 export const CRAWLER_LABEL: Record<CrawlerState, string> = { open: "허용", partial: "일부", closed: "차단" };

@@ -1,5 +1,22 @@
 import { AI_CRAWLERS } from "./readiness.ts";
 
+/** 의도 선택: 어떤 AI 크롤러를 들이고 막을지 한 번에 정한다 */
+export type Intent = "search-only" | "allow-all" | "block-all";
+export const INTENTS: { key: Intent; label: string; desc: string }[] = [
+  { key: "search-only", label: "검색에는 노출, 학습에는 반대", desc: "AI 검색·사용자 요청 봇(OAI-SearchBot, Claude-SearchBot, PerplexityBot, ChatGPT-User)은 허용하고 학습용 봇(GPTBot, ClaudeBot, Google-Extended, CCBot, Bytespider)은 막습니다." },
+  { key: "allow-all", label: "전부 허용", desc: "AI 크롤러 9종을 모두 허용합니다." },
+  { key: "block-all", label: "전부 차단", desc: "AI 크롤러 9종을 모두 막습니다. 검색엔진(Googlebot 등)은 건드리지 않습니다." },
+];
+export function allowFor(intent: Intent): Record<string, boolean> {
+  return Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, intent === "allow-all" ? true : intent === "block-all" ? false : c.kind !== "train"]));
+}
+/** Cloudflare Content Signals Policy(2025-09-24)의 선호 신호. 법적 강제력이 없고 robots.txt 와 달리 접근을 막지 않는다. */
+export const CONTENT_SIGNAL: Record<Intent, string> = {
+  "search-only": "search=yes, ai-train=no",
+  "allow-all": "search=yes, ai-input=yes, ai-train=yes",
+  "block-all": "search=no, ai-input=no, ai-train=no",
+};
+
 export interface GenOptions {
   siteUrl: string; // https://example.com
   siteName: string;
@@ -7,6 +24,7 @@ export interface GenOptions {
   allow: Record<string, boolean>; // token -> 허용 여부
   disallowPaths: string; // 줄바꿈 구분
   pages: { title: string; url: string; note: string }[];
+  contentSignal?: string; // CONTENT_SIGNAL 의 값만 허용(고정 문자열)
 }
 
 /** 제어문자·개행(U+2028/2029 포함)을 공백으로 — 줄 주입 방지 */
@@ -43,6 +61,9 @@ export function buildRobots(o: GenOptions): string {
     lines.push(`# ${c.operator} · ${c.purpose}`, `User-agent: ${c.ua}`, o.allow[c.token] ? "Allow: /" : "Disallow: /", "");
   }
   lines.push("User-agent: *");
+  if (o.contentSignal && Object.values(CONTENT_SIGNAL).includes(o.contentSignal)) {
+    lines.push("# Content-Signal: 선호 신호이며 법적 강제력이 없습니다(Cloudflare Content Signals Policy)", `Content-Signal: ${o.contentSignal}`);
+  }
   if (paths.length) paths.forEach((p) => lines.push(`Disallow: ${p.startsWith("/") ? p : `/${p}`}`));
   else lines.push("Allow: /");
   lines.push("", `Sitemap: ${site}/sitemap.xml`, "");

@@ -47,5 +47,12 @@ console.log(`ok  홈 첫 HTML: form + input[name=domain] + 점검 버튼 + 예�
 const bad1 = await get("/check?domain=" + encodeURIComponent("not a domain"));
 ok(/올바른 도메인이 아니에요/.test(bad1), "/check?domain=잘못된값: 서버 렌더 오류 안내가 없음");
 console.log("ok  /check?domain=잘못된값 → 서버 렌더 오류 안내");
+// AI 봇 시뮬레이션 고지(입력창 옆)와 /about#ua-simulation, 선행 연구 절이 있어야 한다.
+ok(/시뮬레이션한 요청 5회/.test(home) && /GenRankCheck-Simulation/.test(home), "홈: 시뮬레이션 요청 5회 고지가 첫 HTML 에 없음");
+const about = await get("/about");
+ok(/id="ua-simulation"/.test(about), "/about: #ua-simulation 절이 없음");
+const refLinks = (about.match(/<li id="ref-[^"]+"><a href="https:\/\/[^"]+"/g) ?? []).length;
+ok(refLinks >= 15, `/about: 선행 연구 링크 ${refLinks}개 (15개 이상 필요)`);
+console.log(`ok  시뮬레이션 고지(홈) · /about#ua-simulation · 선행 연구 ${refLinks}건`);
 console.log(bad ? `\n실패 ${bad}건` : `\n${paths.length}개 페이지 메타 고유·완비`);
 process.exit(bad ? 1 : 0);

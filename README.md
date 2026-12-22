@@ -128,6 +128,10 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 | `/llms.txt`, `/llms-full.txt` | AI용 안내 파일(절대 주소 링크) |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt` | 이 사이트 자체도 AI에게 열려 있음 |
 
+## 선언 vs 실제: AI 봇 시뮬레이션 요청
+
+점검할 때 서버는 입력 도메인의 홈페이지(`/`)를 일반 브라우저·GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot UA 로 1회씩(5회) 요청해 **응답 코드만** 읽고(본문은 버림), robots.txt 선언과 비교합니다(`src/lib/ua-probe.ts`). 모든 UA 끝에 `GenRankCheck-Simulation (+배포주소/about#ua-simulation)` 이 붙는 **시뮬레이션**이며, 입력창에 고지하고 끄는 체크박스(`probe=0`)를 둡니다. 도메인당 분당 3회·전체 분당 30회, 24시간 캐시. robots.txt 판정은 RFC 9309(4xx 접근 가능·5xx 전면 금지·500KiB·최장 일치)를 따르고, llms.txt 는 H1·링크 구조까지 검증합니다. 근거 문헌 17건은 `/about#research`.
+
 ## 서버 라우트 `/api/check` (유일한 동적 라우트)
 
 `GET /api/check?domain=myshop.co.kr` — 서버리스 함수가 대상 사이트의 `/robots.txt`, `/llms.txt`, `/sitemap.xml` 을 가져와 판정합니다. 같은 도메인을 GenRank API(`/entities/search?domain=` → `/overview`)로도 조회해 순위·인용 출처를 붙이고(키가 없거나 실패하면 저장본으로 대조), 점검 결과는 서버에 저장하지 않고(`Cache-Control: no-store`) 이력은 이 브라우저(localStorage)에만 남습니다. `/check?domain=` 페이지는 같은 점검을 서버에서 실행해 JS 없이도 결과가 첫 HTML 에 들어갑니다. SSRF 방어(`src/lib/safe-fetch.ts`):

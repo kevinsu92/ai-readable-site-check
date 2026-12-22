@@ -24,3 +24,29 @@ test("패턴 정규식이 폭주하지 않는다", () => {
   j("User-agent: GPTBot\nDisallow: " + "*a".repeat(5000), "gptbot");
   assert.ok(Date.now() - t0 < 500);
 });
+
+import { MAX_PARSE_BYTES, robotsOutcome, truncateForParse } from "../robots-parse.ts";
+test("RFC 9309: 2xx 는 파싱, 4xx 는 접근 가능(unavailable), 5xx 는 전면 금지(unreachable)", () => {
+  assert.equal(robotsOutcome(200), "ok");
+  assert.equal(robotsOutcome(404), "unavailable");
+  assert.equal(robotsOutcome(403), "unavailable");
+  assert.equal(robotsOutcome(410), "unavailable");
+  assert.equal(robotsOutcome(500), "unreachable");
+  assert.equal(robotsOutcome(503), "unreachable");
+  assert.equal(robotsOutcome(null, "timeout"), "unknown"); // 우리 쪽 시간 초과는 사이트 응답이 아니다
+  assert.equal(robotsOutcome(null, "redirects"), "unavailable");
+});
+test("RFC 9309: 500KiB 까지만 파싱하고 그 뒤 규칙은 무시한다", () => {
+  const filler = "# " + "x".repeat(100) + "\n";
+  const head = "User-agent: *\nAllow: /\n";
+  const body = head + filler.repeat(Math.ceil(MAX_PARSE_BYTES / filler.length)) + "User-agent: GPTBot\nDisallow: /\n";
+  const p = parseRobots(body);
+  assert.equal(p.truncated, true);
+  assert.equal(judge(p.groups, "GPTBot"), "open"); // 상한 뒤의 Disallow 는 보지 않는다
+  assert.equal(truncateForParse("abc").truncated, false);
+});
+test("RFC 9309: 같은 길이의 Allow 와 Disallow 는 Allow 우선, 더 긴 규칙이 이긴다", () => {
+  assert.equal(j("User-agent: *\nDisallow: /a\nAllow: /a", "GPTBot"), "partial"); // 루트는 열려 있고 일부 경로만 규칙이 있다
+  assert.equal(j("User-agent: *\nAllow: /\nDisallow: /", "GPTBot"), "open");
+  assert.equal(j("User-agent: GPTBot\nAllow: /public\nDisallow: /", "GPTBot"), "closed"); // '/' 요청은 Disallow: / 가 더 길다
+});
