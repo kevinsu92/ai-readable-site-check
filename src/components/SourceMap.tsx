@@ -72,7 +72,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
             {([["gptbot", top.gptbot_closed], ["claudebot", top.claudebot_closed], ["google-extended", top.google_extended_closed], ["perplexitybot", top.perplexitybot_closed]] as const).map(([k, v]) => (
               <li key={k} className="bookcard">
                 <span className="rk">{v.k}</span>
-                <span className="nm"><strong>{CORE_LABEL[k]}</strong><small>{v.k}/{v.n}곳 차단 · 95% 신뢰구간 {ciText(v)}</small></span>
+                <span className="nm"><strong>{CORE_LABEL[k]}</strong><small>{v.k}/{v.n}곳 차단</small><small>95% 신뢰구간 {ciText(v)}</small></span>
                 <span className="st" />
                 <span className="sc">{pct(v.rate)}</span>
               </li>
@@ -85,10 +85,8 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
                 <span className="rk">{v.domains}</span>
                 <span className="nm">
                   <strong>{TYPE_LABEL[t] ?? t}</strong>
-                  <small>
-                    {v.any_core_ai_crawler_closed_of_robots_found.n === 0 ? "robots.txt 확인 0곳" : `차단 ${v.any_core_ai_crawler_closed_of_robots_found.k}/${v.any_core_ai_crawler_closed_of_robots_found.n}곳 · 95% 신뢰구간 ${ciText(v.any_core_ai_crawler_closed_of_robots_found)}`}
-                    {v.robots_found.n < 10 ? " · 표본 적음" : ""}
-                  </small>
+                  <small>{v.any_core_ai_crawler_closed_of_robots_found.n === 0 ? "robots.txt 확인 0곳" : `차단 ${v.any_core_ai_crawler_closed_of_robots_found.k}/${v.any_core_ai_crawler_closed_of_robots_found.n}곳`}{v.robots_found.n < 10 ? " · 표본 적음" : ""}</small>
+                  {v.any_core_ai_crawler_closed_of_robots_found.n > 0 && <small>95% 신뢰구간 {ciText(v.any_core_ai_crawler_closed_of_robots_found)}</small>}
                 </span>
                 <span className="st">{v.citation_weighted?.closed_core_share_of_probed !== undefined ? `인용 횟수 가중 ${pct(v.citation_weighted.closed_core_share_of_probed)}` : ""}</span>
                 <span className="sc">{v.any_core_ai_crawler_closed_of_robots_found.n ? pct(v.any_core_ai_crawler_closed_of_robots_found.rate) : "—"}</span>
@@ -107,7 +105,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
             {fullTop.slice(0, 5).map((d) => (
               <li key={d.host} className="bookcard">
                 <span className="rk">✕</span>
-                <span className="nm"><strong>{d.host}</strong><small>{TYPE_LABEL[d.type] ?? d.type} · 인용 응답 {d.responses.toLocaleString("ko-KR")}건 · 확인 {d.probed_at ?? probed} KST · <a href={genrankSourcesUrl()} rel="noopener">GenRank 인용 출처</a> · {c.week_start} 주</small></span>
+                <span className="nm"><strong>{d.host}</strong><small>{TYPE_LABEL[d.type] ?? d.type} · 인용 응답 {d.responses.toLocaleString("ko-KR")}건</small><small>확인 {d.probed_at ?? probed} KST · {c.week_start} 주</small><small><a href={genrankSourcesUrl()} rel="noopener">GenRank 인용 출처</a></small></span>
                 <span className="st">핵심 4종 중 {d.core_blocked}종 전체 차단 (robots.txt 기준)</span>
                 <span className="sc" />
               </li>

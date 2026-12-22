@@ -1,7 +1,8 @@
 import test, { afterEach, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { resetApiState } from "../genrank-api.ts";
-import { liveOverview, liveRanks, lookupDomain } from "../live.ts";
+import { liveCitedHook, liveOverview, liveRanks, lookupDomain } from "../live.ts";
+import { citedDomains } from "../stats.ts";
 
 const real = globalThis.fetch;
 const env0 = process.env.GENRANK_API_KEY;
@@ -63,4 +64,30 @@ test("lookupDomain: 결과 없음 → not_found, 키 없음 → unavailable(캐�
   const u = await lookupDomain("nokey.test");
   assert.equal(u.state, "unavailable");
   assert.match(u.message ?? "", /키가 설정되어 있지 않아/);
+});
+
+test("liveCitedHook: /sources 상위 도메인을 저장된 robots 확인 결과와 맞춰 다시 센다", async () => {
+  const saved = citedDomains().list;
+  if (saved.length < 50) return; // 저장본에 인용 도메인 목록이 없으면 건너뜀
+  globalThis.fetch = (async () => body({ week_start: "2026-12-27", domains: saved.map((d) => ({ domain: d.host, type: d.type, responses: d.responses, questions: 1 })) })) as typeof fetch;
+  const r = await liveCitedHook("2026-12-20");
+  assert.equal(r.status.source, "live");
+  assert.equal(r.status.week, "2026-12-27");
+  assert.ok(r.hook);
+  const found = saved.filter((d) => d.robots_state === "found");
+  assert.equal(r.hook?.robotsN, found.length);
+  assert.equal(r.hook?.closed, found.filter((d) => d.scope === "full").length);
+  assert.ok((r.hook?.topBlockers.length ?? 0) <= 3);
+});
+test("liveCitedHook: 저장본과 맞는 도메인이 너무 적으면 새 값을 내세우지 않는다", async () => {
+  globalThis.fetch = (async () => body({ week_start: "2026-12-27", domains: [{ domain: "unknown-1.test", type: "other", responses: 5, questions: 1 }] })) as typeof fetch;
+  const r = await liveCitedHook("2026-12-20");
+  assert.equal(r.hook, null);
+  assert.equal(r.status.source, "live");
+});
+test("liveCitedHook: 키가 없으면 저장본 상태", async () => {
+  delete process.env.GENRANK_API_KEY;
+  const r = await liveCitedHook("2026-12-20");
+  assert.equal(r.hook, null);
+  assert.equal(r.status.source, "saved");
 });

@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: SITE_URL, lastModified: now, priority: 1 },
     { url: `${SITE_URL}/check`, lastModified: now, priority: 0.9 },
     { url: `${SITE_URL}/generate`, lastModified: now, priority: 0.8 },
+    { url: `${SITE_URL}/categories`, lastModified: now, priority: 0.7 },
     { url: `${SITE_URL}/crawlers`, lastModified: now, priority: 0.8 },
     { url: `${SITE_URL}/about`, lastModified: now, priority: 0.4 },
     ...getCategories().filter((c) => !isThinCategory(c.key)).map((c) => ({ url: `${SITE_URL}/category/${c.key}`, lastModified: now, priority: 0.8 })),

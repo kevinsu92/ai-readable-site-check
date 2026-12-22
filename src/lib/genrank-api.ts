@@ -161,7 +161,8 @@ export const getRankings = (key: string, deps: Deps = {}) => request<RankingsRes
 export const searchEntities = (q: { q?: string; domain?: string }, deps: Deps = {}) => request<SearchResponse>("/entities/search", { ...q, limit: 5 }, REVALIDATE.search, deps, false);
 export const getOverview = (id: string, deps: Deps = {}) => request<OverviewResponse>(`/entities/${encodeURIComponent(id)}/overview`, {}, REVALIDATE.overview, deps, false);
 export const getCitations = (key: string, deps: Deps = {}) => request<unknown>(`/categories/${encodeURIComponent(key)}/citations`, {}, REVALIDATE.sources, deps, true);
-export const getSources = (deps: Deps = {}) => request<unknown>("/sources", {}, REVALIDATE.sources, deps, true);
+export interface SourcesResponse { week_start: string | null; domains: { domain: string; type: string; responses: number; questions: number }[] }
+export const getSources = (deps: Deps = {}) => request<SourcesResponse>("/sources", { limit: 100 }, REVALIDATE.sources, deps, true);
 export const getRuns = (deps: Deps = {}) => request<RunsResponse>("/runs", {}, REVALIDATE.runs, deps, true);
 
 /** 최신 '완료된' 국내(ko·national) 측정 주 */

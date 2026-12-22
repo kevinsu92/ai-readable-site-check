@@ -32,9 +32,9 @@
 
 > **핵심 발견** — AI가 가장 많이 인용하는 국내 사이트 100곳 중 robots.txt를 확인한 92곳에서 **34곳(37%, 95% 신뢰구간 28~47%)이 AI 크롤러를 robots.txt로 막았다**(GPTBot·ClaudeBot·Google-Extended·PerplexityBot 중 하나 이상). 인용 횟수로 가중하면 56%(네이버 계열을 빼면 32%). 순위 집계 2026-12-20 주, 직접 확인 2026-12-22. 출처: [GenRank.com](https://www.genrank.com). 수치는 `data/FINDINGS.md`·`data/derived/stats.json` 기준이며 빌드 때 화면에 다시 만들어집니다.
 
-[GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 모든 페이지는 빌드 타임 정적 생성이고(`/check`, `/api/*` 만 동적), 이용자가 페이지를 열 때 GenRank API를 호출하지 않습니다. 키 없이도 구동됩니다.
+[GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 페이지는 정적 생성 + ISR 입니다. 서버 코드(`src/lib/genrank-api.ts`)가 GenRank API를 6~24시간 주기로 읽어 순위·측정 주·인용 출처를 만들고, 실패하면 `data/derived` 저장본으로 되돌아갑니다(화면에 어느 쪽인지 표시). 키는 서버에서만 쓰며 브라우저로 나가지 않습니다. 키가 없어도 저장본으로 구동됩니다.
 
-| 홈(입력창·예시 버튼) | 점검 결과(같은 카테고리 비교) | 크롤러별 차단 현황 |
+| 홈(서버 렌더 입력창·예시 링크) | 점검 결과(같은 카테고리 비교) | 크롤러별 차단 현황 |
 |:---:|:---:|:---:|
 | <img src="public/screenshots/home-390.png" width="250" alt="홈 390px"> | <img src="public/screenshots/check-390.png" width="250" alt="점검 결과 390px"> | <img src="public/screenshots/crawlers-390.png" width="250" alt="크롤러별 390px"> |
 
@@ -42,7 +42,7 @@
 |:---:|:---:|
 | <img src="public/screenshots/generate-390.png" width="250" alt="생성기 390px"> | <img src="public/screenshots/category-390.png" width="250" alt="카테고리 390px"> |
 
-(모바일 390px 화면, Playwright 캡처. 홈 하단에도 같은 화면이 있습니다.)
+(모바일 390px 화면, Playwright 캡처.)
 
 **써 보는 순서(홈에서 끝납니다):** 도메인 입력 또는 “예: daangn.com 눌러 보기” → 점수·AI 크롤러 9종 판정 → **같은 카테고리 AI 추천 상위 10곳과 준비도 비교**(GenRank 브랜드일 때) → robots.txt·llms.txt 수정안 복사 → 결과 링크 공유(공유 카드 OG) · 지난번 대비 · 한 달 뒤 재점검 `.ics`. 요소에는 `data-testid`(`domain-input`, `example-domain`, `check-submit`, `check-result`, `compare-card`, `copy-robots-txt`, `share-link`)가 붙어 있습니다.
 
@@ -65,7 +65,7 @@
 ```bash
 npm ci          # package-lock.json 기준 설치
 npm run dev        # http://localhost:3000
-npm run build && npm start   # 정적 생성 결과 확인
+npm run build && npm start   # 빌드 결과 확인(키가 없으면 저장본으로 동작)
 npm run typecheck
 npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 22.18+)
 ```
@@ -99,21 +99,25 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 | `brands[]` | `id`, `slug`, `name`, `host`, `reading`(robots·crawlers·sitemap·llms_txt·https 또는 null), `categories[]` |
 | `findings[]` | 홈에 보여 줄 핵심 발견(`label`,`value`,`detail`) |
 
-## 사용하는 GenRank API 경로 (수집 스크립트에서만 호출)
+## 수집 스크립트가 쓰는 GenRank API 경로 (주 1회 분석용)
+
+`scripts/` 의 수집 스크립트는 분석용 표본을 만들기 위해 아래 경로를 따로 부릅니다(화면을 그리는 서버 호출은 위 “쓴 GenRank API 경로” 표).
 
 | 경로 | 용도 |
 |---|---|
 | `/categories` | 카테고리 목록 |
 | `/categories/{key}/rankings` | 주간 순위 (순위·전주 순위) |
 | `/entities/{id}/overview` | 브랜드 종합 + `entity.site.reading` |
+| `/sources`, `/categories/{key}/citations` | 인용 출처 도메인 |
 
-모든 요청은 `Authorization: Bearer`, `language=ko`. 한도(분10/일100/월1000)에 맞춰 응답을 파일로 캐시합니다. 문서: https://www.genrank.com/api/v2/docs.md
+모든 요청은 `Authorization: Bearer`, `language=ko`. 한도에 맞춰 응답을 파일로 캐시합니다. 문서: https://www.genrank.com/api/v2/docs.md
 
 ## 화면과 URL
 
 | URL | 내용 |
 |---|---|
-| `/` | 요약 수치, 카테고리 목록 |
+| `/` | 도메인 점검 입력(서버 렌더 form + 예시 링크), 인용 출처 발견, 다음 행동 |
+| `/categories` | 카테고리별 열림 점수, 브랜드 검색 |
 | `/category/[key]` | 순위 × 준비도 표 (ItemList JSON-LD) |
 | `/brand/[slug]` | 크롤러별 상태, 고칠 곳, 카테고리 순위 |
 | `/check?domain=` | 도메인 점검: AI 크롤러 9종 허용·차단 판정, 수정안, 같은 카테고리 비교 |
@@ -126,7 +130,7 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 
 ## 서버 라우트 `/api/check` (유일한 동적 라우트)
 
-`GET /api/check?domain=example.com` — 서버리스 함수가 대상 사이트의 `/robots.txt`, `/llms.txt`, `/sitemap.xml` 을 가져와 판정합니다. GenRank API 는 호출하지 않고(키 불필요), 결과는 저장하지 않습니다(`Cache-Control: no-store`). SSRF 방어(`src/lib/safe-fetch.ts`):
+`GET /api/check?domain=myshop.co.kr` — 서버리스 함수가 대상 사이트의 `/robots.txt`, `/llms.txt`, `/sitemap.xml` 을 가져와 판정합니다. 같은 도메인을 GenRank API(`/entities/search?domain=` → `/overview`)로도 조회해 순위·인용 출처를 붙이고(키가 없거나 실패하면 저장본으로 대조), 점검 결과는 저장하지 않습니다(`Cache-Control: no-store`). `/check?domain=` 페이지는 같은 점검을 서버에서 실행해 JS 없이도 결과가 첫 HTML 에 들어갑니다. SSRF 방어(`src/lib/safe-fetch.ts`):
 
 - http/https · 포트 80/443 만, 계정 정보·IP 리터럴·`localhost`/`.internal` 등 거부
 - DNS 해석 결과의 **모든 IP** 를 검사(사설·루프백·링크로컬·CGNAT·IPv6 ULA·IPv4-mapped 차단)하고, 검사한 IP 로만 연결(연결 시점 lookup 고정 → DNS rebinding 방지)

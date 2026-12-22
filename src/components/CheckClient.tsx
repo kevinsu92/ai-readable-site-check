@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import CopyBlock from "./CopyBlock";
 import { kstDate, kstDateTime } from "@/lib/date";
@@ -77,13 +77,13 @@ const SCOPE_TEXT = (d: CitedRow) =>
 const CORE: Record<string, string> = { gptbot: "GPTBot", claudebot: "ClaudeBot", "google-extended": "Google-Extended", perplexitybot: "PerplexityBot" };
 type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string; retryable: boolean } | { kind: "done"; r: Result };
 
-export default function CheckClient({ embedded = false }: { embedded?: boolean }) {
+// 서버가 첫 HTML 에 입력창·예시 링크를 그대로 렌더링한다(useSearchParams 를 쓰지 않는다). JS 가 없으면 form 이 /check?domain= 으로 이동하고,
+// /check 페이지는 서버에서 점검 결과를 렌더링해 initialResult 로 넘긴다. JS 가 있으면 같은 form 이 제자리에서 결과를 보여 준다(점진적 향상).
+export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null }: { embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null }) {
   const router = useRouter();
-  const sp = useSearchParams();
-  const initial = sp.get("domain") ?? "";
-  const [domain, setDomain] = useState(initial);
-  const [state, setState] = useState<State>({ kind: "idle" });
-  const ran = useRef("");
+  const [domain, setDomain] = useState(initialDomain);
+  const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
+  const ran = useRef(initialResult || initialError ? initialDomain : "");
   const inputRef = useRef<HTMLInputElement>(null);
   const [diff, setDiff] = useState<{ at: string; lines: string[] } | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
@@ -140,11 +140,15 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
   }
 
   useEffect(() => {
-    if (initial && ran.current !== initial) {
-      ran.current = initial;
-      run(initial);
+    if (initialResult || initialError) return;
+    const d = initialDomain || new URLSearchParams(location.search).get("domain") || "";
+    if (d && ran.current !== d) {
+      ran.current = d;
+      setDomain(d);
+      run(d);
     }
-  }, [initial]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function runExample(d: string) {
     setDomain(d);
@@ -157,7 +161,7 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
     e.preventDefault();
     const d = domain.trim();
     if (!d) {
-      setState({ kind: "error", message: "도메인을 입력해 주세요. 예: example.com", retryable: false });
+      setState({ kind: "error", message: "도메인을 입력해 주세요. 예: myshop.co.kr", retryable: false });
       inputRef.current?.focus();
       return;
     }
@@ -174,10 +178,10 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
 
   return (
     <>
-      <form className="checkform" onSubmit={submit}>
+      <form className="checkform" action="/check" method="get" onSubmit={submit}>
         <label htmlFor="dom">내 사이트 도메인</label>
         <div className="row">
-          <input id="dom" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="example.com" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
+          <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="내 쇼핑몰·블로그 주소" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
         </div>
         <p id="dom-h" className="hint">{embedded ? "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽고 결과는 저장하지 않습니다." : "robots.txt·llms.txt·sitemap.xml을 한 번씩 읽습니다. GenRank.com에 등록된 브랜드면 AI 추천 순위도 같이 보여 줍니다. 결과는 저장하지 않습니다."}</p>
@@ -188,9 +192,9 @@ export default function CheckClient({ embedded = false }: { embedded?: boolean }
       )}
       {state.kind === "idle" && (
         <p className="examples">
-          예시로 바로 보기:{" "}
-          {["daangn.com", "patagonia.co.kr"].map((d) => (
-            <button key={d} type="button" className="ghost" data-testid="example-domain" onClick={() => runExample(d)}>예: {d} 눌러 보기</button>
+          내 사이트 전에 결과부터 보려면:{" "}
+          {([["daangn.com", "당근"], ["patagonia.co.kr", "파타고니아"]] as const).map(([d, n]) => (
+            <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}>{n}({d}) 점검 결과 보기</a>
           ))}
         </p>
       )}

@@ -4,7 +4,8 @@ import sample from "@/data/sample.json";
 import type { Brand, Category, Dataset } from "./types";
 import { crawlerStateOf, readiness, robotsState } from "./readiness";
 
-// 빌드 타임에만 실행된다(서버 컴포넌트/정적 생성). 라이브 API 호출 없음.
+// 저장본(주 1회 수집·분석) 읽기. 서버 컴포넌트에서만 실행된다. GenRank API 를 직접 읽는 코드는 live.ts·genrank-api.ts 이고,
+// 거기서 실패하면 이 저장본으로 되돌아간다.
 // 우선순위: data/derived/dataset.json → src/data/sample.json(가상 샘플)
 let cache: Dataset | null = null;
 

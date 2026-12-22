@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/genrank";
-import { Suspense } from "react";
+import { headers } from "next/headers";
+import { serverCheck } from "@/lib/check-page";
 import CheckClient from "@/components/CheckClient";
 import { JsonLd, Crumbs } from "@/components/ui";
 import { Faq, FAQ_BLOCKED, FAQ_GPTBOT, FAQ_PRIVACY } from "@/components/Faq";
@@ -22,7 +23,11 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   return { ...base, title, openGraph: { title, description: base.description ?? "", images: [{ url: img, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", images: [img] }, robots: { index: false } };
 }
 
-export default function CheckPage() {
+export default async function CheckPage({ searchParams }: { searchParams: Promise<{ domain?: string | string[] }> }) {
+  const d = (await searchParams).domain;
+  const ip = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  // ?domain= 이 있으면 서버에서 점검해 결과를 첫 HTML 에 넣는다(JS 없이도 보이고, 공유 링크를 연 사람도 바로 본다).
+  const c = typeof d === "string" ? await serverCheck(d, ip) : { domain: "" };
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "AI에게 읽히는 사이트인가", inLanguage: "ko", url: `${SITE_URL}/check`, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": { "@type": "Offer", price: "0", priceCurrency: "KRW" } }} />
@@ -30,9 +35,7 @@ export default function CheckPage() {
       <h1>AI 크롤러 차단 확인: 내 사이트, AI가 읽을 수 있을까?</h1>
       <p className="lead">AI 크롤러 차단 확인은 사이트의 robots.txt 가 GPTBot·ClaudeBot 같은 AI 크롤러의 접근을 허용하는지 살펴보는 일입니다. 도메인을 넣으면 크롤러별 허용·차단을 판정하고, 고칠 파일을 바로 만들어 드립니다.</p>
       <h2 className="sr">도메인 점검</h2>
-      <Suspense fallback={<p>불러오는 중…</p>}>
-        <CheckClient />
-      </Suspense>
+      <CheckClient initialDomain={c.domain} initialResult={(c.result as never) ?? null} initialError={c.error ?? null} />
       <Faq items={[FAQ_BLOCKED, FAQ_GPTBOT, FAQ_PRIVACY]} />
     </>
   );

@@ -9,11 +9,10 @@ const get = async (p) => {
 const meta = (html, re) => (html.match(re) ?? [])[1]?.replace(/&amp;/g, "&").trim() ?? "";
 
 const home = await get("/");
-const cat = encodeURI((home.match(/href="\/category\/([^"]+)"/) ?? [])[1] ?? "");
-const brandSlug = (await get("/crawlers").catch(() => "")) && (home.match(/href="\/brand\/([^"]+)"/) ?? [])[1];
 const sitemap = await get("/sitemap.xml");
-const brand = brandSlug ?? (sitemap.match(/\/brand\/([^<]+)</) ?? [])[1];
-const paths = ["/", "/check", "/generate", "/crawlers", "/about", ...(cat ? [`/category/${cat}`] : []), ...(brand ? [`/brand/${brand}`] : [])];
+const cat = (sitemap.match(/\/category\/([^<]+)</) ?? [])[1] ?? "";
+const brand = (sitemap.match(/\/brand\/([^<]+)</) ?? [])[1];
+const paths = ["/", "/check", "/generate", "/crawlers", "/categories", "/about", ...(cat ? [`/category/${cat}`] : []), ...(brand ? [`/brand/${brand}`] : [])];
 
 let bad = 0;
 const seenT = new Map(), seenD = new Map();
@@ -35,5 +34,18 @@ for (const p of paths) {
   seenT.set(title, p); seenD.set(desc, p);
   console.log(`${bad ? "…" : "ok"}  ${p}  | ${title.slice(0, 50)} | og:image ${ogimg ? "있음" : "없음"}`);
 }
+// 홈의 첫 HTML(JS 실행 전)에 도메인 입력창·점검 버튼·예시 링크가 서버 렌더링되어 있어야 한다(+JS 없이 /check 로 이동하는 form).
+const form = home.match(/<form[^>]*action="\/check"[^>]*>/);
+ok(!!form && /method="get"/.test(form[0]), "홈: <form action=\"/check\" method=\"get\"> 가 첫 HTML 에 없음");
+ok(/<input[^>]*name="domain"/.test(home), "홈: 도메인 입력(name=domain)이 첫 HTML 에 없음");
+ok(/data-testid="check-submit"/.test(home), "홈: 점검 버튼이 첫 HTML 에 없음");
+const examples = home.match(/href="\/check\?domain=[^"]+"/g) ?? [];
+ok(examples.length >= 2, `홈: 예시 도메인 링크(a href=/check?domain=…) ${examples.length}개 (2개 이상 필요)`);
+ok(!/점검 입력창을 불러오는 중/.test(home), "홈: 입력창 대신 '불러오는 중' 폴백만 있음");
+console.log(`ok  홈 첫 HTML: form + input[name=domain] + 점검 버튼 + 예시 링크 ${examples.length}개`);
+// JS 없이 /check?domain=잘못된값 → 서버가 오류 안내를 HTML 에 넣는다(네트워크 접속 없이 검증 가능한 경로)
+const bad1 = await get("/check?domain=" + encodeURIComponent("not a domain"));
+ok(/올바른 도메인이 아니에요/.test(bad1), "/check?domain=잘못된값: 서버 렌더 오류 안내가 없음");
+console.log("ok  /check?domain=잘못된값 → 서버 렌더 오류 안내");
 console.log(bad ? `\n실패 ${bad}건` : `\n${paths.length}개 페이지 메타 고유·완비`);
 process.exit(bad ? 1 : 0);

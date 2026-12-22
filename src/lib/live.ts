@@ -1,7 +1,8 @@
 // GenRank API(genrank-api.ts) 결과를 화면에서 쓰는 형태로 바꾸고, 실패하면 저장본(data/derived)으로 되돌아가게 한다.
 // 화면에는 항상 출처 상태(DataStatus)를 같이 돌려준다: 'API에서 읽음' 또는 '저장본 + 이유'.
-import { describeFailure, getOverview, getRankings, getRuns, latestCompletedWeek, searchEntities, type ApiReading, type ApiFail, type OverviewResponse, type RankingsResponse } from "./genrank-api.ts";
+import { describeFailure, getOverview, getRankings, getRuns, getSources, latestCompletedWeek, searchEntities, type ApiReading, type ApiFail, type OverviewResponse, type RankingsResponse } from "./genrank-api.ts";
 import type { Reading } from "./types.ts";
+import { citedDomains, wilson } from "./stats.ts";
 
 export interface DataStatus {
   source: "live" | "saved";
@@ -83,4 +84,37 @@ export async function lookupDomain(host: string): Promise<DomainLookup> {
   }
   if (v.state !== "unavailable") { memo.set(host, { at: Date.now(), v }); if (memo.size > 500) memo.delete(memo.keys().next().value as string); }
   return v;
+}
+
+// ---- 홈 대표 발견: 인용 상위 100곳 도메인을 /sources 에서 읽고, 저장해 둔 robots.txt 확인 결과와 맞춰 다시 센다 ----
+export interface CitedHook {
+  week: string | null;
+  domains: number; // 이번 주 /sources 상위 도메인 수
+  robotsN: number; // 그중 저장본에 robots.txt 확인 결과(found)가 있는 곳
+  closed: number; // 그중 핵심 4종 중 하나 이상을 사이트 전체(Disallow: /)로 막은 곳
+  rate: number;
+  ci: [number, number];
+  covered: number; // 저장본 확인 결과와 맞춰진 도메인 수
+  topBlockers: { domain: string; responses: number }[];
+}
+export async function liveCitedHook(savedWeek: string): Promise<{ status: DataStatus; hook: CitedHook | null }> {
+  const r = await getSources();
+  if (!r.ok) return { status: saved(savedWeek, r), hook: null };
+  const bare = (x: string) => x.toLowerCase().replace(/^www\./, "");
+  const probed = new Map(citedDomains().list.map((d) => [bare(d.host), d]));
+  let robotsN = 0, closed = 0, covered = 0;
+  const blockers: { domain: string; responses: number }[] = [];
+  for (const d of r.data.domains) {
+    const m = probed.get(bare(d.domain));
+    if (!m) continue;
+    covered++;
+    if (m.robots_state === "found") {
+      robotsN++;
+      if (m.scope === "full") { closed++; blockers.push({ domain: d.domain, responses: d.responses }); }
+    }
+  }
+  const status = live(r.data.week_start, r.fetchedAt);
+  // 저장본과 맞춰지는 도메인이 너무 적으면(상위 목록이 크게 바뀐 경우) 새로 센 값을 내세우지 않는다.
+  if (!r.data.domains.length || covered < r.data.domains.length * 0.7 || robotsN < 30) return { status, hook: null };
+  return { status, hook: { week: r.data.week_start, domains: r.data.domains.length, robotsN, closed, rate: closed / robotsN, ci: wilson(closed, robotsN), covered, topBlockers: blockers.sort((a, b) => b.responses - a.responses).slice(0, 3) } };
 }

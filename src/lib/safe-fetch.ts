@@ -93,7 +93,7 @@ export function parseDomain(input: string): string {
   const host = u.hostname.replace(/\.$/, "");
   if (net.isIP(host) || host.startsWith("[")) throw new BlockedError("IP 주소가 아닌 도메인 이름을 입력해 주세요.");
   if (!/^(?=.{1,253}$)([a-z0-9\u00a1-\uffff]([a-z0-9\u00a1-\uffff-]{0,61}[a-z0-9\u00a1-\uffff])?\.)+[a-z\u00a1-\uffff0-9-]{2,63}$/.test(host))
-    throw new BlockedError("올바른 도메인이 아니에요. 예: example.com");
+    throw new BlockedError("올바른 도메인이 아니에요. 예: myshop.co.kr");
   if (/\.(local|localhost|internal|lan|home|corp|intranet)$/.test(host)) throw new BlockedError("공개 인터넷의 도메인만 점검할 수 있어요.");
   return host;
 }
