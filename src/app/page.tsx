@@ -51,7 +51,7 @@ export default async function Home() {
         )}
         {ua?.differs.all && (
           <p className="findline findsub" data-testid="findsub">
-            선언과 실제 응답은 달라요. 기준 UA는 허용인데 AI UA만 막힌 도메인이 <b>{pct(ua.differs.all.rate)}</b>(판정 가능한 {ua.differs.all.n}곳 중).{" "}
+            선언과 실제 응답은 달라요. 일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{pct(ua.differs.all.rate)}</b>(판정 가능한 {ua.differs.all.n}곳 중).{" "}
             <Link href="/crawlers#declared">자세히 →</Link>
           </p>
         )}

@@ -16,7 +16,7 @@ export default function IntentPicker({ intent, onIntent, signal, onSignal }: { i
       ))}
       <label className="check">
         <input type="checkbox" checked={signal} onChange={(e) => onSignal(e.target.checked)} data-testid="intent-signal" />
-        <span><strong>Content-Signal 줄 포함</strong> <small>Cloudflare Content Signals 의 선호 신호입니다. 법적 강제력이 없고 접근을 막지도 않습니다.</small></span>
+        <span><strong>‘AI 이용 선호 표시’ 줄 넣기</strong> <small>robots.txt에 “검색은 허용, AI 학습은 반대” 같은 선호를 적어 두는 줄(Content-Signal)이에요. 법적 강제력은 없고 접근을 막지도 않아요.</small></span>
       </label>
     </fieldset>
   );

@@ -7,6 +7,7 @@ import { Badge, Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui
 import { Stamp3 } from "@/components/Stamp";
 import { liveOverview, toReading } from "@/lib/live";
 import { fmtReadRange } from "@/lib/date";
+import { categoryLabel, typeLabel } from "@/lib/labels";
 import { StatusLine } from "@/components/StatusLine";
 import { getDataset } from "@/lib/data";
 import { genrankBrandUrl, SITE_URL } from "@/lib/genrank";
@@ -43,8 +44,8 @@ export default async function BrandPage({ params }: P) {
   const ov = lo.data;
   const reading = toReading(ov?.entity.site?.reading) ?? b.reading;
   const categories = ov?.categories?.length
-    ? ov.categories.map((c) => ({ key: c.key, rank: c.rank, total: c.total, previous_rank: b.categories.find((x) => x.key === c.key)?.previous_rank ?? null }))
-    : b.categories;
+    ? ov.categories.map((c) => ({ key: c.key, name: c.name_ko as string | undefined, rank: c.rank, total: c.total, previous_rank: b.categories.find((x) => x.key === c.key)?.previous_rank ?? null }))
+    : b.categories.map((c) => ({ ...c, name: undefined as string | undefined }));
   const score = readiness(reading);
   const todo = fixes(reading);
   const url = `${SITE_URL}/brand/${encodeURIComponent(b.slug)}`;
@@ -121,7 +122,7 @@ export default async function BrandPage({ params }: P) {
           {ov.sources?.length > 0 && (
             <>
               <h3>인용한 출처</h3>
-              <ul>{ov.sources.slice(0, 6).map((x) => <li key={x.domain}>{x.domain} <small>({x.type}, 답변 {x.answers}건)</small></li>)}</ul>
+              <ul>{ov.sources.slice(0, 6).map((x) => <li key={x.domain}>{x.domain} <small>({typeLabel(x.type)}, 답변 {x.answers}건)</small></li>)}</ul>
             </>
           )}
           {ov.co_mentions?.length > 0 && (
@@ -141,7 +142,7 @@ export default async function BrandPage({ params }: P) {
         <ul>
           {categories.map((c) => (
             <li key={c.key}>
-              <Link href={`/category/${c.key}`}>{getCategory(c.key)?.name ?? c.key}</Link> — {c.rank}위 / {c.total}
+              <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link> — {c.rank}위 / {c.total}
               {c.previous_rank ? ` (전주 ${c.previous_rank}위)` : ""}
             </li>
           ))}

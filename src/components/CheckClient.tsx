@@ -15,6 +15,7 @@ import type { ProbeSummary } from "@/lib/ua-probe";
 import type { CrawlerState } from "@/lib/types";
 import type { Verdict } from "@/lib/verdict";
 import type { Report } from "@/lib/report";
+import { typeLabel } from "@/lib/labels";
 
 const KEY = "aisite.check.v1"; // 브라우저 안에만 저장(서버로 보내지 않음)
 const loadHist = (): Record<string, Snap[]> => {
@@ -185,7 +186,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     setDomain(d);
     ran.current = d;
     if (!embedded) router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
-    else window.history.replaceState(null, "", `/?domain=${encodeURIComponent(d)}`);
+    else window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}`); // 공유 링크와 같은 주소로 맞춘다
     run(d);
   }
 
@@ -199,7 +200,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     }
     ran.current = d;
     if (!embedded) router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
-    else window.history.replaceState(null, "", `/?domain=${encodeURIComponent(d)}`);
+    else window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}`); // 공유 링크와 같은 주소로 맞춘다
     run(d);
   }
 
@@ -318,7 +319,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <p data-testid="portal-bots"><b>한국 포털·검색 봇(robots.txt 선언 기준)</b>: {r.portalBots.map((b) => `${b.label} ${b.state ? CRAWLER_LABEL[b.state] : "판정 불가"}`).join(" · ")}</p>
             )}
             <p className="hint" data-testid="check-basis">
-              점검 {kstDateTime(r.checkedAt)} 기준 · 이 서버가 방금 직접 읽은 값입니다. sitemap 은 /sitemap.xml 이 200이고 &lt;urlset&gt;·&lt;sitemapindex&gt; 를 담을 때 ‘있음’(없어도 robots.txt 의 Sitemap: 줄이 있으면 ‘안내됨’), llms.txt 는 /llms.txt 가 200이고 HTML 이 아닌 텍스트일 때 ‘있음’으로 봅니다.
+              점검 {kstDateTime(r.checkedAt)} 기준 · 이 서버가 방금 직접 읽은 값입니다. sitemap은 /sitemap.xml이 열리고 페이지 주소 목록이 들어 있을 때 ‘있음’(직접 열리지 않아도 robots.txt가 안내하면 ‘안내됨’), llms.txt는 /llms.txt가 열리고 제목과 링크 목록 형식일 때 ‘있음’으로 봅니다.
               {r.llms.note ? ` llms.txt: ${r.llms.note}.` : r.llms.found ? ` llms.txt: 형식 정상(링크 ${r.llms.links ?? 0}개).` : ""} 다만 AI 봇이 llms.txt 를 읽는다는 근거는 약합니다(Ahrefs 2026-06, 13.7만 도메인 분석: 파일의 97%가 한 번도 요청되지 않음).
             </p>
             <CompareCard c={r.compare} score={r.score} verdict={r.verdict} />
@@ -328,7 +329,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && (
                 <p className="hint" data-testid="score-basis">
                   열림 점수 비교: 지금 이 서버가 직접 읽은 점수 {r.score}점 · GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : ""}읽은 사이트 기준 {r.genrankReading.score}점.
-                  읽는 시점과 접속 주체(user-agent)가 달라 robots.txt 응답이 다를 수 있습니다. 둘 다 같은 계산식(AI 크롤러 9종)입니다.
+                  읽는 시점과 방식이 달라 robots.txt 응답이 다를 수 있습니다. 둘 다 같은 계산식(AI 크롤러 9종)입니다.
                 </p>
               )}
               {r.cited?.exact ? (
@@ -360,7 +361,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   );
 }
 
-const TYPE: Record<string, string> = { portal: "포털", directory: "리뷰·디렉터리", other: "기타", social: "소셜", shopping: "쇼핑", community: "커뮤니티", public: "공공", media: "언론", reference: "백과·참고" };
+// 출처 유형 한글 이름은 labels.ts 한 곳에서 관리한다
 
 /** 브랜드 판정(verdict) 한 곳에서만 문구를 만든다: 같은 사이트에 상반된 문장이 나오지 않는다 */
 function VerdictBody({ v, g, host }: { v?: Verdict; g?: GenrankLive; host: string }) {
@@ -373,7 +374,7 @@ function VerdictBody({ v, g, host }: { v?: Verdict; g?: GenrankLive; host: strin
         {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c) => <span key={c.key}><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳 · </span>)}</p>}
         {live && v.citedAnswers != null && <p>최근 4주 동안 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다.</p>}
         {live && g?.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(" → ")}</p>}
-        {live && g?.sources && g.sources.length > 0 && <p>이 브랜드를 답할 때 AI가 인용한 출처: {g.sources.map((x) => `${x.domain}(${TYPE[x.type] ?? x.type}, ${x.answers}건)`).join(", ")}</p>}
+        {live && g?.sources && g.sources.length > 0 && <p>이 브랜드를 답할 때 AI가 인용한 출처: {g.sources.map((x) => `${x.domain}(${typeLabel(x.type)}, ${x.answers}건)`).join(", ")}</p>}
         {live && g?.coMentions && g.coMentions.length > 0 && <p>함께 언급된 브랜드: {g.coMentions.map((x) => x.name).join(", ")}</p>}
         {!live && <p className="hint">{g?.message ?? "GenRank에서 새로 읽지 못해 저장해 둔 순위를 보여 드려요."}</p>}
       </>
@@ -424,12 +425,12 @@ const DECL_LABEL: Record<string, string> = { open: "허용", partial: "일부 �
 
 /** 선언(robots.txt) 대 실제(UA별 응답 코드) — 불일치를 따로 강조한다 */
 function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: number; n: number; k: number; rate: number; measuredOn: string } | null }) {
-  if (!p || p.state === "skipped") return <p className="hint">UA별 실제 응답 실측은 건너뛰었습니다(robots.txt 선언만 점검).</p>;
+  if (!p || p.state === "skipped") return <p className="hint">AI 봇으로 요청한 응답은 확인하지 않았습니다(robots.txt 선언만 점검).</p>;
   if (p.state === "rate_limited") return <p className="hint" role="status">{p.note}</p>;
   const mism = p.rows.filter((r) => r.mismatch);
   return (
     <section id="probe-section" aria-label="선언 대 실제 응답" data-testid="probe-section">
-      <h3>선언 vs 실제: AI 봇 UA로 홈페이지를 요청한 응답</h3>
+      <h3>선언 vs 실제: AI 봇으로 홈페이지를 요청한 응답</h3>
       <p className="hint">기준(일반 브라우저) 응답: {p.baseline?.status ?? "응답 없음"} · {p.baseline ? KIND_LABEL[p.baseline.kind] : ""} · 측정 {p.at ? kstDateTime(p.at) : ""} · AI 봇을 시뮬레이션한 요청이며 응답 코드만 봅니다(24시간 캐시).</p>
       {mism.length > 0 ? (
         <div className="empty" role="status" style={{ textAlign: "left" }} data-testid="probe-mismatch">
@@ -454,9 +455,9 @@ function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: numb
       </div>
       {p.note && <p className="hint">{p.note}</p>}
       {sample && (
-        <p data-testid="ua-sample">이 연구 표본(판정 가능한 {sample.n}곳, {sample.measuredOn} 측정)에서는 기준 UA는 허용인데 AI UA만 막힌 도메인이 <b>{(sample.rate * 100).toFixed(1)}%</b>였어요. <a href="/crawlers#declared">선언 vs 실제 자세히</a></p>
+        <p data-testid="ua-sample">이 연구 표본(판정 가능한 {sample.n}곳, {sample.measuredOn} 측정)에서는 일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{(sample.rate * 100).toFixed(1)}%</b>였어요. <a href="/crawlers#declared">선언 vs 실제 자세히</a></p>
       )}
-      <p className="hint">차단·챌린지는 401·403·451, 판정 불가는 429·5xx·404·시간 초과입니다. 판정 불가는 허용도 차단도 아닌 별도 상태입니다.</p>
+      <p className="hint">‘차단·챌린지’는 서버가 접근을 거절하거나 확인을 요구한 응답이고, ‘판정 불가’는 오류·너무 잦은 요청·시간 초과예요. 판정 불가는 허용도 차단도 아닙니다.</p>
     </section>
   );
 }
@@ -484,18 +485,18 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
 
 /** 한 줄 요약 ②: AI 봇 UA 응답이 robots.txt 선언과 같은지 */
 function ProbeLine({ p, onOpen }: { p?: ProbeSummary; onOpen: () => void }) {
-  if (!p || p.state === "skipped") return <>AI 봇 UA 응답은 확인하지 않았어요(시뮬레이션을 껐어요).</>;
-  if (p.state === "rate_limited") return <>AI 봇 UA 응답은 요청이 많아 확인하지 못했어요. 잠시 뒤 다시 점검해 보세요.</>;
-  if (p.baseline?.kind !== "allowed") return <>서버가 일반 브라우저 요청도 허용하지 않아 AI 봇 UA 응답을 비교하지 못했어요.</>;
+  if (!p || p.state === "skipped") return <>AI 봇으로 요청한 응답은 확인하지 않았어요(시뮬레이션을 껐어요).</>;
+  if (p.state === "rate_limited") return <>AI 봇으로 요청한 응답은 요청이 많아 확인하지 못했어요. 잠시 뒤 다시 점검해 보세요.</>;
+  if (p.baseline?.kind !== "allowed") return <>서버가 일반 브라우저 요청도 허용하지 않아 AI 봇 응답을 비교하지 못했어요.</>;
   const mism = p.rows.filter((x) => x.mismatch);
-  if (mism.length === 0) return <><b>AI 봇 UA 응답이 선언과 일치해요</b>({p.rows.length}종){" · "}<button type="button" className="linkbtn" onClick={onOpen}>선언 vs 실제 보기</button></>;
+  if (mism.length === 0) return <><b>AI 봇으로 요청한 응답이 선언과 일치해요</b>({p.rows.length}종){" · "}<button type="button" className="linkbtn" onClick={onOpen}>선언 vs 실제 보기</button></>;
   // 어긋남을 두 종류로 센다: 금지로 선언했는데 서버는 응답 / 허용으로 선언했는데 서버가 막음(비난이 아니라 선언과 집행이 다르다는 뜻). 봇 이름은 자세히 보기에 있다.
   const openedDespiteBan = mism.filter((x) => x.declared === "closed" && x.actual.kind === "allowed").length;
   const blockedDespiteAllow = mism.filter((x) => (x.declared === "open" || x.declared === "partial") && x.actual.kind === "blocked").length;
   const parts = [openedDespiteBan ? `금지인데 응답 ${openedDespiteBan}` : "", blockedDespiteAllow ? `허용인데 차단 ${blockedDespiteAllow}` : ""].filter(Boolean).join(", ");
   return (
     <>
-      <b>AI 봇 UA {mism.length}/{p.rows.length}종이 선언과 달라요</b>({parts}){" · "}
+      <b>AI 봇으로 요청한 {mism.length}/{p.rows.length}종이 선언과 달라요</b>({parts}){" · "}
       <button type="button" className="linkbtn" data-testid="open-probe" onClick={onOpen}>선언 vs 실제 보기</button>
     </>
   );

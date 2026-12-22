@@ -92,7 +92,7 @@ export function fixes(r: Reading | null): string[] {
   if (!robotsFound(r) && !robotsUnreadable(r)) out.push("robots.txt 가 없습니다. 만들어 AI 크롤러 정책을 명시하세요.");
   if (robotsUnreadable(r)) out.push("robots.txt 를 읽지 못했거나 없습니다(접근 거부·오류 포함). 크롤러가 받는 응답을 확인하세요.");
   const closed = AI_CRAWLERS.filter((c) => crawlerStateOf(r, c.token) === "closed").map((c) => c.ua);
-  if (closed.length) out.push(`${closed.join(", ")} 이(가) 차단되어 있습니다. 의도한 것이 아니라면 허용하세요.`);
+  if (closed.length) out.push(`AI 크롤러 ${closed.length}종이 막혀 있어요(${closed.join(", ")}). 의도한 것이 아니라면 허용해 주세요.`);
   if (!r.sitemap) out.push("sitemap.xml 을 추가하세요.");
   if (!r.llms_txt) out.push("llms.txt 를 추가해 AI 가 읽을 핵심 페이지를 안내하세요.");
   return out;

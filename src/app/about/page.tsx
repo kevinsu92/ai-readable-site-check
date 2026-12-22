@@ -8,7 +8,7 @@ import { Stamp3 } from "@/components/Stamp";
 import { Badge } from "@/components/Badge";
 import { getDataset } from "@/lib/data";
 import { REFS } from "@/lib/research";
-import { uaProbeView } from "@/lib/stats";
+import { plainUa, uaProbeView } from "@/lib/stats";
 import { Faq, FAQ_BLOCKED, FAQ_GPTBOT, FAQ_LLMS, FAQ_PRIVACY } from "@/components/Faq";
 import { ci, FINDING_DEF, getStats, pct, sampleLine, type Rate } from "@/lib/stats";
 import { getCategories, getFindings } from "@/lib/data";
@@ -101,26 +101,26 @@ export default async function About() {
           </ul>
         </>
       )}
-      <h2 id="ua-simulation">AI 봇 시뮬레이션 요청(UA 실측)이란</h2>
+      <h2 id="ua-simulation">AI 봇 시뮬레이션 요청이란</h2>
       <p>
-        점검할 때 이 서버는 입력한 도메인의 <b>홈페이지(/) 한 곳</b>을 일반 브라우저·GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot의 User-Agent 로 <b>1회씩, 모두 5회</b> 요청하고 <b>응답 코드(상태 줄·헤더)만</b> 읽습니다. 본문은 받지 않고 버립니다. robots.txt 가 선언한 것과 서버가 실제로 돌려주는 응답이 다른지(예: 허용이라 썼는데 403, 금지라 썼는데 200)를 보기 위해서입니다.
+        점검할 때 이 서버는 입력한 도메인의 <b>홈페이지(/) 한 곳</b>을 일반 브라우저·GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot의 식별 정보(User-Agent)로 <b>1회씩, 모두 5회</b> 요청하고 <b>응답 코드(상태 줄·헤더)만</b> 읽습니다. 본문은 받지 않고 버립니다. robots.txt 가 선언한 것과 서버가 실제로 돌려주는 응답이 다른지(예: 허용이라 썼는데 403, 금지라 썼는데 200)를 보기 위해서입니다.
       </p>
       <ul>
-        <li><b>이것은 시뮬레이션입니다.</b> 실제 OpenAI·Anthropic·Perplexity 의 요청이 아닙니다. 모든 UA 끝에 <code>GenRankCheck-Simulation (+{SITE_URL}/about#ua-simulation)</code> 을 붙이므로 서버 로그에서 구별됩니다. 사이트 운영자는 이 문자열로 차단하거나 문의할 수 있습니다.</li>
+        <li><b>이것은 시뮬레이션입니다.</b> 실제 OpenAI·Anthropic·Perplexity 의 요청이 아닙니다. 모든 요청의 식별 정보 끝에 <code>GenRankCheck-Simulation (+{SITE_URL}/about#ua-simulation)</code> 을 붙이므로 서버 로그에서 구별됩니다. 사이트 운영자는 이 문자열로 차단하거나 문의할 수 있습니다.</li>
         <li>같은 도메인은 24시간 동안 다시 요청하지 않고(캐시), 도메인당 분당 3회·서비스 전체 분당 30회로 제한합니다. 결과는 서버에 저장하지 않습니다.</li>
         <li>점검 입력창의 ‘시뮬레이션 요청 없이 robots.txt 선언만 점검’을 켜면 이 요청을 보내지 않습니다(주소에 <code>&amp;probe=0</code>).</li>
         <li>판정: 2xx·3xx 허용, 401·403·451 차단 또는 챌린지, 429·5xx·404·시간 초과는 ‘판정 불가’(허용도 차단도 아님). 기준(일반 브라우저) 응답이 허용이 아니면 봇과의 차이를 비교하지 않습니다.</li>
       </ul>
       {ua && (
         <>
-          <h2 id="ua-method">UA 실측 표본의 방법과 한계</h2>
-          <p>이 사이트 통계의 ‘선언 vs 실제’({ua.measuredOn} 측정, 표본 {ua.domains.toLocaleString("ko-KR")}곳)는 아래 방법으로 만들었습니다. 도메인별 결과(도메인 이름·분류·상태 코드만)는 저장소의 <code>data/derived/ua-probe.json</code>에 있고, 이 사이트 화면에서는 도메인 이름을 나열하지 않고 집계만 보여 줍니다.</p>
+          <h2 id="ua-method">선언 vs 실제 측정의 방법과 한계</h2>
+          <p>이 사이트 통계의 ‘선언 vs 실제’({ua.measuredOn} 측정, 표본 {ua.domains.toLocaleString("ko-KR")}곳)는 아래 방법으로 만들었습니다. 도메인별 결과(도메인 이름·분류·상태 코드만)는 저장소의 측정 데이터 파일에 있고, 이 사이트 화면에서는 도메인 이름을 나열하지 않고 집계만 보여 줍니다.</p>
           <ul>
-            {[ua.method.uas, ua.method.requests, ua.method.classes, ua.method.declaration, ua.method.cross_modes, ua.method.sample_frame].filter(Boolean).map((t) => <li key={t}>{t}</li>)}
-            <li>윤리: 요청은 홈페이지 한 곳을 도메인당 UA별 1회(리다이렉트 제외), 요청 사이 2초 간격으로 보냈고 429를 받으면 그 도메인은 중단했습니다. 응답 본문과 헤더는 저장하지 않았고, 모든 UA에 신원을 밝히는 접미를 붙였습니다.</li>
+            {[ua.method.requests, ua.method.classes, ua.method.declaration, ua.method.cross_modes, ua.method.sample_frame].filter(Boolean).map((t) => <li key={t}>{plainUa(t as string)}</li>)}
+            <li>윤리: 요청은 홈페이지 한 곳을 도메인당 봇별 1회(리다이렉트 제외), 요청 사이 2초 간격으로 보냈고 429를 받으면 그 도메인은 중단했습니다. 응답 본문과 헤더는 저장하지 않았고, 모든 UA에 신원을 밝히는 접미를 붙였습니다.</li>
           </ul>
           <p>한계:</p>
-          <ul>{ua.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+          <ul>{ua.limitations.map((l) => <li key={l}>{plainUa(l)}</li>)}</ul>
           <p>결과는 <Link href="/crawlers#declared">크롤러별 현황의 ‘선언 vs 실제’</Link>에서 볼 수 있습니다.</p>
         </>
       )}
@@ -129,13 +129,13 @@ export default async function About() {
       <ul className="refs">
         {REFS.map((r) => (
           <li key={r.id} id={`ref-${r.id}`}>
-            <a href={r.url} rel="noopener">{r.title}</a> — {r.org}, {r.date}. {r.summary}
-            <small style={{ display: "block", color: "var(--ink-2)" }}>이 앱에서 쓰는 곳: {r.uses}</small>
+            <a href={r.url} rel="noopener">{r.title}</a> — {r.org}, {r.date}. {plainUa(r.summary)}
+            <small style={{ display: "block", color: "var(--ink-2)" }}>이 앱에서 쓰는 곳: {plainUa(r.uses)}</small>
           </li>
         ))}
       </ul>
       <h2 id="self">이 사이트의 AI 준비도 점검 결과</h2>
-      <p>이 사이트도 /check 와 같은 판정 로직으로 빌드할 때 스스로 점검합니다(<code>src/lib/self.ts</code>).</p>
+      <p>이 사이트도 /check 와 같은 판정 로직으로 배포할 때 스스로 점검합니다.</p>
       <p><Badge score={me.score} /> <Stamp3 stamps={me.stamps} labels /></p>
       {me.todo.length > 0 ? <ul>{me.todo.map((t) => <li key={t}>{t}</li>)}</ul> : <p>고칠 곳이 없습니다.</p>}
       <p>배포본(ai-readable-site-check.vercel.app)을 <Link href="/check?domain=ai-readable-site-check.vercel.app">/check</Link> 로 직접 점검한 결과는 <b>100점</b>(AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)이었습니다.</p>
@@ -150,7 +150,7 @@ export default async function About() {
       </ul>
       <h2>읽는 법과 한계</h2>
       <ul>
-        {(st?.limitations ?? []).map((l) => <li key={l}>{l}</li>)}
+        {(st?.limitations ?? []).map((l) => <li key={l}>{plainUa(l)}</li>)}
         <li>상관은 인과가 아닙니다. 크롤러를 열었다고 순위가 오른다는 뜻이 아닙니다.</li>
         <li>측정되지 않은 사이트는 “—”로 두고 평균에서 제외합니다.</li>
         <li>사이트가 자동 접속을 막으면(403 등) 읽지 못한 것이지 “없다”는 뜻이 아닙니다. GenRank 값과 직접 확인값이 다를 수 있습니다(시점·접속 주체 차이).</li>

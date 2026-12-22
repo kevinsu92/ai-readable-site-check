@@ -26,13 +26,13 @@
 - 인용 출처 집계 스크립트: 주 1회
 
 - 키는 `GENRANK_API_KEY`(서버 환경변수)에서만 읽고 브라우저 번들·로그·응답에 넣지 않습니다. 모든 요청은 `Authorization: Bearer`, `language=ko`, 8초 제한, ETag/304, 429 `Retry-After` 처리, `X-Quota-Remaining` 이 기준(기본 150, 일 한도가 작은 키는 15%) 아래면 호출을 멈추고 저장본으로 되돌아갑니다. 인스턴스당 분당 20회 상한.
-- 키가 없거나 호출이 실패하면 화면은 `data/derived` 저장본으로 되돌아가고, 각 표 아래에 `● GenRank API에서 읽음 · 측정 주` 또는 `○ 저장본 · 이유`가 표시됩니다.
+- 키가 없거나 호출이 실패하면 화면은 `data/derived` 저장본으로 되돌아가고, 각 표 아래에 `GenRank.com에서 읽음 · 측정 주` 또는 `저장해 둔 값 · 이유`가 표시됩니다.
 - 로컬에서 모의 서버로 시험할 때는 `GENRANK_API_BASE=http://127.0.0.1:포트/api/v2` 를 쓸 수 있습니다(공식 주소와 로컬 주소만 허용).
 - 빌드 때는 순위·runs(약 20회)만 읽고, 브랜드 overview·도메인 검색은 첫 방문 때 읽습니다(쿼터 보호).
 
 > **핵심 발견** — AI가 가장 많이 인용하는 국내 사이트 100곳 중 robots.txt를 확인한 92곳에서 **34곳(37%, 95% 신뢰구간 28~47%)이 AI 크롤러를 robots.txt로 막았다**(GPTBot·ClaudeBot·Google-Extended·PerplexityBot 중 하나 이상). 인용 횟수로 가중하면 56%(네이버 계열을 빼면 32%). 순위 집계 2026-12-20 주, 직접 확인 2026-12-22. 출처: [GenRank.com](https://www.genrank.com). 수치는 `data/FINDINGS.md`·`data/derived/stats.json` 기준이며 빌드 때 화면에 다시 만들어집니다.
 
-[GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 페이지는 정적 생성 + ISR 입니다. 서버 코드(`src/lib/genrank-api.ts`)가 GenRank API를 6~24시간 주기로 읽어 순위·측정 주·인용 출처를 만들고, 실패하면 `data/derived` 저장본으로 되돌아갑니다(화면에 어느 쪽인지 표시). 키는 서버에서만 쓰며 브라우저로 나가지 않습니다. 키가 없어도 저장본으로 구동됩니다.
+[GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 대부분의 페이지는 정적 생성 + ISR 이고, 도메인 점검(`/check?domain=`)·`/api/check`·`/api/og` 와 처음 열리는 브랜드 페이지는 서버에서 실행됩니다. 서버 코드(`src/lib/genrank-api.ts`)가 GenRank API를 6~24시간 주기로 읽어 순위·측정 주·인용 출처를 만들고, 실패하면 `data/derived` 저장본으로 되돌아갑니다(화면에 어느 쪽인지 표시). 키는 서버에서만 쓰며 브라우저로 나가지 않습니다. 키가 없어도 저장본으로 구동됩니다.
 
 | 홈(서버 렌더 입력창·예시 링크) | 점검 결과(같은 카테고리 비교) | 크롤러별 차단 현황 |
 |:---:|:---:|:---:|
@@ -132,7 +132,9 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 
 점검할 때 서버는 입력 도메인의 홈페이지(`/`)를 일반 브라우저·GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot UA 로 1회씩(5회) 요청해 **응답 코드만** 읽고(본문은 버림), robots.txt 선언과 비교합니다(`src/lib/ua-probe.ts`). 모든 UA 끝에 `GenRankCheck-Simulation (+배포주소/about#ua-simulation)` 이 붙는 **시뮬레이션**이며, 입력창에 고지하고 끄는 체크박스(`probe=0`)를 둡니다. 도메인당 분당 3회·전체 분당 30회, 24시간 캐시. robots.txt 판정은 RFC 9309(4xx 접근 가능·5xx 전면 금지·500KiB·최장 일치)를 따르고, llms.txt 는 H1·링크 구조까지 검증합니다. 근거 문헌 17건은 `/about#research`.
 
-## 서버 라우트 `/api/check` (유일한 동적 라우트)
+## 서버에서 실행되는 곳과 `/api/check`
+
+서버에서 실행되는 곳: `/api/check`, `/api/og`, `/check?domain=`(서버에서 점검 후 렌더), 처음 방문하는 `/brand/[slug]`(요청 때 만들고 24시간 캐시). 나머지는 정적 생성 + ISR 입니다.
 
 `GET /api/check?domain=myshop.co.kr` — 서버리스 함수가 대상 사이트의 `/robots.txt`, `/llms.txt`, `/sitemap.xml` 을 가져와 판정합니다. 같은 도메인을 GenRank API(`/entities/search?domain=` → `/overview`)로도 조회해 순위·인용 출처를 붙이고(키가 없거나 실패하면 저장본으로 대조), 점검 결과는 서버에 저장하지 않고(`Cache-Control: no-store`) 이력은 이 브라우저(localStorage)에만 남습니다. `/check?domain=` 페이지는 같은 점검을 서버에서 실행해 JS 없이도 결과가 첫 HTML 에 들어갑니다. SSRF 방어(`src/lib/safe-fetch.ts`):
 

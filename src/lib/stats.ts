@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { kstDate } from "./date.ts";
+import { TYPE_LABEL } from "./labels.ts";
 import path from "node:path";
 
 // data/derived/stats.json (분석 담당 산출물)을 읽는다. 없거나 필드가 빠져도 화면이 깨지지 않게 모두 선택값으로 취급한다.
@@ -203,7 +204,7 @@ export function findCited(host: string): { exact: CitedDomain | null; related: C
   return { exact, related, listed: complete ? "all" : "closed-only" };
 }
 
-export const TYPE_LABEL: Record<string, string> = { portal: "포털", directory: "리뷰·디렉터리", other: "기타", social: "소셜", shopping: "쇼핑", community: "커뮤니티", public: "공공", media: "언론", reference: "백과·참고" };
+export { TYPE_LABEL } from "./labels.ts";
 export const CORE_LABEL: Record<string, string> = { gptbot: "GPTBot", claudebot: "ClaudeBot", "google-extended": "Google-Extended", perplexitybot: "PerplexityBot" };
 
 /** Wilson 95% 신뢰구간 */
@@ -245,4 +246,17 @@ export function uaProbeView(): UaView | null {
     perBot: Object.entries(u.ai_ua_response_rates ?? {}).map(([k, v]) => ({ token: BOT[k] ?? k, blocked: v.blocked, undetermined: v.undetermined })),
     method: u.method ?? {}, limitations: u.limitations ?? [], hasdata: u.reference_hasdata ?? "",
   };
+}
+
+/** 데이터 파일의 방법 문구에 섞인 개발자 용어를 사람 말로 바꿔 보여 준다 */
+export function plainUa(t: string): string {
+  return t
+    .replace(/단일 UA\(GenRankReadinessResearch\/[\d.]+\)/g, "한 가지 식별 정보")
+    .replace(/기준 UA/g, "일반 브라우저 요청")
+    .replace(/AI UA/g, "AI 봇 요청")
+    .replace(/UA당/g, "봇당")
+    .replace(/UA별/g, "봇별")
+    .replace(/UA만/g, "식별 정보만")
+    .replace(/\bUA\b/g, "식별 정보")
+    .replace(/User-Agent/gi, "식별 정보");
 }

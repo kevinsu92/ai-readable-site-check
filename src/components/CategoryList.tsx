@@ -55,7 +55,7 @@ export default function CategoryList({ items: all, week }: { items: CatItem[]; w
                 <span className="bar" style={{ ["--v" as string]: c.topAvg ?? 0 }}><i /></span>
                 <span>상위권 {c.topAvg ?? "—"} · 하위권 {c.bottomAvg ?? "—"}</span>
               </Link>
-              <p className="source"><a href={genrankCategoryUrl(c.key)} rel="noopener">GenRank 원문 · {week} 주</a></p>
+              <p className="source"><a href={genrankCategoryUrl(c.key)} rel="noopener">GenRank 원문</a> · <span style={{ whiteSpace: "nowrap" }}>{week} 주</span></p>
             </li>
           ))}
         </ul>

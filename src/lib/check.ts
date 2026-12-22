@@ -9,6 +9,7 @@ import { SITE_URL } from "./genrank";
 import { findBrandByHost, getCategory, getDataset } from "./data";
 import { decideVerdict, type Verdict } from "./verdict";
 import { fmtReadRange } from "./date";
+import { categoryLabel } from "./labels";
 import { findCited, getStats, uaProbeView, type CitedDomain } from "./stats";
 import { genrankBrandUrl } from "./genrank";
 import { lookupDomain, type DomainLookup } from "./live";
@@ -104,7 +105,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const genrankLive = await lookup;
   const score = readiness(reading);
   // 단일 판정: 실시간 조회 → 저장본 → 판단 불가. 카테고리 비교와 모든 문구가 이 값을 쓴다.
-  const savedBrand = brand ? { id: brand.id, slug: brand.slug, name: brand.name, categories: brand.categories.map((c) => ({ key: c.key, name: getCategory(c.key)?.name ?? c.key, rank: c.rank, total: c.total })) } : null;
+  const savedBrand = brand ? { id: brand.id, slug: brand.slug, name: brand.name, categories: brand.categories.map((c) => ({ key: c.key, name: categoryLabel(getCategory(c.key)?.name), rank: c.rank, total: c.total })) } : null;
   const verdict = decideVerdict(genrankLive, savedBrand, genrankBrandUrl);
   const cat = verdict.categories[0];
   const genrankReading = genrankLive.state === "found" && genrankLive.reading

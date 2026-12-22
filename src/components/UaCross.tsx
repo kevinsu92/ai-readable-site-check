@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pct, uaProbeView, type UaScope } from "@/lib/stats";
+import { pct, plainUa, uaProbeView, type UaScope } from "@/lib/stats";
 import { SourceNote } from "./ui";
 
 const ciText = (c?: [number, number]) => (c ? `95% 신뢰구간 ${Math.round(c[0] * 100)}~${Math.round(c[1] * 100)}%` : "신뢰구간 미산출");
@@ -22,7 +22,7 @@ function Cross2x2({ s }: { s: UaScope }) {
   );
   return (
     <figure className="chart">
-      <figcaption>{s.label}: 선언(robots.txt)과 실제 응답이 일치한 쌍·어긋난 쌍 (기준 UA가 허용인 도메인)</figcaption>
+      <figcaption>{s.label}: 선언(robots.txt)과 실제 응답이 일치한 쌍·어긋난 쌍 (일반 브라우저 요청이 허용인 도메인)</figcaption>
       {[allow, block].map((r) => (
         <div key={r.label} aria-hidden="true" style={{ display: "flex", height: 18, margin: "6px 0", border: "1px solid var(--rule)", borderRadius: 3, overflow: "hidden" }}>
           <span style={{ width: `${r.pa * 100}%`, background: r.label.includes("허용") ? "var(--ok)" : "var(--warn)" }} />
@@ -51,7 +51,7 @@ export default function UaCross() {
     <section id="declared" aria-labelledby="declared-h">
       <h2 id="declared-h">선언 vs 실제: robots.txt가 막는다는 말과 서버의 응답</h2>
       <p className="lead">
-        홈페이지를 일반 브라우저 UA와 AI 봇 UA(GPTBot·ClaudeBot·PerplexityBot, 시뮬레이션)로 1회씩 요청해 robots.txt 선언과 실제 응답을 비교했습니다. 표본 {v.domains.toLocaleString("ko-KR")}곳(인용 상위 {v.top100}곳 포함), 측정 {v.measuredOn}.
+        홈페이지를 일반 브라우저와 AI 봇(GPTBot·ClaudeBot·PerplexityBot, 시뮬레이션)의 식별 정보로 1회씩 요청해 robots.txt 선언과 실제 응답을 비교했습니다. 표본 {v.domains.toLocaleString("ko-KR")}곳(인용 상위 {v.top100}곳 포함), 측정 {v.measuredOn}.
       </p>
       <p className="hint">robots.txt의 Disallow는 ‘요청’이지 기술적 차단이 아닙니다. ‘선언은 금지인데 서버는 막지 않음’은 사이트를 탓하려는 말이 아니라 선언과 집행이 다르다는 뜻입니다. 허용 판정은 챌린지 페이지일 수 있어 낙관적 값입니다.</p>
       {main && <Cross2x2 s={main} />}
@@ -72,11 +72,11 @@ export default function UaCross() {
       </div>
       {v.differs.all && (
         <p>
-          <b className="num">기준 UA와 AI UA의 응답이 달랐던 도메인</b>: 표본 전체 {v.differs.all.k}/{v.differs.all.n}곳({pct(v.differs.all.rate)}, {ciText(v.differs.all.ci95)})
-          {v.differs.top100 ? `, 인용 상위 100곳 ${v.differs.top100.k}/${v.differs.top100.n}곳(${pct(v.differs.top100.rate)}, ${ciText(v.differs.top100.ci95)})` : ""}. 대부분 일반 브라우저는 통과하는데 AI UA만 403 등으로 막힌 경우입니다.
+          <b className="num">일반 브라우저와 AI 봇의 응답이 달랐던 도메인</b>: 표본 전체 {v.differs.all.k}/{v.differs.all.n}곳({pct(v.differs.all.rate)}, {ciText(v.differs.all.ci95)})
+          {v.differs.top100 ? `, 인용 상위 100곳 ${v.differs.top100.k}/${v.differs.top100.n}곳(${pct(v.differs.top100.rate)}, ${ciText(v.differs.top100.ci95)})` : ""}. 대부분 일반 브라우저는 통과하는데 AI 봇으로 요청하면 403 등으로 막힌 경우입니다.
         </p>
       )}
-      <h3>AI UA 요청이 막힌 비율(표본 {v.domains}곳 기준)</h3>
+      <h3>AI 봇 요청이 막힌 비율(표본 {v.domains}곳 기준)</h3>
       <div className="tablewrap">
         <table>
           <caption className="sr">봇별 응답</caption>
@@ -86,11 +86,11 @@ export default function UaCross() {
       </div>
       <h3>이 결과를 읽을 때 주의할 점</h3>
       <ul>
-        {v.limitations.map((l) => <li key={l}>{l}</li>)}
-        {v.hasdata && <li>참고: {v.hasdata}</li>}
+        {v.limitations.map((l) => <li key={l}>{plainUa(l)}</li>)}
+        {v.hasdata && <li>참고: {plainUa(v.hasdata)}</li>}
       </ul>
-      <p className="hint">측정 방법과 시뮬레이션 UA의 신원 표기는 <Link href="/about#ua-simulation">방법·표본·한계</Link>에 있습니다. 내 사이트의 결과는 <Link href="/">홈</Link>에서 점검해 보세요.</p>
-      <SourceNote what="reading" label="UA 실측 표본(GenRank 브랜드·인용 상위 도메인)" />
+      <p className="hint">측정 방법과 시뮬레이션 요청의 신원 표기는 <Link href="/about#ua-simulation">방법·표본·한계</Link>에 있습니다. 내 사이트의 결과는 <Link href="/">홈</Link>에서 점검해 보세요.</p>
+      <SourceNote what="reading" label="선언 vs 실제 측정 표본(GenRank 브랜드·인용 상위 도메인)" />
     </section>
   );
 }
