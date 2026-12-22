@@ -4,6 +4,7 @@ import { judge, parseRobots } from "./robots-parse";
 import { findBrandByHost } from "./data";
 import { findCited, getStats, type CitedDomain } from "./stats";
 import { genrankBrandUrl } from "./genrank";
+import { lookupDomain, type DomainLookup } from "./live";
 import type { CrawlerState, Reading } from "./types";
 
 export interface CheckResult {
@@ -19,12 +20,16 @@ export interface CheckResult {
   fixes: string[];
   genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number; previous_rank: number | null }[] } | null;
   /** GenRank 인용 출처 연결: 입력 도메인이 AI 답변에서 많이 인용된 상위 출처 목록에 있는가 */
+  /** 입력 도메인을 GenRank API(/entities/search → /overview)로 조회한 결과. 키가 없거나 실패하면 state=unavailable + 사람 말 이유 */
+  genrankLive: DomainLookup;
   cited: { exact: CitedDomain | null; related: CitedDomain[]; listed: "all" | "closed-only"; week: string | null } | null;
 }
 export type CheckError = { error: "timeout" | "unreachable"; message: string };
 
 /** 호스트(이미 parseDomain 통과)의 robots.txt·llms.txt·sitemap.xml 을 읽어 판정한다. 결과는 저장하지 않는다. */
-export async function runCheck(host: string): Promise<CheckResult | CheckError> {
+export async function runCheck(host: string, opts: { withGenrank?: boolean } = {}): Promise<CheckResult | CheckError> {
+  // GenRank 조회는 사이트 읽기와 동시에 시작한다(둘 다 네트워크 대기). 공유 카드(OG)는 조회를 생략한다.
+  const lookup: Promise<DomainLookup> = opts.withGenrank === false ? Promise.resolve({ state: "unavailable", reason: "skipped" }) : lookupDomain(host).catch(() => ({ state: "unavailable", reason: "network", message: "GenRank에 연결하지 못했습니다." }));
   const [robots, llms, sitemap] = await Promise.all([safeGet(host, "/robots.txt"), safeGet(host, "/llms.txt"), safeGet(host, "/sitemap.xml")]);
 
   if (robots.error === "blocked" || (robots.status === null && llms.status === null && sitemap.status === null)) {
@@ -63,6 +68,7 @@ export async function runCheck(host: string): Promise<CheckResult | CheckError> 
     stamps: stamps(reading),
     fixes: fixes(reading),
     genrank: brand ? { slug: brand.slug, name: brand.name, url: genrankBrandUrl(brand.slug), categories: brand.categories } : null,
+    genrankLive: await lookup,
     cited: (() => {
       const c = findCited(host);
       return c ? { ...c, week: getStats()?.cited_sources?.week_start ?? null } : null;

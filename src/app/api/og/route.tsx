@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     const host = parseDomain(req.nextUrl.searchParams.get("domain") ?? "");
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
     if (!allow(`og-ip:${ip}`, 20) || !allow(`host:${host}`, 5)) return fallback();
-    const r = await runCheck(host);
+    const r = await runCheck(host, { withGenrank: false });
     if ("error" in r) return fallback();
     const img = ogImage({
       kicker: "내 사이트 AI 크롤러 점검",

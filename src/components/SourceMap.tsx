@@ -2,7 +2,7 @@ import Link from "next/link";
 import { citedDomains, getStats, probeDate, naverFree, pct, scopeCounts, SCOPE_LABEL, SCOPE_ORDER, TYPE_LABEL, CORE_LABEL } from "@/lib/stats";
 import { SourceNote } from "./ui";
 import CitedList, { type CitedRowView } from "./CitedList";
-import { GENRANK_ORIGIN, genrankBrandUrl } from "@/lib/genrank";
+import { GENRANK_ORIGIN, genrankBrandUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { findBrandByHost } from "@/lib/data";
 
 const ciText = (r: { ci95: [number, number] }) => `${Math.round(r.ci95[0] * 100)}~${Math.round(r.ci95[1] * 100)}%`;
@@ -30,7 +30,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
   const rows: CitedRowView[] = list.map((d) => ({
     host: d.host, typeLabel: TYPE_LABEL[d.type] ?? d.type, responses: d.responses, scope: d.scope, scopeLabel: SCOPE_LABEL[d.scope],
     blockedText: d.scope === "full" ? `핵심 4종 중 ${d.core_blocked}종 전체 차단${d.closed.length ? `: ${d.closed.map((x) => CORE_LABEL[x] ?? x).join("·")}` : ""}` : d.scope === "partial" ? "전체 차단은 없고 일부 경로만 제한" : d.scope === "none" ? "robots.txt 기준 차단 없음" : "robots.txt 를 읽지 못함",
-    checked: d.probed_at ?? probed, genrankUrl: (() => { const b = findBrandByHost(d.host); return b ? genrankBrandUrl(b.slug) : null; })(),
+    checked: d.probed_at ?? probed, sourcesUrl: genrankSourcesUrl(), week: c.week_start ?? "", genrankUrl: (() => { const b = findBrandByHost(d.host); return b ? genrankBrandUrl(b.slug) : null; })(),
   }));
   return (
     <section aria-labelledby="srcmap">
@@ -107,7 +107,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
             {fullTop.slice(0, 5).map((d) => (
               <li key={d.host} className="bookcard">
                 <span className="rk">✕</span>
-                <span className="nm"><strong>{d.host}</strong><small>{TYPE_LABEL[d.type] ?? d.type} · 인용 응답 {d.responses.toLocaleString("ko-KR")}건 · 확인 {d.probed_at ?? probed} KST</small></span>
+                <span className="nm"><strong>{d.host}</strong><small>{TYPE_LABEL[d.type] ?? d.type} · 인용 응답 {d.responses.toLocaleString("ko-KR")}건 · 확인 {d.probed_at ?? probed} KST · <a href={genrankSourcesUrl()} rel="noopener">GenRank 인용 출처</a> · {c.week_start} 주</small></span>
                 <span className="st">핵심 4종 중 {d.core_blocked}종 전체 차단 (robots.txt 기준)</span>
                 <span className="sc" />
               </li>

@@ -7,9 +7,13 @@ import { Stamp3 } from "@/components/Stamp";
 import { RankReadyChart } from "@/components/RankReadyChart";
 import { Badge } from "@/components/ui";
 import { stamps } from "@/lib/readiness";
+import { liveRanks } from "@/lib/live";
+import { StatusLine } from "@/components/StatusLine";
 import { genrankBrandUrl, genrankCategoryUrl, SITE_URL } from "@/lib/genrank";
 
 export const dynamicParams = false;
+// ISR: GenRank 순위는 주 1회 바뀐다. 6시간마다 API 에서 다시 읽는다(src/lib/genrank-api.ts REVALIDATE.rankings 와 같은 값).
+export const revalidate = 21600;
 export function generateStaticParams() {
   return getCategories().map((c) => ({ key: c.key }));
 }
@@ -29,8 +33,15 @@ export default async function CategoryPage({ params }: P) {
   const { key } = await params;
   const c = getCategory(key);
   if (!c) notFound();
-  const rows = categoryRows(key);
-  const s = categorySummary(key);
+  // 순위는 GenRank API(/categories/{key}/rankings)에서 읽고, 실패하면 저장본을 쓴다. 사이트 읽기(도장)는 저장본.
+  const lr = await liveRanks(key, getDataset().meta.week_start);
+  const rows = categoryRows(key)
+    .map((r) => {
+      const l = lr.ranks?.get(r.id);
+      return l ? { ...r, rank: l.rank, score: l.score, previous_rank: l.previous_rank } : r;
+    })
+    .sort((a, b) => a.rank - b.rank);
+  const s = categorySummary(key, rows);
   const others = getCategories().filter((x) => x.key !== key).slice(0, 6);
   const url = `${SITE_URL}/category/${key}`;
   const pts = rows.filter((r) => r.brand.reading).map((r) => ({ rank: r.rank, name: r.brand.name, stamps: stamps(r.brand.reading) }));
@@ -75,6 +86,7 @@ export default async function CategoryPage({ params }: P) {
           </ol>
         </>
       )}
+      <StatusLine s={lr.status} every="6시간" href={genrankCategoryUrl(key)} what={`${c.name} 순위${lr.total ? ` (전체 ${lr.total}곳 중)` : ""}`} />
       <SourceNote href={genrankCategoryUrl(key)} label="순위 원본 보기" />
       <p><Link className="btn" href="/check">내 사이트도 점검하기</Link></p>
       <h2>다른 카테고리</h2>

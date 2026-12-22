@@ -1,0 +1,66 @@
+import test, { afterEach, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { resetApiState } from "../genrank-api.ts";
+import { liveOverview, liveRanks, lookupDomain } from "../live.ts";
+
+const real = globalThis.fetch;
+const env0 = process.env.GENRANK_API_KEY;
+const body = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
+beforeEach(() => { resetApiState(); process.env.GENRANK_API_KEY = "test-key"; });
+afterEach(() => { globalThis.fetch = real; if (env0 === undefined) delete process.env.GENRANK_API_KEY; else process.env.GENRANK_API_KEY = env0; });
+
+test("키가 없으면 liveRanks 는 저장본 상태(이유: 키 없음)", async () => {
+  delete process.env.GENRANK_API_KEY;
+  const r = await liveRanks("cat-a", "2026-12-20");
+  assert.equal(r.ranks, null);
+  assert.equal(r.status.source, "saved");
+  assert.match(r.status.why ?? "", /키가 설정되어 있지 않아/);
+});
+test("liveRanks 성공: 측정 주와 순위를 돌려준다", async () => {
+  globalThis.fetch = (async () => body({ week_start: "2026-12-27", total: 500, rankings: [{ id: "a", slug: "a", name: "A", rank: 3, score: 1, previous_rank: 4 }] })) as typeof fetch;
+  const r = await liveRanks("cat-a", "2026-12-20");
+  assert.equal(r.status.source, "live");
+  assert.equal(r.status.week, "2026-12-27");
+  assert.equal(r.ranks?.get("a")?.rank, 3);
+  assert.equal(r.total, 500);
+});
+test("liveOverview 실패(타임아웃)는 저장본 + 사람 말 이유", async () => {
+  globalThis.fetch = (async () => { throw Object.assign(new Error("t"), { name: "TimeoutError" }); }) as typeof fetch;
+  const r = await liveOverview("x", "2026-12-20");
+  assert.equal(r.data, null);
+  assert.equal(r.status.source, "saved");
+  assert.match(r.status.why ?? "", /8초/);
+});
+test("lookupDomain: 도메인으로 검색 → overview → 인용 출처·순위·함께 언급", async () => {
+  const urls: string[] = [];
+  globalThis.fetch = (async (u: string | URL | Request) => {
+    const url = String(u); urls.push(url);
+    if (url.includes("/entities/search")) return body({ entities: [{ id: "e1", slug: "brand-1", name: "브랜드1" }] });
+    return body({
+      entity: { id: "e1", slug: "brand-1", name: "브랜드1", site: { host: "ex.test", cited_answers: 12, reading: null } },
+      categories: [{ key: "c", name_ko: "카테고리", rank: 2, total: 100, score: 1, mentions_4w: 5, questions: 3 }],
+      co_mentions: [{ id: "e2", slug: "b2", name: "브랜드2", answers: 7 }],
+      sources: [{ domain: "blog.example", type: "portal", answers: 9, questions: 2, surfaces: 3 }],
+      trend: [{ category: { key: "c", name_ko: "카테고리" }, points: [{ week_start: "2026-12-13", rank: 3, total: 100 }, { week_start: "2026-12-20", rank: 2, total: 100 }] }],
+      runs: [],
+    });
+  }) as typeof fetch;
+  const v = await lookupDomain("ex.test");
+  assert.equal(v.state, "found");
+  assert.equal(v.entity?.citedAnswers, 12);
+  assert.equal(v.categories?.[0].rank, 2);
+  assert.equal(v.sources?.[0].domain, "blog.example");
+  assert.equal(v.week, "2026-12-20");
+  assert.match(urls[0], /domain=ex\.test/);
+  const n = urls.length;
+  await lookupDomain("ex.test"); // 24시간 캐시: 추가 호출 없음
+  assert.equal(urls.length, n);
+});
+test("lookupDomain: 결과 없음 → not_found, 키 없음 → unavailable(캐시하지 않음)", async () => {
+  globalThis.fetch = (async () => body({ entities: [] })) as typeof fetch;
+  assert.equal((await lookupDomain("none.test")).state, "not_found");
+  delete process.env.GENRANK_API_KEY;
+  const u = await lookupDomain("nokey.test");
+  assert.equal(u.state, "unavailable");
+  assert.match(u.message ?? "", /키가 설정되어 있지 않아/);
+});

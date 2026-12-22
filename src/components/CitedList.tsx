@@ -3,7 +3,7 @@ import { useId, useMemo, useState } from "react";
 
 export interface CitedRowView {
   host: string; typeLabel: string; responses: number; scope: "full" | "partial" | "none" | "unknown";
-  scopeLabel: string; blockedText: string; checked: string; genrankUrl: string | null;
+  scopeLabel: string; blockedText: string; checked: string; genrankUrl: string | null; sourcesUrl: string; week: string;
 }
 const MARK: Record<CitedRowView["scope"], string> = { full: "✕", partial: "◐", none: "✓", unknown: "?" };
 const TONE: Record<CitedRowView["scope"], string> = { full: "pill-closed", partial: "pill-partial", none: "pill-open", unknown: "" };
@@ -46,7 +46,7 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
               <span className="nm">
                 <strong>{r.host}</strong>
                 <small>{r.typeLabel} · 인용 응답 {r.responses.toLocaleString("ko-KR")}건 · 확인 {r.checked} KST
-                  {r.genrankUrl ? <> · <a href={r.genrankUrl} rel="noopener">GenRank 원문</a></> : null}
+                  {r.genrankUrl ? <> · <a href={r.genrankUrl} rel="noopener">GenRank 브랜드 페이지</a></> : null} · <a href={r.sourcesUrl} rel="noopener">GenRank 인용 출처</a> · {r.week} 주
                 </small>
               </span>
               <span className="st">{r.blockedText}</span>

@@ -43,8 +43,8 @@ export function categoryRows(key: string) {
 }
 
 /** 카테고리별 요약: 상위 1/3 vs 하위 1/3 의 평균 준비도 (측정된 브랜드만) */
-export function categorySummary(key: string) {
-  const rows = categoryRows(key);
+export function categorySummary(key: string, rowsIn?: ReturnType<typeof categoryRows>) {
+  const rows = rowsIn ?? categoryRows(key);
   const measured = rows.filter((r) => r.ready !== null);
   const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
   const third = Math.max(1, Math.floor(measured.length / 3));

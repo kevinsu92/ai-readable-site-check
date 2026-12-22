@@ -8,12 +8,19 @@ import { Faq, FAQ_BLOCKED, FAQ_LLMS, FAQ_GPTBOT, type FaqItem } from "@/componen
 import { JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import CategoryList from "@/components/CategoryList";
 import SearchBox, { type SearchItem } from "@/components/SearchBox";
-import { SITE_URL, GENRANK_ORIGIN, formatWeek } from "@/lib/genrank";
+import { SITE_URL, GENRANK_ORIGIN, formatWeek, genrankSourcesUrl } from "@/lib/genrank";
+import { Suspense } from "react";
+import CheckClient from "@/components/CheckClient";
+import { StatusLine } from "@/components/StatusLine";
+import { liveLatestWeek } from "@/lib/live";
 
 import type { Metadata } from "next";
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
 
-export default function Home() {
+// ISR: 6시간마다 GenRank API(/runs)로 최신 완료 측정 주를 다시 확인한다.
+export const revalidate = 21600;
+
+export default async function Home() {
   const cats = getCategories();
   const st = overallStats();
   const findings = getFindings();
@@ -29,6 +36,8 @@ export default function Home() {
   const nf = naverFree();
   const llms = llmsShare();
   const hero = findings[0];
+  const runs = await liveLatestWeek(m.week_start);
+  const newer = runs.status.source === "live" && runs.week && runs.week > m.week_start;
   const pts = allPoints().map((p) => ({ rank: p.rank, name: p.name, stamps: stamps(p.reading) }));
   return (
     <>
@@ -40,6 +49,12 @@ export default function Home() {
       <section className="hero">
         <p className="eyebrow">측정 {formatWeek(m.week_start)} · <a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a></p>
         <p className="moment">배포 전날, 쇼핑몰·블로그 운영자가 “AI 검색에 내 사이트가 읽히는지” 1분 만에 확인하는 도구입니다.</p>
+        <div id="check" className="homecheck">
+          <h2 className="sr">내 사이트 점검</h2>
+          <Suspense fallback={<p className="hint">점검 입력창을 불러오는 중…</p>}>
+            <CheckClient embedded />
+          </Suspense>
+        </div>
         {hook ? (
           <>
             <h1>AI가 가장 많이 인용하는 사이트 {hook.domains}곳 중 robots.txt를 확인한 {hook.robotsN}곳에서 <span className="num">{hook.closed}곳({pct(hook.rate)})</span>이 AI 크롤러를 막았다</h1>
@@ -59,14 +74,16 @@ export default function Home() {
           </>
         )}
         <div className="cta">
-          <Link className="btn" href="/check">내 사이트 점검하기</Link>
           <Link className="btn ghost" href="/generate">robots·llms.txt 만들기</Link>
+          <Link className="btn ghost" href="/check">점검 전용 페이지</Link>
         </div>
       </section>
+      <StatusLine s={runs.status} every="6시간" href={GENRANK_ORIGIN} what="최신 완료 측정 주(/runs)" />
+      {newer && <p className="banner" role="note">GenRank에 새 주({formatWeek(runs.week as string)}) 측정이 나왔습니다. 아래 홈의 발견·표본은 저장본({formatWeek(m.week_start)})이고, 카테고리·브랜드 페이지의 순위는 API에서 다시 읽습니다.</p>}
       <SampleBanner />
       <SearchBox items={items} />
       <section aria-labelledby="f">
-        <h2 id="f">한눈에</h2>
+        <h2 id="f">이번 측정의 규모와 준비도 분포</h2>
         <ul className="stats">
           <li><b>{st.measured}</b><span>GenRank가 사이트를 읽은 브랜드</span></li>
           <li><b>{st.openShare === null ? "—" : `${st.openShare}%`}</b><span>준비도 80점 이상(이 앱의 점수)</span></li>
@@ -80,7 +97,7 @@ export default function Home() {
           <h2 id="fd">이번 측정에서 본 것</h2>
           <ul className="findings">
             {findings.filter((f) => !(hook && f.id === "cited-sources-closed")).map((f) => (
-              <li key={f.id}><b className="num">{f.value}</b>{/^[의가이은는]/.test(f.label) ? "" : " "}{f.label}<small>{f.detail}</small>{f.basis ? <small>{f.basis}</small> : null}{FINDING_DEF[f.id] ? <small>정의: {FINDING_DEF[f.id]}</small> : null}</li>
+              <li key={f.id}><b className="num">{f.value}</b>{/^[의가이은는]/.test(f.label) ? "" : " "}{f.label}<small>{f.detail}</small>{f.basis ? <small>{f.basis}</small> : null}{FINDING_DEF[f.id] ? <small>정의: {FINDING_DEF[f.id]}</small> : null}<small><a href={f.id === "cited-sources-closed" ? genrankSourcesUrl() : GENRANK_ORIGIN} rel="noopener">GenRank {f.id === "cited-sources-closed" ? "출처 페이지" : "원문"}</a> · 순위 측정 {formatWeek(m.week_start)}</small></li>
             ))}
           </ul>
           <SourceNote what="reading" />

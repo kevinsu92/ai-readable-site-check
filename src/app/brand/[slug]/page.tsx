@@ -5,11 +5,17 @@ import { brandById, getBrand, getBrands, getCategory } from "@/lib/data";
 import { AI_CRAWLERS, CRAWLER_LABEL, crawlerStateOf, fixes, readiness, stamps } from "@/lib/readiness";
 import { Badge, Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { Stamp3 } from "@/components/Stamp";
+import { liveOverview, toReading } from "@/lib/live";
+import { StatusLine } from "@/components/StatusLine";
+import { getDataset } from "@/lib/data";
 import { genrankBrandUrl, SITE_URL } from "@/lib/genrank";
 
-export const dynamicParams = false;
+// 브랜드 페이지는 빌드 때 미리 만들지 않고 첫 방문 때 GenRank API 로 읽어 만든다(on-demand ISR). 모르는 slug 는 404.
+export const dynamicParams = true;
+// ISR: 브랜드 overview 는 호출 수가 많아 24시간마다 API 에서 다시 읽는다(REVALIDATE.overview 와 같은 값).
+export const revalidate = 86400;
 export function generateStaticParams() {
-  return getBrands().map((b) => ({ slug: b.slug }));
+  return [] as { slug: string }[];
 }
 type P = { params: Promise<{ slug: string }> };
 const find = async (p: P["params"]) => getBrand(decodeURIComponent((await p).slug));
@@ -31,10 +37,17 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function BrandPage({ params }: P) {
   const b = await find(params);
   if (!b) notFound();
-  const score = readiness(b.reading);
-  const todo = fixes(b.reading);
+  // GenRank API(/entities/{id}/overview)에서 순위·사이트 읽기·인용 출처·함께 언급·추세를 읽는다. 실패하면 저장본.
+  const lo = await liveOverview(b.id, getDataset().meta.week_start);
+  const ov = lo.data;
+  const reading = toReading(ov?.entity.site?.reading) ?? b.reading;
+  const categories = ov?.categories?.length
+    ? ov.categories.map((c) => ({ key: c.key, rank: c.rank, total: c.total, previous_rank: b.categories.find((x) => x.key === c.key)?.previous_rank ?? null }))
+    : b.categories;
+  const score = readiness(reading);
+  const todo = fixes(reading);
   const url = `${SITE_URL}/brand/${encodeURIComponent(b.slug)}`;
-  const top = b.categories[0];
+  const top = categories[0];
   const topCat = top ? getCategory(top.key) : undefined;
   // 같은 카테고리의 앞뒤 순위 브랜드로 내부 링크
   const peers = topCat
@@ -58,12 +71,12 @@ export default async function BrandPage({ params }: P) {
           {top && <p className="lead">AI 추천 {top.rank}위 / {top.total}곳{top.previous_rank ? ` (전주 ${top.previous_rank}위)` : ""}</p>}
         </header>
         <SampleBanner />
-        {!b.reading ? (
+        {!reading ? (
           <p className="empty">{b.host ? "이 사이트는 아직 읽지 못했습니다(월 1회 측정)." : "GenRank에 등록된 웹사이트가 없습니다."}</p>
         ) : (
           <>
             <div className="cardfoot">
-              <Stamp3 stamps={stamps(b.reading)} labels />
+              <Stamp3 stamps={stamps(reading)} labels />
               <Badge score={score} />
             </div>
             <div className="tablewrap">
@@ -72,7 +85,7 @@ export default async function BrandPage({ params }: P) {
                 <thead><tr><th scope="col">크롤러</th><th scope="col" className="hide-s">운영</th><th scope="col">상태</th></tr></thead>
                 <tbody>
                   {AI_CRAWLERS.map((c) => {
-                    const s = crawlerStateOf(b.reading, c.token);
+                    const s = crawlerStateOf(reading, c.token);
                     return (
                       <tr key={c.token}>
                         <td>{c.ua}</td><td className="hide-s">{c.operator}</td>
@@ -95,12 +108,34 @@ export default async function BrandPage({ params }: P) {
             )}
           </>
         )}
+        <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="순위·사이트 읽기(overview)" />
         <SourceNote what="reading" href={genrankBrandUrl(b.slug)} label="GenRank.com" />
       </article>
+      {ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0) && (
+        <section aria-labelledby="ov">
+          <h2 id="ov">AI 답변이 이 브랜드를 말할 때</h2>
+          {ov.sources?.length > 0 && (
+            <>
+              <h3>인용한 출처</h3>
+              <ul>{ov.sources.slice(0, 6).map((x) => <li key={x.domain}>{x.domain} <small>({x.type}, 답변 {x.answers}건)</small></li>)}</ul>
+            </>
+          )}
+          {ov.co_mentions?.length > 0 && (
+            <>
+              <h3>함께 언급된 브랜드</h3>
+              <ul className="inline">{ov.co_mentions.slice(0, 6).map((x) => <li key={x.id}>{x.name} <small>({x.answers}건)</small></li>)}</ul>
+            </>
+          )}
+          {ov.trend?.[0] && ov.trend[0].points.length > 1 && (
+            <p>4주 순위 추세({ov.trend[0].category.name_ko}): {ov.trend[0].points.map((p) => `${p.rank}위`).join(" → ")}</p>
+          )}
+          <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="인용 출처·함께 언급·추세" />
+        </section>
+      )}
       <section aria-labelledby="k">
         <h2 id="k">카테고리 순위</h2>
         <ul>
-          {b.categories.map((c) => (
+          {categories.map((c) => (
             <li key={c.key}>
               <Link href={`/category/${c.key}`}>{getCategory(c.key)?.name ?? c.key}</Link> — {c.rank}위 / {c.total}
               {c.previous_rank ? ` (전주 ${c.previous_rank}위)` : ""}

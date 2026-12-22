@@ -52,7 +52,16 @@ interface Result {
   stamps: Stamps;
   fixes: string[];
   genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number }[] } | null;
+  genrankLive?: GenrankLive;
   cited: { exact: CitedRow | null; related: CitedRow[]; listed: "all" | "closed-only"; week: string | null } | null;
+}
+interface GenrankLive {
+  state: "found" | "not_found" | "unavailable"; message?: string; reason?: string; week?: string | null;
+  entity?: { id: string; slug: string; name: string; citedAnswers: number | null };
+  categories?: { key: string; name: string; rank: number; total: number }[];
+  sources?: { domain: string; type: string; answers: number }[];
+  coMentions?: { name: string; slug: string; answers: number }[];
+  trend?: { category: string; points: { week_start: string; rank: number }[] } | null;
 }
 interface CitedRow { host: string; type: string; responses: number; closed: string[]; scope: "full" | "partial" | "none" | "unknown"; core_blocked: number; probed_at?: string }
 const SCOPE_TEXT = (d: CitedRow) =>
@@ -61,7 +70,7 @@ const SCOPE_TEXT = (d: CitedRow) =>
 const CORE: Record<string, string> = { gptbot: "GPTBot", claudebot: "ClaudeBot", "google-extended": "Google-Extended", perplexitybot: "PerplexityBot" };
 type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string; retryable: boolean } | { kind: "done"; r: Result };
 
-export default function CheckClient() {
+export default function CheckClient({ embedded = false }: { embedded?: boolean }) {
   const router = useRouter();
   const sp = useSearchParams();
   const initial = sp.get("domain") ?? "";
@@ -135,7 +144,7 @@ export default function CheckClient() {
       return;
     }
     ran.current = d;
-    router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
+    if (!embedded) router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
     run(d);
   }
 
@@ -153,14 +162,14 @@ export default function CheckClient() {
           <input id="dom" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="example.com" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
         </div>
-        <p id="dom-h" className="hint">서버가 /robots.txt · /llms.txt · /sitemap.xml 을 한 번씩 읽습니다. 결과는 저장하지 않습니다.</p>
+        <p id="dom-h" className="hint">서버가 /robots.txt · /llms.txt · /sitemap.xml 을 한 번씩 읽고, 같은 도메인을 GenRank API(/entities/search)로도 조회합니다. 결과는 저장하지 않습니다.</p>
       </form>
 
       {recent.length > 0 && state.kind === "idle" && (
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
       )}
       <div aria-live="polite">
-        {state.kind === "loading" && <p className="hint">최대 8초 걸려요…</p>}
+        {state.kind === "loading" && <p className="hint" aria-busy="true">사이트의 robots.txt·llms.txt·sitemap 과 GenRank API 를 읽는 중입니다(최대 10초)…</p>}
         {state.kind === "error" && (
           <div className="empty" role="alert">
             <h2>점검하지 못했어요</h2>
@@ -189,6 +198,7 @@ export default function CheckClient() {
           </p>
           <p className="hint" role="status" aria-live="polite">{shareMsg || "점검 기록은 이 브라우저에만 저장됩니다(서버로 보내지 않아요)."}</p>
 
+          <GenrankLiveCard g={r.genrankLive} host={r.host} />
           <aside className="card" aria-label="GenRank 연결">
             <h3>GenRank 연결</h3>
             {r.genrank ? (
@@ -239,5 +249,32 @@ export default function CheckClient() {
         </section>
       )}
     </>
+  );
+}
+
+const TYPE: Record<string, string> = { portal: "포털", directory: "리뷰·디렉터리", other: "기타", social: "소셜", shopping: "쇼핑", community: "커뮤니티", public: "공공", media: "언론", reference: "백과·참고" };
+
+/** GenRank API(/entities/search?domain= → /entities/{id}/overview) 로 이 도메인을 조회한 결과 */
+function GenrankLiveCard({ g, host }: { g?: GenrankLive; host: string }) {
+  if (!g || g.reason === "skipped") return null;
+  return (
+    <aside className="card" aria-label="GenRank API 조회">
+      <h3>GenRank API 조회</h3>
+      {g.state === "found" && g.entity ? (
+        <>
+          <p><b>{host}</b> 는 GenRank.com 에 <a href={`https://www.genrank.com/ko-kr/e/${encodeURIComponent(g.entity.slug)}`} rel="noopener">{g.entity.name}</a> 으로 등록된 브랜드입니다{g.week ? ` (측정 ${g.week} 주)` : ""}.</p>
+          {g.entity.citedAnswers !== null && <p>최근 4주 동안 AI 답변 <b>{g.entity.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다.</p>}
+          {g.categories && g.categories.length > 0 && <p>AI 추천 순위: {g.categories.map((c) => <span key={c.key}><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳 · </span>)}</p>}
+          {g.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(" → ")}</p>}
+          {g.sources && g.sources.length > 0 && <p>이 브랜드를 답할 때 AI가 인용한 출처: {g.sources.map((x) => `${x.domain}(${TYPE[x.type] ?? x.type}, ${x.answers}건)`).join(", ")}</p>}
+          {g.coMentions && g.coMentions.length > 0 && <p>함께 언급된 브랜드: {g.coMentions.map((x) => x.name).join(", ")}</p>}
+        </>
+      ) : g.state === "not_found" ? (
+        <p>GenRank 순위에 등록된 사이트가 아닙니다(등록 웹사이트 기준 검색, 결과 없음). 아래 ‘GenRank 연결’은 저장해 둔 표본과 대조한 결과입니다.</p>
+      ) : (
+        <p className="hint">{g.message ?? "GenRank API 조회를 하지 못했습니다."} 아래 ‘GenRank 연결’은 저장해 둔 표본과 대조한 결과입니다.</p>
+      )}
+      <p className="source"><a href="https://www.genrank.com" rel="noopener">Source: GenRank.com API</a></p>
+    </aside>
   );
 }

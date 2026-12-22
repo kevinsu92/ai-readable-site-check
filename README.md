@@ -6,6 +6,21 @@
 - **배포본 자체 점검 100점:** [/check?domain=ai-readable-site-check.vercel.app](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app) (AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)
 - **저장소:** https://github.com/kevinsu92/ai-readable-site-check
 
+### 쓴 GenRank API 경로 (서버 코드에서 실제 호출 — `src/lib/genrank-api.ts`)
+
+| 경로 | 용도 | 호출하는 곳 | 갱신 |
+|---|---|---|---|
+| `GET /categories/{key}/rankings` | 카테고리 순위·측정 주 | `src/app/category/[key]/page.tsx` → `liveRanks()` (`src/lib/live.ts`) | ISR 6시간 |
+| `GET /runs` | 최신 완료 측정 주 확인(새 주가 나오면 안내) | `src/app/page.tsx` → `liveLatestWeek()` | ISR 6시간 |
+| `GET /entities/{id}/overview` | 브랜드 순위·사이트 읽기(`entity.site.reading`)·인용 출처·함께 언급·4주 추세 | `src/app/brand/[slug]/page.tsx` → `liveOverview()` | 첫 방문 후 24시간 |
+| `GET /entities/search?domain=` + `/entities/{id}/overview` | **내가 입력한 도메인**이 GenRank 브랜드인지, AI 답변에서 몇 번 인용되는지 | `src/app/api/check/route.ts` → `src/lib/check.ts` → `lookupDomain()` | 도메인당 24시간 메모리 캐시 |
+| `GET /categories/{key}/citations`, `GET /sources` | 인용 출처 집계(주간 수집 스크립트에서 사용) | `scripts/sources.mjs` | 주 1회 |
+
+- 키는 `GENRANK_API_KEY`(서버 환경변수)에서만 읽고 브라우저 번들·로그·응답에 넣지 않습니다. 모든 요청은 `Authorization: Bearer`, `language=ko`, 8초 제한, ETag/304, 429 `Retry-After` 처리, `X-Quota-Remaining` 이 기준(기본 150, 일 한도가 작은 키는 15%) 아래면 호출을 멈추고 저장본으로 되돌아갑니다. 인스턴스당 분당 20회 상한.
+- 키가 없거나 호출이 실패하면 화면은 `data/derived` 저장본으로 되돌아가고, 각 표 아래에 `● GenRank API에서 읽음 · 측정 주` 또는 `○ 저장본 · 이유`가 표시됩니다.
+- 로컬에서 모의 서버로 시험할 때는 `GENRANK_API_BASE=http://127.0.0.1:포트/api/v2` 를 쓸 수 있습니다(공식 주소와 로컬 주소만 허용).
+- 빌드 때는 순위·runs(약 20회)만 읽고, 브랜드 overview·도메인 검색은 첫 방문 때 읽습니다(쿼터 보호).
+
 > **핵심 발견** — AI가 가장 많이 인용하는 국내 사이트 100곳 중 robots.txt를 확인한 92곳에서 **34곳(37%, 95% 신뢰구간 28~47%)이 AI 크롤러를 robots.txt로 막았다**(GPTBot·ClaudeBot·Google-Extended·PerplexityBot 중 하나 이상). 인용 횟수로 가중하면 56%(네이버 계열을 빼면 32%). 순위 집계 2026-12-20 주, 직접 확인 2026-12-22. 출처: [GenRank.com](https://www.genrank.com). 수치는 `data/FINDINGS.md`·`data/derived/stats.json` 기준이며 빌드 때 화면에 다시 만들어집니다.
 
 [GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 모든 페이지는 빌드 타임 정적 생성이고(`/check`, `/api/*` 만 동적), 이용자가 페이지를 열 때 GenRank API를 호출하지 않습니다. 키 없이도 구동됩니다.
@@ -44,13 +59,19 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 
 배포 후 체크리스트: `curl -s https://내도메인/sitemap.xml | head` 로 도메인이 맞는지, `/robots.txt` 에 AI 크롤러 허용 규칙이 있는지 확인하세요.
 
-## 데이터 갱신 (키 필요)
+## 데이터 갱신
+
+두 층으로 갱신됩니다.
+
+1. **화면 수치(자동):** 배포된 서버가 ISR 주기(`src/lib/genrank-api.ts` 의 `REVALIDATE` — 순위·runs 6시간, 브랜드 overview 24시간)마다 GenRank API를 다시 읽습니다. 새 주 측정이 나오면 늦어도 6시간 안에 카테고리 순위·측정 주가 바뀝니다. 설정 파일(`vercel.json`)은 필요 없습니다. Vercel 프로젝트 환경변수에 `GENRANK_API_KEY` 를 넣어야 활성화되고, 없으면 저장본으로 동작합니다.
+2. **분석 표본·발견(주 1회):** `data/derived` 의 통계(인용 출처 차단 비율 등)는 수집·직접 확인이 필요해 `.github/workflows/refresh.yml` 이 주 1회(월요일 12:00 KST)·수동으로 수집→분석을 돌려 아티팩트로 올립니다. 검토 후 `data/derived` 를 갱신해 커밋하세요.
+
+수동 절차(키 필요):
 
 1. https://www.genrank.com/api-key 에서 본인 키(`grk_…`)를 발급합니다(무료).
-2. `.env` 에 `GENRANK_API_KEY=grk_...` 를 적습니다. **이 파일은 커밋하지 않습니다(`.gitignore` 포함). 키는 서버·스크립트에서만 쓰며 브라우저 번들에 들어가지 않습니다.**
-3. 수집: `node scripts/collect.mjs` → `data/raw/**` (호출 상한·재개 지원, 주 1회 갱신 권장).
-4. 분석·정리 결과를 `data/derived/dataset.json` 으로 내보냅니다. 이 파일이 있으면 앱이 샘플 대신 이를 읽습니다.
-5. `npm run build` 후 배포합니다.
+2. `.env` 에 `GENRANK_API_KEY=grk_...` 를 적습니다(커밋 금지, `.gitignore` 포함).
+3. 수집: `node scripts/collect.mjs` → `data/raw/**`, 이어서 `scripts/sources.mjs`, `scripts/probe.mjs`, `scripts/analyze.mjs`.
+4. `data/derived/dataset.json`·`stats.json` 이 갱신되면 `npm run build` 후 배포합니다.
 
 ### `data/derived/dataset.json` 계약
 
