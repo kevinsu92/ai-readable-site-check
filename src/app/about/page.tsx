@@ -126,7 +126,7 @@ export default async function About() {
         </>
       )}
       <h2 id="research">방법과 선행 연구</h2>
-      <p>점검 규칙은 아래 문서에 근거합니다. 2026-12-22 에 원문 페이지를 열어 제목·날짜·핵심 수치를 확인한 것만 실었고, 확인하지 못한 자료는 뺐습니다. <code>noai</code>·<code>noimageai</code> 메타와 <code>ai.txt</code> 는 신뢰할 출처를 찾지 못해 <b>표준으로 보지 않으며</b> 점검하지 않습니다. 벤더 블로그(HasData)와 초안(aipref)은 참고용으로 표시했습니다.</p>
+      <p>점검 규칙은 아래 문서에 근거합니다. 2026-12-22~23 에 원문 페이지를 열어 제목·날짜·핵심 수치를 확인한 것만 실었고, 확인하지 못한 자료는 뺐습니다. <code>noai</code>·<code>noimageai</code> 메타와 <code>ai.txt</code> 는 신뢰할 출처를 찾지 못해 <b>표준으로 보지 않으며</b> 점검하지 않습니다. 벤더 블로그(HasData)와 초안(aipref)은 참고용으로 표시했습니다.</p>
       <ul className="refs">
         {REFS.map((r) => (
           <li key={r.id} id={`ref-${r.id}`}>
