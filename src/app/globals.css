@@ -300,3 +300,18 @@ details.more>:not(summary){margin-top:var(--s3)}
 fieldset.intent{border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:var(--s3)}
 fieldset.intent legend{font-weight:700;font-size:15px}
 .findline{max-width:34em}
+
+/* ---- 10차: 긴 문구·도메인이 어떤 폭에서도 카드 안에 ---- */
+.btn,button{max-width:100%}
+.examples .btn{white-space:normal;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;line-height:1.35;padding:6px 12px;min-height:40px;height:auto}
+.examples{min-width:0}
+.homecheck,.card,.verdict,.todo{min-width:0}
+.todo-t,.txt,.vhost,.vlabel{overflow-wrap:anywhere}
+.actions .btn,.actions button{white-space:normal;text-align:center}
+/* 768px 근처: 행 4열이 배지·알약보다 좁아 넘치던 것 수정 */
+@media (min-width:640px){.bookcard{grid-template-columns:minmax(56px,max-content) minmax(0,1fr) minmax(0,220px) max-content}.bookcard .sc{white-space:nowrap}}
+.bookcard .st .pill,.bookcard .st{white-space:normal}
+.bookcard .st{min-width:0}
+@media (max-width:359px){.bookcard .nm small,.bookcard .nm small a{white-space:normal}.bookcard .sc{font-size:16px}}
+@media (max-width:359px){.top nav{flex-wrap:wrap;overflow-x:visible}.top nav a{padding:0 6px;font-size:13.5px;min-height:36px}}
+@media (max-width:359px){.vscore{font-size:52px;padding:6px 12px}.vlabel{font-size:20px}}
