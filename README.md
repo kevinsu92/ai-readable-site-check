@@ -8,13 +8,22 @@
 
 ### 쓴 GenRank API 경로 (서버 코드에서 실제 호출 — `src/lib/genrank-api.ts`)
 
-| 경로 | 용도 | 호출하는 곳 | 갱신 |
-|---|---|---|---|
-| `GET /categories/{key}/rankings` | 카테고리 순위·측정 주 | `src/app/category/[key]/page.tsx` → `liveRanks()` (`src/lib/live.ts`) | ISR 6시간 |
-| `GET /runs` | 최신 완료 측정 주 확인(새 주가 나오면 안내) | `src/app/page.tsx` → `liveLatestWeek()` | ISR 6시간 |
-| `GET /entities/{id}/overview` | 브랜드 순위·사이트 읽기(`entity.site.reading`)·인용 출처·함께 언급·4주 추세 | `src/app/brand/[slug]/page.tsx` → `liveOverview()` | 첫 방문 후 24시간 |
-| `GET /entities/search?domain=` + `/entities/{id}/overview` | **내가 입력한 도메인**이 GenRank 브랜드인지, AI 답변에서 몇 번 인용되는지 | `src/app/api/check/route.ts` → `src/lib/check.ts` → `lookupDomain()` | 도메인당 24시간 메모리 캐시 |
-| `GET /categories/{key}/citations`, `GET /sources` | 인용 출처 집계(주간 수집 스크립트에서 사용) | `scripts/sources.mjs` | 주 1회 |
+| 경로 | 용도 | 호출하는 곳 |
+|---|---|---|
+| `/categories/{key}/rankings` | 카테고리 순위·측정 주 | `category/[key]/page.tsx` |
+| `/runs` | 최신 완료 측정 주, 새 주가 나오면 안내 | `app/page.tsx` |
+| `/entities/{id}/overview` | 브랜드 순위·사이트 읽기·인용 출처·함께 언급·4주 추세 | `brand/[slug]/page.tsx` |
+| `/entities/search?domain=` | 입력한 도메인이 GenRank 브랜드인지, AI 답변 인용 횟수(이어서 `overview`) | `api/check/route.ts` |
+| `/categories/{key}/citations`, `/sources` | 인용 출처 집계 | `scripts/sources.mjs` |
+
+호출은 모두 `src/lib/genrank-api.ts` 가 하고, 화면용으로 바꾸는 코드는 `src/lib/live.ts` 입니다(위 파일 경로는 `src/app/` 기준).
+
+갱신 주기:
+
+- 카테고리 순위·`/runs`: ISR 6시간
+- 브랜드 `overview`: 첫 방문 뒤 24시간
+- 도메인 검색(`/api/check`): 도메인당 24시간 메모리 캐시
+- 인용 출처 집계 스크립트: 주 1회
 
 - 키는 `GENRANK_API_KEY`(서버 환경변수)에서만 읽고 브라우저 번들·로그·응답에 넣지 않습니다. 모든 요청은 `Authorization: Bearer`, `language=ko`, 8초 제한, ETag/304, 429 `Retry-After` 처리, `X-Quota-Remaining` 이 기준(기본 150, 일 한도가 작은 키는 15%) 아래면 호출을 멈추고 저장본으로 되돌아갑니다. 인스턴스당 분당 20회 상한.
 - 키가 없거나 호출이 실패하면 화면은 `data/derived` 저장본으로 되돌아가고, 각 표 아래에 `● GenRank API에서 읽음 · 측정 주` 또는 `○ 저장본 · 이유`가 표시됩니다.
@@ -26,12 +35,12 @@
 [GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 모든 페이지는 빌드 타임 정적 생성이고(`/check`, `/api/*` 만 동적), 이용자가 페이지를 열 때 GenRank API를 호출하지 않습니다. 키 없이도 구동됩니다.
 
 | 홈(입력창·예시 버튼) | 점검 결과(같은 카테고리 비교) | 크롤러별 차단 현황 |
-|---|---|---|
-| ![홈 390px](public/screenshots/home-390.png) | ![점검 결과 390px](public/screenshots/check-390.png) | ![크롤러별 390px](public/screenshots/crawlers-390.png) |
+|:---:|:---:|:---:|
+| <img src="public/screenshots/home-390.png" width="250" alt="홈 390px"> | <img src="public/screenshots/check-390.png" width="250" alt="점검 결과 390px"> | <img src="public/screenshots/crawlers-390.png" width="250" alt="크롤러별 390px"> |
 
 | 생성기 | 카테고리 |
-|---|---|
-| ![생성기 390px](public/screenshots/generate-390.png) | ![카테고리 390px](public/screenshots/category-390.png) |
+|:---:|:---:|
+| <img src="public/screenshots/generate-390.png" width="250" alt="생성기 390px"> | <img src="public/screenshots/category-390.png" width="250" alt="카테고리 390px"> |
 
 (모바일 390px 화면, Playwright 캡처. 홈 하단에도 같은 화면이 있습니다.)
 
@@ -107,12 +116,12 @@ npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 
 | `/` | 요약 수치, 카테고리 목록 |
 | `/category/[key]` | 순위 × 준비도 표 (ItemList JSON-LD) |
 | `/brand/[slug]` | 크롤러별 상태, 고칠 곳, 카테고리 순위 |
-| `/check?domain=` | **내 사이트 점검**: 도메인의 robots.txt·llms.txt·sitemap 을 읽어 AI 크롤러 9종 허용/차단 판정 + 복사용 수정안 + GenRank 순위 연결 |
-| `/generate` | robots.txt · llms.txt 생성기 (입력은 브라우저 안에서만 처리, `?site=&block=` 로 미리 채움) |
+| `/check?domain=` | 도메인 점검: AI 크롤러 9종 허용·차단 판정, 수정안, 같은 카테고리 비교 |
+| `/generate` | robots.txt·llms.txt 생성기(입력은 브라우저 안에서만 처리) |
 | `/about` | 출처·점수 계산·한계 |
-| `/api/og?domain=` | 점검 결과 공유 카드(PNG). 서버가 도메인을 다시 점검해 그려 위조할 수 없음, 1시간 캐시 |
-| `/crawlers` | AI 크롤러별 허용·일부·차단 브랜드 수 + **출처 사이트 지도**(AI가 많이 인용하는 도메인의 robots.txt 기준 AI 크롤러 차단, 신뢰구간·한계 표기) |
-| `/llms.txt`, `/llms-full.txt` | 카테고리·브랜드 링크를 담은 AI용 안내 파일(절대 주소) |
+| `/api/og?domain=` | 공유 카드(PNG), 서버가 다시 점검해 그림 |
+| `/crawlers` | 크롤러별 허용·차단 수, 출처 사이트 지도 |
+| `/llms.txt`, `/llms-full.txt` | AI용 안내 파일(절대 주소 링크) |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt` | 이 사이트 자체도 AI에게 열려 있음 |
 
 ## 서버 라우트 `/api/check` (유일한 동적 라우트)

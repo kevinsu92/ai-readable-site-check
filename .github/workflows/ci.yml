@@ -5,6 +5,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # next.config.mjs 는 주소 없이 CI 에서 빌드·실행하면 중단한다. build 와 start 단계 모두에 필요하므로 job 전체에 둔다.
+      NEXT_PUBLIC_SITE_URL: https://example.com
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,10 +18,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-        env:
-          NEXT_PUBLIC_SITE_URL: https://example.com
       - name: Page meta check (unique title/description, og:image)
         run: |
-          npx next start -p 3000 &
-          for i in $(seq 1 30); do curl -sf http://localhost:3000/ >/dev/null && break; sleep 1; done
+          npm run start -- -p 3000 > server.log 2>&1 &
+          ok=""
+          for i in $(seq 1 40); do
+            if curl -sf http://localhost:3000/ >/dev/null; then ok=1; break; fi
+            sleep 1
+          done
+          if [ -z "$ok" ]; then echo "server did not start"; cat server.log; exit 1; fi
           BASE_URL=http://localhost:3000 npm run test:meta
+          kill %1 || true
