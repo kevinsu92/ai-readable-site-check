@@ -114,7 +114,7 @@ export default async function BrandPage({ params }: P) {
           </>
         )}
         <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="순위와 사이트 읽기 결과" />
-        <SourceNote what="reading" href={genrankBrandUrl(b.slug)} label="GenRank.com" />
+        <SourceNote what="reading" href={genrankBrandUrl(b.slug)} linkText={`원문: ${b.name} 순위·사이트 읽기 · GenRank.com`} />
       </article>
       {ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0) && (
         <section aria-labelledby="ov">
@@ -137,8 +137,12 @@ export default async function BrandPage({ params }: P) {
           <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="인용 출처·함께 언급·추세" />
         </section>
       )}
+      {!(ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0)) && (
+        <p className="hint" data-testid="no-citations">이 브랜드를 AI 답변이 인용한 출처 기록이 아직 0건이에요. 새로 쌓이면 이 자리에 나옵니다. <a href={genrankBrandUrl(b.slug)} rel="noopener">원문: {b.name} · GenRank.com</a></p>
+      )}
       <section aria-labelledby="k">
         <h2 id="k">카테고리 순위</h2>
+        {categories.length === 0 && <p className="hint">이번 주 카테고리 순위에 오른 기록이 없어요.</p>}
         <ul>
           {categories.map((c) => (
             <li key={c.key}>
@@ -153,7 +157,7 @@ export default async function BrandPage({ params }: P) {
             <ul className="inline">{peers.map((p) => <li key={p.id}><Link href={`/brand/${encodeURIComponent(p.slug)}`}>{p.name}</Link></li>)}</ul>
           </>
         )}
-        <SourceNote href={genrankBrandUrl(b.slug)} />
+        <SourceNote href={genrankBrandUrl(b.slug)} linkText={`원문: ${b.name} 인용 출처·추세 · GenRank.com`} />
       </section>
     </>
   );

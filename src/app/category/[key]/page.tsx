@@ -71,7 +71,7 @@ export default async function CategoryPage({ params }: P) {
       <SampleBanner />
       <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나옵니다. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페·스포츠 브랜드)가 낮은 순위에 올라 있을 수 있습니다.</p>
       {rows.length === 0 ? (
-        <Empty title="아직 이 카테고리의 데이터가 없습니다."><p><Link className="btn" href="/">처음으로</Link></p></Empty>
+        <Empty title="이번 주 이 카테고리의 순위 표본이 0곳입니다."><p>GenRank에 순위는 있어도 사이트를 읽은 브랜드가 아직 없으면 표가 비어요. 새 주 측정이 반영되면 채워집니다. 지금 순위는 <a href={genrankCategoryUrl(key)} rel="noopener">원문: {c.name} 순위 · GenRank.com</a>에서 볼 수 있어요.</p><p><Link className="btn" href="/categories">다른 카테고리 보기</Link></p></Empty>
       ) : (
         <>
           <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 열림 표시가 많나? (측정 ${pts.length}곳)`} />
@@ -79,7 +79,7 @@ export default async function CategoryPage({ params }: P) {
             {rows.map((r) => (
               <li key={r.id} className="bookcard">
                 <span className="rk" aria-label={`${r.rank}위`}>{r.rank}</span>
-                <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener">GenRank 원문 · {getDataset().meta.week_start} 주</a></small></span>
+                <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>원문: {r.brand.name} · GenRank.com</a> · {getDataset().meta.week_start} 주</small></span>
                 <span className="st"><Stamp3 stamps={stamps(r.brand.reading)} /></span>
                 <span className="sc"><Badge score={r.ready} /></span>
               </li>
@@ -88,7 +88,7 @@ export default async function CategoryPage({ params }: P) {
         </>
       )}
       <StatusLine s={lr.status} every="6시간" href={genrankCategoryUrl(key)} what={`${c.name} 순위${lr.total ? ` (전체 ${lr.total}곳 중)` : ""}`} />
-      <SourceNote href={genrankCategoryUrl(key)} label="순위 원본 보기" />
+      <SourceNote href={genrankCategoryUrl(key)} linkText={`원문: ${c.name} 순위 · GenRank.com`} label="순위 원본 보기" />
       <p><Link className="btn" href="/check">내 사이트도 점검하기</Link></p>
       <h2>다른 카테고리</h2>
       <ul className="inline">{others.map((o) => <li key={o.key}><Link href={`/category/${o.key}`}>{o.name}</Link></li>)}</ul>

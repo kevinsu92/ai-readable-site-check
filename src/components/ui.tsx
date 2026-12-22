@@ -6,12 +6,12 @@ import { getDataset } from "@/lib/data";
 export { Badge } from "./Badge";
 
 /** 모든 데이터 블록 아래에 붙는 출처 표기 */
-export function SourceNote({ href, label, what }: { href?: string; label?: string; what?: "rank" | "reading" }) {
+export function SourceNote({ href, label, what, linkText }: { href?: string; label?: string; linkText?: string; what?: "rank" | "reading" }) {
   const m = getDataset().meta;
   return (
     <p className="source">
-      <a href={href ?? "https://www.genrank.com"} rel="noopener">
-        {SOURCE_LABEL}
+      <a href={href ?? "https://www.genrank.com"} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>
+        {linkText ?? SOURCE_LABEL}
       </a>
       {" · "}
       {what === "reading" ? `사이트 읽기 측정 ${m.reading_measured} (UTC)` : `순위 측정 ${formatWeek(m.week_start)}`}

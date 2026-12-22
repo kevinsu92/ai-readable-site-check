@@ -120,7 +120,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
       </p>
       {nf?.family_definition && <p className="hint">{nf.family_definition} {nf.method}</p>}
       {compact && <p><Link className="btn ghost" href="/crawlers">출처 사이트 지도 전체 보기</Link></p>}
-      <SourceNote href={GENRANK_ORIGIN} what="reading" label={`출처 인용 집계 ${c.week_start ?? ""} 주 · robots.txt 직접 확인`} />
+      <SourceNote href={genrankSourcesUrl()} linkText="원문: 인용 출처 순위 · GenRank.com" what="reading" label={`출처 인용 집계 ${c.week_start ?? ""} 주 · robots.txt 직접 확인`} />
     </section>
   );
 }

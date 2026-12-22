@@ -1,6 +1,8 @@
 "use client";
+import { genrankSourcesUrl } from "@/lib/genrank";
 import { useId, useMemo, useState } from "react";
 
+const W = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
 export interface CitedRowView {
   host: string; typeLabel: string; responses: number; scope: "full" | "partial" | "none" | "unknown";
   scopeLabel: string; blockedText: string; checked: string; genrankUrl: string | null; sourcesUrl: string; week: string;
@@ -37,7 +39,7 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
       </div>
       <p className="hint" role="status" aria-live="polite">{list.length}곳 표시</p>
       {list.length === 0 ? (
-        <div className="empty"><h3>조건에 맞는 도메인이 없습니다.</h3></div>
+        <div className="empty"><h3>조건에 맞는 도메인이 0곳입니다.</h3><p>검색어를 줄이거나 필터를 풀어 보세요. 인용 자체가 없는 주에는 <a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 · GenRank.com</a>에서 확인할 수 있어요.</p></div>
       ) : (
         <ul className="cards">
           {list.slice(0, shown).map((r) => (
@@ -48,7 +50,7 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
                 <small>{r.typeLabel} · 인용 응답 {r.responses.toLocaleString("ko-KR")}건</small>
                 <small>확인 {r.checked} KST · {r.week} 주</small>
                 <small>
-                  {r.genrankUrl ? <><a href={r.genrankUrl} rel="noopener">GenRank 브랜드</a> · </> : null}<a href={r.sourcesUrl} rel="noopener">GenRank 인용 출처</a>
+                  {r.genrankUrl ? <><a href={r.genrankUrl} rel="noopener" style={W}>원문: 브랜드 · GenRank.com</a> · </> : null}<a href={r.sourcesUrl} rel="noopener" style={W}>원문: 인용 출처 · GenRank.com</a>
                 </small>
               </span>
               <span className="st">{r.blockedText}</span>

@@ -71,6 +71,11 @@ ok(/camera=\(\)/.test(hh("permissions-policy")), "보안 헤더: Permissions-Pol
 ok(/max-age=\d+/.test(hh("strict-transport-security")), "보안 헤더: Strict-Transport-Security 없음");
 console.log("ok  보안 헤더 6종(CSP·nosniff·Referrer-Policy·X-Frame-Options·Permissions-Policy·HSTS)");
 // 선언 vs 실제: 홈 근거 보조 줄, /crawlers 교차표와 한계, /about 방법·한계(도메인 실명 나열 금지)
+{
+  const n = new Set([...home.matchAll(/href="(https:\/\/www\.genrank\.com\/ko-kr\/(?:c|e)\/[^"]+|https:\/\/www\.genrank\.com\/ko-kr\/sources)"/g)].map((m) => m[1])).size;
+  ok(n >= 5, `홈 첫 HTML 의 GenRank 구체 원문 링크가 ${n}개(5개 이상 필요)`);
+  ok(/data-testid="revisit"/.test(home), "홈: 재방문 진입점(revisit)이 없음");
+}
 ok(/data-testid="findsub"/.test(home) && /crawlers#declared/.test(home), "홈: 선언 vs 실제 보조 줄(findsub)이 없음");
 const crawlers = await get("/crawlers");
 ok(/id="declared"/.test(crawlers) && /선언 vs 실제/.test(crawlers), "/crawlers: 선언 vs 실제 절(#declared)이 없음");

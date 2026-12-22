@@ -18,7 +18,7 @@ import type { Report } from "@/lib/report";
 import { typeLabel } from "@/lib/labels";
 
 const KEY = "aisite.check.v1"; // 브라우저 안에만 저장(서버로 보내지 않음)
-const loadHist = (): Record<string, Snap[]> => {
+export const loadHist = (): Record<string, Snap[]> => {
   try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; }
 };
 const NAME: Record<string, string> = Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, c.ua]));
@@ -35,7 +35,7 @@ function diffText(prev: Snap, r: Result): string[] {
   return out;
 }
 
-function icsFor(host: string, origin: string, monthly: boolean): string {
+export function icsFor(host: string, origin: string, monthly: boolean): string {
   const start = addOneMonth(kstDate(new Date())); // 달력 기준 한 달 뒤(KST)
   const compact = (ymd: string) => ymd.replace(/-/g, "");
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
@@ -260,6 +260,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           </div>
           <ul className="sumlines" data-testid="summary-lines">
             <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
+            <li data-testid="summary-genrank"><GenrankLine v={r.verdict} /></li>
             <li data-testid="summary-probe"><ProbeLine p={r.probe} onOpen={() => openMore("probe-section")} /></li>
           </ul>
           <ul className="checklist" data-testid="checklist">
@@ -342,7 +343,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               ) : r.cited ? (
                 <p className="hint">{r.cited.listed === "closed-only" ? "AI 크롤러를 차단한 인용 상위 출처 목록에는 없습니다. 인용 여부 자체는 GenRank.com에서 확인하세요." : "GenRank 인용 상위 100개 도메인에는 없습니다."}</p>
               ) : null}
-              <p className="source"><a href="https://www.genrank.com" rel="noopener">Source: GenRank.com</a></p>
+              <p className="source"><a href={r.verdict?.state === "found" && r.verdict.url ? r.verdict.url : "https://www.genrank.com"} rel="noopener">{r.verdict?.state === "found" ? `원문: ${r.verdict.name} · GenRank.com` : "Source: GenRank.com"}</a></p>
             </aside>
             <figure className="sharecard">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -408,7 +409,7 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
               </tbody>
             </table>
           </div>
-          <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">Source: GenRank.com</a>{c.week ? ` · 순위 측정 ${c.week} 주` : ""} · 열림 점수(준비도)는 이 앱이 robots.txt·llms.txt·sitemap 으로 계산한 값이며 GenRank 점수가 아닙니다.</p>
+          <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">원문: {c.category.name} 순위 · GenRank.com</a>{c.week ? ` · 순위 측정 ${c.week} 주` : ""} · 열림 점수(준비도)는 이 앱이 robots.txt·llms.txt·sitemap 으로 계산한 값이며 GenRank 점수가 아닙니다.</p>
         </>
       ) : c.state === "no_category" ? (
         <p>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 하지 않습니다." : "GenRank 순위에 등록된 사이트가 아니어서 카테고리 비교는 하지 않습니다."}</p>
@@ -481,6 +482,19 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
   const standing = c.sample ? ` 대신 저장 표본 ${c.sample.n}곳 중 ${c.sample.lowerPct}%보다 높아요.` : "";
   if (c.state === "no_category") return <>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 없어요." : "GenRank 순위에 등록된 사이트가 아니라 카테고리 비교는 없어요."}{standing}</>;
   return <>{c.message ?? "카테고리 비교를 하지 못했어요."}{standing}</>;
+}
+
+/** 한 줄 요약: GenRank 에서 읽은 순위·인용 (브랜드로 등록된 경우에만) */
+function GenrankLine({ v }: { v?: Verdict }) {
+  if (!v || v.state !== "found") return <>GenRank.com 순위에 등록된 사이트가 아니라 순위·인용 정보는 없어요.</>;
+  const c = v.categories[0];
+  const live = v.source === "live";
+  return (
+    <>
+      <b>GenRank.com 순위{c ? `: ${c.name} ${c.rank}위/${c.total}곳` : ""}{live && v.citedAnswers != null ? ` · 최근 4주 AI 답변 ${v.citedAnswers.toLocaleString("ko-KR")}건이 인용` : ""}</b>{" · "}
+      <a href={v.url} rel="noopener">원문: {v.name} · GenRank.com</a>{live ? "" : " (저장해 둔 값)"}
+    </>
+  );
 }
 
 /** 한 줄 요약 ②: AI 봇 UA 응답이 robots.txt 선언과 같은지 */

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { crawlerTable, getDataset } from "@/lib/data";
 import { AI_CRAWLERS } from "@/lib/readiness";
 import { Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
-import { SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
+import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
 import SourceMap from "@/components/SourceMap";
 import UaCross from "@/components/UaCross";
 import { pct, wilson } from "@/lib/stats";
@@ -58,7 +58,7 @@ export default function Crawlers() {
       )}
       <SourceMap />
       <UaCross />
-      <SourceNote what="reading" />
+      <SourceNote what="reading" href={genrankSourcesUrl()} linkText="원문: 인용 출처 순위 · GenRank.com" />
     </>
   );
 }

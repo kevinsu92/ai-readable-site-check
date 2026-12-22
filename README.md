@@ -6,6 +6,62 @@
 - **배포본 자체 점검 100점:** [/check?domain=ai-readable-site-check.vercel.app](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app) (AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)
 - **저장소:** https://github.com/kevinsu92/ai-readable-site-check
 
+## 모바일 화면 (390px)
+
+실제 서버(`npm run build && npm run start`)에서 390px 폭(터치 기기 설정, 2배 해상도)으로 찍은 화면입니다. 숫자는 GenRank API 키 없이 저장해 둔 값으로 그린 화면이라 결과 카드에 "저장해 둔 값"이라고 표시됩니다.
+
+| 홈(입력창·예시·재방문 안내) | 점검 결과(등급·한 줄 요약·체크리스트) | 같은 카테고리 비교 |
+|---|---|---|
+| ![홈 390px](docs/screens/home-390.png) | ![결과 390px](docs/screens/result-390.png) | ![비교 390px](docs/screens/compare-390.png) |
+
+**가로 넘침 0 측정:** `scripts/mobile-shots.mjs` 가 위 화면을 다시 찍고, 홈·`/check`·`/categories`·`/crawlers`·`/generate`·`/about`·카테고리 페이지에서 `document.documentElement.scrollWidth - 390` 을 재서 1px 이라도 넘치면 종료 코드 1 로 끝납니다. 마지막 측정(2026-12-23): 8개 화면 모두 0px.
+
+```bash
+npm i --no-save playwright-core && npx playwright-core install chromium
+npm run build && npm run start -- -p 3000     # 다른 터미널
+BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
+```
+
+반응형 규칙(기준 폭·터치 영역 44px·화면 순서)은 [DESIGN.md §8](DESIGN.md) 에 있습니다.
+
+## 흔한 AI 디자인을 피한 점
+
+| 피한 것 | 이 앱의 선택 | 확인할 곳 |
+|---|---|---|
+| 보라·파랑 그라데이션 배경 | 종이색 바탕 + 검정 잉크 + 붉은 도장색 하나. 장식용 그라데이션 없음(로딩 자리표시와 선택 상자 화살표에만 씀) | `docs/screens/home-390.png` |
+| 이모지 아이콘 | 그림 이모지(😀 류) 0개. 상태는 글자(열림·주의·막힘)와 ○ ✕ 도장 모양으로 | `docs/screens/result-390.png` |
+| 왼쪽 색 띠가 붙은 카드 | 결과는 카드가 아니라 가는 실선으로 나눈 한 줄 목록. "지금 할 일" 한 칸만 강조 | 같은 화면 |
+| 똑같은 카드 격자 | 순위는 번호가 붙은 목록, 비교는 표. 카테고리 목록만 타일 | `docs/screens/compare-390.png` |
+| 유리·블러·큰 그림자 | `backdrop-filter` 없음, 그림자는 입력 포커스 링뿐 | `src/app/globals.css` |
+
+## 페이지별 title · description · og:image
+
+배포본과 같은 빌드에서 읽은 값입니다. 모든 페이지에 canonical 이 있고 `npm run test:meta` 가 고유성(title·description·og:image 중복 없음)을 검사합니다.
+
+| 페이지 | title | description 길이 | og:image |
+|---|---|---|---|
+| `/` | AI에게 읽히는 사이트인가 — AI 추천 순위 × 크롤러 준비도 | 121자 | `opengraph-image` |
+| `/check` | AI 크롤러 차단 확인 — 내 사이트 GPTBot·ClaudeBot 점검 | 121자 | `opengraph-image` |
+| `/generate` | llms.txt 만드는 법 · robots.txt GPTBot 허용 설정 생성기 | 110자 | `opengraph-image` |
+| `/crawlers` | AI 크롤러별 허용·차단 현황 — GPTBot·ClaudeBot 표본 집계 | 106자 | `opengraph-image` |
+| `/categories` | 카테고리별 AI 크롤러 열림 점수 — 상위권 vs 하위권 | 111자 | `opengraph-image` |
+| `/about` | 방법·표본·한계 | 62자 | `opengraph-image` |
+| `/category/[key]` | `{카테고리} AI 추천 상위 N곳, AI 크롤러에 열려 있을까` | 약 110자 | 페이지별 `opengraph-image` |
+| `/brand/[slug]` | `{브랜드} AI 추천 {카테고리} {순위}위, 사이트는 AI에 열려 있을까` | 약 90자 | 페이지별 `opengraph-image` |
+
+## GenRank 원문 링크는 어디에 있나
+
+숫자나 행 바로 옆에 해당 GenRank 페이지 링크를 서버가 만든 HTML 에 직접 넣었습니다(링크 글자는 "원문: 쇼핑 앱 순위 · GenRank.com" 형태).
+
+| 화면 | 링크 위치 | 대상 |
+|---|---|---|
+| 홈 | 근거 한 줄 아래 "원문 보기" 5개 | `/ko-kr/c/{key}` 4곳 + `/ko-kr/sources` |
+| `/check` | 한 줄 요약의 GenRank 순위·인용 줄, 비교표 아래, GenRank 정보 블록 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
+| `/categories` | 카테고리 타일마다 | `/ko-kr/c/{key}` |
+| `/category/[key]` | 브랜드 행마다, 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
+| `/brand/[slug]` | 읽기 결과·카테고리 순위 블록 아래 | `/ko-kr/e/{slug}` |
+| `/crawlers` | 인용 출처 행마다, 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/sources` |
+
 ### 쓴 GenRank API 경로 (서버 코드에서 실제 호출 — `src/lib/genrank-api.ts`)
 
 | 경로 | 용도 | 호출하는 곳 |

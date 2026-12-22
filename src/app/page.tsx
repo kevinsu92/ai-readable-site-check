@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCategories, getDataset } from "@/lib/data";
+import { categorySummary, getCategories, getDataset, isThinCategory } from "@/lib/data";
 import { citedHook, pct, uaProbeView } from "@/lib/stats";
 import { JsonLd } from "@/components/ui";
 import { SITE_URL, GENRANK_ORIGIN, formatWeek, genrankSourcesUrl } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
+import Revisit from "@/components/Revisit";
+import { genrankCategoryUrl } from "@/lib/genrank";
 import { liveCitedHook } from "@/lib/live";
 import { selfHost } from "@/lib/self-host";
 
@@ -24,6 +26,8 @@ export default async function Home() {
   const src = await liveCitedHook(m.week_start);
   const live = src.hook;
   const ua = uaProbeView();
+  // 홈의 숫자 근거: 표본이 큰 카테고리 4곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
+  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 4).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: ${c.name} 순위 · GenRank.com` }));
   const hook = live ? { domains: live.domains, closed: live.closed, robotsN: live.robotsN, week: live.week ?? m.week_start } : saved && { domains: saved.domains, closed: saved.closed, robotsN: saved.robotsN, week: saved.when ?? m.week_start };
   return (
     <>
@@ -39,6 +43,7 @@ export default async function Home() {
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
           <CheckClient embedded selfHost={selfHost()} />
+          <Revisit />
         </div>
         {hook && (
           <p className="findline" data-testid="findline">
@@ -49,6 +54,11 @@ export default async function Home() {
             </small>
           </p>
         )}
+        <p className="origins" data-testid="origins" style={{ margin: "var(--s3) 0 0", fontSize: "var(--t-small)", lineHeight: 1.7, color: "var(--mute)", maxWidth: "40em" }}>
+          원문 보기:{" "}
+          {origins.map((o) => <span key={o.href}><a href={o.href} rel="noopener">{o.text}</a>{" · "}</span>)}
+          <a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a>
+        </p>
         {ua?.differs.all && (
           <p className="findline findsub" data-testid="findsub">
             선언과 실제 응답은 달라요. 일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{pct(ua.differs.all.rate)}</b>(판정 가능한 {ua.differs.all.n}곳 중).{" "}
