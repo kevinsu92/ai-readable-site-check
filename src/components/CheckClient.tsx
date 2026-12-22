@@ -257,14 +257,14 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <div className={`vgrade ${rep!.grade}`} data-testid="grade">
             <span className="vscore">{r.score ?? "—"}</span> <span className="vlabel">{rep!.label}</span> <Stamp3 stamps={r.stamps} />
           </div>
+          <ul className="sumlines" data-testid="summary-lines">
+            <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
+            <li data-testid="summary-probe"><ProbeLine p={r.probe} onOpen={() => openMore("probe-section")} /></li>
+          </ul>
           <ul className="checklist" data-testid="checklist">
             {rep!.items.map((i) => (
               <li key={i.key} className={i.tone}><span className="txt">{i.text}</span> <b className="st">{i.state}</b></li>
             ))}
-          </ul>
-          <ul className="sumlines" data-testid="summary-lines">
-            <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
-            <li data-testid="summary-probe"><ProbeLine p={r.probe} onOpen={() => openMore("probe-section")} /></li>
           </ul>
           <div className="todo" data-testid="todo">
             <p className="todo-k">지금 할 일</p>
@@ -470,12 +470,12 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
       const avg = Math.round(others.reduce((a, x) => a + x.ready, 0) / others.length);
       return (
         <>
-          <b>같은 카테고리({c.category.name}) AI 추천 상위 {others.length}곳 평균 {avg}점, 내 사이트는 {score}점</b>이에요(이 표본·robots.txt 기준).{" "}
+          <b>같은 카테고리({c.category.name}) 상위 {others.length}곳 평균 {avg}점, 내 {score}점</b>{" · "}
           <button type="button" className="linkbtn" data-testid="open-compare" onClick={onOpen}>비교 표 보기</button>
         </>
       );
     }
-    return <>같은 카테고리({c.category.name}) 상위 10곳 중 사이트를 읽은 곳이 3곳 미만이라 평균은 내지 않았어요. <button type="button" className="linkbtn" onClick={onOpen}>비교 표 보기</button></>;
+    return <>같은 카테고리({c.category.name}) 상위 중 사이트를 읽은 곳이 3곳 미만이라 평균은 없어요 · <button type="button" className="linkbtn" onClick={onOpen}>비교 표 보기</button></>;
   }
   const standing = c.sample ? ` 대신 저장 표본 ${c.sample.n}곳 중 ${c.sample.lowerPct}%보다 높아요.` : "";
   if (c.state === "no_category") return <>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 없어요." : "GenRank 순위에 등록된 사이트가 아니라 카테고리 비교는 없어요."}{standing}</>;
@@ -488,15 +488,14 @@ function ProbeLine({ p, onOpen }: { p?: ProbeSummary; onOpen: () => void }) {
   if (p.state === "rate_limited") return <>AI 봇 UA 응답은 요청이 많아 확인하지 못했어요. 잠시 뒤 다시 점검해 보세요.</>;
   if (p.baseline?.kind !== "allowed") return <>서버가 일반 브라우저 요청도 허용하지 않아 AI 봇 UA 응답을 비교하지 못했어요.</>;
   const mism = p.rows.filter((x) => x.mismatch);
-  if (mism.length === 0) return <><b>AI 봇 UA로 요청한 응답이 robots.txt 선언과 일치해요</b>({p.rows.length}종 확인).{" "}<button type="button" className="linkbtn" onClick={onOpen}>선언 vs 실제 보기</button></>;
-  // 어긋남을 두 종류로 나눠 말한다: 금지라고 썼는데 서버는 열려 있음 / 허용이라고 썼는데 서버가 막음 (비난이 아니라 선언과 집행이 다르다는 뜻)
-  const openedDespiteBan = mism.filter((x) => x.declared === "closed" && x.actual.kind === "allowed").map((x) => x.label);
-  const blockedDespiteAllow = mism.filter((x) => (x.declared === "open" || x.declared === "partial") && x.actual.kind === "blocked").map((x) => `${x.label} ${x.actual.status}`);
+  if (mism.length === 0) return <><b>AI 봇 UA 응답이 선언과 일치해요</b>({p.rows.length}종){" · "}<button type="button" className="linkbtn" onClick={onOpen}>선언 vs 실제 보기</button></>;
+  // 어긋남을 두 종류로 센다: 금지로 선언했는데 서버는 응답 / 허용으로 선언했는데 서버가 막음(비난이 아니라 선언과 집행이 다르다는 뜻). 봇 이름은 자세히 보기에 있다.
+  const openedDespiteBan = mism.filter((x) => x.declared === "closed" && x.actual.kind === "allowed").length;
+  const blockedDespiteAllow = mism.filter((x) => (x.declared === "open" || x.declared === "partial") && x.actual.kind === "blocked").length;
+  const parts = [openedDespiteBan ? `금지인데 응답 ${openedDespiteBan}` : "", blockedDespiteAllow ? `허용인데 차단 ${blockedDespiteAllow}` : ""].filter(Boolean).join(", ");
   return (
     <>
-      <b>AI 봇 UA로 요청하니 {p.rows.length}종 중 {mism.length}종에서 선언과 다른 응답이 나왔어요</b>
-      {openedDespiteBan.length > 0 && <>(금지로 선언했지만 서버는 응답함: {openedDespiteBan.join(", ")})</>}
-      {blockedDespiteAllow.length > 0 && <>(허용으로 선언했지만 서버가 막음: {blockedDespiteAllow.join(", ")})</>}.{" "}
+      <b>AI 봇 UA {mism.length}/{p.rows.length}종이 선언과 달라요</b>({parts}){" · "}
       <button type="button" className="linkbtn" data-testid="open-probe" onClick={onOpen}>선언 vs 실제 보기</button>
     </>
   );
