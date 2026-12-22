@@ -115,3 +115,15 @@ test("toReading: GenRank reading → 앱 Reading", () => {
   assert.equal(toReading({ robots: "unreadable", crawlers: {}, sitemap: false, llms_txt: false })?.crawlers, null);
   assert.equal(toReading(null), null);
 });
+
+test("형식이 다른 키(한글·공백)는 호출하지 않고 unauthorized 로 끝낸다", async () => {
+  resetApiState();
+  for (const bad of ["빌드 키", "grk_ bad key", "Bearer grk_abcdefghij", "'grk_abcdefghij'"]) {
+    const { deps, calls } = mk(() => new Response("{}"), { GENRANK_API_KEY: bad });
+    const r = await getRuns(deps);
+    assert.equal(r.ok, false);
+    assert.equal((r as { reason: string }).reason, "unauthorized");
+    assert.equal(calls.length, 0);
+    assert.ok(!JSON.stringify(r).includes(bad));
+  }
+});

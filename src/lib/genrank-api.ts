@@ -74,8 +74,10 @@ function quotaFloor(env: Record<string, string | undefined>): number {
 
 async function request<T>(path: string, params: Record<string, string | number | undefined>, revalidate: number, deps: Deps, atBuild: boolean): Promise<ApiResult<T>> {
   const env = deps.env ?? process.env;
-  const key = env.GENRANK_API_KEY;
+  const key = env.GENRANK_API_KEY?.trim();
   if (!key) return fail("no_key", "GENRANK_API_KEY 가 설정되지 않았습니다.");
+  // 형식이 다른 값(공백·한글·따옴표 등)이 들어 있으면 헤더를 만들 때 예외가 나므로 호출 전에 걸러 낸다. 값 자체는 어디에도 기록하지 않는다.
+  if (!/^grk_[A-Za-z0-9_-]{8,}$/.test(key)) return fail("unauthorized", "GENRANK_API_KEY 형식이 올바르지 않습니다(grk_ 로 시작하는 영문·숫자 키여야 합니다).");
   // 빌드 때는 호출 수가 적은 경로(순위·실행 현황, 빌드당 약 20회)만 읽는다. 브랜드별 overview·검색은 빌드에서 부르지 않고 첫 방문 때 읽는다.
   if (!atBuild && env.NEXT_PHASE === "phase-production-build" && env.GENRANK_FETCH_AT_BUILD !== "1") return fail("build_phase", "빌드 중에는 호출하지 않습니다.");
 
