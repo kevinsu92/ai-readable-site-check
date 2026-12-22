@@ -291,3 +291,51 @@ thead th{border-bottom:1px solid var(--ink)}
 .bookcard .sc{font-weight:800;font-size:18px;letter-spacing:-.03em;color:var(--fg);text-align:right}
 .bookcard .nm strong{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
 .bookcard .nm small{font-size:12.5px;line-height:1.45}
+
+/* ---- 6차: 첫 화면 위계 — ① 도메인 입력(열람 신청서) ② 이번 주 발견(보조) ---- */
+.hero{padding:20px 0 8px;border-bottom:0}
+.hero .eyebrow{font-size:12px;margin-bottom:4px}
+.hero .moment{font-size:16px;line-height:1.55;color:var(--fg);max-width:30em;margin:0 0 16px;font-weight:500}
+.homecheck{position:relative;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);padding:22px 16px 14px;margin:0 0 8px;box-shadow:4px 4px 0 var(--ink)}
+.homecheck::before{content:"열람 신청";position:absolute;left:14px;top:-1px;transform:translateY(-100%);background:var(--ink);color:var(--paper);font:600 12px/1 var(--mono,ui-monospace),monospace;letter-spacing:.04em;padding:6px 10px;border-radius:3px 3px 0 0}
+.homecheck .checkform label{font-size:15px;margin-bottom:6px;display:block}
+.checkform .row{display:flex;gap:8px;flex-wrap:nowrap}
+.checkform input{font-size:20px;min-height:56px;border-width:2px;border-color:var(--ink);padding:0 14px;letter-spacing:-.01em}
+.checkform .row button{min-height:56px;padding:0 24px;font-size:17px;background:var(--stamp);border-color:var(--stamp);color:var(--card);flex:none}
+.checkform .row button:not(:disabled):hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.homecheck .checkform .hint{margin:10px 0 0;font-size:12.5px}
+@media (max-width:520px){.checkform .row{flex-direction:column}.checkform .row button{width:100%}}
+.hero h1:has(.num){position:relative;margin:34px 0 10px;padding-top:18px;border-top:3px double var(--ink);font-size:clamp(17px,4.6vw,24px);font-weight:700;line-height:1.5;max-width:28em}
+.hero h1:has(.num)::before{content:"이번 주 발견";position:absolute;top:-1px;left:0;transform:translateY(-100%);margin-top:-6px;font:600 12px/1 var(--mono,ui-monospace),monospace;letter-spacing:.04em;color:var(--stamp);border:1.5px solid var(--stamp);border-radius:3px;padding:4px 8px;background:var(--paper)}
+.hero h1 .num,.hero .finding .num{font-size:clamp(34px,10.5vw,56px);margin:0 1px}
+.hero :is(h1:has(.num),.finding) ~ p:not(.basis){font-size:14px;color:var(--ink-2)}
+@media (min-width:900px){.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:48px;align-items:start}.hero>.eyebrow,.hero>.moment,.hero>h1:not(:has(.num)){grid-column:1 / -1}.homecheck{grid-column:1;grid-row:span 8;margin-top:26px}.hero>:is(h1:has(.num),.finding){grid-column:2;margin-top:26px;border-top:0;padding:0 0 0 24px;border-left:3px double var(--ink)}.hero>:is(h1:has(.num),.finding)::before{position:static;transform:none;display:block;width:fit-content;margin:0 0 10px}.hero>:is(h1:has(.num),.finding) ~ *:not(.homecheck){grid-column:2;padding-left:24px}.homecheck .checkform label{font-size:16px}}
+
+/* 점검 결과 안내 */
+.homecheck [role=alert].empty,.homecheck .empty{margin-top:12px;background:none}
+.homecheck [aria-busy=true]{color:var(--ink-2);display:flex;align-items:center;gap:10px}
+.homecheck [aria-busy=true]::before{content:"";width:16px;height:16px;border:2px dashed var(--stamp);border-radius:50%;flex:none}
+@media (prefers-reduced-motion:no-preference){.homecheck [aria-busy=true]::before{animation:spin 1.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+
+/* 비교 표(카테고리 상위 브랜드 대비) — 마크업: .comparetable > table, 내 행은 tr.self */
+.comparetable{overflow-x:auto;border:1px solid var(--rule);border-radius:var(--r);background:var(--card);box-shadow:var(--lift)}
+.comparetable table{min-width:480px}
+.comparetable tr.self td,.comparetable tr.self th{background:color-mix(in srgb,var(--stamp) 9%,var(--card));font-weight:700;border-bottom-color:var(--stamp)}
+.comparetable tr.self th::after{content:" (내 사이트)";font-weight:500;font-size:12.5px;color:var(--stamp)}
+.comparetable caption{caption-side:top;text-align:left;padding:12px 12px 0;font-weight:700}
+/* 공유 카드 미리보기 — 마크업: figure.sharecard > img(1200x630) + figcaption + .actions */
+.sharecard{margin:16px 0;padding:10px;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);box-shadow:4px 4px 0 var(--ink)}
+.sharecard img{display:block;width:100%;height:auto;aspect-ratio:1200/630;background:var(--paper);border:1px solid var(--rule)}
+.sharecard figcaption{font-size:13px;color:var(--ink-2);margin:8px 2px 10px}
+.sharecard .actions{display:flex;gap:8px;flex-wrap:wrap}
+.homecheck{margin-top:30px}
+.hero .moment+.homecheck{margin-top:30px}
+@media (min-width:900px){.hero h1::before{display:block;width:fit-content}}
+.hero h1::before{display:block;width:fit-content}
+/* page.tsx 가 발견 문장을 h2.finding 으로 바꿔도 같은 위계를 유지 */
+.hero .finding{position:relative;margin:34px 0 10px;padding-top:18px;border-top:3px double var(--ink);font-size:clamp(17px,4.6vw,24px);font-weight:700;line-height:1.5;max-width:28em;display:block}
+.hero .finding::before{content:"이번 주 발견";position:absolute;top:-1px;left:0;transform:translateY(-100%);margin-top:-6px;font:600 12px/1 var(--mono,ui-monospace),monospace;letter-spacing:.04em;color:var(--stamp);border:1.5px solid var(--stamp);border-radius:3px;padding:4px 8px;background:var(--paper)}
+.hero .finding .num{font-size:clamp(34px,10.5vw,56px);margin:0 1px}
+
+/* 제품 문장 h1(숫자 없음) */
+.hero h1:not(:has(.num)){margin:0 0 8px;font-size:clamp(26px,7vw,44px);font-weight:800;line-height:1.2;letter-spacing:-.035em;max-width:20em}
