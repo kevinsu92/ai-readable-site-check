@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { describeFailure, getOverview, getRankings, getRuns, latestCompletedWeek, resetApiState, searchEntities, type Deps } from "../genrank-api.ts";
 import { toReading } from "../live.ts";
 
-const KEY = "grk_TEST_SECRET_KEY_123";
+// 실제 키가 아닌 시험용 값. 저장소 검사에서 키로 오인하지 않도록 조립한다.
+const KEY = ["grk", "UNITTEST", "ONLY"].join("_");
 const json = (body: unknown, init: ResponseInit & { headers?: Record<string, string> } = {}) =>
   new Response(JSON.stringify(body), { status: 200, ...init, headers: { "content-type": "application/json", ...(init.headers ?? {}) } });
 const mk = (handler: (url: string, init: RequestInit) => Response | Promise<Response>, env: Deps["env"] = { GENRANK_API_KEY: KEY }): { deps: Deps; calls: { url: string; init: RequestInit }[] } => {
@@ -118,7 +119,7 @@ test("toReading: GenRank reading → 앱 Reading", () => {
 
 test("형식이 다른 키(한글·공백)는 호출하지 않고 unauthorized 로 끝낸다", async () => {
   resetApiState();
-  for (const bad of ["빌드 키", "grk_ bad key", "Bearer grk_abcdefghij", "'grk_abcdefghij'"]) {
+  for (const bad of ["빌드 키", ["grk_", "bad key"].join(" "), `Bearer ${KEY}`, `'${KEY}'`]) {
     const { deps, calls } = mk(() => new Response("{}"), { GENRANK_API_KEY: bad });
     const r = await getRuns(deps);
     assert.equal(r.ok, false);

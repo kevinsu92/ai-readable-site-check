@@ -72,7 +72,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 위 그림은 2026-12-23에 배포 주소를 휴대폰 폭 390px로 열어 Playwright로 찍었습니다.
 
-써 보는 순서는 홈 한 곳에서 끝납니다. 도메인을 입력하거나 “예: daangn.com 눌러 보기”를 누르면 점수와 AI 크롤러 9종 판정이 나옵니다. GenRank 브랜드라면 같은 카테고리의 AI 추천 상위 10곳과 준비도를 비교해 주고, 이어서 robots.txt와 llms.txt 수정안을 복사할 수 있습니다. 결과는 공유 카드가 붙은 링크로 보낼 수 있고, 지난번 대비 변화를 확인하거나 한 달 뒤 재점검 일정(`.ics`)을 받을 수도 있습니다.
+써 보는 순서는 홈 한 곳에서 끝납니다. 도메인을 입력하거나 “당근 점검 결과 보기” 버튼을 누르면 점수와 AI 크롤러 9종 판정이 나옵니다. GenRank 브랜드라면 같은 카테고리의 AI 추천 상위 10곳과 준비도를 비교해 주고, 이어서 robots.txt와 llms.txt 수정안을 복사할 수 있습니다. 결과는 공유 카드가 붙은 링크로 보낼 수 있고, 지난번 대비 변화를 확인하거나 한 달 뒤 재점검 일정(`.ics`)을 받을 수도 있습니다.
 
 주요 요소에는 `data-testid`를 붙였습니다(`domain-input`, `example-domain`, `check-submit`, `check-result`, `compare-card`, `copy-robots-txt`, `share-link`).
 
