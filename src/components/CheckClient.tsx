@@ -20,6 +20,11 @@ import type { Verdict } from "@/lib/verdict";
 import type { Report } from "@/lib/report";
 import { typeLabel } from "@/lib/labels";
 
+/** 인용 상위 100곳 중 판정 가능한 도메인에서, 일반 브라우저는 통과하는데 AI 봇 요청은 막힌 비율(data/derived/ua-probe.json 의 top100). 이름 없이 집계만 보여 준다 */
+export interface GapFact { n: number; k: number; rate: number; measuredOn: string; sourcesUrl: string }
+const GRADE_NAME: Record<string, string> = { good: "열람 허가", fair: "조건부 허가", poor: "열람 불허", na: "심사 보류" };
+const pct1 = (x: number) => `${Math.round(x * 1000) / 10}%`;
+const weekText = (w?: string | null) => { const m = w?.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일 주` : w ?? ""; };
 const KEY = "aisite.check.v1"; // 브라우저 안에만 저장(서버로 보내지 않음)
 export const loadHist = (): Record<string, Snap[]> => {
   try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; }
@@ -97,7 +102,7 @@ type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: 
 
 // 서버가 첫 HTML 에 입력창·예시 링크를 그대로 렌더링한다(useSearchParams 를 쓰지 않는다). JS 가 없으면 form 이 /check?domain= 으로 이동하고,
 // /check 페이지는 서버에서 점검 결과를 렌더링해 initialResult 로 넘긴다. JS 가 있으면 같은 form 이 제자리에서 결과를 보여 준다(점진적 향상).
-export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "" }: { embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string }) {
+export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", gap = null }: { embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; gap?: GapFact | null }) {
   const router = useRouter();
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
@@ -219,21 +224,30 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   const robotsFix = r ? buildRobots({ siteUrl: site, siteName: r.host, summary: "", allow: intent ? allowFor(intent) : Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, true])), disallowPaths: "", pages: [], contentSignal: intent && signal ? CONTENT_SIGNAL[intent] : undefined }) : "";
   const llmsFix = r ? r.llmsDraft.text : "";
   const rep = r?.report;
+  const certWeek = r ? weekText(r.genrankLive?.week ?? r.compare?.week ?? r.cited?.week ?? null) : "";
+  const serverBad = !!rep?.items.some((i) => i.key === "server" && i.tone === "bad");
 
-  return (
-    <>
+  const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
         <label htmlFor="dom">내 사이트 도메인</label>
         <div className="row">
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="내 쇼핑몰·블로그 주소" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
         </div>
-        <p className="hint probe-notice" data-testid="probe-notice">
-          AI 봇 시뮬레이션 요청 5회(응답 코드만) <a href="/about#ua-simulation">자세히</a>{" "}
-          <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>시뮬레이션 끄기</span></label>
-        </p>
         <p id="dom-h" className="hint">robots.txt·llms.txt·sitemap 3가지를 읽어요. 서버에는 저장하지 않아요.</p>
+        <details className="simnote">
+          <summary>AI 봇 시뮬레이션 요청 5회(응답 코드만) · 끄기</summary>
+          <p className="hint probe-notice" data-testid="probe-notice">
+            홈페이지를 AI 봇처럼 5번 요청해 응답 코드만 봐요. <a href="/about#ua-simulation">방식 설명</a>{" "}
+            <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>시뮬레이션 끄기</span></label>
+          </p>
+        </details>
       </form>
+  );
+
+  return (
+    <>
+      {r ? null : formEl}
 
       {recent.length > 0 && state.kind === "idle" && (
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
@@ -263,13 +277,32 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       <div aria-live="polite" data-testid="result-region">
       {r && (
         <section className="verdict" data-testid="check-result" aria-labelledby="res">
-          <h2 className="vhost" id="res">{r.host}</h2>
-          <div className={`vgrade ${rep!.grade}`} data-testid="grade">
-            <span className="vscore">{r.score ?? "—"}</span> <span className="vlabel">{rep!.label}</span> <Stamp3 stamps={r.stamps} />
+          <div className="cert">
+            <div className="cert-head">
+              <span className="cert-tab">열람 허가증</span>
+              <span className="cert-when">{certWeek && <span>GenRank 측정 주 {certWeek}</span>}<span>점검 {kstDateTime(r.checkedAt)}</span></span>
+            </div>
+            <h2 className="vhost" id="res">{r.host}</h2>
+            <div className="cert-body">
+              <div className="cert-left">
+                <div className={`vgrade ${rep!.grade}`} data-testid="grade">
+                  <span className="vscore">{r.score ?? "—"}</span>
+                  <span className="gtext"><b className="gname">{GRADE_NAME[rep!.grade]}</b><span className="vlabel">{rep!.label}</span></span>
+                </div>
+                <div className="cert-stamps"><Stamp3 stamps={r.stamps} labels /></div>
+              </div>
+              <div className="cert-right" data-testid="summary-genrank"><CertRank v={r.verdict} week={certWeek} /></div>
+            </div>
+            {serverBad && gap && (
+              <p className="cert-gap" data-testid="cert-gap">
+                집계 · GenRank 인용 상위 100곳 중 응답을 비교할 수 있던 <b>{gap.n}곳 가운데 {gap.k}곳({pct1(gap.rate)})</b>은 일반 브라우저는 통과시키는데 AI 봇 요청은 막아요. 사이트 이름은 밝히지 않는 집계예요(응답 실측 {gap.measuredOn}).{" "}
+                <a href={gap.sourcesUrl} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a>
+              </p>
+            )}
+            <p className="cert-todo"><a href="#todo">지금 할 일 ↓</a> {rep!.todo.text}</p>
           </div>
           <ul className="sumlines" data-testid="summary-lines">
             <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
-            <li data-testid="summary-genrank"><GenrankLine v={r.verdict} /></li>
             {r.botView?.state === "done" && r.botView.judge.level !== "ok" && (
               <li data-testid="summary-botview"><b>{r.botView.judge.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요" : "JavaScript 로만 그린 내용이 많을 수 있어요"}</b>{" · "}<button type="button" className="linkbtn" onClick={() => openMore("botview-section")}>봇이 읽는 글자 보기</button></li>
             )}
@@ -280,7 +313,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <li key={i.key} className={i.tone}><span className="txt">{i.text}<FindingDetail k={i.key} raw={r.raw} serverRows={i.key === "server" && r.probe?.state === "done" ? [r.probe.baseline ? `일반 브라우저 ${r.probe.baseline.status ?? "응답 없음"}` : "", ...r.probe.rows.map((x) => `${x.label} ${x.actual.status ?? "응답 없음"}`)].filter(Boolean) : undefined} /></span> <b className="st">{i.state}</b></li>
             ))}
           </ul>
-          <div className="todo" data-testid="todo">
+          <div className="todo" id="todo" data-testid="todo">
             <p className="todo-k">지금 할 일</p>
             <p className="todo-t">{rep!.todo.text}</p>
             {rep!.todo.file && (
@@ -376,6 +409,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
         </section>
       )}
       </div>
+      {r && <details className="recheck"><summary>다른 도메인 점검하기 · 다시 점검하기</summary>{formEl}</details>}
     </>
   );
 }
@@ -541,15 +575,17 @@ function BotViewSection({ b }: { b?: Result["botView"] }) {
   );
 }
 
-/** 한 줄 요약: GenRank 에서 읽은 순위·인용 (브랜드로 등록된 경우에만) */
-function GenrankLine({ v }: { v?: Verdict }) {
-  if (!v || v.state !== "found") return <>GenRank.com 순위에 등록된 사이트가 아니라 순위·인용 정보는 없어요.</>;
+/** 허가증의 GenRank 칸: 순위 숫자와 원문 링크를 같은 칸에 둔다(브랜드로 등록된 경우에만) */
+function CertRank({ v, week }: { v?: Verdict; week: string }) {
+  if (!v || v.state !== "found") return <p className="cr-none">GenRank.com 순위에 등록된 사이트가 아니라 순위·인용 정보는 없어요.</p>;
   const c = v.categories[0];
   const live = v.source === "live";
   return (
     <>
-      <b>GenRank.com 순위{c ? `: ${c.name} ${c.rank}위/${c.total}곳` : ""}{live && v.citedAnswers != null ? ` · 최근 4주 AI 답변 ${v.citedAnswers.toLocaleString("ko-KR")}건이 인용` : ""}</b>{" · "}
-      <a href={v.url} rel="noopener">원문: {v.name} · GenRank.com</a>{live ? "" : " (저장해 둔 값)"}
+      <p className="cr-k">GenRank.com 순위{c ? ` · ${c.name}` : ""}</p>
+      {c && <p className="cr-v"><b>{c.rank}위</b> / {c.total}곳</p>}
+      {live && v.citedAnswers != null && <p className="cr-s">최근 4주 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 인용</p>}
+      <p className="cr-src"><a href={v.url} rel="noopener">원문: {v.name} · GenRank.com</a>{week ? ` · ${week} 측정` : ""}{live ? "" : " (저장해 둔 값)"}</p>
     </>
   );
 }

@@ -6,6 +6,22 @@
 - **배포본 자체 점검 100점:** [/check?domain=ai-readable-site-check.vercel.app](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app) (AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)
 - **저장소:** https://github.com/kevinsu92/ai-readable-site-check
 
+## 화면 증거: 열람 허가증 · 라이트/다크 · 반응형 (design-v3)
+
+결과 화면의 주인공은 점수가 아니라 **열람 허가증 한 장**입니다(호수 없이 GenRank 측정 주와 점검 시각 · 도메인 · 등급명과 도장 · 도장 3칸(robots·sitemap·llms.txt, 라벨 포함) · GenRank 순위와 원문 링크). 등급명은 기존 3단 점수 라벨의 이름만 바꾼 것입니다(90점 이상 열람 허가 · 60점 이상 조건부 허가 · 그 아래 열람 불허 · 점수 없음 심사 보류). 심사 환경이 라이트인지 다크인지 알 수 없어 둘 다 같은 증서로 그렸습니다(`prefers-color-scheme` 에뮬레이션 캡처).
+
+| 열람 허가증 390px 라이트 | 열람 허가증 390px 다크 |
+|---|---|
+| <img src="docs/screens/cert-390-light.png" width="300" alt="열람 허가증 390px 라이트"> | <img src="docs/screens/cert-390-dark.png" width="300" alt="열람 허가증 390px 다크"> |
+
+| 홈 390px 라이트 | 홈 390px 다크 |
+|---|---|
+| <img src="docs/screens/home-390-light.png" width="300" alt="홈 390px 라이트"> | <img src="docs/screens/home-390-dark.png" width="300" alt="홈 390px 다크"> |
+
+반응형(320 · 390 · 768 · 1280px, 라이트·다크 각각): `docs/screens/cert-{320,390,768,1280}-{light,dark}.png`, `home-{320,390,768,1280}-{light,dark}.png`. 가로 넘침은 16개 조합 모두 0px(`scripts/design-shots.mjs`가 캡처와 측정을 함께 합니다).
+
+'집계' 한 줄(허가증 아래쪽)은 `data/derived/ua-probe.json`의 인용 상위 100곳 값(판정 가능 87곳 중 17곳, 19.5%)을 그대로 쓰며 사이트 이름은 밝히지 않습니다.
+
 ## 모바일 화면 (390px)
 
 실제 서버(`npm run build && npm run start`)에서 390px 폭(터치 기기 설정, 2배 해상도)으로 찍은 화면입니다. 숫자는 GenRank API 키 없이 저장해 둔 값으로 그린 화면이라 결과 카드에 "저장해 둔 값"이라고 표시됩니다.

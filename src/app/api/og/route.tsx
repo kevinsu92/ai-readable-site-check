@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     const r = await runCheck(host, { withGenrank: false, withProbe: false, withBotView: req.nextUrl.searchParams.get("probe") === "1" });
     if ("error" in r) return fallback();
     const img = ogImage({
-      kicker: (() => { const st = sampleStanding(r.score); return st ? `내 사이트 AI 크롤러 점검 · 저장 표본 ${st.n}곳 중 ${st.lowerPct}%보다 높음` : "내 사이트 AI 크롤러 점검"; })(),
+      kicker: (() => { const st = sampleStanding(r.score); const g = ({ good: "열람 허가", fair: "조건부 허가", poor: "열람 불허", na: "심사 보류" } as const)[r.report.grade]; return st ? `열람 허가증 · ${g} · 저장 표본 ${st.n}곳 중 ${st.lowerPct}%보다 높음` : `열람 허가증 · ${g}`; })(),
       title: r.host,
       note: `robots ${L[r.stamps.robots]} · sitemap ${L[r.stamps.sitemap]} · llms.txt ${L[r.stamps.llms]}${r.botView.state === "done" ? ` · AI 봇이 읽는 글자 ${r.botView.view.textChars.toLocaleString("ko-KR")}자` : ""}`,
       big: r.score === null ? undefined : String(r.score),

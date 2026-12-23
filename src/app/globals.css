@@ -326,3 +326,65 @@ fieldset.intent legend{font-weight:700;font-size:15px}
 button.linkbtn{position:relative}
 button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:max(100%,44px);transform:translateY(-50%)}
 .sumlines{border-bottom:0;margin-bottom:var(--s3);padding-bottom:0}
+
+/* ---- 10. design-v3: 열람 허가증(결과 한 장) · 홈 리드 · 접힘 폼 ----------------
+   증서 = 1.5px ink 테두리의 카드 한 장. 인덱스 탭 · 도메인 · 등급명+도장 · 도장 3칸(라벨) · GenRank 순위(원문 링크 같은 칸).
+   새 색을 만들지 않는다(기존 토큰만). 다크에서도 테두리·탭·괘선을 그대로 둬 윤곽이 보이게 한다. */
+.cert{position:relative;margin:var(--s5) 0 var(--s3);padding:var(--s4) var(--s3) var(--s3);background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);min-width:0}
+.cert-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s1) var(--s3);margin:0 0 var(--s2)}
+.cert-tab{position:absolute;left:var(--s3);top:-1px;transform:translateY(-100%);background:var(--ink);color:var(--paper);font:700 12px/1 var(--font);letter-spacing:.04em;padding:7px 11px;border-radius:3px 3px 0 0;white-space:nowrap}
+.cert-when{display:flex;flex-wrap:wrap;gap:0 var(--s3);font-size:var(--t-small);color:var(--mute);margin-left:auto}.cert-when span{white-space:nowrap}
+.cert .vhost{font-size:clamp(24px,6.5vw,32px);line-height:1.2;font-weight:800;letter-spacing:-.03em;margin:0 0 var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--rule)}
+.cert-body{display:grid;gap:var(--s3)}
+.cert-left{min-width:0}
+.cert .vgrade{display:flex;align-items:center;flex-wrap:nowrap;gap:var(--s3);margin:0 0 var(--s3)}
+.cert .vscore{flex:none;font-size:56px}
+.cert .gtext{display:grid;gap:2px;min-width:0}
+.cert .gname{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.03em;color:currentColor}
+.cert .vlabel{font-size:16px;font-weight:500;color:var(--mute);letter-spacing:-.01em}
+.cert-stamps{padding:var(--s3) 0 0;border-top:1px solid var(--rule)}
+.cert-stamps .stamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%}
+.cert-stamps .stamp{padding:0 var(--s1);border-left:1px solid var(--rule);gap:4px}
+.cert-stamps .stamp:first-child{border-left:0}
+.cert-stamps .stamp svg{width:30px;height:30px}
+.cert-stamps .stamp small{font-size:12.5px;color:var(--fg);font-weight:600}
+.cert-right{min-width:0;padding-top:var(--s3);border-top:1px solid var(--rule)}
+.cert-right p{margin:0}
+.cr-k{font-size:var(--t-small);color:var(--mute);font-weight:600}
+.cr-v{font-size:16px;margin-top:2px!important}.cr-v b{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.04em;margin-right:2px}
+.cr-s{font-size:15px;margin-top:var(--s1)!important}
+.cr-src{font-size:var(--t-small);color:var(--mute);margin-top:var(--s2)!important}
+.cr-none{font-size:15px;color:var(--mute)}
+.cert-gap{margin:var(--s3) 0 0;padding-top:var(--s3);border-top:1px solid var(--rule);font-size:var(--t-small);line-height:1.6;color:var(--mute)}
+.cert-gap b{color:var(--fg)}
+.cert-todo{margin:var(--s3) 0 0;padding-top:var(--s3);border-top:1px solid var(--ink);font-size:16px;line-height:1.5}
+.cert-todo a{position:relative;font-weight:700;color:var(--stamp);text-decoration:none;margin-right:var(--s1)}.cert-todo a::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:var(--hit);transform:translateY(-50%)}
+.cert-todo a:hover{text-decoration:underline}
+@media (min-width:720px){
+  .cert{padding:var(--s4)}
+  .cert-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 var(--s4)}
+  .cert-right{padding-top:0;border-top:0;border-left:1px solid var(--rule);padding-left:var(--s4)}
+  .cert .vscore{font-size:64px}
+}
+@media (max-width:359px){.cert .vscore{font-size:44px}.cert .gname{font-size:21px}}
+.sumlines{margin-top:0}
+.h1-compact{font-size:15px;line-height:1.4;font-weight:600;color:var(--mute);letter-spacing:-.01em;margin:0 0 var(--s2)}
+.recheck{margin:var(--s4) 0}
+.recheck>summary{min-height:var(--hit);display:flex;align-items:center;cursor:pointer;font-weight:600}
+.simnote{margin:var(--s2) 0 0}
+.simnote>summary{cursor:pointer;font-size:var(--t-small);color:var(--mute);min-height:var(--hit);display:flex;align-items:center}
+.simnote .probe-notice{margin:0 0 var(--s2)}
+/* 홈: 발견 한 문장이 H1 바로 아래 큰 리드 */
+.hero #finding-closed{margin:var(--s2) 0 var(--s3);padding-top:0;border-top:0;font-size:clamp(22px,5.6vw,30px);line-height:1.35;font-weight:700;letter-spacing:-.03em;max-width:24em}
+.hero #finding-closed b{font-weight:800}
+.hero #finding-closed small{display:block;margin-top:var(--s2);font-size:var(--t-small);font-weight:400;letter-spacing:0;color:var(--mute);line-height:1.6}
+.hero #finding-closed a{font-size:var(--t-small);font-weight:500}
+.hero #finding-closed .linkbtn,.hero #finding-closed button{font-size:var(--t-small)}
+.srclist{margin:var(--s4) 0 0;max-width:var(--read)}
+.srclist h2{font-size:var(--t-small);font-weight:700;color:var(--mute);margin:0 0 var(--s1);text-transform:none;letter-spacing:0}
+.srclist h2::before{display:none}
+.srclist ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.srclist li{border-bottom:1px solid var(--rule);font-size:var(--t-small);line-height:1.5}
+.srclist li a{display:block;padding:10px 0;min-height:var(--hit)}
+/* 점검 항목 안의 '왜 중요하고…' 접힘: 홈의 .finding(굵은 위 괘선) 스타일이 새어 들어오지 않게 한다 */
+.checklist .finding{border-top:0;padding-top:0;font-size:14px;font-weight:400;max-width:none;line-height:1.5}

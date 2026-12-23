@@ -27,6 +27,7 @@ export default async function Home() {
   const src = await liveCitedHook(m.week_start);
   const live = src.hook;
   const ua = uaProbeView();
+  const gap = ua?.differs.top100 ? { n: ua.differs.top100.n, k: ua.differs.top100.k, rate: ua.differs.top100.rate, measuredOn: ua.measuredOn, sourcesUrl: genrankSourcesUrl() } : null;
   // 홈의 숫자 근거: 표본이 큰 카테고리 4곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
   const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 4).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: ${c.name} 순위 · GenRank.com` }));
   const hook = live ? { domains: live.domains, closed: live.closed, robotsN: live.robotsN, week: live.week ?? m.week_start } : saved && { domains: saved.domains, closed: saved.closed, robotsN: saved.robotsN, week: saved.when ?? m.week_start };
@@ -39,13 +40,6 @@ export default async function Home() {
         temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <section className="hero">
         <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>
-        <p className="moment">쇼핑몰·블로그 주소를 넣으면 GPTBot·ClaudeBot이 들어올 수 있는지 1분 안에 알려 드려요.</p>
-        <div id="check" className="homecheck">
-          <h2 className="sr">내 사이트 점검</h2>
-          {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
-          <CheckClient embedded selfHost={selfHost()} />
-          <Revisit />
-        </div>
         {hook && (
           <p className="findline" id="finding-closed" data-testid="findline">
             AI가 많이 인용하는 국내 <b>{hook.robotsN}곳 중 {hook.closed}곳</b>이 AI 크롤러를 막았어요.{" "}
@@ -55,11 +49,13 @@ export default async function Home() {
             </small>
           </p>
         )}
-        <p className="origins" data-testid="origins" style={{ margin: "var(--s3) 0 0", fontSize: "var(--t-small)", lineHeight: 1.7, color: "var(--mute)", maxWidth: "40em" }}>
-          원문 보기:{" "}
-          {origins.map((o) => <span key={o.href}><a href={o.href} rel="noopener">{o.text}</a>{" · "}</span>)}
-          <a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a>
-        </p>
+        <p className="moment">쇼핑몰·블로그 주소를 넣으면 GPTBot·ClaudeBot이 들어올 수 있는지 1분 안에 알려 드려요.</p>
+        <div id="check" className="homecheck">
+          <h2 className="sr">내 사이트 점검</h2>
+          {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
+          <CheckClient embedded selfHost={selfHost()} gap={gap} />
+          <Revisit />
+        </div>
         {ua?.differs.all && (
           <p className="findline findsub" id="finding-declared" data-testid="findsub">
             선언과 실제 응답은 달라요. 일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{pct(ua.differs.all.rate)}</b>(판정 가능한 {ua.differs.all.n}곳 중).{" "}
@@ -67,6 +63,13 @@ export default async function Home() {
             <small>표본은 GenRank 인용 상위 도메인 · <a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a> · {formatWeek(hook?.week ?? m.week_start)} 측정 · 응답 실측 {ua.measuredOn}</small>
           </p>
         )}
+        <nav className="srclist" data-testid="origins" aria-label="숫자의 원문(GenRank.com)">
+          <h2>숫자의 원문</h2>
+          <ul>
+            {origins.map((o) => <li key={o.href}><a href={o.href} rel="noopener">{o.text}</a></li>)}
+            <li><a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a></li>
+          </ul>
+        </nav>
       </section>
       <nav aria-labelledby="more" className="more-links">
         <h2 id="more">더 보기</h2>
