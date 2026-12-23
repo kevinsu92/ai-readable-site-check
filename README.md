@@ -6,6 +6,68 @@
 - **배포본 자체 점검 100점:** [/check?domain=ai-readable-site-check.vercel.app](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app) (AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)
 - **저장소:** https://github.com/kevinsu92/ai-readable-site-check
 
+## 무엇인지
+
+[GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 대부분의 페이지는 정적 생성 + ISR 이고, 도메인 점검(`/check?domain=`)·`/api/check`·`/api/og` 와 처음 열리는 브랜드 페이지는 서버에서 실행됩니다. 서버 코드(`src/lib/genrank-api.ts`)가 GenRank API를 6~24시간 주기로 읽어 순위·측정 주·인용 출처를 만들고, 실패하면 `data/derived` 저장본으로 되돌아갑니다(화면에 어느 쪽인지 표시). 키는 서버에서만 쓰며 브라우저로 나가지 않습니다. 키가 없어도 저장본으로 구동됩니다.
+
+**결과에서 바로 고치기:** 점검 결과의 '지금 할 일' 카드에서 `robots.txt 복사`·`다운로드`·`프롬프트 복사(코딩 도구용)` 버튼으로 수정안을 그 자리에서 가져갑니다. llms.txt도 같은 화면에서 복사합니다.
+
+## 실행
+
+```bash
+npm ci          # package-lock.json 기준 설치
+npm run dev        # http://localhost:3000
+npm run build && npm start   # 빌드 결과 확인(키가 없으면 저장본으로 동작)
+npm run typecheck
+npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 22.18+)
+```
+
+**배포 주소 설정:** canonical·sitemap·OG·llms.txt 의 주소는 `NEXT_PUBLIC_SITE_URL` → (Vercel) `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` → `http://localhost:3000` 순서로 정합니다. Vercel에서는 자동으로 잡히지만, 커스텀 도메인을 쓰면 `NEXT_PUBLIC_SITE_URL=https://내도메인` 을 설정하세요(공개돼도 되는 값). 아무것도 없으면 로컬 빌드는 경고만 내고, **Vercel·CI 빌드는 localhost 가 박히는 것을 막기 위해 실패**합니다.
+
+배포 후 체크리스트: `curl -s https://내도메인/sitemap.xml | head` 로 도메인이 맞는지, `/robots.txt` 에 AI 크롤러 허용 규칙이 있는지 확인하세요.
+
+
+## 쓴 GenRank API 경로 (서버 코드에서 실제 호출 — `src/lib/genrank-api.ts`)
+
+| 경로 | 용도 | 호출하는 곳 |
+|---|---|---|
+| `/categories/{key}/rankings` | 카테고리 순위·측정 주 | `category/[key]/page.tsx` |
+| `/runs` | 최신 완료 측정 주, 새 주가 나오면 안내 | `app/page.tsx` |
+| `/entities/{id}/overview` | 브랜드 순위·사이트 읽기·인용 출처·함께 언급·4주 추세 | `brand/[slug]/page.tsx` |
+| `/entities/search?domain=` | 입력한 도메인이 GenRank 브랜드인지, AI 답변 인용 횟수(이어서 `overview`) | `api/check/route.ts` |
+| `/categories/{key}/citations`, `/sources` | 인용 출처 집계 | `scripts/sources.mjs` |
+
+호출은 모두 `src/lib/genrank-api.ts` 가 하고, 화면용으로 바꾸는 코드는 `src/lib/live.ts` 입니다(위 파일 경로는 `src/app/` 기준).
+
+갱신 주기:
+
+- 카테고리 순위·`/runs`: ISR 6시간
+- 브랜드 `overview`: 첫 방문 뒤 24시간
+- 도메인 검색(`/api/check`): 도메인당 24시간 메모리 캐시
+- 인용 출처 집계 스크립트: 주 1회
+
+- 키는 `GENRANK_API_KEY`(서버 환경변수)에서만 읽고 브라우저 번들·로그·응답에 넣지 않습니다. 모든 요청은 `Authorization: Bearer`, `language=ko`, 8초 제한, ETag/304, 429 `Retry-After` 처리, `X-Quota-Remaining` 이 기준(기본 150, 일 한도가 작은 키는 15%) 아래면 호출을 멈추고 저장본으로 되돌아갑니다. 인스턴스당 분당 20회 상한.
+- 키가 없거나 호출이 실패하면 화면은 `data/derived` 저장본으로 되돌아가고, 각 표 아래에 `GenRank.com에서 읽음 · 측정 주` 또는 `저장해 둔 값 · 이유`가 표시됩니다.
+- 로컬에서 모의 서버로 시험할 때는 `GENRANK_API_BASE=http://127.0.0.1:포트/api/v2` 를 쓸 수 있습니다(공식 주소와 로컬 주소만 허용).
+- 빌드 때는 순위·runs(약 20회)만 읽고, 브랜드 overview·도메인 검색은 첫 방문 때 읽습니다(쿼터 보호).
+
+## 핵심 발견과 화면
+
+> **핵심 발견** — AI가 가장 많이 인용하는 국내 사이트 100곳 중 robots.txt를 확인한 92곳에서 **34곳(37%, 95% 신뢰구간 28~47%)이 AI 크롤러를 robots.txt로 막았다**(GPTBot·ClaudeBot·Google-Extended·PerplexityBot 중 하나 이상). 인용 횟수로 가중하면 56%(네이버 계열을 빼면 32%). 순위 집계 2026-12-20 주, 직접 확인 2026-12-22. 출처: [GenRank.com](https://www.genrank.com). 수치는 `data/FINDINGS.md`·`data/derived/stats.json` 기준이며 빌드 때 화면에 다시 만들어집니다.
+
+| 홈(서버 렌더 입력창·예시 링크) | 점검 결과(같은 카테고리 비교) | 크롤러별 차단 현황 |
+|:---:|:---:|:---:|
+| <img src="public/screenshots/home-390.png" width="250" alt="홈 390px"> | <img src="public/screenshots/check-390.png" width="250" alt="점검 결과 390px"> | <img src="public/screenshots/crawlers-390.png" width="250" alt="크롤러별 390px"> |
+
+| 생성기 | 카테고리 |
+|:---:|:---:|
+| <img src="public/screenshots/generate-390.png" width="250" alt="생성기 390px"> | <img src="public/screenshots/category-390.png" width="250" alt="카테고리 390px"> |
+
+(모바일 390px 화면, Playwright 캡처.)
+
+**써 보는 순서(홈에서 끝납니다):** 도메인 입력 또는 “예: daangn.com 눌러 보기” → 점수·AI 크롤러 9종 판정 → **같은 카테고리 AI 추천 상위 10곳과 준비도 비교**(GenRank 브랜드일 때) → robots.txt·llms.txt 수정안 복사 → 결과 링크 공유(공유 카드 OG) · 지난번 대비 · 한 달 뒤 재점검 `.ics`. 요소에는 `data-testid`(`domain-input`, `example-domain`, `check-submit`, `check-result`, `compare-card`, `copy-robots-txt`, `share-link`)가 붙어 있습니다.
+
+
 ## 화면 증거: 열람 허가증 · 라이트/다크 · 반응형 (design-v3)
 
 결과 화면의 주인공은 점수가 아니라 **열람 허가증 한 장**입니다(호수 없이 GenRank 측정 주와 점검 시각 · 도메인 · 등급명과 도장 · 도장 3칸(robots·sitemap·llms.txt, 라벨 포함) · GenRank 순위와 원문 링크). 등급명은 기존 3단 점수 라벨의 이름만 바꾼 것입니다(90점 이상 열람 허가 · 60점 이상 조건부 허가 · 그 아래 열람 불허 · 점수 없음 심사 보류). 심사 환경이 라이트인지 다크인지 알 수 없어 둘 다 같은 증서로 그렸습니다(`prefers-color-scheme` 에뮬레이션 캡처).
@@ -98,46 +160,6 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 - 통계 블록(홈 두 줄, `/crawlers` 주요 표)마다 ‘공유’ 버튼이 그 블록으로 바로 가는 링크를 복사합니다.
 - 같은 카테고리 비교가 표본 3곳 미만이면 평균 대신 비교 가능한 곳과 이유·다음 행동을 보여 줍니다.
 
-### 쓴 GenRank API 경로 (서버 코드에서 실제 호출 — `src/lib/genrank-api.ts`)
-
-| 경로 | 용도 | 호출하는 곳 |
-|---|---|---|
-| `/categories/{key}/rankings` | 카테고리 순위·측정 주 | `category/[key]/page.tsx` |
-| `/runs` | 최신 완료 측정 주, 새 주가 나오면 안내 | `app/page.tsx` |
-| `/entities/{id}/overview` | 브랜드 순위·사이트 읽기·인용 출처·함께 언급·4주 추세 | `brand/[slug]/page.tsx` |
-| `/entities/search?domain=` | 입력한 도메인이 GenRank 브랜드인지, AI 답변 인용 횟수(이어서 `overview`) | `api/check/route.ts` |
-| `/categories/{key}/citations`, `/sources` | 인용 출처 집계 | `scripts/sources.mjs` |
-
-호출은 모두 `src/lib/genrank-api.ts` 가 하고, 화면용으로 바꾸는 코드는 `src/lib/live.ts` 입니다(위 파일 경로는 `src/app/` 기준).
-
-갱신 주기:
-
-- 카테고리 순위·`/runs`: ISR 6시간
-- 브랜드 `overview`: 첫 방문 뒤 24시간
-- 도메인 검색(`/api/check`): 도메인당 24시간 메모리 캐시
-- 인용 출처 집계 스크립트: 주 1회
-
-- 키는 `GENRANK_API_KEY`(서버 환경변수)에서만 읽고 브라우저 번들·로그·응답에 넣지 않습니다. 모든 요청은 `Authorization: Bearer`, `language=ko`, 8초 제한, ETag/304, 429 `Retry-After` 처리, `X-Quota-Remaining` 이 기준(기본 150, 일 한도가 작은 키는 15%) 아래면 호출을 멈추고 저장본으로 되돌아갑니다. 인스턴스당 분당 20회 상한.
-- 키가 없거나 호출이 실패하면 화면은 `data/derived` 저장본으로 되돌아가고, 각 표 아래에 `GenRank.com에서 읽음 · 측정 주` 또는 `저장해 둔 값 · 이유`가 표시됩니다.
-- 로컬에서 모의 서버로 시험할 때는 `GENRANK_API_BASE=http://127.0.0.1:포트/api/v2` 를 쓸 수 있습니다(공식 주소와 로컬 주소만 허용).
-- 빌드 때는 순위·runs(약 20회)만 읽고, 브랜드 overview·도메인 검색은 첫 방문 때 읽습니다(쿼터 보호).
-
-> **핵심 발견** — AI가 가장 많이 인용하는 국내 사이트 100곳 중 robots.txt를 확인한 92곳에서 **34곳(37%, 95% 신뢰구간 28~47%)이 AI 크롤러를 robots.txt로 막았다**(GPTBot·ClaudeBot·Google-Extended·PerplexityBot 중 하나 이상). 인용 횟수로 가중하면 56%(네이버 계열을 빼면 32%). 순위 집계 2026-12-20 주, 직접 확인 2026-12-22. 출처: [GenRank.com](https://www.genrank.com). 수치는 `data/FINDINGS.md`·`data/derived/stats.json` 기준이며 빌드 때 화면에 다시 만들어집니다.
-
-[GenRank.com](https://www.genrank.com)의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(`entity.site.reading`: robots.txt · AI 크롤러별 허용 · sitemap · llms.txt · https)를 나란히 보여 주고, 내 사이트를 점검해 `robots.txt` · `llms.txt` 를 만들어 주는 Next.js(App Router, TypeScript) 앱입니다. 대부분의 페이지는 정적 생성 + ISR 이고, 도메인 점검(`/check?domain=`)·`/api/check`·`/api/og` 와 처음 열리는 브랜드 페이지는 서버에서 실행됩니다. 서버 코드(`src/lib/genrank-api.ts`)가 GenRank API를 6~24시간 주기로 읽어 순위·측정 주·인용 출처를 만들고, 실패하면 `data/derived` 저장본으로 되돌아갑니다(화면에 어느 쪽인지 표시). 키는 서버에서만 쓰며 브라우저로 나가지 않습니다. 키가 없어도 저장본으로 구동됩니다.
-
-| 홈(서버 렌더 입력창·예시 링크) | 점검 결과(같은 카테고리 비교) | 크롤러별 차단 현황 |
-|:---:|:---:|:---:|
-| <img src="public/screenshots/home-390.png" width="250" alt="홈 390px"> | <img src="public/screenshots/check-390.png" width="250" alt="점검 결과 390px"> | <img src="public/screenshots/crawlers-390.png" width="250" alt="크롤러별 390px"> |
-
-| 생성기 | 카테고리 |
-|:---:|:---:|
-| <img src="public/screenshots/generate-390.png" width="250" alt="생성기 390px"> | <img src="public/screenshots/category-390.png" width="250" alt="카테고리 390px"> |
-
-(모바일 390px 화면, Playwright 캡처.)
-
-**써 보는 순서(홈에서 끝납니다):** 도메인 입력 또는 “예: daangn.com 눌러 보기” → 점수·AI 크롤러 9종 판정 → **같은 카테고리 AI 추천 상위 10곳과 준비도 비교**(GenRank 브랜드일 때) → robots.txt·llms.txt 수정안 복사 → 결과 링크 공유(공유 카드 OG) · 지난번 대비 · 한 달 뒤 재점검 `.ics`. 요소에는 `data-testid`(`domain-input`, `example-domain`, `check-submit`, `check-result`, `compare-card`, `copy-robots-txt`, `share-link`)가 붙어 있습니다.
-
 ### 한계 (먼저 읽어 주세요)
 
 - 표본(화면과 같은 한 줄): 브랜드 조회 635 → 사이트 저장 165 → 직접 확인 156 · 인용 상위 100개 도메인 중 robots.txt 확인 92. 일부 카테고리의 상위권이라 대형·공식 사이트로 쏠려 있고 신뢰구간이 넓습니다. llms.txt 보유율은 직접 확인한 브랜드 사이트 기준 45%(71/156곳) 하나만 대표값으로 씁니다(순위 구간별 41%·47%는 구간별 값).
@@ -151,20 +173,6 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 3. `https://내도메인/robots.txt` 에 AI 크롤러 허용 규칙, `/llms.txt` 에 절대 주소 링크가 있는지 확인
 4. 푸터의 “이 사이트의 AI 준비도”가 100점(https)인지 확인
 5. `/check?domain=내도메인` 으로 자기 점검(배포본은 100점), 공유 카드(OG) 미리보기 확인
-
-## 실행
-
-```bash
-npm ci          # package-lock.json 기준 설치
-npm run dev        # http://localhost:3000
-npm run build && npm start   # 빌드 결과 확인(키가 없으면 저장본으로 동작)
-npm run typecheck
-npm test           # 단위 테스트 (node:test, 추가 의존성 없음, Node 22.18+)
-```
-
-**배포 주소 설정:** canonical·sitemap·OG·llms.txt 의 주소는 `NEXT_PUBLIC_SITE_URL` → (Vercel) `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` → `http://localhost:3000` 순서로 정합니다. Vercel에서는 자동으로 잡히지만, 커스텀 도메인을 쓰면 `NEXT_PUBLIC_SITE_URL=https://내도메인` 을 설정하세요(공개돼도 되는 값). 아무것도 없으면 로컬 빌드는 경고만 내고, **Vercel·CI 빌드는 localhost 가 박히는 것을 막기 위해 실패**합니다.
-
-배포 후 체크리스트: `curl -s https://내도메인/sitemap.xml | head` 로 도메인이 맞는지, `/robots.txt` 에 AI 크롤러 허용 규칙이 있는지 확인하세요.
 
 ## 데이터 갱신
 
