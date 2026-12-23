@@ -136,6 +136,14 @@ export default async function About() {
         ))}
       </ul>
       <h2 id="self">이 사이트의 AI 준비도 점검 결과</h2>
+      <p>
+        이 사이트의 열람 허가 배지:{" "}
+        <a href={`/check?domain=${encodeURIComponent(new URL(SITE_URL).host)}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/api/badge?domain=${encodeURIComponent(new URL(SITE_URL).host)}`} alt="이 사이트의 AI 열람 허가 배지" height={24} loading="lazy" style={{ verticalAlign: "middle" }} />
+        </a>
+        {" "}내 사이트 결과 화면에서 같은 배지의 HTML·마크다운 코드를 복사할 수 있어요.
+      </p>
       <p>이 사이트도 /check 와 같은 판정 로직으로 배포할 때 스스로 점검합니다.</p>
       <p><Badge score={me.score} /> <Stamp3 stamps={me.stamps} labels /></p>
       {me.todo.length > 0 ? <ul>{me.todo.map((t) => <li key={t}>{t}</li>)}</ul> : <p>고칠 곳이 없습니다.</p>}

@@ -4,6 +4,7 @@
 
 - **배포:** https://ai-readable-site-check.vercel.app
 - **배포본 자체 점검 100점:** [/check?domain=ai-readable-site-check.vercel.app](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app) (AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)
+- **자체 배지:** [![AI 열람 허가 배지](https://ai-readable-site-check.vercel.app/api/badge?domain=ai-readable-site-check.vercel.app)](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app)
 - **저장소:** https://github.com/kevinsu92/ai-readable-site-check
 
 ## 무엇인지
@@ -268,6 +269,12 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 - 결과 링크 공유(`/check?domain=…`, 공유 카드 OG 포함, `noindex`) — 이 때문에 `/check` 는 요청 시 렌더링됩니다.
 - 점검 이력은 **브라우저 localStorage에만** 저장하고, 다시 점검하면 "지난번 대비 변화"(점수·크롤러 상태·llms.txt·sitemap)를 보여 줍니다.
 - 한 달 뒤 재점검 일정(.ics) 다운로드.
+
+## 배지와 판정 한 줄
+
+- **열람 허가 배지** `GET /api/badge?domain=example.com`: 점검 등급(열람 허가·조건부 허가·열람 불허)과 점수를 SVG 로 그립니다. AI 봇 흉내 요청 없이 robots.txt·llms.txt·sitemap 만 다시 읽고(SSRF 방어 `safeGet` 재사용, 도메인당 분당 5회·IP당 30회, 6시간 캐시), 서버가 봇을 거절하는지는 반영하지 않습니다. 결과 화면의 ‘배지 붙이기’에서 HTML·마크다운을 복사합니다. 테스트 `src/lib/__tests__/badge.test.ts`.
+- **허가증 맨 위 판정 한 줄** (`src/lib/headline.ts`): 홈 차단 여부에 GenRank 인용 건수(실시간 4주, 없으면 저장한 인용 상위 목록)를 나란히 놓습니다. 상관 관찰일 뿐이며 인과를 말하지 않습니다. 점수 계산은 바뀌지 않습니다.
+- **지난번 점수 변화:** 홈 입력창 아래에 이 브라우저에 저장된 기록의 ‘이전 → 이번’ 점수를 보여 줍니다.
 
 ## 점수와 출처 표기
 

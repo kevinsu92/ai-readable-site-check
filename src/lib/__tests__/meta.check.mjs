@@ -76,6 +76,16 @@ console.log("ok  보안 헤더 6종(CSP·nosniff·Referrer-Policy·X-Frame-Optio
   ok(n >= 5, `홈 첫 HTML 의 GenRank 구체 원문 링크가 ${n}개(5개 이상 필요)`);
   ok(/data-testid="revisit"/.test(home), "홈: 재방문 진입점(revisit)이 없음");
 }
+{
+  const ds = [];
+  for (const p of ["/generate", "/crawlers", "/categories"]) {
+    const h = await (await fetch(BASE + p)).text();
+    ds.push(/<meta name="description" content="([^"]*)"/.exec(h)?.[1] ?? "");
+  }
+  ok(new Set(ds).size === 3 && ds.every((d) => d.length >= 40), "/generate·/crawlers·/categories 의 description 이 서로 달라야 함");
+  const b = await fetch(BASE + "/api/badge?domain=example.com");
+  ok(b.status === 200 && (b.headers.get("content-type") ?? "").startsWith("image/svg+xml") && (await b.text()).startsWith("<svg"), "/api/badge 가 SVG 를 돌려주지 않음");
+}
 ok(/data-testid="findsub"/.test(home) && /crawlers#declared/.test(home), "홈: 선언 vs 실제 보조 줄(findsub)이 없음");
 const crawlers = await get("/crawlers");
 ok(/id="declared"/.test(crawlers) && /선언 vs 실제/.test(crawlers), "/crawlers: 선언 vs 실제 절(#declared)이 없음");

@@ -11,6 +11,8 @@ import { AI_CRAWLERS, CRAWLER_LABEL } from "@/lib/readiness";
 import type { Stamps } from "@/lib/readiness";
 import { CONTENT_SIGNAL, allowFor, buildLlms, buildRobots, type Intent } from "@/lib/generate";
 import IntentPicker from "./IntentPicker";
+import BadgeEmbed from "./BadgeEmbed";
+import { buildHeadline } from "@/lib/headline";
 import FindingDetail, { type RawResp } from "./FindingDetail";
 import { buildAgentPrompt } from "@/lib/guide";
 import type { ProbeSummary } from "@/lib/ua-probe";
@@ -283,6 +285,21 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <span className="cert-when">{certWeek && <span>GenRank 측정 주 {certWeek}</span>}<span>점검 {kstDateTime(r.checkedAt)}</span></span>
             </div>
             <h2 className="vhost" id="res">{r.host}</h2>
+            {(() => {
+              const v = r.verdict;
+              const h = buildHeadline({
+                closed: r.perCrawler.filter((c) => c.state === "closed").length, total: r.perCrawler.length, judged: r.perCrawler.some((c) => c.state !== null),
+                serverBlocked: serverBad, partial: r.perCrawler.filter((c) => c.state === "partial").length,
+                state: v?.state ?? "unknown", live: v?.source === "live", liveAnswers: v?.source === "live" ? v.citedAnswers : null,
+                saved: r.cited?.exact ? { responses: r.cited.exact.responses, week: r.cited.week } : null,
+              });
+              return (
+                <p className="cert-headline" data-testid="headline" style={{ margin: "var(--s2) 0 0", fontSize: 18, fontWeight: 700, lineHeight: 1.5 }}>
+                  {h.text}
+                  {h.note && <small style={{ display: "block", fontWeight: 400, fontSize: "var(--t-small)", color: "var(--mute)" }}>{h.note}</small>}
+                </p>
+              );
+            })()}
             <div className="cert-body">
               <div className="cert-left">
                 <div className={`vgrade ${rep!.grade}`} data-testid="grade">
@@ -330,6 +347,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             {rep!.todo.file === "llms" && r.llmsDraft.needsInput && <p className="hint">홈페이지에서 소개 문장을 찾지 못해 안내 줄이 들어 있어요. 올리기 전에 한 문장으로 바꿔 주세요.</p>}
             {copyMsg && <p className="hint" role="status">{copyMsg}</p>}
           </div>
+          <BadgeEmbed host={r.host} />
           <details className="fixcode">
             <summary>고칠 파일(robots.txt · llms.txt) 전체 보기</summary>
             <IntentPicker intent={intent} onIntent={setIntent} signal={signal} onSignal={setSignal} />
@@ -577,7 +595,7 @@ function BotViewSection({ b }: { b?: Result["botView"] }) {
 
 /** 허가증의 GenRank 칸: 순위 숫자와 원문 링크를 같은 칸에 둔다(브랜드로 등록된 경우에만) */
 function CertRank({ v, week }: { v?: Verdict; week: string }) {
-  if (!v || v.state !== "found") return <p className="cr-none">GenRank.com 순위에 등록된 사이트가 아니라 순위·인용 정보는 없어요.</p>;
+  if (!v || v.state !== "found") return <p className="cr-none">GenRank.com 브랜드 순위에 등록된 사이트가 아니어서 순위는 없어요.</p>;
   const c = v.categories[0];
   const live = v.source === "live";
   return (
