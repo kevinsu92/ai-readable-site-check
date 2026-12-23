@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { citedDomains, getStats, probeDate, naverFree, pct, scopeCounts, SCOPE_LABEL, SCOPE_ORDER, TYPE_LABEL, CORE_LABEL } from "@/lib/stats";
 import { SourceNote } from "./ui";
+import ShareLink from "./ShareLink";
 import CitedList, { type CitedRowView } from "./CitedList";
 import { GENRANK_ORIGIN, genrankBrandUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { findBrandByHost } from "@/lib/data";
@@ -34,7 +35,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
   }));
   return (
     <section aria-labelledby="srcmap">
-      <h2 id="srcmap">출처 사이트 지도</h2>
+      <h2 id="srcmap">출처 사이트 지도 <ShareLink anchor="srcmap" label="출처 사이트 지도" /></h2>
       <p className="lead">
         GenRank.com 에서 AI 답변이 가장 많이 인용한 국내 도메인 {top.domains}곳 가운데 robots.txt 를 확인한 {r.n}곳 중 <b className="num">{r.k}곳({pct(r.rate)}, 95% 신뢰구간 {ciText(r)})</b>이 핵심 AI 크롤러 4종 중 하나 이상을 <b>사이트 전체(Disallow: /)</b>로 막았습니다. 이 숫자가 아래 막대의 ‘전체 차단’입니다. 차단 여부는 <b>robots.txt 기준</b>이며 학습·검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
       </p>
@@ -67,7 +68,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
 
       {!compact && (
         <>
-          <h3>크롤러별 전체 차단 비율 (확인 {r.n}곳)</h3>
+          <h3 id="by-crawler">크롤러별 전체 차단 비율 (확인 {r.n}곳) <ShareLink anchor="by-crawler" label="크롤러별 전체 차단 비율" /></h3>
           <ul className="cards">
             {([["gptbot", top.gptbot_closed], ["claudebot", top.claudebot_closed], ["google-extended", top.google_extended_closed], ["perplexitybot", top.perplexitybot_closed]] as const).map(([k, v]) => (
               <li key={k} className="bookcard">
@@ -78,7 +79,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
               </li>
             ))}
           </ul>
-          <h3>출처 유형별</h3>
+          <h3 id="by-type">출처 유형별 <ShareLink anchor="by-type" label="출처 유형별 통계" /></h3>
           <ul className="cards">
             {types.map(([t, v]) => (
               <li key={t} className="bookcard">

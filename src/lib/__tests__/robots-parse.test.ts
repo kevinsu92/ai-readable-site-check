@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { judge, parseRobots } from "../robots-parse.ts";
+import { allowedPaths, judge, parseRobots } from "../robots-parse.ts";
 
 const j = (txt: string, ua: string) => judge(parseRobots(txt).groups, ua);
 
@@ -56,4 +56,22 @@ test("RFC 9309: 같은 길이의 Allow 와 Disallow 는 Allow 우선, 더 긴 �
   assert.equal(j("User-agent: *\nDisallow: /a\nAllow: /a", "GPTBot"), "partial"); // 루트는 열려 있고 일부 경로만 규칙이 있다
   assert.equal(j("User-agent: *\nAllow: /\nDisallow: /", "GPTBot"), "open");
   assert.equal(j("User-agent: GPTBot\nAllow: /public\nDisallow: /", "GPTBot"), "closed"); // '/' 요청은 Disallow: / 가 더 길다
+});
+
+const DAANGN_LIKE = `User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+Disallow: /
+Allow: /kr/local-profile/
+Allow: /wv/faqs
+
+User-agent: GPTBot
+Disallow: /
+`;
+test("홈은 막고 일부 경로만 허용: closed 이면서 허용 경로를 따로 돌려준다", () => {
+  const g = parseRobots(DAANGN_LIKE).groups;
+  assert.equal(judge(g, "OAI-SearchBot"), "closed");
+  assert.deepEqual(allowedPaths(g, "OAI-SearchBot"), ["/kr/local-profile/", "/wv/faqs"]);
+  assert.equal(judge(g, "GPTBot"), "closed");
+  assert.deepEqual(allowedPaths(g, "GPTBot"), []);
 });

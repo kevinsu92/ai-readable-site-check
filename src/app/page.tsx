@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/ui";
 import { SITE_URL, GENRANK_ORIGIN, formatWeek, genrankSourcesUrl } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
 import Revisit from "@/components/Revisit";
+import ShareLink from "@/components/ShareLink";
 import { genrankCategoryUrl } from "@/lib/genrank";
 import { liveCitedHook } from "@/lib/live";
 import { selfHost } from "@/lib/self-host";
@@ -46,11 +47,11 @@ export default async function Home() {
           <Revisit />
         </div>
         {hook && (
-          <p className="findline" data-testid="findline">
+          <p className="findline" id="finding-closed" data-testid="findline">
             AI가 많이 인용하는 국내 <b>{hook.robotsN}곳 중 {hook.closed}곳</b>이 AI 크롤러를 막았어요.{" "}
-            <Link href="/crawlers#srcmap">근거 보기 →</Link>{" "}
+            <Link href="/crawlers#srcmap">근거 보기 →</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
             <small>
-              <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a> · {formatWeek(hook.week)} 측정{src.status.source === "live" ? "(이번 주 값을 방금 읽었어요)" : "(저장해 둔 값)"}
+              <a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a> · {formatWeek(hook.week)} 측정{src.status.source === "live" ? "(이번 주 값을 방금 읽었어요)" : "(저장해 둔 값)"}
             </small>
           </p>
         )}
@@ -60,9 +61,10 @@ export default async function Home() {
           <a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a>
         </p>
         {ua?.differs.all && (
-          <p className="findline findsub" data-testid="findsub">
+          <p className="findline findsub" id="finding-declared" data-testid="findsub">
             선언과 실제 응답은 달라요. 일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{pct(ua.differs.all.rate)}</b>(판정 가능한 {ua.differs.all.n}곳 중).{" "}
-            <Link href="/crawlers#declared">자세히 →</Link>
+            <Link href="/crawlers#declared">자세히 →</Link>{" "}<ShareLink anchor="finding-declared" label="선언과 실제 응답 통계" />{" "}
+            <small>표본은 GenRank 인용 상위 도메인 · <a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a> · {formatWeek(hook?.week ?? m.week_start)} 측정 · 응답 실측 {ua.measuredOn}</small>
           </p>
         )}
       </section>

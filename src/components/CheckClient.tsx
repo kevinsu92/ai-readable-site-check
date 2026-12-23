@@ -11,6 +11,8 @@ import { AI_CRAWLERS, CRAWLER_LABEL } from "@/lib/readiness";
 import type { Stamps } from "@/lib/readiness";
 import { CONTENT_SIGNAL, allowFor, buildLlms, buildRobots, type Intent } from "@/lib/generate";
 import IntentPicker from "./IntentPicker";
+import FindingDetail, { type RawResp } from "./FindingDetail";
+import { buildAgentPrompt } from "@/lib/guide";
 import type { ProbeSummary } from "@/lib/ua-probe";
 import type { BotView, BotSuspicion } from "@/lib/bot-view";
 import type { CrawlerState } from "@/lib/types";
@@ -51,7 +53,7 @@ export function icsFor(host: string, origin: string, monthly: boolean): string {
 interface Result {
   host: string;
   checkedAt: string;
-  perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null }[];
+  perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null; allowPaths?: string[] }[];
   robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; rfcNote?: string; truncated?: boolean };
   llms: { found: boolean; status: number | null; exists?: boolean; links?: number; note?: string };
   sitemap: { found: boolean; listedInRobots: boolean; note?: string };
@@ -64,6 +66,7 @@ interface Result {
   uaSample?: { domains: number; n: number; k: number; rate: number; measuredOn: string } | null;
   llmsDraft: { text: string; needsInput: boolean };
   probe?: ProbeSummary;
+  raw?: Record<"robots" | "llms" | "sitemap" | "home", RawResp>;
   botView?: { state: "done"; status: number; view: BotView; judge: BotSuspicion } | { state: "skipped" | "unavailable"; status: number | null; note: string };
   portalBots?: { label: string; state: CrawlerState | null }[];
   verdict?: Verdict;
@@ -132,6 +135,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     h[r.host] = list;
     try { localStorage.setItem(KEY, JSON.stringify(h)); } catch { /* 저장 불가(사생활 모드 등)는 무시 */ }
     setRecent(Object.keys(h).slice(-5).reverse());
+    // 모바일: 점검이 끝나면 입력창이 아니라 결과 도장(점수·판정)이 첫 화면에 보이게 결과 위치로 이동한다
+    if (window.innerWidth <= 640) setTimeout(() => document.querySelector("[data-testid=check-result]")?.scrollIntoView({ block: "start" }), 60);
   }, [state]);
   async function share(host: string) {
     const url = `${location.origin}/check?domain=${encodeURIComponent(host)}`;
@@ -153,8 +158,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
   const [copyMsg, setCopyMsg] = useState("");
-  async function copyFile(text: string) {
-    try { await navigator.clipboard.writeText(text); setCopyMsg("복사했어요. 사이트 최상위에 올려 주세요."); }
+  async function copyFile(text: string, ok = "복사했어요. 사이트 최상위에 올려 주세요.") {
+    try { await navigator.clipboard.writeText(text); setCopyMsg(ok); }
     catch { setCopyMsg("복사하지 못했어요. 아래 ‘고칠 파일 전체 보기’에서 직접 선택해 복사하세요."); }
     setTimeout(() => setCopyMsg(""), 5000);
   }
@@ -272,7 +277,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           </ul>
           <ul className="checklist" data-testid="checklist">
             {rep!.items.map((i) => (
-              <li key={i.key} className={i.tone}><span className="txt">{i.text}</span> <b className="st">{i.state}</b></li>
+              <li key={i.key} className={i.tone}><span className="txt">{i.text}<FindingDetail k={i.key} raw={r.raw} serverRows={i.key === "server" && r.probe?.state === "done" ? [r.probe.baseline ? `일반 브라우저 ${r.probe.baseline.status ?? "응답 없음"}` : "", ...r.probe.rows.map((x) => `${x.label} ${x.actual.status ?? "응답 없음"}`)].filter(Boolean) : undefined} /></span> <b className="st">{i.state}</b></li>
             ))}
           </ul>
           <div className="todo" data-testid="todo">
@@ -282,6 +287,11 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <div className="actions">
                 <button type="button" data-testid="todo-copy" onClick={() => copyFile(rep!.todo.file === "robots" ? robotsFix : llmsFix)}>{rep!.todo.file === "robots" ? "robots.txt 복사" : "llms.txt 복사"}</button>{" "}
                 <button type="button" className="ghost" onClick={() => saveFile(rep!.todo.file === "robots" ? "robots.txt" : "llms.txt", rep!.todo.file === "robots" ? robotsFix : llmsFix)}>다운로드</button>
+              </div>
+            )}
+            {rep!.fixesNeeded && (
+              <div className="actions" data-testid="prompt-row">
+                <button type="button" className="ghost" data-testid="prompt-copy" onClick={() => copyFile(buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }), "프롬프트를 복사했어요. Claude Code·Cursor 같은 코딩 도구에 붙여 넣으세요.")}>프롬프트 복사 (코딩 도구용)</button>
               </div>
             )}
             {rep!.todo.file === "llms" && r.llmsDraft.needsInput && <p className="hint">홈페이지에서 소개 문장을 찾지 못해 안내 줄이 들어 있어요. 올리기 전에 한 문장으로 바꿔 주세요.</p>}
@@ -314,7 +324,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
                   {r.perCrawler.map((c) => (
                     <tr key={c.token}>
                       <td>{c.ua}</td><td>{c.operator}</td>
-                      <td>{c.state ? <span className={`pill pill-${c.state}`}>{c.state === "open" ? "✓ " : c.state === "closed" ? "✕ " : "◐ "}{CRAWLER_LABEL[c.state]}</span> : "판정 불가"}</td>
+                      <td>{c.state ? <span className={`pill pill-${c.state}`}>{c.state === "open" ? "✓ " : c.state === "closed" ? "✕ " : "◐ "}{c.state === "closed" ? "홈 차단" : CRAWLER_LABEL[c.state]}</span> : "판정 불가"}{c.state === "closed" && c.allowPaths && c.allowPaths.length > 0 && <small style={{ display: "block", color: "var(--mute)" }}>일부 경로 허용 {c.allowPaths.length}개(예: {c.allowPaths.slice(0, 2).join(", ")})</small>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -485,7 +495,14 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
         </>
       );
     }
-    return <>같은 카테고리({c.category.name}) 상위 중 사이트를 읽은 곳이 3곳 미만이라 평균은 없어요 · <button type="button" className="linkbtn" onClick={onOpen}>비교 표 보기</button></>;
+    const known = c.rows.filter((x) => !x.you && x.ready !== null).slice(0, 3);
+    return (
+      <>
+        <b>같은 카테고리({c.category.name}) 상위 10곳 중 사이트를 읽은 곳이 {known.length}곳뿐이라 평균은 내지 않아요.</b>{" "}
+        {known.length > 0 ? `비교할 수 있는 곳: ${known.map((x) => `${x.name} ${x.ready}점`).join(", ")}, 내 ${score}점. ` : `내 ${score}점은 비교할 곳이 아직 없어요. `}
+        나머지는 GenRank가 월 1회 사이트를 읽으면 채워져요. 다음에 다시 점검하거나 <button type="button" className="linkbtn" onClick={onOpen}>비교 표에서 순위</button>를 확인해 보세요.
+      </>
+    );
   }
   const standing = c.sample ? ` 대신 저장 표본 ${c.sample.n}곳 중 ${c.sample.lowerPct}%보다 높아요.` : "";
   if (c.state === "no_category") return <>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 없어요." : "GenRank 순위에 등록된 사이트가 아니라 카테고리 비교는 없어요."}{standing}</>;

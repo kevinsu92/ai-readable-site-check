@@ -12,7 +12,7 @@ export interface ReportInput {
   score: number | null;
   https: boolean;
   robots: { status: number | null; outcome: "ok" | "unavailable" | "unreachable" | "unknown" };
-  perCrawler: { token: string; ua: string; state: CrawlerState | null }[];
+  perCrawler: { token: string; ua: string; state: CrawlerState | null; allowPaths?: string[] }[];
   sitemap: { found: boolean; listedInRobots: boolean };
   llms: { found: boolean; exists?: boolean };
   probe?: { state: string; baseline?: { kind: string; status: number | null }; rows: { label: string; actual: { status: number | null; kind: string }; mismatch: string | null }[] };
@@ -41,11 +41,16 @@ export function buildReport(r: ReportInput): Report {
   else items.push(item("robots", "na", "robots.txt를 읽지 못했어요"));
 
   // 2 AI 크롤러(선언)
-  const states = r.perCrawler.map((c) => ({ ua: c.ua, state: c.state }));
+  const states = r.perCrawler.map((c) => ({ ua: c.ua, state: c.state, allow: c.allowPaths ?? [] }));
   const closed = states.filter((c) => c.state === "closed").map((c) => c.ua);
   const partial = states.filter((c) => c.state === "partial").map((c) => c.ua);
   if (states.every((c) => c.state === null)) items.push(item("crawlers", "na", "AI 크롤러 허용 여부를 판정하지 못했어요"));
-  else if (closed.length) items.push(item("crawlers", "bad", `AI 크롤러 ${n}종 중 ${closed.length}종이 막혀 있어요(${names(closed)})`));
+  else if (closed.length) {
+    // '/'(홈)이 막혀 있어도 일부 경로를 허용해 둔 경우는 따로 알린다(전부 막았다고 단정하지 않는다)
+    const withAllow = states.filter((c) => c.state === "closed" && c.allow.length > 0);
+    const ex = [...new Set(withAllow.flatMap((c) => c.allow))].slice(0, 2).join(", ");
+    items.push(item("crawlers", "bad", `AI 크롤러 ${n}종 중 ${closed.length}종은 홈(/)이 막혀 있어요(${names(closed)})${withAllow.length ? ` · 이 중 ${withAllow.length}종은 일부 경로만 허용해요(예: ${ex})` : ""}`));
+  }
   else if (partial.length) items.push(item("crawlers", "warn", `AI 크롤러 ${n}종 중 ${partial.length}종이 일부 경로를 제한해요(${names(partial)})`));
   else items.push(item("crawlers", "ok", `AI 크롤러 ${n}종을 막지 않아요`));
 

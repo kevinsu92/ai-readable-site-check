@@ -78,6 +78,16 @@ function matches(pattern: string, path: string): number {
   return globMatch(pattern, path) ? pattern.length : -1;
 }
 
+/** 이 크롤러에게 적용되는 그룹에서 '/' 밖의 일부 경로를 허용(Allow)한 규칙의 경로들(홈이 막혀 있어도 여기만 열어 둔 경우를 구분해 보여 주기 위함) */
+export function allowedPaths(groups: Group[], token: string): string[] {
+  const t = token.toLowerCase();
+  let g = groups.filter((x) => x.agents.includes(t));
+  if (!g.length) g = groups.filter((x) => x.agents.includes("*"));
+  const seen = new Set<string>();
+  for (const r of g.flatMap((x) => x.rules)) if (r.allow && r.path !== "" && r.path !== "/") seen.add(r.path);
+  return [...seen];
+}
+
 /** 크롤러 토큰 하나에 대한 '/' 접근 판정. open=전부 허용 · partial=일부 경로 차단 · closed='/' 차단 */
 export function judge(groups: Group[], token: string): CrawlerState {
   const t = token.toLowerCase();

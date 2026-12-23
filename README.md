@@ -10,9 +10,11 @@
 
 실제 서버(`npm run build && npm run start`)에서 390px 폭(터치 기기 설정, 2배 해상도)으로 찍은 화면입니다. 숫자는 GenRank API 키 없이 저장해 둔 값으로 그린 화면이라 결과 카드에 "저장해 둔 값"이라고 표시됩니다.
 
-| 홈(입력창·예시·재방문 안내) | 점검 결과(등급·한 줄 요약·체크리스트) | 같은 카테고리 비교 |
-|---|---|---|
-| ![홈 390px](docs/screens/home-390.png) | ![결과 390px](docs/screens/result-390.png) | ![비교 390px](docs/screens/compare-390.png) |
+| 홈(입력창·예시·재방문 안내) | 점검 직후 첫 화면(결과 도장이 맨 위) | 점검 결과 전체 | 같은 카테고리 비교 |
+|---|---|---|---|
+| ![홈 390px](docs/screens/home-390.png) | ![결과 첫 화면 390px](docs/screens/result-firstscreen-390.png) | ![결과 390px](docs/screens/result-390.png) | ![비교 390px](docs/screens/compare-390.png) |
+
+점검이 끝나면 좁은 화면(640px 이하)에서는 입력창이 아니라 결과 도장(점수·판정)이 첫 화면 맨 위에 오도록 자동으로 스크롤합니다. `scripts/mobile-shots.mjs` 가 이 위치(위쪽 80px 이내)도 검사합니다.
 
 **가로 넘침 0 측정:** `scripts/mobile-shots.mjs` 가 위 화면을 다시 찍고, 홈·`/check`·`/categories`·`/crawlers`·`/generate`·`/about`·카테고리 페이지에서 `document.documentElement.scrollWidth - 390` 을 재서 1px 이라도 넘치면 종료 코드 1 로 끝납니다. 마지막 측정(2026-12-23): 8개 화면 모두 0px.
 
@@ -71,6 +73,14 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 - 근거(귀속 유지): Vercel 의 2024-12-17 글은 그 시점에 GPTBot·ClaudeBot·PerplexityBot 등은 JavaScript 를 실행하지 않았고 Gemini·AppleBot 은 실행했다고 보고합니다. 2024년 12월 관측이라 지금은 다를 수 있고, 이 앱은 봇별 현재 동작을 주장하지 않습니다.
 - "지난번 대비" 비교에 ‘AI 봇이 읽는 글자’ 변화가 들어가고, 공유 카드에도 글자 수가 들어갑니다.
 - 테스트: `src/lib/__tests__/bot-view.test.ts` (추출·판정·닫히지 않은 태그/거대한 입력의 처리 시간·엔티티).
+
+## 점검 결과의 읽는 법 (항목 3단 설명 · 프롬프트 복사 · 원 응답)
+
+- **홈이 막힌 것과 일부 경로만 허용을 구분합니다.** robots.txt 가 `Disallow: /` 인 봇은 ‘홈(/) 차단’으로 판정하고, 같은 그룹에 `Allow: /경로/` 가 있으면 "일부 경로만 허용해요(예: …)"를 덧붙입니다(`allowedPaths`, 테스트: `robots-parse.test.ts`·`report.test.ts`). 전부 막았다고 단정하지 않습니다. 허용 경로가 일부 섞인 실제 사례(당근 robots.txt)로 확인했습니다.
+- 체크리스트 항목마다 ‘왜 중요하고 어떻게 고치나요’(`src/lib/guide.ts`)와 **원 응답**(상태 코드·콘텐츠 유형·최종 호스트·본문 앞 300자, 저장하지 않음)을 펼쳐 볼 수 있습니다.
+- **프롬프트 복사**: 점검 요약 + 고칠 파일 전문을 담은 지시문을 Claude Code·Cursor 같은 코딩 도구에 붙여 넣을 수 있습니다(`buildAgentPrompt`).
+- 통계 블록(홈 두 줄, `/crawlers` 주요 표)마다 ‘공유’ 버튼이 그 블록으로 바로 가는 링크를 복사합니다.
+- 같은 카테고리 비교가 표본 3곳 미만이면 평균 대신 비교 가능한 곳과 이유·다음 행동을 보여 줍니다.
 
 ### 쓴 GenRank API 경로 (서버 코드에서 실제 호출 — `src/lib/genrank-api.ts`)
 

@@ -1,6 +1,6 @@
 import { AI_CRAWLERS, fixes, readiness, stamps, type Stamps } from "./readiness";
 import { safeGet } from "./safe-fetch";
-import { judge, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse";
+import { allowedPaths, judge, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse";
 import { validateLlms } from "./llms-validate";
 import { buildLlmsDraft, parseHome } from "./llms-draft";
 import { buildReport, type Report } from "./report";
@@ -21,7 +21,7 @@ export interface CheckResult {
   host: string;
   checkedAt: string;
   reading: Reading;
-  perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null }[];
+  perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null; allowPaths: string[] }[];
   robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[]; outcome: RobotsFetchOutcome; truncated: boolean; rfcNote?: string };
   llms: { status: number | null; found: boolean; exists: boolean; links: number; note?: string };
   portalBots: { label: string; state: CrawlerState | null }[];
@@ -34,6 +34,8 @@ export interface CheckResult {
   /** UA별 실제 응답 실측(선언 vs 실제). 생략·속도 제한이면 state 로 표시 */
   probe: ProbeSummary;
   /** AI 봇(GPTBot 시뮬레이션)이 JavaScript 없이 홈 HTML 에서 읽는 글자. 시뮬레이션을 끄면 skipped */
+  /** 항목별 ‘원 응답 보기’: 상태 코드·콘텐츠 유형·최종 호스트·본문 앞부분(저장하지 않음) */
+  raw: Record<"robots" | "llms" | "sitemap" | "home", { status: number | null; contentType: string; finalHost: string; snippet: string }>;
   botView: { state: "done"; status: number; view: BotView; judge: BotSuspicion } | { state: "skipped" | "unavailable"; status: number | null; note: string };
   sitemap: { status: number | null; found: boolean; listedInRobots: boolean; note?: string };
   score: number | null;
@@ -112,7 +114,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const scoreNow = readiness(reading);
   const report = buildReport({
     score: scoreNow, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed }, llms: { found: llmsOk, exists: llmsCheck.exists },
-    perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state: crawlers?.[c.token] ?? null })), probe,
+    perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua) : [] })), probe,
   });
   const brand = findBrandByHost(host);
   const genrankLive = await lookup;
@@ -133,11 +135,12 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     host,
     checkedAt: new Date().toISOString(),
     reading,
-    perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, operator: c.operator, state: crawlers?.[c.token] ?? null })),
+    perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, operator: c.operator, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua).slice(0, 6) : [] })),
     robots: { status: robots.status, found: robotsOk, missing: robotsMissing, unreadable: !robotsOk && !robotsMissing && !robotsDenied, sitemaps: parsed?.sitemaps.slice(0, 5) ?? [], outcome, truncated: parsed?.truncated ?? false, rfcNote: robotsDenied ? "robots.txt 가 5xx 를 돌려줘 RFC 9309 에 따라 크롤러는 전면 금지로 간주합니다" : robots.status !== null && robots.status >= 400 && robots.status < 500 ? `robots.txt 가 ${robots.status} 를 돌려줘 RFC 9309 에 따라 접근 가능으로 간주합니다(서버가 실제로 막고 있는지는 아래 UA 실측 참고)` : undefined },
     llms: { status: llms.status, found: llmsOk, exists: llmsCheck.exists, links: llmsCheck.links, note: llmsCheck.note },
     portalBots,
     probe,
+    raw: Object.fromEntries((["robots", "llms", "sitemap", "home"] as const).map((k) => { const f = { robots, llms, sitemap, home }[k]; return [k, { status: f.status, contentType: f.contentType ?? "", finalHost: f.finalHost ?? "", snippet: (f.text ?? "").replace(/\s+/g, " ").slice(0, 300) }]; })) as CheckResult["raw"],
     botView,
     llmsDraft,
     report,

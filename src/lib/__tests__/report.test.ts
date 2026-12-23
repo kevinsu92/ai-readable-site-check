@@ -59,3 +59,14 @@ test("등급 경계와 상한: 막힌 항목이 있으면 90점이어도 '잘 �
   assert.equal(gradeOf(95, true).grade, "fair");
   assert.equal(gradeOf(null, false).grade, "na");
 });
+
+test("홈이 막힌 봇 중 일부 경로를 허용한 곳은 '전부 막힘'으로 단정하지 않고 허용 경로 수를 알린다", () => {
+  const per = AI_CRAWLERS.map((c, i) => ({ token: c.token, ua: c.ua, state: "closed" as const, allowPaths: i < 3 ? ["/kr/local-profile/", "/wv/faqs"] : [] }));
+  const r = buildReport(base({ score: 30, perCrawler: per }));
+  const crawl = r.items.find((i) => i.key === "crawlers")!;
+  assert.equal(crawl.tone, "bad");
+  assert.match(crawl.text, new RegExp(`${AI_CRAWLERS.length}종 중 ${AI_CRAWLERS.length}종은 홈\\(/\\)이 막혀`));
+  assert.match(crawl.text, /이 중 3종은 일부 경로만 허용해요\(예: \/kr\/local-profile\/, \/wv\/faqs\)/);
+  const none = buildReport(base({ score: 30, perCrawler: all("closed") })).items.find((i) => i.key === "crawlers")!;
+  assert.ok(!none.text.includes("일부 경로만 허용"));
+});

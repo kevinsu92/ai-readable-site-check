@@ -38,6 +38,11 @@ await page.screenshot({ path: `${OUT}/home-390.png` });
 await page.goto(`${BASE}/check?domain=${HOST}`, { waitUntil: "networkidle" });
 await page.waitForSelector("section.verdict", { timeout: 60000 });
 await measure(`/check?domain=${HOST}`);
+await page.waitForTimeout(800); // 점검이 끝나면 결과 도장이 첫 화면에 오도록 자동 스크롤된다
+const top = await page.evaluate(() => Math.round(document.querySelector("[data-testid=check-result]").getBoundingClientRect().top));
+console.log(`${top <= 80 ? "ok " : "NG "} 결과 도장 위쪽 위치 ${top}px (첫 화면 844px 안)`);
+if (top > 80) rows.push({ name: "결과가 첫 화면 맨 위에 오지 않음", over: top });
+await page.screenshot({ path: `${OUT}/result-firstscreen-390.png` });
 await page.locator("section.verdict").screenshot({ path: `${OUT}/result-390.png` });
 
 await page.evaluate(() => document.querySelectorAll("details.more").forEach((d) => (d.open = true)));

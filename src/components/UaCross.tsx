@@ -1,3 +1,4 @@
+import ShareLink from "./ShareLink";
 import Link from "next/link";
 import { pct, plainUa, uaProbeView, type UaScope } from "@/lib/stats";
 import { SourceNote } from "./ui";
@@ -49,7 +50,7 @@ export default function UaCross() {
   const main = v.scopes[0];
   return (
     <section id="declared" aria-labelledby="declared-h">
-      <h2 id="declared-h">선언 vs 실제: robots.txt가 막는다는 말과 서버의 응답</h2>
+      <h2 id="declared-h">선언 vs 실제: robots.txt가 막는다는 말과 서버의 응답 <ShareLink anchor="declared" label="선언 vs 실제 통계" /></h2>
       <p className="lead">
         홈페이지를 일반 브라우저와 AI 봇(GPTBot·ClaudeBot·PerplexityBot, 시뮬레이션)의 식별 정보로 1회씩 요청해 robots.txt 선언과 실제 응답을 비교했습니다. 표본 {v.domains.toLocaleString("ko-KR")}곳(인용 상위 {v.top100}곳 포함), 측정 {v.measuredOn}.
       </p>
@@ -76,7 +77,7 @@ export default function UaCross() {
           {v.differs.top100 ? `, 인용 상위 100곳 ${v.differs.top100.k}/${v.differs.top100.n}곳(${pct(v.differs.top100.rate)}, ${ciText(v.differs.top100.ci95)})` : ""}. 대부분 일반 브라우저는 통과하는데 AI 봇으로 요청하면 403 등으로 막힌 경우입니다.
         </p>
       )}
-      <h3>AI 봇 요청이 막힌 비율(표본 {v.domains}곳 기준)</h3>
+      <h3 id="blocked-rate">AI 봇 요청이 막힌 비율(표본 {v.domains}곳 기준) <ShareLink anchor="blocked-rate" label="AI 봇 요청이 막힌 비율" /></h3>
       <div className="tablewrap">
         <table>
           <caption className="sr">봇별 응답</caption>
