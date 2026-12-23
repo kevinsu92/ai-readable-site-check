@@ -62,15 +62,15 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 이 수치는 `data/FINDINGS.md`와 `data/derived/stats.json`을 기준으로 하며 빌드할 때 화면에 다시 만들어집니다.
 
-| 홈 (서버에서 그린 입력창과 예시 링크) | 점검 결과 (같은 카테고리 비교) | 크롤러별 차단 현황 |
+| 홈에서 주소를 넣는 화면 | 이 사이트를 점검한 열람 허가증 | 크롤러마다 허용하고 막는 비율 |
 |:---:|:---:|:---:|
-| <img src="public/screenshots/home-390.png" width="250" alt="홈 390px"> | <img src="public/screenshots/check-390.png" width="250" alt="점검 결과 390px"> | <img src="public/screenshots/crawlers-390.png" width="250" alt="크롤러별 390px"> |
+| <img src="public/screenshots/home-390.png" width="250" alt="휴대폰 홈 화면. 인용 상위 92곳 중 34곳이 AI 크롤러를 막았다는 문장 아래에 도메인 입력창이 있다"> | <img src="public/screenshots/check-390.png" width="250" alt="이 사이트를 점검한 결과. 열람 허가 100점 허가증 아래로 항목별 점검 결과와 배지 코드가 이어진다"> | <img src="public/screenshots/crawlers-390.png" width="250" alt="GPTBot과 ClaudeBot 같은 AI 크롤러별로 허용한 곳과 막은 곳을 센 목록"> |
 
-| 생성기 | 카테고리 |
+| robots.txt와 llms.txt 만들기 | 카테고리별 AI 추천 순위와 사이트 준비도 |
 |:---:|:---:|
-| <img src="public/screenshots/generate-390.png" width="250" alt="생성기 390px"> | <img src="public/screenshots/category-390.png" width="250" alt="카테고리 390px"> |
+| <img src="public/screenshots/generate-390.png" width="250" alt="사이트 정보를 적고 허용할 AI 크롤러를 고르는 파일 만들기 화면"> | <img src="public/screenshots/category-390.png" width="250" alt="핸드백 및 지갑 카테고리에서 AI 추천 순위와 열림 표시 수를 점으로 그린 그림"> |
 
-위 그림은 Playwright로 찍은 모바일 390px 화면입니다.
+위 그림은 2026-12-23에 배포 주소를 휴대폰 폭 390px로 열어 Playwright로 찍었습니다.
 
 써 보는 순서는 홈 한 곳에서 끝납니다. 도메인을 입력하거나 “예: daangn.com 눌러 보기”를 누르면 점수와 AI 크롤러 9종 판정이 나옵니다. GenRank 브랜드라면 같은 카테고리의 AI 추천 상위 10곳과 준비도를 비교해 주고, 이어서 robots.txt와 llms.txt 수정안을 복사할 수 있습니다. 결과는 공유 카드가 붙은 링크로 보낼 수 있고, 지난번 대비 변화를 확인하거나 한 달 뒤 재점검 일정(`.ics`)을 받을 수도 있습니다.
 
