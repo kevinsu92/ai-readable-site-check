@@ -22,12 +22,12 @@ export default function FindingDetail({ k, raw, serverRows }: { k: string; raw?:
       <span style={{ display: "block", margin: "6px 0" }}><b>이렇게 고치세요.</b> {g.how}</span>
       {r && (
         <span className="hint" style={{ display: "block", margin: "6px 0", overflowWrap: "anywhere" }} data-testid={`raw-${k}`}>
-          <b>원 응답</b> {FILE[k]} → 상태 코드 {r.status ?? "응답 없음"}{r.contentType ? ` · ${r.contentType}` : ""}{r.finalHost ? ` · ${r.finalHost}` : ""}
+          <b>원 응답</b> {r.finalHost}{FILE[k]}의 상태 코드는 {r.status ?? "응답 없음"}{r.contentType ? `이고 콘텐츠 유형은 ${r.contentType}` : ""}이에요.
           {r.snippet ? <><br />본문 앞부분: {r.snippet}</> : null}
         </span>
       )}
       {k === "server" && serverRows && serverRows.length > 0 && (
-        <span className="hint" style={{ display: "block", margin: "6px 0" }} data-testid="raw-server"><b>원 응답</b> 홈(/) 요청의 응답 코드 — {serverRows.join(" · ")}</span>
+        <span className="hint" style={{ display: "block", margin: "6px 0" }} data-testid="raw-server"><b>원 응답</b> 홈 페이지를 요청했을 때 받은 코드는 {serverRows.join(", ")}이에요.</span>
       )}
       </span>}
     </span>

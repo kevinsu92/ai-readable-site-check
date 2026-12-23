@@ -13,10 +13,10 @@ export function SourceNote({ href, label, what, linkText }: { href?: string; lab
       <a href={href ?? "https://www.genrank.com"} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>
         {linkText ?? SOURCE_LABEL}
       </a>
-      {" · "}
+      {", "}
       {what === "reading" ? `사이트 읽기 측정 ${m.reading_measured} (UTC)` : `순위 측정 ${formatWeek(m.week_start)}`}
-      {label ? ` · ${label}` : ""}
-      {m.sample ? " · 가상 샘플 데이터" : ""}
+      {label ? `, ${label}` : ""}
+      {m.sample ? ", 가상 샘플 데이터" : ""}
     </p>
   );
 }

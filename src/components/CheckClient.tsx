@@ -35,14 +35,14 @@ const NAME: Record<string, string> = Object.fromEntries(AI_CRAWLERS.map((c) => [
 
 function diffText(prev: Snap, r: Result): string[] {
   const out: string[] = [];
-  if (prev.score !== null && r.score !== null && prev.score !== r.score) out.push(`준비도 ${prev.score} → ${r.score}점 (${r.score > prev.score ? "+" : ""}${r.score - prev.score})`);
+  if (prev.score !== null && r.score !== null && prev.score !== r.score) out.push(`준비도가 ${prev.score}점에서 ${r.score}점으로 ${r.score > prev.score ? "올랐어요" : "내렸어요"}`);
   if (prev.llms !== r.llms.found) out.push(`llms.txt ${r.llms.found ? "추가됨" : "사라짐"}`);
   if (prev.sitemap !== (r.sitemap.found || r.sitemap.listedInRobots)) out.push(`sitemap ${r.sitemap.found || r.sitemap.listedInRobots ? "추가됨" : "사라짐"}`);
   const nowChars = r.botView?.state === "done" ? r.botView.view.textChars : null;
-  if (typeof prev.botChars === "number" && nowChars !== null && prev.botChars !== nowChars) out.push(`AI 봇이 읽는 글자 ${prev.botChars.toLocaleString("ko-KR")}자 → ${nowChars.toLocaleString("ko-KR")}자`);
+  if (typeof prev.botChars === "number" && nowChars !== null && prev.botChars !== nowChars) out.push(`AI 봇이 읽는 글자가 ${prev.botChars.toLocaleString("ko-KR")}자에서 ${nowChars.toLocaleString("ko-KR")}자로 바뀌었어요`);
   for (const c of r.perCrawler) {
     const was = prev.crawlers[c.token];
-    if (was && c.state && was !== c.state) out.push(`${NAME[c.token]} ${CRAWLER_LABEL[was as CrawlerState]} → ${CRAWLER_LABEL[c.state]}`);
+    if (was && c.state && was !== c.state) out.push(`${NAME[c.token]}: ${CRAWLER_LABEL[was as CrawlerState]}였다가 이제 ${CRAWLER_LABEL[c.state]}`);
   }
   return out;
 }
@@ -97,7 +97,7 @@ interface Compare {
 }
 interface CitedRow { host: string; type: string; responses: number; closed: string[]; scope: "full" | "partial" | "none" | "unknown"; core_blocked: number; probed_at?: string }
 const SCOPE_TEXT = (d: CitedRow) =>
-  d.scope === "full" ? `핵심 AI 크롤러 4종 중 ${d.core_blocked}종을 사이트 전체 차단${d.closed.length ? `(${d.closed.map((x) => CORE[x] ?? x).join("·")})` : ""}`
+  d.scope === "full" ? `핵심 AI 크롤러 4종 중 ${d.core_blocked}종을 사이트 전체 차단${d.closed.length ? `(${d.closed.map((x) => CORE[x] ?? x).join(", ")})` : ""}`
   : d.scope === "partial" ? "전체 차단은 없고 일부 경로만 제한" : d.scope === "none" ? "AI 봇도 허용(robots.txt 가 없거나 차단 없음)" : "robots.txt 를 읽지 못해 확인 불가";
 const CORE: Record<string, string> = { gptbot: "GPTBot", claudebot: "ClaudeBot", "google-extended": "Google-Extended", perplexitybot: "PerplexityBot" };
 type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string; retryable: boolean } | { kind: "done"; r: Result };
@@ -233,12 +233,12 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
         <label htmlFor="dom">내 사이트 도메인</label>
         <div className="row">
-          <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="내 쇼핑몰·블로그 주소" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
+          <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="내 쇼핑몰이나 블로그 주소" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
         </div>
-        <p id="dom-h" className="hint">robots.txt·llms.txt·sitemap 3가지를 읽어요. 서버에는 저장하지 않아요.</p>
+        <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap을 읽고 결과는 서버에 저장하지 않아요.</p>
         <details className="simnote">
-          <summary>AI 봇 시뮬레이션 요청 5회(응답 코드만) · 끄기</summary>
+          <summary>AI 봇 흉내 요청을 5번 보내고 응답 코드만 봐요 (끌 수 있어요)</summary>
           <p className="hint probe-notice" data-testid="probe-notice">
             홈페이지를 AI 봇처럼 5번 요청해 응답 코드만 봐요. <a href="/about#ua-simulation">방식 설명</a>{" "}
             <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>시뮬레이션 끄기</span></label>
@@ -312,8 +312,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             </div>
             {serverBad && gap && (
               <p className="cert-gap" data-testid="cert-gap">
-                집계 · GenRank 인용 상위 100곳 중 응답을 비교할 수 있던 <b>{gap.n}곳 가운데 {gap.k}곳({pct1(gap.rate)})</b>은 일반 브라우저는 통과시키는데 AI 봇 요청은 막아요. 사이트 이름은 밝히지 않는 집계예요(응답 실측 {gap.measuredOn}).{" "}
-                <a href={gap.sourcesUrl} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a>
+                GenRank 인용 상위 100곳 중 응답을 비교할 수 있던 <b>{gap.n}곳 가운데 {gap.k}곳({pct1(gap.rate)})</b>은 일반 브라우저는 통과시키는데 AI 봇 요청은 막아요. 사이트 이름은 밝히지 않는 집계예요(응답 실측 {gap.measuredOn}).{" "}
+                <a href={gap.sourcesUrl} rel="noopener">원문: GenRank.com 인용 출처 순위</a>
               </p>
             )}
             <p className="cert-todo"><a href="#todo">지금 할 일 ↓</a> {rep!.todo.text}</p>
@@ -321,7 +321,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <ul className="sumlines" data-testid="summary-lines">
             <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
             {r.botView?.state === "done" && r.botView.judge.level !== "ok" && (
-              <li data-testid="summary-botview"><b>{r.botView.judge.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요" : "JavaScript 로만 그린 내용이 많을 수 있어요"}</b>{" · "}<button type="button" className="linkbtn" onClick={() => openMore("botview-section")}>봇이 읽는 글자 보기</button></li>
+              <li data-testid="summary-botview"><b>{r.botView.judge.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요." : "JavaScript로만 그린 내용이 많을 수 있어요."}</b>{" "}<button type="button" className="linkbtn" onClick={() => openMore("botview-section")}>봇이 읽는 글자 보기</button></li>
             )}
             <li data-testid="summary-probe"><ProbeLine p={r.probe} onOpen={() => openMore("probe-section")} /></li>
           </ul>
@@ -341,7 +341,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             )}
             {rep!.fixesNeeded && (
               <div className="actions" data-testid="prompt-row">
-                <button type="button" className="ghost" data-testid="prompt-copy" onClick={() => copyFile(buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }), "프롬프트를 복사했어요. Claude Code·Cursor 같은 코딩 도구에 붙여 넣으세요.")}>프롬프트 복사 (코딩 도구용)</button>
+                <button type="button" className="ghost" data-testid="prompt-copy" onClick={() => copyFile(buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }), "프롬프트를 복사했어요. Claude Code나 Cursor 같은 코딩 도구에 붙여 넣으세요.")}>코딩 도구용 프롬프트 복사</button>
               </div>
             )}
             {rep!.todo.file === "llms" && r.llmsDraft.needsInput && <p className="hint">홈페이지에서 소개 문장을 찾지 못해 안내 줄이 들어 있어요. 올리기 전에 한 문장으로 바꿔 주세요.</p>}
@@ -349,7 +349,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           </div>
           <BadgeEmbed host={r.host} />
           <details className="fixcode">
-            <summary>고칠 파일(robots.txt · llms.txt) 전체 보기</summary>
+            <summary>고칠 파일(robots.txt, llms.txt) 모두 보기</summary>
             <IntentPicker intent={intent} onIntent={setIntent} signal={signal} onSignal={setSignal} />
             <p className="hint">{intent ? "고른 의도대로 만든 안입니다." : `의도를 고르지 않으면 AI 크롤러 ${AI_CRAWLERS.length}종을 모두 허용하는 기본안입니다.`} 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
             <div className="gen">
@@ -357,10 +357,10 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <CopyBlock name="llms.txt" text={llmsFix} hint={r.llmsDraft.needsInput ? "소개 문장 한 줄을 채운 뒤 올리세요" : `${site}/llms.txt`} />
             </div>
           </details>
-          <p className="vmeta">점검 {kstDateTime(r.checkedAt)} · <button type="button" className="linkbtn" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 복사</button> · {shareMsg || "서버에는 저장하지 않고, 점검 이력은 이 브라우저에만 저장됩니다."}</p>
+          <p className="vmeta">점검 {kstDateTime(r.checkedAt)} <button type="button" className="linkbtn" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 복사</button> {shareMsg || "결과는 서버에 남기지 않고 점검 이력만 이 브라우저에 저장해요."}</p>
 
           <details className="more" ref={moreRef}>
-            <summary>자세히 보기: AI 봇별 판정 · 지난번 비교 · GenRank 정보 · 공유 카드</summary>
+            <summary>자세히 보기 (봇별 판정, 지난번 비교, GenRank 정보, 공유 카드)</summary>
             {diff && (
               <aside className="card" aria-label="지난번 점검과 비교">
                 <h3>지난번({kstDate(diff.at)}) 대비</h3>
@@ -386,10 +386,10 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             <BotViewSection b={r.botView} />
             <ProbeSection p={r.probe} sample={r.uaSample ?? null} />
             {r.portalBots && r.portalBots.length > 0 && (
-              <p data-testid="portal-bots"><b>한국 포털·검색 봇(robots.txt 선언 기준)</b>: {r.portalBots.map((b) => `${b.label} ${b.state ? CRAWLER_LABEL[b.state] : "판정 불가"}`).join(" · ")}</p>
+              <p data-testid="portal-bots"><b>한국 포털과 검색 봇 (robots.txt 기준)</b>: {r.portalBots.map((b) => `${b.label} ${b.state ? CRAWLER_LABEL[b.state] : "판정 불가"}`).join(", ")}</p>
             )}
             <p className="hint" data-testid="check-basis">
-              점검 {kstDateTime(r.checkedAt)} 기준 · 이 서버가 방금 직접 읽은 값입니다. sitemap은 /sitemap.xml이 열리고 페이지 주소 목록이 들어 있을 때 ‘있음’(직접 열리지 않아도 robots.txt가 안내하면 ‘안내됨’), llms.txt는 /llms.txt가 열리고 제목과 링크 목록 형식일 때 ‘있음’으로 봅니다.
+              {kstDateTime(r.checkedAt)}에 이 서버가 직접 읽은 값입니다. sitemap은 /sitemap.xml이 열리고 페이지 주소 목록이 들어 있을 때 ‘있음’(직접 열리지 않아도 robots.txt가 안내하면 ‘안내됨’), llms.txt는 /llms.txt가 열리고 제목과 링크 목록 형식일 때 ‘있음’으로 봅니다.
               {r.llms.note ? ` llms.txt: ${r.llms.note}.` : r.llms.found ? ` llms.txt: 형식 정상(링크 ${r.llms.links ?? 0}개).` : ""} 다만 AI 봇이 llms.txt 를 읽는다는 근거는 약합니다(Ahrefs 2026-06, 13.7만 도메인 분석: 파일의 97%가 한 번도 요청되지 않음).
             </p>
             <CompareCard c={r.compare} score={r.score} verdict={r.verdict} />
@@ -398,21 +398,21 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <VerdictBody v={r.verdict} g={r.genrankLive} host={r.host} />
               {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && (
                 <p className="hint" data-testid="score-basis">
-                  열림 점수 비교: 지금 이 서버가 직접 읽은 점수 {r.score}점 · GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : ""}읽은 사이트 기준 {r.genrankReading.score}점.
+                  지금 이 서버가 직접 읽은 점수는 {r.score}점이고, GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : ""}읽은 사이트 기준으로는 {r.genrankReading.score}점이에요.
                   읽는 시점과 방식이 달라 robots.txt 응답이 다를 수 있습니다. 둘 다 같은 계산식(AI 크롤러 9종)입니다.
                 </p>
               )}
               {r.cited?.exact ? (
                 <p>
                   <b>AI 답변에서 많이 인용되는 상위 출처입니다.</b> {r.cited.exact.host}: 인용 응답 {r.cited.exact.responses.toLocaleString("ko-KR")}건{r.cited.week ? `(${r.cited.week} 주 집계)` : ""}.{" "}
-                  {r.cited.exact.scope === "none" ? "인용되며 " : ""}robots.txt 기준 {SCOPE_TEXT(r.cited.exact)}{r.cited.exact.probed_at ? ` · 확인 ${r.cited.exact.probed_at} KST` : ""}.
+                  {r.cited.exact.scope === "none" ? "인용되며 " : ""}robots.txt 기준 {SCOPE_TEXT(r.cited.exact)}{r.cited.exact.probed_at ? ` (${r.cited.exact.probed_at} KST 확인)` : ""}.
                 </p>
               ) : r.cited?.related.length ? (
                 <p>이 도메인의 하위 주소가 인용 상위 출처에 있습니다: {r.cited.related.map((d) => `${d.host}(인용 ${d.responses.toLocaleString("ko-KR")}건${d.scope === "full" ? ", AI 크롤러 전체 차단" : ""})`).join(", ")}. robots.txt 기준.</p>
               ) : r.cited ? (
                 <p className="hint">{r.cited.listed === "closed-only" ? "AI 크롤러를 차단한 인용 상위 출처 목록에는 없습니다. 인용 여부 자체는 GenRank.com에서 확인하세요." : "GenRank 인용 상위 100개 도메인에는 없습니다."}</p>
               ) : null}
-              <p className="source"><a href={r.verdict?.state === "found" && r.verdict.url ? r.verdict.url : "https://www.genrank.com"} rel="noopener">{r.verdict?.state === "found" ? `원문: ${r.verdict.name} · GenRank.com` : "Source: GenRank.com"}</a></p>
+              <p className="source"><a href={r.verdict?.state === "found" && r.verdict.url ? r.verdict.url : "https://www.genrank.com"} rel="noopener">{r.verdict?.state === "found" ? `원문: GenRank.com ${r.verdict.name}` : "Source: GenRank.com"}</a></p>
             </aside>
             <figure className="sharecard">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -427,7 +427,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
         </section>
       )}
       </div>
-      {r && <details className="recheck"><summary>다른 도메인 점검하기 · 다시 점검하기</summary>{formEl}</details>}
+      {r && <details className="recheck"><summary>다른 도메인 점검하기</summary>{formEl}</details>}
     </>
   );
 }
@@ -442,9 +442,9 @@ function VerdictBody({ v, g, host }: { v?: Verdict; g?: GenrankLive; host: strin
     return (
       <>
         <p><b>{host}</b> 는 GenRank.com 에 <a href={v.url} rel="noopener">{v.name}</a> 으로 등록된 브랜드입니다{live && g?.week ? ` (측정 ${g.week} 주)` : v.source === "saved" ? " (저장해 둔 표본 기준)" : ""}.</p>
-        {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c) => <span key={c.key}><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳 · </span>)}</p>}
+        {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c) => <span key={c.key}><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳 </span>)}</p>}
         {live && v.citedAnswers != null && <p>최근 4주 동안 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다.</p>}
-        {live && g?.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(" → ")}</p>}
+        {live && g?.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(", ")}</p>}
         {live && g?.sources && g.sources.length > 0 && <p>이 브랜드를 답할 때 AI가 인용한 출처: {g.sources.map((x) => `${x.domain}(${typeLabel(x.type)}, ${x.answers}건)`).join(", ")}</p>}
         {live && g?.coMentions && g.coMentions.length > 0 && <p>함께 언급된 브랜드: {g.coMentions.map((x) => x.name).join(", ")}</p>}
         {!live && <p className="hint">{g?.message ?? "GenRank에서 새로 읽지 못해 저장해 둔 순위를 보여 드려요."}</p>}
@@ -479,7 +479,7 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
               </tbody>
             </table>
           </div>
-          <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">원문: {c.category.name} 순위 · GenRank.com</a>{c.week ? ` · 순위 측정 ${c.week} 주` : ""} · 열림 점수(준비도)는 이 앱이 robots.txt·llms.txt·sitemap 으로 계산한 값이며 GenRank 점수가 아닙니다.</p>
+          <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">원문: GenRank.com {c.category.name} 순위</a>{c.week ? `, ${c.week} 주 측정` : ""}. 열림 점수는 이 앱이 robots.txt와 llms.txt, sitemap으로 계산한 값이라 GenRank 점수와는 다릅니다.</p>
         </>
       ) : c.state === "no_category" ? (
         <p>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 하지 않습니다." : "GenRank 순위에 등록된 사이트가 아니어서 카테고리 비교는 하지 않습니다."}</p>
@@ -491,7 +491,7 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
   );
 }
 
-const KIND_LABEL = { allowed: "허용", blocked: "차단·챌린지", unknown: "판정 불가" } as const;
+const KIND_LABEL = { allowed: "허용", blocked: "차단 또는 확인 요구", unknown: "판정 불가" } as const;
 const DECL_LABEL: Record<string, string> = { open: "허용", partial: "일부 경로 제한", closed: "금지" };
 
 /** 선언(robots.txt) 대 실제(UA별 응답 코드) — 불일치를 따로 강조한다 */
@@ -502,7 +502,7 @@ function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: numb
   return (
     <section id="probe-section" aria-label="선언 대 실제 응답" data-testid="probe-section">
       <h3>선언 vs 실제: AI 봇으로 홈페이지를 요청한 응답</h3>
-      <p className="hint">기준(일반 브라우저) 응답: {p.baseline?.status ?? "응답 없음"} · {p.baseline ? KIND_LABEL[p.baseline.kind] : ""} · 측정 {p.at ? kstDateTime(p.at) : ""} · AI 봇을 시뮬레이션한 요청이며 응답 코드만 봅니다(24시간 캐시).</p>
+      <p className="hint">일반 브라우저 요청은 {p.baseline?.status ?? "응답 없음"}{p.baseline ? ` (${KIND_LABEL[p.baseline.kind]})` : ""}였어요. {p.at ? `${kstDateTime(p.at)}에 ` : ""}AI 봇을 흉내 내 요청해 응답 코드만 확인했고, 결과는 24시간 동안 다시 씁니다.</p>
       {mism.length > 0 ? (
         <div className="empty" role="status" style={{ textAlign: "left" }} data-testid="probe-mismatch">
           <b>선언과 실제가 다릅니다</b>
@@ -518,7 +518,7 @@ function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: numb
               <tr key={r.token}>
                 <th scope="row">{r.label}</th>
                 <td>{r.declared ? DECL_LABEL[r.declared] : "선언 없음"}</td>
-                <td>{r.actual.status ?? "응답 없음"} · {KIND_LABEL[r.actual.kind]}{r.mismatch ? " · ⚠ 불일치" : ""}</td>
+                <td>{r.actual.status ?? "응답 없음"}, {KIND_LABEL[r.actual.kind]}{r.mismatch ? " (선언과 달라요)" : ""}</td>
               </tr>
             ))}
           </tbody>
@@ -528,7 +528,7 @@ function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: numb
       {sample && (
         <p data-testid="ua-sample">이 연구 표본(판정 가능한 {sample.n}곳, {sample.measuredOn} 측정)에서는 일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{(sample.rate * 100).toFixed(1)}%</b>였어요. <a href="/crawlers#declared">선언 vs 실제 자세히</a></p>
       )}
-      <p className="hint">‘차단·챌린지’는 서버가 접근을 거절하거나 확인을 요구한 응답이고, ‘판정 불가’는 오류·너무 잦은 요청·시간 초과예요. 판정 불가는 허용도 차단도 아닙니다.</p>
+      <p className="hint">‘차단 또는 확인 요구’는 서버가 접근을 거절한 응답이에요. ‘판정 불가’는 오류나 너무 잦은 요청, 시간 초과 때문이라서 허용이나 차단으로 보지 않아요.</p>
     </section>
   );
 }
@@ -542,7 +542,7 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
       const avg = Math.round(others.reduce((a, x) => a + x.ready, 0) / others.length);
       return (
         <>
-          <b>같은 카테고리({c.category.name}) 상위 {others.length}곳 평균 {avg}점, 내 {score}점</b>{" · "}
+          <b>같은 카테고리({c.category.name}) 상위 {others.length}곳 평균 {avg}점, 내 {score}점</b>{". "}
           <button type="button" className="linkbtn" data-testid="open-compare" onClick={onOpen}>비교 표 보기</button>
         </>
       );
@@ -572,19 +572,19 @@ function BotViewSection({ b }: { b?: Result["botView"] }) {
       <h3>AI 봇이 보는 내 홈페이지</h3>
       <p>
         <b data-testid="bot-chars">AI 봇이 읽는 글자 {v.textChars.toLocaleString("ko-KR")}자</b>
-        {" · "}링크 {v.links}개 · 구조화 데이터(JSON-LD) {v.jsonLd ? `${v.jsonLd}개` : "없음"} · 스크립트가 HTML의 {Math.round(v.scriptShare * 100)}%
+        . 링크는 {v.links}개이고 구조화 데이터(JSON-LD)는 {v.jsonLd ? `${v.jsonLd}개` : "없어요"}. 스크립트가 HTML의 {Math.round(v.scriptShare * 100)}%를 차지해요.
       </p>
       {j.level !== "ok" && (
         <div className="empty" role="status" style={{ textAlign: "left" }} data-testid="botview-warn">
           <p><b>{j.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요." : "JavaScript 로만 그려지는 내용이 많을 수 있어요."}</b> {j.reason}</p>
-          <p className="hint">단정하는 것은 아니에요. 사람이 보는 화면에는 글이 가득해도, 이 점검처럼 JavaScript 를 실행하지 않고 HTML 만 읽으면 위 글자만 보여요. Vercel 의 2024년 12월 17일 글에 따르면 당시 GPTBot·ClaudeBot·PerplexityBot 은 JavaScript 를 실행하지 않았고 Gemini·AppleBot 은 실행했어요(지금은 다를 수 있어요). 중요한 소개 문장·상품명·가격은 HTML 안에 글자로 넣어 두면 어떤 봇이든 읽을 수 있어요.</p>
+          <p className="hint">단정하는 것은 아니에요. 사람이 보는 화면에는 글이 가득해도, 이 점검처럼 JavaScript 를 실행하지 않고 HTML 만 읽으면 위 글자만 보여요. Vercel 의 2024년 12월 17일 글에 따르면 당시 GPTBot, ClaudeBot, PerplexityBot은 JavaScript를 실행하지 않았고 Gemini와 AppleBot은 실행했어요(지금은 다를 수 있어요). 중요한 소개 문장과 상품명, 가격은 HTML 안에 글자로 넣어 두면 어떤 봇이든 읽을 수 있어요.</p>
         </div>
       )}
       <dl className="botview">
         <dt>제목</dt><dd>{v.title || "없음"}</dd>
         <dt>설명(meta description)</dt><dd>{v.description || "없음"}</dd>
         <dt>큰 제목(h1)</dt><dd>{v.h1.length ? v.h1.join(" / ") : "없음"}</dd>
-        {v.headings.length > 0 && (<><dt>소제목(h2·h3)</dt><dd>{v.headings.join(" / ")}</dd></>)}
+        {v.headings.length > 0 && (<><dt>소제목(h2, h3)</dt><dd>{v.headings.join(" / ")}</dd></>)}
         <dt>noscript 안내</dt><dd>{v.noscriptChars ? `${v.noscriptChars.toLocaleString("ko-KR")}자` : "없음"}</dd>
         <dt>본문 앞부분</dt><dd>{v.preview || "읽히는 글자가 없어요"}</dd>
       </dl>
@@ -600,10 +600,10 @@ function CertRank({ v, week }: { v?: Verdict; week: string }) {
   const live = v.source === "live";
   return (
     <>
-      <p className="cr-k">GenRank.com 순위{c ? ` · ${c.name}` : ""}</p>
+      <p className="cr-k">GenRank.com {c ? `${c.name} 순위` : "순위"}</p>
       {c && <p className="cr-v"><b>{c.rank}위</b> / {c.total}곳</p>}
       {live && v.citedAnswers != null && <p className="cr-s">최근 4주 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 인용</p>}
-      <p className="cr-src"><a href={v.url} rel="noopener">원문: {v.name} · GenRank.com</a>{week ? ` · ${week} 측정` : ""}{live ? "" : " (저장해 둔 값)"}</p>
+      <p className="cr-src"><a href={v.url} rel="noopener">원문: GenRank.com {v.name}</a>{week ? `, ${week} 측정` : ""}{live ? "" : " (저장해 둔 값)"}</p>
     </>
   );
 }
@@ -614,14 +614,14 @@ function ProbeLine({ p, onOpen }: { p?: ProbeSummary; onOpen: () => void }) {
   if (p.state === "rate_limited") return <>AI 봇으로 요청한 응답은 요청이 많아 확인하지 못했어요. 잠시 뒤 다시 점검해 보세요.</>;
   if (p.baseline?.kind !== "allowed") return <>서버가 일반 브라우저 요청도 허용하지 않아 AI 봇 응답을 비교하지 못했어요.</>;
   const mism = p.rows.filter((x) => x.mismatch);
-  if (mism.length === 0) return <><b>AI 봇으로 요청한 응답이 선언과 일치해요</b>({p.rows.length}종){" · "}<button type="button" className="linkbtn" onClick={onOpen}>선언 vs 실제 보기</button></>;
+  if (mism.length === 0) return <><b>AI 봇으로 요청한 응답이 선언과 일치해요</b>({p.rows.length}종). <button type="button" className="linkbtn" onClick={onOpen}>선언 vs 실제 보기</button></>;
   // 어긋남을 두 종류로 센다: 금지로 선언했는데 서버는 응답 / 허용으로 선언했는데 서버가 막음(비난이 아니라 선언과 집행이 다르다는 뜻). 봇 이름은 자세히 보기에 있다.
   const openedDespiteBan = mism.filter((x) => x.declared === "closed" && x.actual.kind === "allowed").length;
   const blockedDespiteAllow = mism.filter((x) => (x.declared === "open" || x.declared === "partial") && x.actual.kind === "blocked").length;
   const parts = [openedDespiteBan ? `금지인데 응답 ${openedDespiteBan}` : "", blockedDespiteAllow ? `허용인데 차단 ${blockedDespiteAllow}` : ""].filter(Boolean).join(", ");
   return (
     <>
-      <b>AI 봇으로 요청한 {mism.length}/{p.rows.length}종이 선언과 달라요</b>({parts}){" · "}
+      <b>AI 봇으로 요청한 {mism.length}/{p.rows.length}종이 선언과 달라요</b>({parts}). 
       <button type="button" className="linkbtn" data-testid="open-probe" onClick={onOpen}>선언 vs 실제 보기</button>
     </>
   );

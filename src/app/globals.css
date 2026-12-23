@@ -91,7 +91,7 @@ h2::before{content:"";display:block;width:24px;height:3px;background:var(--stamp
 .findline b,.finding .num{color:var(--stamp);font-weight:800;font-size:1em;margin:0}
 .findline a{font-size:var(--t-small);white-space:nowrap}
 .basis{font-size:var(--t-small);color:var(--mute);margin:var(--s2) 0 0}
-.basis::before{content:"n · 표본 한계";display:inline-block;margin-right:var(--s2);padding:1px 6px;border:1px solid var(--ctl);border-radius:3px;font:600 11px/1.5 var(--mono);color:var(--fg)}
+.basis::before{content:"표본과 한계";display:inline-block;margin-right:var(--s2);padding:1px 6px;border:1px solid var(--ctl);border-radius:3px;font:600 11px/1.5 var(--mono);color:var(--fg)}
 .hero .finding~p{font-size:var(--t-small);color:var(--mute)}
 .cta{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
 

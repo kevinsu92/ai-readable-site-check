@@ -25,7 +25,7 @@ export default function SearchBox({ items }: { items: SearchItem[] }) {
           <ul>
             {hits.map((h) => (
               <li key={h.slug}>
-                <Link href={`/brand/${encodeURIComponent(h.slug)}`}>{h.name}</Link> <small>{h.cat} {h.rank}위{h.host ? ` · ${h.host}` : ""}</small>
+                <Link href={`/brand/${encodeURIComponent(h.slug)}`}>{h.name}</Link> <small>{h.cat} {h.rank}위{h.host ? `, ${h.host}` : ""}</small>
               </li>
             ))}
           </ul>

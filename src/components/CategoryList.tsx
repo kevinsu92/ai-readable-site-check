@@ -42,7 +42,7 @@ export default function CategoryList({ items: all, week }: { items: CatItem[]; w
         </label>
         <label className="check"><input type="checkbox" checked={onlyMeasured} onChange={(e) => { setOnly(e.target.checked); setPage(1); }} /> 측정된 곳만</label>
       </div>
-      <p className="hint" role="status" aria-live="polite">{list.length}개 카테고리 · {cur}/{pages} 쪽</p>
+      <p className="hint" role="status" aria-live="polite">카테고리 {list.length}개, {pages}쪽 중 {cur}쪽</p>
       {list.length === 0 ? (
         <div className="empty"><h3>&lsquo;{q.trim()}&rsquo;에 맞는 카테고리가 없습니다.</h3><p>검색어를 줄이거나 필터를 풀어 보세요.</p></div>
       ) : (
@@ -53,9 +53,9 @@ export default function CategoryList({ items: all, week }: { items: CatItem[]; w
                 <strong>{c.name}</strong>
                 <span>상위 {c.rows}개 중 {c.measured}개 측정</span>
                 <span className="bar" style={{ ["--v" as string]: c.topAvg ?? 0 }}><i /></span>
-                <span>상위권 {c.topAvg ?? "—"} · 하위권 {c.bottomAvg ?? "—"}</span>
+                <span>상위권 {c.topAvg ?? "—"}, 하위권 {c.bottomAvg ?? "—"}</span>
               </Link>
-              <p className="source"><a href={genrankCategoryUrl(c.key)} rel="noopener">원문: {c.name} 순위 · GenRank.com</a> · <span style={{ whiteSpace: "nowrap" }}>{week} 주</span></p>
+              <p className="source"><a href={genrankCategoryUrl(c.key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>, <span style={{ whiteSpace: "nowrap" }}>{week} 주 측정</span></p>
             </li>
           ))}
         </ul>
@@ -70,7 +70,7 @@ export default function CategoryList({ items: all, week }: { items: CatItem[]; w
       {thin.length > 0 && (
         <details>
           <summary>수집 중인 카테고리 {thin.length}개 (표본 브랜드 3곳 미만)</summary>
-          <p className="hint">표본이 너무 작아 순위·평균을 비교하지 않습니다. 검색 색인에서도 제외했습니다.</p>
+          <p className="hint">표본이 너무 작아서 순위와 평균은 비교하지 않고, 검색 색인에서도 뺐습니다.</p>
           <ul className="inline">{thin.map((c) => <li key={c.key}><Link href={`/category/${c.key}`}>{c.name}</Link></li>)}</ul>
         </details>
       )}

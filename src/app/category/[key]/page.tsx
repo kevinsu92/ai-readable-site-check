@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!c) return {};
   const s = categorySummary(key);
   const title = isThinCategory(key) ? `${c.name} AI 추천 브랜드의 AI 크롤러 준비도` : `${c.name} AI 추천 상위 ${s.rows}곳, AI 크롤러에 열려 있을까`;
-  const description = `AI가 ${c.name} 카테고리에서 추천한 상위 ${s.rows}개 브랜드 중 ${s.measured}곳의 robots.txt·llms.txt·sitemap 상태. 상위권 평균 ${s.topAvg ?? "—"}점, 하위권 평균 ${s.bottomAvg ?? "—"}점. 출처 GenRank.com.`;
+  const description = `AI가 ${c.name} 카테고리에서 추천한 상위 ${s.rows}개 브랜드 중 ${s.measured}곳의 robots.txt, llms.txt, sitemap 상태를 모았습니다. 상위권 평균 ${s.topAvg ?? "—"}점이고 하위권 평균 ${s.bottomAvg ?? "—"}점입니다. 출처 GenRank.com.`;
   return { title, description, alternates: { canonical: `/category/${key}` }, openGraph: { title, description, url: `/category/${key}`, type: "article" }, ...(isThinCategory(key) ? { robots: { index: false, follow: true } } : {}) };
 }
 
@@ -53,7 +53,7 @@ export default async function CategoryPage({ params }: P) {
           { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
           { "@type": "ListItem", position: 2, name: c.name, item: url } ] },
         { "@type": "Dataset", name: `${c.name} AI 추천 상위 브랜드의 AI 크롤러 준비도`, inLanguage: "ko", url,
-          description: `AI 답변에서 ${c.name} 카테고리 상위로 추천된 ${rows.length}개 브랜드의 robots.txt·llms.txt·sitemap 상태.`,
+          description: `AI 답변에서 ${c.name} 카테고리 상위로 추천된 ${rows.length}개 브랜드의 robots.txt와 llms.txt, sitemap 상태입니다.`,
           creator: { "@type": "Organization", name: "GenRank.com", url: "https://www.genrank.com" }, isBasedOn: genrankCategoryUrl(key),
           temporalCoverage: getDataset().meta.week_start, dateModified: getDataset().meta.generated_at },
         { "@type": "ItemList", name: `${c.name} AI 추천 순위`, url, numberOfItems: rows.length,
@@ -65,13 +65,13 @@ export default async function CategoryPage({ params }: P) {
         {s.measured < 4 ? (
           <>AI가 추천한 상위 {s.rows}개 브랜드 중 사이트를 읽은 {s.measured}곳의 평균 준비도는 <b>{s.topAvg ?? "—"}</b>점입니다. 표본이 작아 순위별 비교는 하지 않습니다.</>
         ) : (
-          <>AI가 추천한 상위 {s.rows}개 브랜드의 사이트 준비도. 상위권 평균 <b>{s.topAvg ?? "—"}</b>점 · 하위권 평균 <b>{s.bottomAvg ?? "—"}</b>점{gap !== null ? (gap > 0 ? ` (상위권이 ${gap}점 높음)` : gap < 0 ? ` (하위권이 ${-gap}점 높음)` : " (차이 없음)") : ""}.</>
+          <>AI가 추천한 상위 {s.rows}개 브랜드의 사이트 준비도. 상위권 평균 <b>{s.topAvg ?? "—"}</b>점이고 하위권 평균 <b>{s.bottomAvg ?? "—"}</b>점{gap !== null ? (gap > 0 ? ` (상위권이 ${gap}점 높음)` : gap < 0 ? ` (하위권이 ${-gap}점 높음)` : " (차이 없음)") : ""}.</>
         )}
       </p>
       <SampleBanner />
-      <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나옵니다. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페·스포츠 브랜드)가 낮은 순위에 올라 있을 수 있습니다.</p>
+      <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나옵니다. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페나 스포츠 브랜드)가 낮은 순위에 올라 있을 수 있습니다.</p>
       {rows.length === 0 ? (
-        <Empty title="이번 주 이 카테고리의 순위 표본이 0곳입니다."><p>GenRank에 순위는 있어도 사이트를 읽은 브랜드가 아직 없으면 표가 비어요. 새 주 측정이 반영되면 채워집니다. 지금 순위는 <a href={genrankCategoryUrl(key)} rel="noopener">원문: {c.name} 순위 · GenRank.com</a>에서 볼 수 있어요.</p><p><Link className="btn" href="/categories">다른 카테고리 보기</Link></p></Empty>
+        <Empty title="이번 주 이 카테고리의 순위 표본이 0곳입니다."><p>GenRank에 순위는 있어도 사이트를 읽은 브랜드가 아직 없으면 표가 비어요. 새 주 측정이 반영되면 채워집니다. 지금 순위는 <a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>에서 볼 수 있어요.</p><p><Link className="btn" href="/categories">다른 카테고리 보기</Link></p></Empty>
       ) : (
         <>
           <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 열림 표시가 많나? (측정 ${pts.length}곳)`} />
@@ -79,7 +79,7 @@ export default async function CategoryPage({ params }: P) {
             {rows.map((r) => (
               <li key={r.id} className="bookcard">
                 <span className="rk" aria-label={`${r.rank}위`}>{r.rank}</span>
-                <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>원문: {r.brand.name} · GenRank.com</a> · {getDataset().meta.week_start} 주</small></span>
+                <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>원문: GenRank.com {r.brand.name}</a>, {getDataset().meta.week_start} 주 측정</small></span>
                 <span className="st"><Stamp3 stamps={stamps(r.brand.reading)} /></span>
                 <span className="sc"><Badge score={r.ready} /></span>
               </li>
@@ -88,7 +88,7 @@ export default async function CategoryPage({ params }: P) {
         </>
       )}
       <StatusLine s={lr.status} every="6시간" href={genrankCategoryUrl(key)} what={`${c.name} 순위${lr.total ? ` (전체 ${lr.total}곳 중)` : ""}`} />
-      <SourceNote href={genrankCategoryUrl(key)} linkText={`원문: ${c.name} 순위 · GenRank.com`} label="순위 원본 보기" />
+      <SourceNote href={genrankCategoryUrl(key)} linkText={`원문: GenRank.com ${c.name} 순위`} label="순위 원본 보기" />
       <p><Link className="btn" href="/check">내 사이트도 점검하기</Link></p>
       <h2>다른 카테고리</h2>
       <ul className="inline">{others.map((o) => <li key={o.key}><Link href={`/category/${o.key}`}>{o.name}</Link></li>)}</ul>

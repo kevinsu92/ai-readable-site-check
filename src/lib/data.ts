@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { tidyDeep } from "./prose";
 import path from "node:path";
 import sample from "@/data/sample.json";
 import type { Brand, Category, Dataset } from "./types";
@@ -82,11 +83,11 @@ export function findBrandByHost(host: string): Brand | undefined {
 import { statsFindings, type ShownFinding } from "./stats";
 /** dataset.findings(있으면 우선) → 없으면 stats.json 으로 조립. 표본·신뢰구간·측정일을 basis 로 함께 돌려준다. */
 export function getFindings(): ShownFinding[] {
-  const f = getDataset().findings ?? [];
+  const f = tidyDeep(getDataset().findings ?? []);
   if (!f.length) return statsFindings();
   return f.map((x) => ({
     id: x.id, value: x.value, label: x.label, detail: x.detail,
-    basis: [x.n !== undefined ? `n=${x.n}` : "", x.ci95 ? `95% 신뢰구간 ${Math.round(x.ci95[0] * 100)}~${Math.round(x.ci95[1] * 100)}%` : "", x.measured ? `측정 ${x.measured}` : "", x.limit ?? ""].filter(Boolean).join(" · "),
+    basis: [x.n !== undefined ? `n=${x.n}` : "", x.ci95 ? `95% 신뢰구간 ${Math.round(x.ci95[0] * 100)}~${Math.round(x.ci95[1] * 100)}%` : "", x.measured ? `측정 ${x.measured}` : "", x.limit ?? ""].filter(Boolean).join(", "),
   }));
 }
 

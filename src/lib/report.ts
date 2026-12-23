@@ -49,7 +49,7 @@ export function buildReport(r: ReportInput): Report {
     // '/'(홈)이 막혀 있어도 일부 경로를 허용해 둔 경우는 따로 알린다(전부 막았다고 단정하지 않는다)
     const withAllow = states.filter((c) => c.state === "closed" && c.allow.length > 0);
     const ex = [...new Set(withAllow.flatMap((c) => c.allow))].slice(0, 2).join(", ");
-    items.push(item("crawlers", "bad", `AI 크롤러 ${n}종 중 ${closed.length}종은 홈(/)이 막혀 있어요(${names(closed)})${withAllow.length ? ` · 이 중 ${withAllow.length}종은 일부 경로만 허용해요(예: ${ex})` : ""}`));
+    items.push(item("crawlers", "bad", `AI 크롤러 ${n}종 중 ${closed.length}종은 홈(/)이 막혀 있어요(${names(closed)})${withAllow.length ? `. 이 중 ${withAllow.length}종은 일부 경로만 허용해요(예: ${ex})` : ""}`));
   }
   else if (partial.length) items.push(item("crawlers", "warn", `AI 크롤러 ${n}종 중 ${partial.length}종이 일부 경로를 제한해요(${names(partial)})`));
   else items.push(item("crawlers", "ok", `AI 크롤러 ${n}종을 막지 않아요`));
@@ -61,7 +61,7 @@ export function buildReport(r: ReportInput): Report {
 
   // 4 llms.txt
   if (r.llms.found) items.push(item("llms", "ok", "llms.txt가 있어요"));
-  else if (r.llms.exists) items.push(item("llms", "warn", "llms.txt가 있지만 제목·링크 형식이 미흡해요"));
+  else if (r.llms.exists) items.push(item("llms", "warn", "llms.txt가 있지만 제목과 링크 형식이 미흡해요"));
   else items.push(item("llms", "warn", "llms.txt가 없어요"));
 
   // 5 서버의 실제 응답(AI 봇 UA)
@@ -72,7 +72,7 @@ export function buildReport(r: ReportInput): Report {
   else {
     serverBlocked = p.rows.filter((x) => x.actual.kind === "blocked").map((x) => `${x.label} ${x.actual.status}`);
     if (serverBlocked.length) items.push(item("server", "bad", `서버가 AI 봇 요청을 거절해요(${names(serverBlocked)})`));
-    else if (p.rows.some((x) => x.actual.kind === "unknown")) items.push(item("server", "warn", "일부 AI 봇 요청은 응답을 판정하지 못했어요(429·5xx·시간 초과)"));
+    else if (p.rows.some((x) => x.actual.kind === "unknown")) items.push(item("server", "warn", "일부 AI 봇 요청은 응답을 판정하지 못했어요(429나 5xx, 시간 초과)"));
     else items.push(item("server", "ok", "서버가 AI 봇 요청을 거절하지 않아요"));
   }
 
@@ -86,7 +86,7 @@ export function buildReport(r: ReportInput): Report {
   let todo: Todo;
   const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
   if (byKey.robots.tone === "bad" || byKey.crawlers.tone === "bad") todo = { key: "bot-block", text: "AI 크롤러를 허용하는 robots.txt로 바꾸기", file: "robots" };
-  else if (byKey.server.tone === "bad") todo = { key: "server", text: "서버(방화벽·CDN)가 AI 봇 요청을 거절하는지 확인하기" };
+  else if (byKey.server.tone === "bad") todo = { key: "server", text: "서버의 방화벽이나 CDN이 AI 봇 요청을 거절하는지 확인하기" };
   else if (byKey.https.tone === "bad") todo = { key: "https", text: "https로 접속되게 설정하기" };
   else if (byKey.robots.tone === "warn") todo = { key: "robots", text: "robots.txt 만들어 AI 크롤러 허용 의사 남기기", file: "robots" };
   else if (byKey.llms.tone === "warn") todo = { key: "llms", text: r.llms.exists ? "llms.txt에 제목과 링크 목록 채우기" : "llms.txt 올리기(소개 한 줄과 주요 페이지)", file: "llms" };

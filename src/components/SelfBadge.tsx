@@ -17,7 +17,7 @@ export default async function SelfBadge() {
       <Link href="/about#self">이 서비스 자체 점검</Link>{" "}
       {deployed ? (
         <>
-          <Badge score={s.score} /> <Stamp3 stamps={s.stamps} labels /> <small>배포 주소 기준 · {kstDate(new Date())} KST · 위 브랜드 점수와 별개</small>
+          <Badge score={s.score} /> <Stamp3 stamps={s.stamps} labels /> <small>배포 주소를 {kstDate(new Date())}(KST)에 점검한 값이라 위 브랜드 점수와는 별개예요</small>
         </>
       ) : (
         <small>로컬 빌드라 점수를 표시하지 않습니다(배포 주소의 https 에서 측정).</small>

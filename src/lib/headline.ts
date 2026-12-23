@@ -33,11 +33,11 @@ export function buildHeadline(i: HeadlineInput): Headline {
   if (count) {
     const blocked = i.judged && (i.closed > 0 || i.serverBlocked);
     return {
-      text: blocked ? `GenRank 집계에서 AI 답변이 ${n(count.n)}건(${count.when}) 인용한 사이트인데 ${access}.` : `GenRank 집계에서 AI 답변 ${n(count.n)}건(${count.when}) 인용 · ${access}.`,
+      text: blocked ? `GenRank 집계에서 AI 답변이 ${n(count.n)}건(${count.when}) 인용한 사이트인데 ${access}.` : `GenRank 집계에서 AI 답변이 ${n(count.n)}건(${count.when}) 인용한 사이트이고, ${access}.`,
       note: HEADLINE_NOTE,
     };
   }
   // 인용 0건이 확인된 경우(실시간 조회)만 '기록 없음', 조회를 못 했으면 '확인하지 못했어요'
   const none = i.state === "not_found" || (i.state === "found" && i.live && i.liveAnswers === 0);
-  return { text: `${none ? "GenRank 인용 기록 없음" : "GenRank 인용 기록은 확인하지 못했어요"} · ${access}.`, note: null };
+  return { text: `${none ? "GenRank 인용 기록이 없어요." : "GenRank 인용 기록은 확인하지 못했어요."} ${access}.`, note: null };
 }

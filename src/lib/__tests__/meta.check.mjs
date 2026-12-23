@@ -48,7 +48,7 @@ const bad1 = await get("/check?domain=" + encodeURIComponent("not a domain"));
 ok(/올바른 도메인이 아니에요/.test(bad1), "/check?domain=잘못된값: 서버 렌더 오류 안내가 없음");
 console.log("ok  /check?domain=잘못된값 → 서버 렌더 오류 안내");
 // AI 봇 시뮬레이션 고지(입력창 옆)와 /about#ua-simulation, 선행 연구 절이 있어야 한다.
-ok(/AI 봇 시뮬레이션 요청 5회/.test(home) && /about#ua-simulation/.test(home), "홈: 시뮬레이션 요청 5회 고지와 /about#ua-simulation 링크가 첫 HTML 에 없음");
+ok(/AI 봇 흉내 요청을 5번 보내고/.test(home) && /about#ua-simulation/.test(home), "홈: 시뮬레이션 요청 5회 고지와 /about#ua-simulation 링크가 첫 HTML 에 없음");
 // UX: 홈은 짧아야 한다 — H2 3개 이하, 본문 250어절 이하, 결과 영역(aria-live)과 근거 한 줄이 있어야 한다.
 const h2s = (home.match(/<h2[ >]/g) ?? []).length;
 const bodyText = home.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<header[\s\S]*?<\/header>/g, " ").replace(/<footer[\s\S]*?<\/footer>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -90,13 +90,13 @@ ok(/data-testid="findsub"/.test(home) && /crawlers#declared/.test(home), "홈: �
 const crawlers = await get("/crawlers");
 ok(/id="declared"/.test(crawlers) && /선언 vs 실제/.test(crawlers), "/crawlers: 선언 vs 실제 절(#declared)이 없음");
 ok(/<table/.test(crawlers.slice(crawlers.indexOf('id="declared"'))) && /일치/.test(crawlers) && /어긋남/.test(crawlers), "/crawlers: 교차표(표 + 일치/어긋남 글자 표기)가 없음");
-ok(/단일 위치·단일 시점/.test(crawlers) && /UA만 바꾼 요청/.test(crawlers), "/crawlers: 한계 문구가 같은 화면에 없음");
+ok(/한 위치, 한 시점/.test(crawlers) && /(UA|식별 정보)만 바꾼 요청/.test(crawlers), "/crawlers: 한계 문구가 같은 화면에 없음");
 ok(/id="ua-method"/.test(await get("/about")), "/about: UA 실측 방법·한계 절(#ua-method)이 없음");
 console.log("ok  선언 vs 실제: 홈 보조 줄 · /crawlers 교차표+한계 · /about 방법");
 const about = await get("/about");
 ok(/id="ua-simulation"/.test(about), "/about: #ua-simulation 절이 없음");
 const refLinks = (about.match(/<li id="ref-[^"]+"><a href="https:\/\/[^"]+"/g) ?? []).length;
 ok(refLinks >= 15, `/about: 선행 연구 링크 ${refLinks}개 (15개 이상 필요)`);
-console.log(`ok  시뮬레이션 고지(홈) · /about#ua-simulation · 선행 연구 ${refLinks}건`);
+console.log(`ok  시뮬레이션 고지(홈) , /about#ua-simulation, 선행 연구 ${refLinks}건`);
 console.log(bad ? `\n실패 ${bad}건` : `\n${paths.length}개 페이지 메타 고유·완비`);
 process.exit(bad ? 1 : 0);

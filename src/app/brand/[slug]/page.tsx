@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const cat = top ? getCategory(top.key)?.name : undefined;
   const title = `${b.name} AI 추천 ${top ? `${cat} ${top.rank}위` : "순위"}, 사이트는 AI에 열려 있을까`;
   const description = b.reading
-    ? `${b.name} 사이트의 robots.txt·AI 크롤러 허용·sitemap·llms.txt 상태와 AI 추천 순위${r !== null ? `, 준비도 ${r}점` : ""}. 출처 GenRank.com.`
+    ? `${b.name} 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태와 AI 추천 순위${r !== null ? `, 준비도 ${r}점` : ""}. 출처 GenRank.com.`
     : `${b.name}의 AI 추천 순위${cat ? `(${cat})` : ""}. 사이트 읽기 측정은 아직 없습니다. 출처 GenRank.com.`;
   const path = `/brand/${encodeURIComponent(b.slug)}`;
   return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path, type: "article" } };
@@ -68,7 +68,7 @@ export default async function BrandPage({ params }: P) {
       <Crumbs items={[{ href: "/", label: "홈" }, ...(topCat ? [{ href: `/category/${topCat.key}`, label: topCat.name }] : []), { label: b.name }]} />
       <article className="libcard">
         <header>
-          <p className="eyebrow">{topCat?.name ?? "브랜드"}{b.host ? ` · ${b.host}` : ""}</p>
+          <p className="eyebrow">{topCat?.name ?? "브랜드"}{b.host ? `, ${b.host}` : ""}</p>
           <h1>{b.name}</h1>
           {top && <p className="lead">AI 추천 {top.rank}위 / {top.total}곳{top.previous_rank ? ` (전주 ${top.previous_rank}위)` : ""}</p>}
         </header>
@@ -82,7 +82,7 @@ export default async function BrandPage({ params }: P) {
               <Badge score={score} />
             </div>
             <p className="hint" data-testid="score-basis">
-              열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트 robots.txt·llms.txt·sitemap 기준이며, AI 크롤러 9종을 같은 계산식으로 점수화했습니다. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 시점과 접속 주체가 달라 다를 수 있습니다.
+              열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트의 robots.txt와 llms.txt, sitemap을 기준으로 AI 크롤러 9종을 같은 계산식으로 점수화했습니다. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 시점과 접속 주체가 달라 다를 수 있습니다.
             </p>
             <div className="tablewrap">
               <table className="crawltable">
@@ -114,7 +114,7 @@ export default async function BrandPage({ params }: P) {
           </>
         )}
         <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="순위와 사이트 읽기 결과" />
-        <SourceNote what="reading" href={genrankBrandUrl(b.slug)} linkText={`원문: ${b.name} 순위·사이트 읽기 · GenRank.com`} />
+        <SourceNote what="reading" href={genrankBrandUrl(b.slug)} linkText={`원문: GenRank.com ${b.name} 순위와 사이트 읽기`} />
       </article>
       {ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0) && (
         <section aria-labelledby="ov">
@@ -132,13 +132,13 @@ export default async function BrandPage({ params }: P) {
             </>
           )}
           {ov.trend?.[0] && ov.trend[0].points.length > 1 && (
-            <p>4주 순위 추세({ov.trend[0].category.name_ko}): {ov.trend[0].points.map((p) => `${p.rank}위`).join(" → ")}</p>
+            <p>4주 순위 추세({ov.trend[0].category.name_ko}): {ov.trend[0].points.map((p) => `${p.rank}위`).join(", ")}</p>
           )}
-          <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="인용 출처·함께 언급·추세" />
+          <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="인용 출처와 함께 언급, 추세" />
         </section>
       )}
       {!(ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0)) && (
-        <p className="hint" data-testid="no-citations">이 브랜드를 AI 답변이 인용한 출처 기록이 아직 0건이에요. 새로 쌓이면 이 자리에 나옵니다. <a href={genrankBrandUrl(b.slug)} rel="noopener">원문: {b.name} · GenRank.com</a></p>
+        <p className="hint" data-testid="no-citations">이 브랜드를 AI 답변이 인용한 출처 기록이 아직 0건이에요. 새로 쌓이면 이 자리에 나옵니다. <a href={genrankBrandUrl(b.slug)} rel="noopener">원문: GenRank.com {b.name}</a></p>
       )}
       <section aria-labelledby="k">
         <h2 id="k">카테고리 순위</h2>
@@ -146,7 +146,7 @@ export default async function BrandPage({ params }: P) {
         <ul>
           {categories.map((c) => (
             <li key={c.key}>
-              <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link> — {c.rank}위 / {c.total}
+              <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link>: {c.total}곳 중 {c.rank}위
               {c.previous_rank ? ` (전주 ${c.previous_rank}위)` : ""}
             </li>
           ))}
@@ -157,7 +157,7 @@ export default async function BrandPage({ params }: P) {
             <ul className="inline">{peers.map((p) => <li key={p.id}><Link href={`/brand/${encodeURIComponent(p.slug)}`}>{p.name}</Link></li>)}</ul>
           </>
         )}
-        <SourceNote href={genrankBrandUrl(b.slug)} linkText={`원문: ${b.name} 인용 출처·추세 · GenRank.com`} />
+        <SourceNote href={genrankBrandUrl(b.slug)} linkText={`원문: GenRank.com ${b.name} 인용 출처와 추세`} />
       </section>
     </>
   );

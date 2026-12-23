@@ -18,12 +18,12 @@ function Cross2x2({ s }: { s: UaScope }) {
   const cell = (n: number, share: number, ok: boolean) => (
     <td>
       <span className={`pill ${ok ? "pill-open" : "pill-closed"}`}>{ok ? "✓ 일치" : "⚠ 어긋남"}</span>
-      <br />{n.toLocaleString("ko-KR")}쌍 · {pct(share)}
+      <br />{n.toLocaleString("ko-KR")}쌍 ({pct(share)})
     </td>
   );
   return (
     <figure className="chart">
-      <figcaption>{s.label}: 선언(robots.txt)과 실제 응답이 일치한 쌍·어긋난 쌍 (일반 브라우저 요청이 허용인 도메인)</figcaption>
+      <figcaption>{s.label}: 선언(robots.txt)과 실제 응답이 일치한 쌍과 어긋난 쌍 (일반 브라우저 요청이 허용인 도메인)</figcaption>
       {[allow, block].map((r) => (
         <div key={r.label} aria-hidden="true" style={{ display: "flex", height: 18, margin: "6px 0", border: "1px solid var(--rule)", borderRadius: 3, overflow: "hidden" }}>
           <span style={{ width: `${r.pa * 100}%`, background: r.label.includes("허용") ? "var(--ok)" : "var(--warn)" }} />
@@ -33,7 +33,7 @@ function Cross2x2({ s }: { s: UaScope }) {
       <div className="tablewrap">
         <table>
           <caption className="sr">선언과 실제 응답의 교차표</caption>
-          <thead><tr><th scope="col">선언 \ 실제 응답</th><th scope="col">실제 허용(2xx·3xx)</th><th scope="col">실제 차단(401·403·429·451·5xx)</th></tr></thead>
+          <thead><tr><th scope="col">선언 \ 실제 응답</th><th scope="col">실제 허용 (2xx, 3xx)</th><th scope="col">실제 차단 (401, 403, 429, 451, 5xx)</th></tr></thead>
           <tbody>
             <tr><th scope="row">{allow.label}</th>{cell(allow.a, allow.pa, true)}{cell(allow.b, allow.pb, false)}</tr>
             <tr><th scope="row">{block.label}</th>{cell(block.a, block.pa, false)}{cell(block.b, block.pb, true)}</tr>
@@ -52,7 +52,7 @@ export default function UaCross() {
     <section id="declared" aria-labelledby="declared-h">
       <h2 id="declared-h">선언 vs 실제: robots.txt가 막는다는 말과 서버의 응답 <ShareLink anchor="declared" label="선언 vs 실제 통계" /></h2>
       <p className="lead">
-        홈페이지를 일반 브라우저와 AI 봇(GPTBot·ClaudeBot·PerplexityBot, 시뮬레이션)의 식별 정보로 1회씩 요청해 robots.txt 선언과 실제 응답을 비교했습니다. 표본 {v.domains.toLocaleString("ko-KR")}곳(인용 상위 {v.top100}곳 포함), 측정 {v.measuredOn}.
+        홈페이지를 일반 브라우저와 AI 봇(GPTBot과 ClaudeBot, PerplexityBot을 흉내 낸 것)의 식별 정보로 1회씩 요청해 robots.txt 선언과 실제 응답을 비교했습니다. 표본 {v.domains.toLocaleString("ko-KR")}곳(인용 상위 {v.top100}곳 포함), 측정 {v.measuredOn}.
       </p>
       <p className="hint">robots.txt의 Disallow는 ‘요청’이지 기술적 차단이 아닙니다. ‘선언은 금지인데 서버는 막지 않음’은 사이트를 탓하려는 말이 아니라 선언과 집행이 다르다는 뜻입니다. 허용 판정은 챌린지 페이지일 수 있어 낙관적 값입니다.</p>
       {main && <Cross2x2 s={main} />}
@@ -90,8 +90,8 @@ export default function UaCross() {
         {v.limitations.map((l) => <li key={l}>{plainUa(l)}</li>)}
         {v.hasdata && <li>참고: {plainUa(v.hasdata)}</li>}
       </ul>
-      <p className="hint">측정 방법과 시뮬레이션 요청의 신원 표기는 <Link href="/about#ua-simulation">방법·표본·한계</Link>에 있습니다. 내 사이트의 결과는 <Link href="/">홈</Link>에서 점검해 보세요.</p>
-      <SourceNote what="reading" label="선언 vs 실제 측정 표본(GenRank 브랜드·인용 상위 도메인)" />
+      <p className="hint">측정 방법과 시뮬레이션 요청의 신원 표기는 <Link href="/about#ua-simulation">방법과 한계</Link>에 있습니다. 내 사이트의 결과는 <Link href="/">홈</Link>에서 점검해 보세요.</p>
+      <SourceNote what="reading" label="선언 vs 실제 측정 표본(GenRank 브랜드와 인용 상위 도메인)" />
     </section>
   );
 }

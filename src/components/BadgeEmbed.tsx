@@ -27,7 +27,7 @@ export default function BadgeEmbed({ host }: { host: string }) {
       </div>
       <pre tabIndex={0} aria-label="배지 HTML 코드" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{html}</pre>
       {msg && <p className="hint" role="status">{msg}</p>}
-      <p className="hint">배지는 robots.txt·llms.txt·sitemap 만 보고 그려요(AI 봇 흉내 요청은 하지 않아서, 서버가 봇을 거절하는지는 반영하지 않아요). 최대 6시간 캐시돼요.</p>
+      <p className="hint">배지는 robots.txt와 llms.txt 그리고 sitemap만 보고 그려요. AI 봇 흉내 요청은 하지 않기 때문에 서버가 봇을 거절하는지는 반영되지 않고, 최대 6시간 동안 같은 그림이 보일 수 있어요.</p>
     </section>
   );
 }

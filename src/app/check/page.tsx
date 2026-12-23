@@ -10,10 +10,10 @@ import { JsonLd, Crumbs } from "@/components/ui";
 import { Faq, FAQ_BLOCKED, FAQ_GPTBOT, FAQ_PRIVACY } from "@/components/Faq";
 
 const base: Metadata = {
-  title: "AI 크롤러 차단 확인 — 내 사이트 GPTBot·ClaudeBot 점검",
-  description: "도메인만 넣으면 GPTBot·ClaudeBot·Google-Extended 등 AI 크롤러가 내 사이트를 읽을 수 있는지 robots.txt·llms.txt·sitemap으로 점검하고, 바로 복사할 수정안을 드립니다.",
+  title: "AI 크롤러 차단 확인: 내 사이트의 GPTBot과 ClaudeBot 점검",
+  description: "도메인만 넣으면 GPTBot, ClaudeBot, Google-Extended 같은 AI 크롤러가 내 사이트를 읽을 수 있는지 robots.txt와 llms.txt, sitemap으로 점검하고, 바로 복사할 수정안을 드립니다.",
   alternates: { canonical: "/check" },
-  openGraph: { url: "/check", title: "AI 크롤러 차단 확인 — 내 사이트 GPTBot·ClaudeBot 점검", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
+  openGraph: { url: "/check", title: "AI 크롤러 차단 확인: 내 사이트의 GPTBot과 ClaudeBot 점검", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
 };
 
 // ?domain= 이 있으면 공유 카드(OG)가 그 도메인의 점검 결과를 보여 준다. 이 때문에 /check 는 요청 시 렌더링된다.
@@ -42,7 +42,7 @@ export default async function CheckPage({ searchParams }: { searchParams: Promis
       {!c.result && <p className="moment">도메인을 넣으면 AI 크롤러가 읽을 수 있는지 알려 드려요.</p>}
       <h2 className="sr">도메인 점검</h2>
       <CheckClient selfHost={selfHost()} gap={gapFact()} initialDomain={c.domain} initialResult={(c.result as never) ?? null} initialError={c.error ?? null} />
-      <p className="lead">AI 크롤러 차단 확인은 사이트의 robots.txt 가 GPTBot·ClaudeBot 같은 AI 크롤러의 접근을 허용하는지 살펴보는 일입니다. 크롤러별 허용·차단과 서버의 실제 응답을 판정하고, 고칠 파일을 바로 복사할 수 있게 만들어 드립니다.</p>
+      <p className="lead">AI 크롤러 차단 확인은 사이트의 robots.txt 가 GPTBot이나 ClaudeBot 같은 AI 크롤러의 접근을 허용하는지 살펴보는 일입니다. 크롤러별 허용 여부와 서버의 실제 응답을 판정하고, 고칠 파일을 바로 복사할 수 있게 만들어 드립니다.</p>
       <Faq items={[FAQ_BLOCKED, FAQ_GPTBOT, FAQ_PRIVACY]} />
     </>
   );

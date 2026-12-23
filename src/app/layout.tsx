@@ -7,9 +7,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "AI에게 읽히는 사이트인가 — AI 추천 순위 × 크롤러 준비도", template: "%s | AI에게 읽히는 사이트인가" },
+  title: { default: "AI에게 읽히는 사이트인가: AI 추천 순위와 크롤러 준비도", template: "%s | AI에게 읽히는 사이트인가" },
   description:
-    "AI가 추천하는 브랜드는 AI 크롤러에게 사이트를 열어 두었을까? GenRank.com 순위와 robots.txt·llms.txt·sitemap 준비도를 나란히 보고, 내 사이트를 점검해 고칠 파일을 바로 복사하세요.",
+    "AI가 추천하는 브랜드는 AI 크롤러에게 사이트를 열어 두었을까? GenRank.com 순위와 robots.txt, llms.txt, sitemap 준비도를 나란히 보고, 내 사이트를 점검해 고칠 파일을 바로 복사하세요.",
   openGraph: { type: "website", locale: "ko_KR", siteName: "AI에게 읽히는 사이트인가" },
   twitter: { card: "summary_large_image" },
 };
@@ -42,9 +42,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <footer className="foot">
           <SelfBadge />
           <p>
-            순위·사이트 읽기 데이터 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a>. 준비도 점수는 이 앱이 공개 값으로 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다. 특정 브랜드를 보증하지 않습니다.
+            순위와 사이트 읽기 데이터 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a>. 준비도 점수는 이 앱이 공개 값으로 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다. 특정 브랜드를 보증하지 않습니다.
           </p>
-          <p><Link href="/about">방법·출처</Link> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/llms.txt">llms.txt</a></p>
+          <p><Link href="/about">방법과 출처</Link>{" "}<a href="/robots.txt">robots.txt</a>{" "}<a href="/sitemap.xml">sitemap.xml</a>{" "}<a href="/llms.txt">llms.txt</a></p>
         </footer>
       </body>
     </html>

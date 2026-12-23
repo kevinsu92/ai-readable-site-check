@@ -29,13 +29,13 @@ export default async function Home() {
   const ua = uaProbeView();
   const gap = ua?.differs.top100 ? { n: ua.differs.top100.n, k: ua.differs.top100.k, rate: ua.differs.top100.rate, measuredOn: ua.measuredOn, sourcesUrl: genrankSourcesUrl() } : null;
   // 홈의 숫자 근거: 표본이 큰 카테고리 4곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
-  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 4).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: ${c.name} 순위 · GenRank.com` }));
+  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 4).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: GenRank.com ${c.name} 순위` }));
   const hook = live ? { domains: live.domains, closed: live.closed, robotsN: live.robotsN, week: live.week ?? m.week_start } : saved && { domains: saved.domains, closed: saved.closed, robotsN: saved.robotsN, week: saved.when ?? m.week_start };
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "AI에게 읽히는 사이트인가", url: SITE_URL, inLanguage: "ko", isBasedOn: GENRANK_ORIGIN }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", name: "AI 추천 브랜드의 AI 크롤러 준비도 표본", inLanguage: "ko",
-        description: "AI 답변에 오른 브랜드 사이트의 robots.txt·AI 크롤러 허용·sitemap·llms.txt 상태와 AI 추천 순위. 일부 카테고리의 상위권 표본입니다.",
+        description: "AI 답변에 오른 브랜드 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태를 AI 추천 순위와 함께 정리했습니다. 일부 카테고리의 상위권 표본입니다.",
         url: SITE_URL, creator: { "@type": "Organization", name: "GenRank.com", url: GENRANK_ORIGIN }, isBasedOn: GENRANK_ORIGIN,
         temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <section className="hero">
@@ -43,13 +43,13 @@ export default async function Home() {
         {hook && (
           <p className="findline" id="finding-closed" data-testid="findline">
             AI가 많이 인용하는 국내 <b>{hook.robotsN}곳 중 {hook.closed}곳</b>이 AI 크롤러를 막았어요.{" "}
-            <Link href="/crawlers#srcmap">근거 보기 →</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
+            <Link href="/crawlers#srcmap">근거 보기</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
             <small>
-              <a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a> · {formatWeek(hook.week)} 측정{src.status.source === "live" ? "(이번 주 값을 방금 읽었어요)" : "(저장해 둔 값)"}
+              <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a>, {formatWeek(hook.week)} 측정{src.status.source === "live" ? " (이번 주 값을 방금 읽었어요)" : " (저장해 둔 값)"}
             </small>
           </p>
         )}
-        <p className="moment">쇼핑몰·블로그 주소를 넣으면 GPTBot·ClaudeBot이 들어올 수 있는지 1분 안에 알려 드려요.</p>
+        <p className="moment">쇼핑몰이나 블로그 주소를 넣으면 GPTBot과 ClaudeBot이 들어올 수 있는지 1분 안에 알려 드려요.</p>
         <div id="check" className="homecheck">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
@@ -59,15 +59,15 @@ export default async function Home() {
         {ua?.differs.all && (
           <p className="findline findsub" id="finding-declared" data-testid="findsub">
             선언과 실제 응답은 달라요. 일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{pct(ua.differs.all.rate)}</b>(판정 가능한 {ua.differs.all.n}곳 중).{" "}
-            <Link href="/crawlers#declared">자세히 →</Link>{" "}<ShareLink anchor="finding-declared" label="선언과 실제 응답 통계" />{" "}
-            <small>표본은 GenRank 인용 상위 도메인 · <a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a> · {formatWeek(hook?.week ?? m.week_start)} 측정 · 응답 실측 {ua.measuredOn}</small>
+            <Link href="/crawlers#declared">자세히 보기</Link>{" "}<ShareLink anchor="finding-declared" label="선언과 실제 응답 통계" />{" "}
+            <small>표본은 GenRank가 많이 인용했다고 집계한 도메인이에요. <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a>, {formatWeek(hook?.week ?? m.week_start)} 측정이고 응답은 {ua.measuredOn}에 확인했어요.</small>
           </p>
         )}
         <nav className="srclist" data-testid="origins" aria-label="숫자의 원문(GenRank.com)">
           <h2>숫자의 원문</h2>
           <ul>
             {origins.map((o) => <li key={o.href}><a href={o.href} rel="noopener">{o.text}</a></li>)}
-            <li><a href={genrankSourcesUrl()} rel="noopener">원문: 인용 출처 순위 · GenRank.com</a></li>
+            <li><a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a></li>
           </ul>
         </nav>
       </section>
@@ -76,8 +76,8 @@ export default async function Home() {
         <ul>
           <li><Link href="/crawlers">크롤러별 차단 현황과 인용 상위 도메인</Link></li>
           <li><Link href="/categories">카테고리 {cats.length}개의 열림 점수와 브랜드 검색</Link></li>
-          <li><Link href="/generate">robots.txt · llms.txt 직접 만들기</Link></li>
-          <li><Link href="/about">방법·표본·한계와 자주 묻는 질문</Link></li>
+          <li><Link href="/generate">robots.txt와 llms.txt 직접 만들기</Link></li>
+          <li><Link href="/about">방법과 한계, 자주 묻는 질문</Link></li>
         </ul>
       </nav>
     </>

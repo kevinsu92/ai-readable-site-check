@@ -9,7 +9,7 @@ function change(r: Rec): string {
   if (r.score === null) return "점수 없음";
   if (r.prev === null) return `${r.score}점`;
   const d = r.score - r.prev;
-  return d === 0 ? `${r.score}점 (지난번과 같음)` : `${r.prev} → ${r.score}점 (${d > 0 ? "+" : ""}${d})`;
+  return d === 0 ? `${r.score}점 (지난번과 같음)` : `${r.prev}점에서 ${r.score}점으로 ${d > 0 ? "올랐어요" : "내렸어요"}`;
 }
 
 /** 홈 입력창 바로 아래: 지난 점검 기록(이 브라우저에만 저장)과 한 달 뒤 재점검 알림(.ics) 진입점 */

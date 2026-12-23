@@ -33,7 +33,7 @@ export function RankReadyChart({ points, caption }: { points: Pt[]; caption: str
         {[1, Math.round(maxRank / 2), maxRank].map((r) => (
           <text key={r} x={x(r)} y={H - 12} textAnchor="middle" fontSize="12" fill="var(--ink-2)">{r}위</text>
         ))}
-        <text x={L} y={12} fontSize="11.5" fill="var(--ink-2)">열림 표시 수(robots·sitemap·llms.txt)</text>
+        <text x={L} y={12} fontSize="11.5" fill="var(--ink-2)">열림 표시 수 (robots, sitemap, llms.txt)</text>
         {pts.map((p, i) => shape(p.n, x(p.rank) + ((i * 7) % 5) - 2, y(p.n) + (((i * 5) % 7) - 3), i))}
       </svg>
       <ul className="legend" aria-label="범례">

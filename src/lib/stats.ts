@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { kstDate } from "./date.ts";
 import { TYPE_LABEL } from "./labels.ts";
+import { tidyDeep } from "./prose.ts";
 import path from "node:path";
 
 // data/derived/stats.json (분석 담당 산출물)을 읽는다. 없거나 필드가 빠져도 화면이 깨지지 않게 모두 선택값으로 취급한다.
@@ -82,7 +83,7 @@ export function getStats(): Stats | null {
   if (cache !== undefined) return cache;
   const p = path.join(process.cwd(), "data", "derived", "stats.json");
   try {
-    cache = fs.existsSync(p) ? (JSON.parse(fs.readFileSync(p, "utf8")) as Stats) : null;
+    cache = fs.existsSync(p) ? tidyDeep(JSON.parse(fs.readFileSync(p, "utf8")) as Stats) : null;
   } catch {
     cache = null;
   }
@@ -117,7 +118,7 @@ export function probeDate(): string {
 
 /** 발견마다 ‘무엇을 세었는지’ 한 줄 정의 (정의가 서로 다르므로 각 문장 옆에 같이 보여 준다) */
 export const FINDING_DEF: Record<string, string> = {
-  "cited-sources-closed": "막음 = robots.txt 에서 핵심 4종(GPTBot·ClaudeBot·Google-Extended·PerplexityBot) 중 하나 이상이 사이트 전체(Disallow: /)로 차단된 경우만 집계(전체 차단). 일부 경로만 제한한 곳은 제외.",
+  "cited-sources-closed": "막음 = robots.txt 에서 핵심 4종(GPTBot, ClaudeBot, Google-Extended, PerplexityBot) 중 하나 이상이 사이트 전체(Disallow: /)로 차단된 경우만 집계(전체 차단). 일부 경로만 제한한 곳은 제외.",
   "rank-vs-block": "막음 = GenRank가 읽은 robots.txt 에서 핵심 4종 중 하나라도 closed(차단)로 판독된 경우. 위 ‘사이트 전체 Disallow: /’ 집계와 정의가 다르다.",
   "llms-no-gap": "보유 = /llms.txt 와 /sitemap.xml 이 직접 확인에서 응답한 경우. 크롤러 차단 정의와 무관.",
   "server-block-top": "거절 = GenRank 수집봇이 사이트 서버에서 403 또는 연결 실패를 받은 경우(robots.txt 규칙과 무관).",
@@ -130,13 +131,13 @@ export function statsFindings(): ShownFinding[] {
   const when = probeDate();
   const llms = s.overall?.llms_txt;
   if (isRate(llms))
-    out.push({ id: "llms", value: pct(llms.rate), label: `의 사이트만 llms.txt 를 두었다 (${llms.n}곳 중 ${llms.k}곳)`, detail: "AI 답변에 오른 브랜드 사이트를 직접 열어 본 결과입니다.", basis: `n=${llms.n} · ${ci(llms)} · 측정 ${when}` });
+    out.push({ id: "llms", value: pct(llms.rate), label: `의 사이트만 llms.txt 를 두었다 (${llms.n}곳 중 ${llms.k}곳)`, detail: "AI 답변에 오른 브랜드 사이트를 직접 열어 본 결과입니다.", basis: `n=${llms.n}, ${ci(llms)}, 측정 ${when}` });
   const t = s.tests?.top10_vs_rest_llms_txt;
   if (t)
-    out.push({ id: "top10", value: `${pct(t.top10.rate)} vs ${pct(t.rest.rate)}`, label: "llms.txt 보유율: AI 추천 상위 10위 vs 나머지", detail: "순위가 높다고 AI를 위한 준비가 더 되어 있지는 않았습니다(표본이 작아 단정할 수 없음).", basis: `n=${t.top10.n} / ${t.rest.n} · 측정 ${when}` });
+    out.push({ id: "top10", value: `${pct(t.top10.rate)} vs ${pct(t.rest.rate)}`, label: "llms.txt 보유율: AI 추천 상위 10위 vs 나머지", detail: "순위가 높다고 AI를 위한 준비가 더 되어 있지는 않았습니다(표본이 작아 단정할 수 없음).", basis: `n=${t.top10.n}과 ${t.rest.n}, 측정 ${when}` });
   const b = s.overall?.genrank_bot_blocked_status;
   if (isRate(b))
-    out.push({ id: "blocked", value: pct(b.rate), label: `의 사이트가 자동 접속에 403 등으로 응답했다 (${b.n}곳 중 ${b.k}곳)`, detail: (s.server_blocked_genrankbot ?? []).slice(0, 3).map((x) => x.name).join("·") + " 등. 서버가 막으면 robots.txt 를 열어도 AI가 읽지 못할 수 있습니다.", basis: `n=${b.n} · ${ci(b)} · 측정 ${when}` });
+    out.push({ id: "blocked", value: pct(b.rate), label: `의 사이트가 자동 접속에 403 등으로 응답했다 (${b.n}곳 중 ${b.k}곳)`, detail: (s.server_blocked_genrankbot ?? []).slice(0, 3).map((x) => x.name).join(", ") + " 등. 서버가 막으면 robots.txt 를 열어도 AI가 읽지 못할 수 있습니다.", basis: `n=${b.n}, ${ci(b)}, 측정 ${when}` });
   return out;
 }
 
@@ -150,10 +151,10 @@ export function sampleLine(categoryCount?: number, totalCategories = 561): strin
   const a = s.sample;
   const top = s.cited_sources?.top100_weighted;
   const cats = categoryCount ?? a.categories_collected ?? a.categories;
-  const parts = [`브랜드 조회 ${a.overviews_collected ?? "—"} → 사이트 저장 ${a.brands_with_site ?? "—"} → 직접 확인 ${a.probed_reachable ?? "—"}`];
+  const parts = [`브랜드를 ${a.overviews_collected ?? "—"}곳 조회했고 사이트가 저장된 곳은 ${a.brands_with_site ?? "—"}곳, 직접 확인한 곳은 ${a.probed_reachable ?? "—"}곳`];
   if (top) parts.push(`인용 상위 ${top.domains}개 도메인 중 robots.txt 확인 ${top.robots_found.k}`);
   parts.push(`표본 브랜드가 있는 카테고리 ${cats ?? "—"}개(전체 ${s.total_categories ?? totalCategories}개 중)`);
-  return parts.join(" · ");
+  return parts.join(". ");
 }
 
 /** llms.txt 보유율 한 값: 직접 확인한 브랜드 사이트 기준 (overall.llms_txt). 다른 비율(순위 구간별·인용 도메인)은 이름을 붙여 따로 표기한다. */

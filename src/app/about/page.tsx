@@ -14,10 +14,10 @@ import { ci, FINDING_DEF, getStats, pct, sampleLine, type Rate } from "@/lib/sta
 import { getCategories, getFindings } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "방법·표본·한계",
+  title: "방법과 표본, 한계",
   description: "데이터 출처(GenRank.com), 표본 크기와 95% 신뢰구간, 준비도 점수 계산 방식, 한계와 갱신 주기.",
   alternates: { canonical: "/about" },
-  openGraph: { url: "/about", title: "방법·표본·한계", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
+  openGraph: { url: "/about", title: "방법과 표본, 한계", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
 };
 
 const ROWS: [string, string][] = [
@@ -39,16 +39,16 @@ export default async function About() {
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "AboutPage", name: "AI에게 읽히는 사이트인가", inLanguage: "ko", url: `${SITE_URL}/about` }} />
-      <Crumbs items={[{ href: "/", label: "홈" }, { label: "방법·표본·한계" }]} />
-      <h1>방법·표본·한계</h1>
+      <Crumbs items={[{ href: "/", label: "홈" }, { label: "방법과 표본, 한계" }]} />
+      <h1>방법과 표본, 한계</h1>
       <h2>데이터</h2>
       <p>
-        순위와 사이트 읽기 정보는 <a href="https://www.genrank.com">GenRank.com</a> API(<a href={GENRANK_API_DOCS}>문서</a>)에서 읽습니다. 서버 코드가 순위·측정 주·인용 출처를 6~24시간 주기로 API에서 다시 읽고(키는 서버에서만 사용), 호출이 실패하거나 키가 없으면 주 1회 수집해 둔 저장본으로 되돌아가며 화면에 어느 쪽인지 표시합니다. 표본 통계(차단 비율 등)는 수집·직접 확인이 필요해 저장본에서 옵니다. 브라우저가 GenRank API를 직접 호출하지는 않습니다. 순위는 {m.week_start} 주({m.language === "ko" ? "한국어" : "영어"} 인덱스, 방법론 {m.methodology_version}), 사이트 읽기는 GenRank가 월 1회 측정한 값에, 이 프로젝트가 공개 사이트를 직접 열어 본 결과를 교차 검증으로 더했습니다. 이용 조건은 <a href={GENRANK_TERMS}>GenRank 약관</a>을 따릅니다.
+        순위와 사이트 읽기 정보는 <a href="https://www.genrank.com">GenRank.com</a> API(<a href={GENRANK_API_DOCS}>문서</a>)에서 읽습니다. 서버 코드가 순위와 측정 주, 인용 출처를 6~24시간 주기로 API에서 다시 읽고(키는 서버에서만 사용), 호출이 실패하거나 키가 없으면 주 1회 수집해 둔 저장본으로 되돌아가며 화면에 어느 쪽인지 표시합니다. 표본 통계(차단 비율 등)는 수집하고 직접 확인해야 해서 저장본에서 옵니다. 브라우저가 GenRank API를 직접 호출하지는 않습니다. 순위는 {m.week_start} 주({m.language === "ko" ? "한국어" : "영어"} 인덱스, 방법론 {m.methodology_version}), 사이트 읽기는 GenRank가 월 1회 측정한 값에, 이 프로젝트가 공개 사이트를 직접 열어 본 결과를 교차 검증으로 더했습니다. 이용 조건은 <a href={GENRANK_TERMS}>GenRank 약관</a>을 따릅니다.
       </p>
-      <h2>표본 — 이 수치가 말하는 범위</h2>
+      <h2>표본, 그리고 이 수치가 말하는 범위</h2>
       {st?.sample ? (
         <>
-          <p>{sampleLine(getCategories().length)}. 전체 카테고리·브랜드를 다룬 것이 아니라 일부 카테고리의 상위권 표본입니다. GenRank가 웹사이트를 저장한 브랜드만 포함해 대형·공식 사이트로 쏠려 있을 수 있습니다. 표본이 작아 신뢰구간이 넓으니 “경향”으로 읽어 주세요.</p>
+          <p>{sampleLine(getCategories().length)}. 전체 카테고리나 브랜드를 다룬 것이 아니라 일부 카테고리의 상위권 표본입니다. GenRank가 웹사이트를 저장한 브랜드만 포함해 대형 공식 사이트로 쏠려 있을 수 있습니다. 표본이 작아 신뢰구간이 넓으니 “경향”으로 읽어 주세요.</p>
           {o && (
             <div className="tablewrap">
               <table>
@@ -92,8 +92,8 @@ export default async function About() {
               return (
                 <li key={band} className="bookcard">
                   <span className="rk">{String(v.brands)}</span>
-                  <span className="nm"><strong>{band}</strong><small>브랜드 {String(v.brands)}곳 · 직접 확인 {String(v.probed)}곳</small></span>
-                  <span className="st">{cl ? `AI 크롤러 차단 ${cl.k}/${cl.n}(${ci(cl).replace("95% 신뢰구간 ", "")})` : ""}{lt ? ` · llms.txt ${pct(lt.rate)}` : ""}{sb ? ` · 서버 403 ${pct(sb.rate)}` : ""}</span>
+                  <span className="nm"><strong>{band}</strong><small>브랜드 {String(v.brands)}곳, 직접 확인 {String(v.probed)}곳</small></span>
+                  <span className="st">{cl ? `AI 크롤러 차단 ${cl.k}/${cl.n}(${ci(cl).replace("95% 신뢰구간 ", "")})` : ""}{lt ? `, llms.txt ${pct(lt.rate)}` : ""}{sb ? `, 서버 403 ${pct(sb.rate)}` : ""}</span>
                   <span className="sc" />
                 </li>
               );
@@ -103,19 +103,19 @@ export default async function About() {
       )}
       <h2 id="ua-simulation">AI 봇 시뮬레이션 요청이란</h2>
       <p>
-        점검할 때 이 서버는 입력한 도메인의 <b>홈페이지(/) 한 곳</b>을 일반 브라우저·GPTBot·ClaudeBot·OAI-SearchBot·PerplexityBot의 식별 정보(User-Agent)로 <b>1회씩, 모두 5회</b> 요청하고 <b>응답 코드(상태 줄·헤더)만</b> 읽습니다. 본문은 받지 않고 버립니다(아래 ‘6번째 요청’ 제외). robots.txt 가 선언한 것과 서버가 실제로 돌려주는 응답이 다른지(예: 허용이라 썼는데 403, 금지라 썼는데 200)를 보기 위해서입니다.
+        점검할 때 이 서버는 입력한 도메인의 <b>홈페이지(/) 한 곳</b>을 일반 브라우저와 GPTBot, ClaudeBot, OAI-SearchBot, PerplexityBot의 식별 정보(User-Agent)로 <b>1회씩, 모두 5회</b> 요청하고 <b>응답 코드(상태 줄과 헤더)만</b> 읽습니다. 본문은 받지 않고 버립니다(아래 ‘6번째 요청’ 제외). robots.txt 가 선언한 것과 서버가 실제로 돌려주는 응답이 다른지(예: 허용이라 썼는데 403, 금지라 썼는데 200)를 보기 위해서입니다.
       </p>
       <ul>
-        <li><b>이것은 시뮬레이션입니다.</b> 실제 OpenAI·Anthropic·Perplexity 의 요청이 아닙니다. 모든 요청의 식별 정보 끝에 <code>GenRankCheck-Simulation (+{SITE_URL}/about#ua-simulation)</code> 을 붙이므로 서버 로그에서 구별됩니다. 사이트 운영자는 이 문자열로 차단하거나 문의할 수 있습니다.</li>
-        <li><b>6번째 요청:</b> 결과의 ‘AI 봇이 보는 내 홈페이지’ 칸을 만들려고 GPTBot 식별 정보로 홈페이지 HTML 을 최대 200KB·6초까지 한 번 더 받아 글자 수 등을 셉니다. JavaScript 는 실행하지 않고 내용은 저장하지 않으며, 같은 <code>GenRankCheck-Simulation</code> 표시가 붙습니다. 공유 카드 그림도 링크에 시뮬레이션을 끄지 않았을 때만(<code>probe=1</code>) 이 요청을 보냅니다.</li>
-        <li>같은 도메인은 24시간 동안 다시 요청하지 않고(캐시), 도메인당 분당 3회·서비스 전체 분당 30회로 제한합니다(5회 요청 기준. 6번째 요청은 점검 API 의 도메인당 분당 5회·IP당 분당 10회 제한을 따릅니다). 결과는 서버에 저장하지 않습니다.</li>
+        <li><b>이것은 시뮬레이션입니다.</b> 실제 OpenAI나 Anthropic, Perplexity의 요청이 아닙니다. 모든 요청의 식별 정보 끝에 <code>GenRankCheck-Simulation (+{SITE_URL}/about#ua-simulation)</code> 을 붙이므로 서버 로그에서 구별됩니다. 사이트 운영자는 이 문자열로 차단하거나 문의할 수 있습니다.</li>
+        <li><b>6번째 요청:</b> 결과의 ‘AI 봇이 보는 내 홈페이지’ 칸을 만들려고 GPTBot 식별 정보로 홈페이지 HTML 을 최대 200KB, 6초까지 한 번 더 받아 글자 수 등을 셉니다. JavaScript 는 실행하지 않고 내용은 저장하지 않으며, 같은 <code>GenRankCheck-Simulation</code> 표시가 붙습니다. 공유 카드 그림도 링크에 시뮬레이션을 끄지 않았을 때만(<code>probe=1</code>) 이 요청을 보냅니다.</li>
+        <li>같은 도메인은 24시간 동안 다시 요청하지 않고(캐시), 도메인당 분당 3회, 서비스 전체로는 분당 30회로 제한합니다(5회 요청 기준. 6번째 요청은 점검 API의 도메인당 분당 5회, IP당 분당 10회 제한을 따릅니다). 결과는 서버에 저장하지 않습니다.</li>
         <li>점검 입력창의 ‘시뮬레이션 요청 없이 robots.txt 선언만 점검’을 켜면 6번을 포함해 이 요청들을 보내지 않습니다(주소에 <code>&amp;probe=0</code>).</li>
-        <li>판정: 2xx·3xx 허용, 401·403·451 차단 또는 챌린지, 429·5xx·404·시간 초과는 ‘판정 불가’(허용도 차단도 아님). 기준(일반 브라우저) 응답이 허용이 아니면 봇과의 차이를 비교하지 않습니다.</li>
+        <li>판정은 2xx와 3xx면 허용, 401, 403, 451이면 차단 또는 챌린지입니다. 429, 5xx, 404, 시간 초과는 ‘판정 불가’(허용도 차단도 아님). 기준(일반 브라우저) 응답이 허용이 아니면 봇과의 차이를 비교하지 않습니다.</li>
       </ul>
       {ua && (
         <>
           <h2 id="ua-method">선언 vs 실제 측정의 방법과 한계</h2>
-          <p>이 사이트 통계의 ‘선언 vs 실제’({ua.measuredOn} 측정, 표본 {ua.domains.toLocaleString("ko-KR")}곳)는 아래 방법으로 만들었습니다. 도메인별 결과(도메인 이름·분류·상태 코드만)는 저장소의 측정 데이터 파일에 있고, 이 사이트 화면에서는 도메인 이름을 나열하지 않고 집계만 보여 줍니다.</p>
+          <p>이 사이트 통계의 ‘선언 vs 실제’({ua.measuredOn} 측정, 표본 {ua.domains.toLocaleString("ko-KR")}곳)는 아래 방법으로 만들었습니다. 도메인별 결과(도메인 이름과 분류, 상태 코드만)는 저장소의 측정 데이터 파일에 있고, 이 사이트 화면에서는 도메인 이름을 나열하지 않고 집계만 보여 줍니다.</p>
           <ul>
             {[ua.method.requests, ua.method.classes, ua.method.declaration, ua.method.cross_modes, ua.method.sample_frame].filter(Boolean).map((t) => <li key={t}>{plainUa(t as string)}</li>)}
             <li>윤리: 요청은 홈페이지 한 곳을 도메인당 봇별 1회(리다이렉트 제외), 요청 사이 2초 간격으로 보냈고 429를 받으면 그 도메인은 중단했습니다. 응답 본문과 헤더는 저장하지 않았고, 모든 UA에 신원을 밝히는 접미를 붙였습니다.</li>
@@ -126,11 +126,11 @@ export default async function About() {
         </>
       )}
       <h2 id="research">방법과 선행 연구</h2>
-      <p>점검 규칙은 아래 문서에 근거합니다. 2026-12-22~23 에 원문 페이지를 열어 제목·날짜·핵심 수치를 확인한 것만 실었고, 확인하지 못한 자료는 뺐습니다. <code>noai</code>·<code>noimageai</code> 메타와 <code>ai.txt</code> 는 신뢰할 출처를 찾지 못해 <b>표준으로 보지 않으며</b> 점검하지 않습니다. 벤더 블로그(HasData)와 초안(aipref)은 참고용으로 표시했습니다.</p>
+      <p>점검 규칙은 아래 문서에 근거합니다. 2026-12-22~23 에 원문 페이지를 열어 제목과 날짜, 핵심 수치를 확인한 것만 실었고, 확인하지 못한 자료는 뺐습니다. <code>noai</code>, <code>noimageai</code> 메타와 <code>ai.txt</code> 는 신뢰할 출처를 찾지 못해 <b>표준으로 보지 않으며</b> 점검하지 않습니다. 벤더 블로그(HasData)와 초안(aipref)은 참고용으로 표시했습니다.</p>
       <ul className="refs">
         {REFS.map((r) => (
           <li key={r.id} id={`ref-${r.id}`}>
-            <a href={r.url} rel="noopener">{r.title}</a> — {r.org}, {r.date}. {plainUa(r.summary)}
+            <a href={r.url} rel="noopener">{r.title}</a> ({r.org}, {r.date}). {plainUa(r.summary)}
             <small style={{ display: "block", color: "var(--ink-2)" }}>이 앱에서 쓰는 곳: {plainUa(r.uses)}</small>
           </li>
         ))}
@@ -142,27 +142,27 @@ export default async function About() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/api/badge?domain=${encodeURIComponent(new URL(SITE_URL).host)}`} alt="이 사이트의 AI 열람 허가 배지" height={24} loading="lazy" style={{ verticalAlign: "middle" }} />
         </a>
-        {" "}내 사이트 결과 화면에서 같은 배지의 HTML·마크다운 코드를 복사할 수 있어요.
+        {" "}내 사이트 결과 화면에서 같은 배지의 HTML이나 마크다운 코드를 복사할 수 있어요.
       </p>
       <p>이 사이트도 /check 와 같은 판정 로직으로 배포할 때 스스로 점검합니다.</p>
       <p><Badge score={me.score} /> <Stamp3 stamps={me.stamps} labels /></p>
       {me.todo.length > 0 ? <ul>{me.todo.map((t) => <li key={t}>{t}</li>)}</ul> : <p>고칠 곳이 없습니다.</p>}
-      <p>배포본(ai-readable-site-check.vercel.app)을 <Link href="/check?domain=ai-readable-site-check.vercel.app">/check</Link> 로 직접 점검한 결과는 <b>100점</b>(AI 크롤러 9종 허용, robots.txt·sitemap·llms.txt·https 모두 확인, 2026-12-22 확인)이었습니다.</p>
+      <p>배포본(ai-readable-site-check.vercel.app)을 <Link href="/check?domain=ai-readable-site-check.vercel.app">/check</Link> 로 직접 점검한 결과는 <b>100점</b>(AI 크롤러 9종 허용, robots.txt, sitemap, llms.txt, https 모두 확인, 2026-12-22 확인)이었습니다.</p>
       <p className="hint">위 배지는 빌드 때 계산한 것입니다. 배포된 사이트의 실제 /robots.txt 를 지금 읽어 보려면 {SITE_URL.startsWith("http://localhost") ? "배포 후 " : ""}<a href={`/check?domain=${encodeURIComponent(me.host)}`}>배포본 점검하기</a>를 누르세요.</p>
       {!me.reading.https && <p className="hint">https 항목은 배포 주소가 https 일 때 통과합니다(지금 주소: {me.host}).</p>}
       <h2>열림 점수(준비도, 0~100)</h2>
-      <p>화면의 ‘열림 점수’는 문서·메타에서 ‘준비도’라고도 부르는 같은 값입니다. 이 앱이 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다.</p>
+      <p>화면의 ‘열림 점수’는 문서와 메타에서 ‘준비도’라고도 부르는 같은 값입니다. 이 앱이 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다.</p>
       <ul>
         <li>robots.txt 존재 20점</li>
         <li>AI 크롤러 9종 허용 비율 40점 (일부 허용은 절반, robots.txt가 없으면 기본 허용으로 만점, 판독 불가는 절반)</li>
-        <li>sitemap 15점 · llms.txt 15점 · https 10점</li>
+        <li>sitemap 15점, llms.txt 15점, https 10점</li>
       </ul>
       <h2>읽는 법과 한계</h2>
       <ul>
         {(st?.limitations ?? []).map((l) => <li key={l}>{plainUa(l)}</li>)}
         <li>상관은 인과가 아닙니다. 크롤러를 열었다고 순위가 오른다는 뜻이 아닙니다.</li>
         <li>측정되지 않은 사이트는 “—”로 두고 평균에서 제외합니다.</li>
-        <li>사이트가 자동 접속을 막으면(403 등) 읽지 못한 것이지 “없다”는 뜻이 아닙니다. GenRank 값과 직접 확인값이 다를 수 있습니다(시점·접속 주체 차이).</li>
+        <li>사이트가 자동 접속을 막으면(403 등) 읽지 못한 것이지 “없다”는 뜻이 아닙니다. GenRank 값과 직접 확인값이 다를 수 있습니다(읽는 시점과 접속 주체가 달라서).</li>
         <li>점검 결과: 서버에는 저장하지 않고, 점검 이력은 이 브라우저에만 저장됩니다.</li>
         <li>특정 브랜드를 보증하거나 비방하지 않습니다.</li>
       </ul>

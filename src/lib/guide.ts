@@ -8,7 +8,7 @@ export const GUIDE: Record<string, { why: string; how: string }> = {
   },
   crawlers: {
     why: "홈(/)을 막으면 그 봇은 사이트 대부분을 읽지 못해요. 일부 경로만 열어 둔 경우도 홈과 상품 페이지는 읽히지 않을 수 있어요.",
-    how: "AI 답변에 나오고 싶은 봇은 robots.txt 에서 Disallow: / 줄을 지우거나 Allow: / 로 바꾸세요. 학습만 막고 싶다면 GPTBot·ClaudeBot 같은 학습용 봇만 막으세요.",
+    how: "AI 답변에 나오고 싶은 봇은 robots.txt 에서 Disallow: / 줄을 지우거나 Allow: / 로 바꾸세요. 학습만 막고 싶다면 GPTBot이나 ClaudeBot 같은 학습용 봇만 막으세요.",
   },
   sitemap: {
     why: "sitemap.xml 은 사이트의 페이지 목록이에요. 있으면 봇이 새 페이지를 빨리 찾을 수 있어요.",
@@ -19,8 +19,8 @@ export const GUIDE: Record<string, { why: string; how: string }> = {
     how: "제목, 소개 한 줄, 주요 페이지 링크 목록을 적어 내사이트.com/llms.txt 로 올리세요. 아래 초안을 고쳐 쓰면 돼요.",
   },
   server: {
-    why: "robots.txt 에서 허용해도 방화벽·CDN 이 AI 봇 요청을 거절하면 봇은 들어오지 못해요. 선언과 실제 응답이 다를 수 있어요.",
-    how: "호스팅·CDN 의 봇 차단 설정(WAF, 봇 관리)에서 GPTBot·ClaudeBot 등을 허용 목록에 넣을 수 있는지 확인하세요.",
+    why: "robots.txt 에서 허용해도 방화벽이나 CDN이 AI 봇 요청을 거절하면 봇은 들어오지 못해요. 선언과 실제 응답이 다를 수 있어요.",
+    how: "호스팅이나 CDN의 봇 차단 설정(WAF, 봇 관리)에서 GPTBot, ClaudeBot 같은 봇을 허용 목록에 넣을 수 있는지 확인하세요.",
   },
   https: {
     why: "https 가 아니면 브라우저와 많은 봇이 경고하거나 접속을 피해요.",
@@ -51,7 +51,7 @@ export function buildAgentPrompt(i: PromptInput): string {
     `가장 먼저 할 일: ${i.todo}`,
     "",
     "[할 일]",
-    "1. 사이트 최상위(웹 루트)에 아래 robots.txt 를 올리거나 기존 파일과 합쳐 줘. 이미 막아 둔 경로(관리자·결제 등)는 지우지 마.",
+    "1. 사이트 최상위(웹 루트)에 아래 robots.txt 를 올리거나 기존 파일과 합쳐 줘. 이미 막아 둔 경로(관리자나 결제 페이지 같은 곳)는 지우지 마.",
     "2. llms.txt 가 없으면 아래 초안을 올려 줘" + (i.needsLlmsInput ? " (‘여기에 …’ 안내 줄은 사이트를 한 문장으로 소개하는 글로 바꿔 줘)." : "."),
     "3. 끝나면 https://" + i.host + "/robots.txt 가 200 으로 열리는지 확인해 줘.",
     "",

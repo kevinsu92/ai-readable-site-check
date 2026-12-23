@@ -11,7 +11,7 @@ const SEG: Record<string, { color: string; mark: string; meaning: string }> = {
   full: { color: "var(--stamp)", mark: "✕", meaning: "핵심 AI 크롤러 4종 중 하나 이상이 robots.txt 에서 사이트 전체(Disallow: /)를 막음" },
   partial: { color: "var(--warn)", mark: "◐", meaning: "전체 차단은 없고 특정 경로만 Disallow" },
   none: { color: "var(--ok)", mark: "✓", meaning: "robots.txt 가 없거나 핵심 4종에 대한 차단이 없음" },
-  unknown: { color: "var(--ink-2)", mark: "?", meaning: "robots.txt 를 읽지 못함(403·429·연결 실패)" },
+  unknown: { color: "var(--ink-2)", mark: "?", meaning: "robots.txt 를 읽지 못함 (403, 429, 연결 실패)" },
 };
 
 /** 출처 사이트 지도: AI 가 많이 인용하는 도메인의 AI 크롤러 허용·차단 (robots.txt 기준) */
@@ -30,14 +30,14 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
   const fullTop = list.filter((d) => d.scope === "full").sort((a, b) => b.responses - a.responses);
   const rows: CitedRowView[] = list.map((d) => ({
     host: d.host, typeLabel: TYPE_LABEL[d.type] ?? d.type, responses: d.responses, scope: d.scope, scopeLabel: SCOPE_LABEL[d.scope],
-    blockedText: d.scope === "full" ? `핵심 4종 중 ${d.core_blocked}종 전체 차단${d.closed.length ? `: ${d.closed.map((x) => CORE_LABEL[x] ?? x).join("·")}` : ""}` : d.scope === "partial" ? "전체 차단은 없고 일부 경로만 제한" : d.scope === "none" ? "robots.txt 기준 차단 없음" : "robots.txt 를 읽지 못함",
+    blockedText: d.scope === "full" ? `핵심 4종 중 ${d.core_blocked}종 전체 차단${d.closed.length ? `: ${d.closed.map((x) => CORE_LABEL[x] ?? x).join(", ")}` : ""}` : d.scope === "partial" ? "전체 차단은 없고 일부 경로만 제한" : d.scope === "none" ? "robots.txt 기준 차단 없음" : "robots.txt 를 읽지 못함",
     checked: d.probed_at ?? probed, sourcesUrl: genrankSourcesUrl(), week: c.week_start ?? "", genrankUrl: (() => { const b = findBrandByHost(d.host); return b ? genrankBrandUrl(b.slug) : null; })(),
   }));
   return (
     <section aria-labelledby="srcmap">
       <h2 id="srcmap">출처 사이트 지도 <ShareLink anchor="srcmap" label="출처 사이트 지도" /></h2>
       <p className="lead">
-        GenRank.com 에서 AI 답변이 가장 많이 인용한 국내 도메인 {top.domains}곳 가운데 robots.txt 를 확인한 {r.n}곳 중 <b className="num">{r.k}곳({pct(r.rate)}, 95% 신뢰구간 {ciText(r)})</b>이 핵심 AI 크롤러 4종 중 하나 이상을 <b>사이트 전체(Disallow: /)</b>로 막았습니다. 이 숫자가 아래 막대의 ‘전체 차단’입니다. 차단 여부는 <b>robots.txt 기준</b>이며 학습·검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
+        GenRank.com 에서 AI 답변이 가장 많이 인용한 국내 도메인 {top.domains}곳 가운데 robots.txt 를 확인한 {r.n}곳 중 <b className="num">{r.k}곳({pct(r.rate)}, 95% 신뢰구간 {ciText(r)})</b>이 핵심 AI 크롤러 4종 중 하나 이상을 <b>사이트 전체(Disallow: /)</b>로 막았습니다. 이 숫자가 아래 막대의 ‘전체 차단’입니다. 차단 여부는 <b>robots.txt 기준</b>이며 학습이나 검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
       </p>
       <p className="hint">도메인 이름은 인터넷에 공개된 사이트의 주소라 그대로 표시하며, 특정 사이트를 평가하려는 것이 아닙니다. robots.txt 확인일 {probed} KST.</p>
 
@@ -86,7 +86,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
                 <span className="rk">{v.domains}</span>
                 <span className="nm">
                   <strong>{TYPE_LABEL[t] ?? t}</strong>
-                  <small>{v.any_core_ai_crawler_closed_of_robots_found.n === 0 ? "robots.txt 확인 0곳" : `차단 ${v.any_core_ai_crawler_closed_of_robots_found.k}/${v.any_core_ai_crawler_closed_of_robots_found.n}곳`}{v.robots_found.n < 10 ? " · 표본 적음" : ""}</small>
+                  <small>{v.any_core_ai_crawler_closed_of_robots_found.n === 0 ? "robots.txt 확인 0곳" : `차단 ${v.any_core_ai_crawler_closed_of_robots_found.k}/${v.any_core_ai_crawler_closed_of_robots_found.n}곳`}{v.robots_found.n < 10 ? ", 표본 적음" : ""}</small>
                   {v.any_core_ai_crawler_closed_of_robots_found.n > 0 && <small>95% 신뢰구간 {ciText(v.any_core_ai_crawler_closed_of_robots_found)}</small>}
                 </span>
                 <span className="st">{v.citation_weighted?.closed_core_share_of_probed !== undefined ? `인용 횟수 가중 ${pct(v.citation_weighted.closed_core_share_of_probed)}` : ""}</span>
@@ -106,7 +106,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
             {fullTop.slice(0, 5).map((d) => (
               <li key={d.host} className="bookcard">
                 <span className="rk">✕</span>
-                <span className="nm"><strong>{d.host}</strong><small>{TYPE_LABEL[d.type] ?? d.type} · 인용 응답 {d.responses.toLocaleString("ko-KR")}건</small><small>확인 {d.probed_at ?? probed} KST · {c.week_start} 주</small><small><a href={genrankSourcesUrl()} rel="noopener">GenRank 인용 출처</a></small></span>
+                <span className="nm"><strong>{d.host}</strong><small>{TYPE_LABEL[d.type] ?? d.type}, 인용 응답 {d.responses.toLocaleString("ko-KR")}건</small><small>{c.week_start} 주 집계</small><small>{d.probed_at ?? probed} KST 확인</small><small><a href={genrankSourcesUrl()} rel="noopener">GenRank 인용 출처</a></small></span>
                 <span className="st">핵심 4종 중 {d.core_blocked}종 전체 차단 (robots.txt 기준)</span>
                 <span className="sc" />
               </li>
@@ -121,7 +121,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
       </p>
       {nf?.family_definition && <p className="hint">{nf.family_definition} {nf.method}</p>}
       {compact && <p><Link className="btn ghost" href="/crawlers">출처 사이트 지도 전체 보기</Link></p>}
-      <SourceNote href={genrankSourcesUrl()} linkText="원문: 인용 출처 순위 · GenRank.com" what="reading" label={`출처 인용 집계 ${c.week_start ?? ""} 주 · robots.txt 직접 확인`} />
+      <SourceNote href={genrankSourcesUrl()} linkText="원문: GenRank.com 인용 출처 순위" what="reading" label={`출처 인용 집계는 ${c.week_start ?? ""} 주 기준이고 robots.txt는 직접 확인했어요`} />
     </section>
   );
 }

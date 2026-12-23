@@ -10,14 +10,14 @@ export function llmsTxt(): string {
   const brands = getBrands().filter((b) => b.reading).slice(0, 150);
   return `# AI에게 읽히는 사이트인가
 
-> GenRank.com의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(robots.txt, llms.txt, sitemap)를 함께 보여 주고, 내 사이트를 점검해 고칠 robots.txt·llms.txt를 만들어 주는 도구. 순위 측정 주: ${m.week_start}.
+> GenRank.com의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(robots.txt, llms.txt, sitemap)를 함께 보여 주고, 내 사이트를 점검해 고칠 robots.txt와 llms.txt를 만들어 주는 도구. 순위 측정 주: ${m.week_start}.
 
 ## 주요 페이지
 
-- [AI 크롤러 차단 확인](${SITE_URL}/check): 도메인을 넣으면 AI 크롤러 9종의 허용·차단을 판정
-- [llms.txt·robots.txt 생성기](${SITE_URL}/generate): 브라우저에서 만들어 복사
-- [AI 크롤러별 현황](${SITE_URL}/crawlers): 표본에서 크롤러별 허용·차단 수
-- [방법·표본·한계](${SITE_URL}/about): 데이터 출처, 표본 크기, 점수 계산 방식
+- [AI 크롤러 차단 확인](${SITE_URL}/check): 도메인을 넣으면 AI 크롤러 9종을 허용하는지 막는지 판정
+- [llms.txt와 robots.txt 생성기](${SITE_URL}/generate): 브라우저에서 만들어 복사
+- [AI 크롤러별 현황](${SITE_URL}/crawlers): 표본에서 크롤러별로 허용한 곳과 막은 곳의 수
+- [방법과 표본, 한계](${SITE_URL}/about): 데이터 출처, 표본 크기, 점수 계산 방식
 
 ## 카테고리
 
@@ -29,7 +29,7 @@ ${brands.map((b) => `- [${one(b.name)}](${SITE_URL}/brand/${encodeURIComponent(b
 
 ## 출처
 
-- [GenRank.com](${GENRANK_ORIGIN}): 순위·사이트 읽기 원천 데이터
+- [GenRank.com](${GENRANK_ORIGIN}): 순위와 사이트 읽기 원천 데이터
 `;
 }
 

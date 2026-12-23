@@ -23,7 +23,7 @@ test("wilson 구간은 0~1 안이고 점추정을 포함", () => {
 });
 test("sampleLine 은 조회→저장→확인 관계를 한 줄로(데이터가 있을 때)", () => {
   const l = sampleLine(19);
-  if (l) assert.match(l, /브랜드 조회 .* → 사이트 저장 .* → 직접 확인/);
+  if (l) assert.match(l, /브랜드를 .*곳 조회했고 사이트가 저장된 곳은 .*직접 확인한 곳은/);
 });
 test("findCited: 하위 도메인·www 정규화", () => {
   const r = findCited("www.blog.naver.com");

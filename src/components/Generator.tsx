@@ -33,7 +33,7 @@ export default function Generator() {
         <label>
           사이트 주소
           <input value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} inputMode="url" autoComplete="off" aria-invalid={!siteValid(siteUrl)} aria-describedby="site-err" />
-          <span id="site-err" className="errmsg" role="status">{siteValid(siteUrl) ? "" : "http(s) 주소 형식이 아니에요. 예: https://example.com — 지금은 example.com 으로 만들어 둡니다."}</span>
+          <span id="site-err" className="errmsg" role="status">{siteValid(siteUrl) ? "" : "http(s) 주소 형식이 아니에요. 예를 들면 https://example.com 입니다. 지금은 example.com 으로 만들어 둡니다."}</span>
         </label>
         <label>
           사이트 이름
@@ -50,7 +50,7 @@ export default function Generator() {
             <label key={c.token} className="check">
               <input type="checkbox" checked={allow[c.token]} onChange={(e) => { setIntent(null); setAllow({ ...allow, [c.token]: e.target.checked }); }} />
               <span>
-                <strong>{c.ua}</strong> <small>{c.operator} · {c.purpose}</small>
+                <strong>{c.ua}</strong> <small>{c.operator}, {c.purpose}</small>
               </span>
             </label>
           ))}

@@ -8,7 +8,7 @@ export const AI_CRAWLERS: { token: string; ua: string; operator: string; purpose
   { token: "chatgpt-user", ua: "ChatGPT-User", operator: "OpenAI", purpose: "사용자 요청 시 열람", kind: "user" },
   { token: "claudebot", ua: "ClaudeBot", operator: "Anthropic", purpose: "학습", kind: "train" },
   { token: "claude-searchbot", ua: "Claude-SearchBot", operator: "Anthropic", purpose: "Claude 검색", kind: "search" },
-  { token: "google-extended", ua: "Google-Extended", operator: "Google", purpose: "Gemini 학습·근거", kind: "train" },
+  { token: "google-extended", ua: "Google-Extended", operator: "Google", purpose: "Gemini 학습과 근거", kind: "train" },
   { token: "perplexitybot", ua: "PerplexityBot", operator: "Perplexity", purpose: "검색", kind: "search" },
   { token: "ccbot", ua: "CCBot", operator: "Common Crawl", purpose: "공개 웹 크롤", kind: "train" },
   { token: "bytespider", ua: "Bytespider", operator: "ByteDance", purpose: "학습", kind: "train" },
@@ -90,7 +90,7 @@ export function fixes(r: Reading | null): string[] {
   const out: string[] = [];
   if (!r.https) out.push("https 로 접속되도록 바꾸세요.");
   if (!robotsFound(r) && !robotsUnreadable(r)) out.push("robots.txt 가 없습니다. 만들어 AI 크롤러 정책을 명시하세요.");
-  if (robotsUnreadable(r)) out.push("robots.txt 를 읽지 못했거나 없습니다(접근 거부·오류 포함). 크롤러가 받는 응답을 확인하세요.");
+  if (robotsUnreadable(r)) out.push("robots.txt 를 읽지 못했거나 없습니다(접근 거부나 오류도 여기에 들어가요). 크롤러가 받는 응답을 확인하세요.");
   const closed = AI_CRAWLERS.filter((c) => crawlerStateOf(r, c.token) === "closed").map((c) => c.ua);
   if (closed.length) out.push(`AI 크롤러 ${closed.length}종이 막혀 있어요(${closed.join(", ")}). 의도한 것이 아니라면 허용해 주세요.`);
   if (!r.sitemap) out.push("sitemap.xml 을 추가하세요.");

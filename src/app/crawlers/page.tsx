@@ -8,10 +8,10 @@ import UaCross from "@/components/UaCross";
 import { pct, wilson } from "@/lib/stats";
 
 export const metadata: Metadata = {
-  title: "AI 크롤러별 허용·차단 현황 — GPTBot·ClaudeBot 표본 집계",
-  description: "AI 답변에 오른 브랜드 사이트 표본에서 GPTBot, ClaudeBot, Google-Extended 등 AI 크롤러를 허용·차단한 곳의 수와 95% 신뢰구간. 출처 GenRank.com.",
+  title: "AI 크롤러별 허용과 차단 현황, GPTBot과 ClaudeBot 표본 집계",
+  description: "AI 답변에 오른 브랜드 사이트 표본에서 GPTBot, ClaudeBot, Google-Extended 등 AI 크롤러를 허용하거나 차단한 곳의 수를 95% 신뢰구간과 함께 보여 줍니다. 출처 GenRank.com.",
   alternates: { canonical: "/crawlers" },
-  openGraph: { url: "/crawlers", title: "AI 크롤러별 허용·차단 현황", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
+  openGraph: { url: "/crawlers", title: "AI 크롤러별 허용과 차단 현황", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
 };
 
 export default function Crawlers() {
@@ -21,13 +21,13 @@ export default function Crawlers() {
   const name = new Map(AI_CRAWLERS.map((c) => [c.token, c]));
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", name: "AI 크롤러별 허용·차단 현황(표본)", inLanguage: "ko", url: `${SITE_URL}/crawlers`,
-        description: `GenRank.com이 읽은 ${n}개 브랜드 사이트의 robots.txt 기준 AI 크롤러 허용·차단 집계.`,
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", name: "AI 크롤러별 허용과 차단 현황 (표본)", inLanguage: "ko", url: `${SITE_URL}/crawlers`,
+        description: `GenRank.com이 읽은 ${n}개 브랜드 사이트의 robots.txt 기준 AI 크롤러 허용과 차단 집계입니다.`,
         creator: { "@type": "Organization", name: "GenRank.com", url: GENRANK_ORIGIN }, isBasedOn: GENRANK_ORIGIN, temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "크롤러별 현황" }]} />
-      <h1>AI 크롤러별 허용·차단 현황</h1>
+      <h1>AI 크롤러별 허용과 차단 현황</h1>
       <h2 className="sr">브랜드 표본</h2>
-      <p className="lead">AI 크롤러는 robots.txt 의 User-agent 규칙으로 허용·차단됩니다. 아래는 GenRank.com 이 사이트를 읽은 브랜드 {n}곳 표본에서 크롤러별로 집계한 값입니다.</p>
+      <p className="lead">AI 크롤러는 robots.txt 의 User-agent 규칙에 따라 허용되거나 차단됩니다. 아래는 GenRank.com 이 사이트를 읽은 브랜드 {n}곳 표본에서 크롤러별로 집계한 값입니다.</p>
       <SampleBanner />
       {n === 0 ? (
         <div className="empty"><h2>이번 주 크롤러별 집계가 아직 없습니다.</h2><p>GenRank의 새 주 측정이 반영되면 자동으로 채워집니다.</p></div>
@@ -41,8 +41,8 @@ export default function Crawlers() {
               return (
                 <li key={r.token} className="bookcard">
                   <span className="rk">{r.closed}</span>
-                  <span className="nm"><strong>{c.ua}</strong><small>{c.operator} · {c.purpose}</small></span>
-                  <span className="st">허용 {r.open} · 일부 {r.partial} · 차단 {r.closed} / 확인 {read}곳{read ? ` · 95% 신뢰구간 ${Math.round(lo * 100)}~${Math.round(hi * 100)}%` : ""}</span>
+                  <span className="nm"><strong>{c.ua}</strong><small>{c.operator}, {c.purpose}</small></span>
+                  <span className="st">확인 {read}곳 중 허용 {r.open}, 일부 {r.partial}, 차단 {r.closed}{read ? ` (95% 신뢰구간 ${Math.round(lo * 100)}~${Math.round(hi * 100)}%)` : ""}</span>
                   <span className="sc">{read ? pct(r.closed / read) : "—"}</span>
                 </li>
               );
@@ -58,7 +58,7 @@ export default function Crawlers() {
       )}
       <SourceMap />
       <UaCross />
-      <SourceNote what="reading" href={genrankSourcesUrl()} linkText="원문: 인용 출처 순위 · GenRank.com" />
+      <SourceNote what="reading" href={genrankSourcesUrl()} linkText="원문: GenRank.com 인용 출처 순위" />
     </>
   );
 }
