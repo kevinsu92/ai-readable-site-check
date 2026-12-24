@@ -65,7 +65,7 @@ ok(/data-testid="come-back"/.test(home) && /지난번/.test(home) && /달력 알
 const noHost = await (await fetch(BASE + "/check?domain=no-such-host.invalid")).text();
 ok(/property="og:url" content="[^"]*check\?domain=no-such-host/.test(noHost) && /name="description" content="no-such-host\.invalid/.test(noHost), "/check?domain: og:url 또는 도메인별 설명이 없음");
 ok(/data-testid="domain-input"|<input/.test(await (await fetch(BASE + "/generate")).text()), "/generate: 서버 HTML 에 입력칸이 없음");
-ok(/data-testid="building"/.test(home) && /각주 [\d,]+(<!-- -->)?쪽 가운데 닫힌 창은/.test(home.replace(/<!-- -->/g, "")), "홈: 각주 건물의 수치 문장이 첫 HTML 에 없음");
+ok(/data-testid="building"/.test(home) && /각주로 든 글 [\d,]+(<!-- -->)?쪽이 창 하나씩/.test(home.replace(/<!-- -->/g, "")), "홈: 각주 건물의 수치 문장이 첫 HTML 에 없음");
 ok(/data-testid="findline"/.test(home), "홈: 근거 한 줄(findline)이 없음");
 ok(!/GenRank API|호출 여유|sources-all|status 200|\/entities\/search|ISR/.test(home), "홈: 개발자 용어가 화면에 남아 있음");
 ok(!/placeholder="example\.com"/.test(home), "홈: example.com placeholder 가 남아 있음");

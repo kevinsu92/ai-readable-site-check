@@ -14,7 +14,7 @@ export function BuildingTitle() {
   return (
     <>
       <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>
-      <p className="bld-lead" data-testid="findline">AI 답의 각주 {b.total}쪽 가운데 닫힌 창은 구글 {s.google}, 네이버 {s.naver}, GPT {s.gpt}, Claude <b>{s.claude}</b>개예요.</p>
+      <p className="bld-lead" data-testid="findline">AI가 각주로 든 글 {b.total}쪽이 창 하나씩이에요. robots.txt가 검색 봇에게 닫은 창은 구글 {s.google}, 네이버 {s.naver}, GPT {s.gpt}, Claude <b>{s.claude}</b>개예요.</p>
     </>
   );
 }
