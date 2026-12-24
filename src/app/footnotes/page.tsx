@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import DoorBench from "@/components/DoorBench";
 import FootnoteList from "@/components/FootnoteList";
 import FourDoors, { DOORS_NOTE } from "@/components/FourDoors";
@@ -13,6 +14,7 @@ import { WEEK_NOTE, weekLabel } from "@/components/IssueView";
 import { cases } from "@/lib/footnotes/roster";
 import { ledger } from "@/lib/footnotes/ledger";
 import { marksOf, shutAnswers, summarize } from "@/lib/footnotes/summary";
+import { byFamily } from "@/lib/footnotes/ticket";
 import { genrankCategoryUrl, genrankQuestionUrl, GENRANK_ORIGIN } from "@/lib/genrank";
 
 const TITLE = "AI 출입 명부, 막아 둔 글이 AI 각주에 있었어요";
@@ -60,6 +62,10 @@ export default function FootnotesPage() {
               <dt>답변 주</dt><dd>{d.weekStart}</dd>
               <dt>robots.txt를 읽은 날</dt><dd>{d.robotsReadOn}</dd>
             </dl>
+            <dl className="fn-dl" data-testid="by-family">
+              {byFamily(d).map((f) => <Fragment key={f.family}><dt>{f.label} 답</dt><dd>{f.answers}개 중 {f.withShut}개</dd></Fragment>)}
+            </dl>
+            <p className="hint">AI별로 막았는데 실린 각주를 단 답의 수예요. 네이버의 네이버 글, 구글의 구글과 유튜브 글은 빼고 셌고 표본이 작아 AI끼리의 순위로 읽기는 어려워요.</p>
             <p className="fn-src"><a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
           </div>
         </div>

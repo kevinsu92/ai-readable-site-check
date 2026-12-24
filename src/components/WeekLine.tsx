@@ -9,7 +9,7 @@ export default function WeekLine() {
   const { week, diff } = last;
   return (
     <p className="weekline" data-testid="week-line">
-      지난주와 견주면 막았는데 실린 글 {diff.fresh.length}쪽이 새로 올랐고 {diff.gone.length}쪽이 빠졌어요.{" "}
+      지난주보다 새로 {diff.fresh.length}쪽, 빠진 곳 {diff.gone.length}쪽.{" "}
       <Link href={`/footnotes/week/${week.week}`}>이번 주 명부</Link> <small><a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a> {week.week} 주</small>
     </p>
   );

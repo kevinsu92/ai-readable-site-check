@@ -6,8 +6,11 @@ import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
 import Revisit from "@/components/Revisit";
 import WeekLine from "@/components/WeekLine";
-import ExamplePermit from "@/components/ExamplePermit";
-import DoorHero, { DoorFinding } from "@/components/DoorHero";
+import DoorHero from "@/components/DoorHero";
+import Ticket from "@/components/Ticket";
+import { getFootnotes } from "@/lib/footnotes/data";
+import { byFamily, ticket } from "@/lib/footnotes/ticket";
+import { summarize } from "@/lib/footnotes/summary";
 import { genrankCategoryUrl } from "@/lib/genrank";
 import { liveLatestWeek } from "@/lib/live";
 import { selfHost } from "@/lib/self-host";
@@ -27,7 +30,10 @@ export default async function Home() {
   const latestRun = await liveLatestWeek(m.week_start);
   const latest = latestRun.week ? { week: latestRun.week, since: latestRun.since ?? latestRun.week } : { week: m.week_start, since: m.week_start };
   // 홈의 숫자 근거: 표본이 큰 카테고리 2곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
-  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 2).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: GenRank.com ${c.name} 순위, ${m.week_start} 주 측정` }));
+  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 2).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `GenRank.com ${c.name} 순위, ${m.week_start} 주` }));
+  const notes = getFootnotes();
+  const t = ticket(notes);
+  const sum = summarize(notes.sheets);
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "AI에게 읽히는 사이트인가", url: SITE_URL, inLanguage: "ko", isBasedOn: GENRANK_ORIGIN }} />
@@ -41,24 +47,22 @@ export default async function Home() {
         <div id="check" className="homecheck home">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
-          <CheckClient embedded selfHost={selfHost()} />
+          <CheckClient embedded selfHost={selfHost()} between={t && <Ticket t={t} counts={byFamily(notes)} total={sum.answers} withShut={sum.answersWithShut} />} />
           <WeekLine />
         </div>
-        <DoorFinding />
-        <ExamplePermit />
         <nav className="srclist" data-testid="origins" aria-label="숫자의 원문(GenRank.com)">
           <h2>숫자의 원문</h2>
           <ul>
             {origins.map((o) => <li key={o.href}><a href={o.href} rel="noopener">{o.text}</a></li>)}
-            <li><a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위, {latest.week} 주 측정</a></li>
+            <li><a href={genrankSourcesUrl()} rel="noopener">GenRank.com 인용 출처, {latest.week} 주</a></li>
           </ul>
         </nav>
       </section>
       <nav aria-labelledby="more" className="more-links">
         <h2 id="more">더 보기</h2>
         <ul>
-          <li><Link href="/crawlers">크롤러별 차단 현황과 인용 상위 도메인</Link></li>
-          <li><Link href="/categories">카테고리 {cats.length}개의 열림 점수와 브랜드 검색</Link></li>
+          <li><Link href="/crawlers">크롤러별 차단 현황</Link></li>
+          <li><Link href="/categories">카테고리 {cats.length}개 열림 점수</Link></li>
           <li><Link href="/generate">robots.txt와 llms.txt 직접 만들기</Link></li>
           <li><Link href="/about">방법과 한계, 자주 묻는 질문</Link></li>
         </ul>

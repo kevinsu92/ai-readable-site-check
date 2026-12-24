@@ -6,6 +6,8 @@ import CopyBlock from "./CopyBlock";
 import { addOneDay, addOneMonth, kstDate, kstDateTime } from "@/lib/date";
 import { doorChanges, mergeSnapshot, type Snap } from "@/lib/history";
 import MyFootnotes from "./MyFootnotes";
+import ShareImage from "./ShareImage";
+import { resultCard } from "@/lib/result-card";
 import type { Mine } from "@/lib/footnotes/mine";
 import { Stamp3 } from "./Stamp";
 import { Badge } from "./Badge";
@@ -118,7 +120,7 @@ const ROBOTS_NOTE = {
   append: "원문을 읽지 못해 합치지 못했어요. 파일을 덮어쓰지 말고 아래 줄만 덧붙이세요. 모든 봇(*)에게 막아 둔 경로가 있으면 이 묶음에도 같은 Disallow를 적어 주세요.",
 };
 
-export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "" }: { embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
+export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", between = null }: { between?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
   const router = useRouter();
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
@@ -259,13 +261,14 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   return (
     <>
       {r ? null : formEl}
+      {state.kind === "idle" && between}
 
       {!embedded && recent.length > 0 && state.kind === "idle" && (
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
       )}
       {state.kind === "idle" && (
         <p className="examples">
-          내 사이트 전에 결과부터 보려면:{" "}
+          {embedded ? "예시:" : "내 사이트 전에 결과부터 보려면:"}{" "}
           {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["daangn.com", "당근"], ["patagonia.co.kr", "파타고니아"]] as const).map(([d, n]) => (
             <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}><span>{n} 점검 결과 보기</span><small>{d}</small></a>
           ))}
@@ -302,6 +305,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               </aside>
             )}
             {r.mine && <MyFootnotes m={r.mine} fresh={fresh} />}
+            {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
             {r.doors && (
               <div data-testid="check-doors">
                 <FourDoors doors={r.doors.doors} big />
