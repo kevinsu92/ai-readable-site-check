@@ -1,6 +1,7 @@
 import Link from "next/link";
 import FourDoors from "./FourDoors";
 import { shortName } from "./FootnoteMarks";
+import { genrankQuestionUrl } from "@/lib/genrank";
 import type { Issue, Page } from "@/lib/footnotes/weekly";
 
 export const WEEK_NOTE = (readOn: string) => `AI의 답은 물을 때마다 달라져서 새로 실리고 빠진 것이 모두 의미 있는 변화는 아니에요. 달라진 것은 각주예요. robots.txt는 ${readOn}에 한 번 읽었고 지난 주에도 같았는지는 확인하지 않았어요.`;
@@ -14,7 +15,8 @@ function Pages({ pages, gone = false }: { pages: Page[]; gone?: boolean }) {
           <a href={p.url} rel="nofollow noopener"><b>{p.domain}</b></a>
           <p>
             {p.modelIds.map((m) => shortName(m).replace("\n", " ")).join(", ")}의 &lsquo;<Link href={`/footnotes/${p.slug}`}>{p.text}</Link>&rsquo; 답{gone ? "에 지난주에는 실렸어요." : "에 실렸어요."}
-            {!gone && p.streak > 1 ? ` ${p.streak}주째예요.` : ""}
+            {!gone && p.streak > 1 ? ` ${p.streak}주째예요.` : ""}{" "}
+            <a href={genrankQuestionUrl(p.slug)} rel="noopener">GenRank.com 원문</a>
           </p>
           <FourDoors doors={p.doors} />
         </li>

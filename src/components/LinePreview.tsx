@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { shortName } from "./FootnoteMarks";
-import { genrankCategoryUrl } from "@/lib/genrank";
+import { genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
 import { orderedLines, stamped, type Preview } from "@/lib/footnotes/preview";
 
 /** robots.txt 한 줄을 켜고 끄면 이번 주 각주의 도장이 바로 바뀐다. */
@@ -36,7 +36,7 @@ export default function LinePreview({ p, asked = true }: { p: Preview; asked?: b
               <span className="lp-chips">
                 {rows.map((r, i) => <span key={i} className={stamped(r, on) ? "lp-hit" : undefined}>{shortName(r.modelId).replace("\n", " ")} {stamped(r, on) ? "막았는데 실림" : "실림"}</span>)}
               </span>
-              <small><a href={genrankCategoryUrl(rows[0].categoryKey)} rel="noopener">원문: GenRank.com {rows[0].categoryName}</a>, {p.week} 주 답변</small>
+              <small><a href={genrankQuestionUrl(slug)} rel="noopener">원문: GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(rows[0].categoryKey)} rel="noopener">{rows[0].categoryName} 순위</a>, {p.week} 주 답변</small>
             </li>
           );
         })}

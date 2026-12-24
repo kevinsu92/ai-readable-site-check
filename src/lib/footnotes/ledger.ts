@@ -56,11 +56,11 @@ const HOME_CASES: [domain: string, label: string][] = [
   ["portal.kfb.or.kr", "어느 금융 정보 포털의 페이지"],
   ["tvn.cjenm.com", "어느 방송사의 프로그램 페이지"],
 ];
-export interface HomeCase { label: string; who: string; categoryKey: string; categoryName: string; rule: string; allowed: string[] }
+export interface HomeCase { slug: string; label: string; who: string; categoryKey: string; categoryName: string; rule: string; allowed: string[] }
 export function homeCase(d: Footnotes): HomeCase | null {
   for (const [domain, label] of HOME_CASES) for (const s of d.sheets) for (const a of s.answers) {
     const f = a.footnotes.find((x) => x.domain === domain && x.door === "shut_but_cited" && x.rule);
-    if (f) return { label, who: nameOf[familyOf(a.modelId)!], categoryKey: s.categoryKey, categoryName: s.categoryName, rule: f.rule!, allowed: f.namedAllowed ?? [] };
+    if (f) return { slug: s.slug, label, who: nameOf[familyOf(a.modelId)!], categoryKey: s.categoryKey, categoryName: s.categoryName, rule: f.rule!, allowed: f.namedAllowed ?? [] };
   }
   return null;
 }

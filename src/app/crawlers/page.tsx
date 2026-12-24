@@ -32,6 +32,7 @@ export default function Crawlers() {
         <div className="empty"><h2>이번 주 크롤러별 집계가 아직 없습니다.</h2><p>GenRank의 새 주 측정이 반영되면 자동으로 채워집니다.</p></div>
       ) : (
         <>
+          <SourceNote what="reading" href={genrankSourcesUrl()} linkText="원문: GenRank.com 인용 출처 순위" />
           <ul className="cards">
             {rows.map((r) => {
               const c = name.get(r.token)!;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/genrank";
+import { SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
 import { JsonLd, Crumbs, SourceNote } from "@/components/ui";
 import { GENRANK_API_DOCS, GENRANK_TERMS } from "@/lib/genrank";
 import { selfCheck } from "@/lib/self";
@@ -67,6 +67,7 @@ export default async function About() {
               </table>
             </div>
           )}
+          <SourceNote what="reading" href={`${GENRANK_ORIGIN}/ko-kr`} linkText="원문: GenRank.com 순위(표본 브랜드의 출처)" />
           {st.tests?.top10_vs_rest_any_core_closed && (
             <p>상위 10위와 나머지의 AI 크롤러 차단 비율 차이는 통계적으로 구별되지 않았습니다(p={st.tests.top10_vs_rest_any_core_closed.p_two_sided}, n={st.tests.top10_vs_rest_any_core_closed.n_a}/{st.tests.top10_vs_rest_any_core_closed.n_b}). 순위와 준비도의 상관을 주장하지 않습니다.</p>
           )}

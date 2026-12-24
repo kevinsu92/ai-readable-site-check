@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { genrankCategoryUrl } from "@/lib/genrank";
+import { genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
 import type { Mine, MineHit } from "@/lib/footnotes/mine";
 
 const SHOWN = 3;
@@ -10,7 +10,7 @@ function Hit({ h, week, isNew }: { h: MineHit; week: string; isNew: boolean }) {
     <li>
       {isNew && <span className="new">새로</span>}
       {SUBJECT[h.family]} &lsquo;<Link href={`/footnotes/${h.slug}`}>{h.question}</Link>&rsquo; 답에 실었어요{h.shut ? ". 그 AI에게는 막아 둔 글이에요." : "."}
-      <small><a href={genrankCategoryUrl(h.categoryKey)} rel="noopener">GenRank.com {h.categoryName}</a>, {week} 주</small>
+      <small><a href={genrankQuestionUrl(h.slug)} rel="noopener">GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(h.categoryKey)} rel="noopener">{h.categoryName} 순위</a>, {week} 주</small>
     </li>
   );
 }

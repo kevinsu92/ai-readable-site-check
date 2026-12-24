@@ -4,6 +4,7 @@ export const SOURCE_LABEL = "Source: GenRank.com";
 
 export const genrankCategoryUrl = (key: string) => `${GENRANK_ORIGIN}/ko-kr/c/${encodeURIComponent(key)}`;
 export const genrankBrandUrl = (slug: string) => `${GENRANK_ORIGIN}/ko-kr/e/${encodeURIComponent(slug)}`;
+export const genrankQuestionUrl = (slug: string) => `${GENRANK_ORIGIN}/ko-kr/q/${encodeURIComponent(slug)}`;
 export const genrankSourcesUrl = () => `${GENRANK_ORIGIN}/ko-kr/sources`;
 export const GENRANK_API_DOCS = `${GENRANK_ORIGIN}/data/api`;
 export const GENRANK_TERMS = `${GENRANK_ORIGIN}/terms#data-license`;

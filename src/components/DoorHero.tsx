@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { homeCase } from "@/lib/footnotes/ledger";
 import { summarize } from "@/lib/footnotes/summary";
-import { GENRANK_ORIGIN, genrankCategoryUrl } from "@/lib/genrank";
+import { GENRANK_ORIGIN, genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
 
 const particle: Record<string, string> = { Claude: "Claude가", GPT: "GPT가", 구글: "구글이", 네이버: "네이버가" };
 
@@ -31,7 +31,7 @@ export function DoorFinding() {
         <>
           <div className="slip">
             <span className="seal" aria-hidden="true">막았는데<br />실림</span>
-            <small>{particle[c.who]} <a href={genrankCategoryUrl(c.categoryKey)} rel="noopener">{c.categoryName}</a> 질문에 단 각주<span className="sr">, 막았는데 실림</span></small>
+            <small>{particle[c.who]} <a href={genrankCategoryUrl(c.categoryKey)} rel="noopener">{c.categoryName}</a> <a href={genrankQuestionUrl(c.slug)} rel="noopener">질문</a>에 단 각주<span className="sr">, 막았는데 실림</span></small>
             <b>{c.label}</b>
             <pre>{c.rule}</pre>
             {c.allowed.length > 0 && <small data-testid="slip-allowed">{c.allowed.slice(0, 2).join(", ")}{c.allowed.length > 2 ? ` 등 ${c.allowed.length}종` : ""}은 따로 허용해요</small>}
