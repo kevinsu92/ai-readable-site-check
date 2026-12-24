@@ -22,6 +22,7 @@ export default function DoorBench() {
       <label htmlFor="bench-path">확인할 경로</label>
       <input id="bench-path" value={path} onChange={(e) => setPath(e.target.value)} autoComplete="off" spellCheck={false} />
       <div role="status">
+        <p className="hint">{PRESETS.some((p) => p.text === text) ? "아래 네 문은 점검한 사이트가 아니라 칸에 든 예시 규칙의 판정이에요." : "아래 네 문은 칸에 적은 규칙의 판정이에요."}</p>
         <FourDoors doors={r.doors} />
         {r.lines.map((l) => (
           <div key={l.family}>

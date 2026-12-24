@@ -6,8 +6,8 @@ export interface PageMeta { title: string; description: string; image: string }
 
 export const PAGES = {
   "/": {
-    title: "AI에게 읽히는 사이트인가: AI 추천 순위와 크롤러 준비도",
-    description: "AI가 추천하는 브랜드는 AI 크롤러에게 사이트를 열어 두었을까? GenRank.com 순위와 robots.txt, llms.txt, sitemap 준비도를 나란히 보고, 내 사이트를 점검해 고칠 파일을 바로 복사하세요.",
+    title: "AI에게 읽히는 사이트인가: 막아 둔 글이 AI 각주에 있었어요",
+    description: "AI의 답에 달린 각주를 robots.txt와 대조했어요. 막혀 있다고 적힌 글이 실린 곳을 보고, 내 사이트의 문이 어느 AI에게 열려 있는지 점검해 고칠 파일을 받아 가세요. 데이터 GenRank.com.",
     image: "/opengraph-image",
   },
   "/check": {

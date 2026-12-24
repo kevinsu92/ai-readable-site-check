@@ -11,7 +11,7 @@ import { fmtReadRange } from "@/lib/date";
 import { categoryLabel, typeLabel } from "@/lib/labels";
 import { StatusLine } from "@/components/StatusLine";
 import { getDataset } from "@/lib/data";
-import { genrankBrandUrl, SITE_URL } from "@/lib/genrank";
+import { genrankBrandUrl, genrankCategoryUrl, SITE_URL } from "@/lib/genrank";
 import { brandTitle } from "@/lib/brand-meta";
 
 // 브랜드 페이지는 빌드 때 미리 만들지 않고 첫 방문 때 GenRank API 로 읽어 만든다(on-demand ISR). 모르는 slug 는 404.
@@ -155,7 +155,8 @@ export default async function BrandPage({ params }: P) {
           {categories.map((c) => (
             <li key={c.key}>
               <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link>: {c.total}곳 중 {c.rank}위
-              {c.previous_rank ? ` (전주 ${c.previous_rank}위)` : ""}
+              {c.previous_rank ? ` (전주 ${c.previous_rank}위)` : ""}{" "}
+              <a className="src-link" href={genrankCategoryUrl(c.key)} rel="noopener">원문: GenRank.com {categoryLabel(c.name, getCategory(c.key)?.name)} 순위</a>
             </li>
           ))}
         </ul>

@@ -308,6 +308,7 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 | 맨 위 한 문장 | 인용 답 수가 있으면 "이만큼 인용된 사이트인데 막혀 있다"로, 없으면 다른 문장으로 바뀜 | `src/lib/headline.ts` |
 | 브랜드 판정 | 등록된 브랜드인지, 순위가 몇 위인지 | `src/lib/verdict.ts` |
 | 분야 비교 | 어느 분야의 상위 10곳과 견줄지 | `src/lib/compare.ts` |
+| 각주에 실린 횟수 | 수집 때 저장한 `/questions/{slug}/results`의 각주(`data/derived/footnotes.json`)에서 그 도메인을 셈 | `src/lib/footnotes/mine.ts` |
 | 0번일 때 | 어느 분야에서 실린 곳을 대신 보여 줄지 | `src/lib/footnotes/mine.ts` |
 
 ## 고친 robots.txt

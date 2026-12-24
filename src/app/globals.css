@@ -552,3 +552,4 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .top .brand,.top nav a,.crumbs a,.inline a,.ledger .who a,.tap a,.lp-entry a,.fn-src a,.empty-note a{display:inline-flex;align-items:center;min-height:var(--hit)}
 input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:var(--hit)}
 .src-link{display:inline-flex;align-items:center;min-height:var(--hit)}
+.benchfold{margin:var(--s4) 0}.benchfold>summary{min-height:var(--hit);display:flex;align-items:center;cursor:pointer;font-weight:700}

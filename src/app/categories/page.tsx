@@ -1,3 +1,4 @@
+import { genrankCategoryUrl } from "@/lib/genrank";
 import { pageMeta } from "@/lib/page-meta";
 import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
@@ -33,12 +34,15 @@ export default function Categories() {
           <li><b>{st.openShare === null ? "—" : `${st.openShare}%`}</b><span>열림 점수 80 이상</span></li>
           <li><b>{llms ? pct(llms.rate) : "—"}</b><span>llms.txt 보유{llms ? ` (직접 확인 ${llms.n}곳 중 ${llms.k}곳)` : ""}</span></li>
         </ul>
-        <SourceNote what="reading" linkText="원문: GenRank.com 카테고리 순위" />
+        <details data-testid="total-sources">
+          <summary>합계에 든 카테고리의 GenRank.com 원문, {m.reading_measured} 읽기</summary>
+          <ul className="inline">{cats.filter((c) => categorySummary(c.key).measured > 0).map((c) => <li key={c.key}><a href={genrankCategoryUrl(c.key)} rel="noopener">{c.name}</a></li>)}</ul>
+        </details>
       </section>
       <section aria-labelledby="ch">
         <h2 id="ch">순위가 높으면 사이트도 열려 있을까</h2>
         <RankReadyChart points={pts} caption={`AI 순위(카테고리 내 최고)와 열림 표시 수 (측정 ${pts.length}곳)`} />
-        <SourceNote what="reading" linkText="원문: GenRank.com 카테고리 순위" />
+        <p className="source">원문은 위 합계 아래의 카테고리별 링크에 있어요.</p>
       </section>
       <section id="cats" aria-labelledby="c">
         <h2 id="c">카테고리별: 상위권 vs 하위권 열림 점수</h2>

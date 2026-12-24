@@ -21,7 +21,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   // 시뮬레이션을 끈 링크(probe=0)는 공유 카드를 그릴 때도 AI 봇 요청을 보내지 않는다.
   const img = `/api/og?domain=${encodeURIComponent(domain)}${sp0.probe === "0" ? "" : "&probe=1"}`;
   const title = `${domain} AI 크롤러 점검 결과`;
-  return { ...base, title, openGraph: { title, description: base.description ?? "", images: [{ url: img, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", images: [img] }, robots: { index: false } };
+  const description = `${domain}의 robots.txt와 llms.txt, sitemap을 읽어 AI 크롤러가 들어올 수 있는지 점검한 결과입니다.`;
+  return { ...base, title, description, openGraph: { url: `/check?domain=${encodeURIComponent(domain)}`, title, description, images: [{ url: img, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", images: [img] }, robots: { index: false } };
 }
 
 export default async function CheckPage({ searchParams }: { searchParams: Promise<{ domain?: string | string[]; probe?: string }> }) {
@@ -38,7 +39,8 @@ export default async function CheckPage({ searchParams }: { searchParams: Promis
       {!c.result && <p className="moment">도메인을 넣으면 AI 크롤러가 읽을 수 있는지 알려 드려요.</p>}
       <h2 className="sr">도메인 점검</h2>
       <CheckClient selfHost={selfHost()} initialDomain={c.domain} initialResult={(c.result as never) ?? null} initialError={c.error ?? null} />
-      <DoorBench />
+      {/* 도메인 결과 아래의 예시 판정이 그 사이트 결과로 읽히지 않게 접어 둔다 */}
+      {c.domain ? <details className="benchfold"><summary>robots.txt 붙여 넣어 보기 (위 점검 결과와 별개)</summary><DoorBench /></details> : <DoorBench />}
       <p className="lead">AI 크롤러 차단 확인은 사이트의 robots.txt 가 GPTBot이나 ClaudeBot 같은 AI 크롤러의 접근을 허용하는지 살펴보는 일입니다. 크롤러별 허용 여부와 서버의 실제 응답을 판정하고, 고칠 파일을 바로 복사할 수 있게 만들어 드립니다.</p>
       <Faq items={[FAQ_BLOCKED, FAQ_GPTBOT, FAQ_PRIVACY]} />
     </>
