@@ -24,6 +24,7 @@ npm run typecheck && npm test
 | `/entities/search?domain=` | 입력한 도메인의 브랜드와 인용 수 | `src/lib/check.ts`(`/check`, `/api/check`) |
 | `/entities/{id}/overview` | 순위, 사이트 읽기, 인용 출처, 추세 | `src/app/brand/[slug]/page.tsx`, `src/lib/check.ts` |
 | `/categories/{key}/rankings` | 카테고리 순위와 비교 | `src/app/category/[key]/page.tsx`, `src/lib/compare.ts` |
+| `/categories/{key}/questions`, `/questions/{slug}/results`, `/entities/{id}` | 각주 검표용 수집 | `scripts/footnotes.mjs` |
 | `/categories/{key}/citations` | 분석용 수집(주 1회) | `scripts/sources.mjs` |
 
 순위와 runs, 인용 출처는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. 숫자 옆에는 해당 GenRank 페이지의 원문 링크가 첫 HTML에 있습니다.
@@ -35,6 +36,10 @@ npm run typecheck && npm test
 | <img src="docs/screens/result-390.png" width="220" alt="허가증 390px"> | <img src="docs/screens/todo-390.png" width="220" alt="지금 할 일 390px"> | <img src="docs/screens/newweek-390.png" width="220" alt="새 측정 주 알림 390px"> |
 
 종이색 바탕에 붉은 도장색 하나를 쓰고, 색과 여백, 글꼴 토큰은 `src/app/globals.css`의 `:root`에 있습니다. 390px 가로 넘침은 `scripts/mobile-shots.mjs`가 잽니다.
+
+## AI 각주 검표 (/footnotes)
+
+GenRank의 AI 답변이 단 각주를 robots.txt를 지키며 열고, 글쓴이가 대가를 받는다고 스스로 밝힌 문장을 찾아 질문별 검표지로 보여 줍니다. 수집은 `scripts/footnotes.mjs`, 판정은 `src/lib/footnotes/`, 결과는 `data/derived/footnotes.json`입니다. 이용자 요청 때는 GenRank도 각주 페이지도 부르지 않습니다.
 
 ## 점검 결과에서 이어서 하는 일
 
@@ -54,6 +59,7 @@ npm run typecheck && npm test
 | 인용 0건과 조회 실패 | "기록이 없어요"와 "확인하지 못했어요"를 구분 | `src/lib/headline.ts` |
 | 순위 표본 0곳 | 이유와 원문 링크, 다른 카테고리 안내 | `src/app/category/[key]/page.tsx` |
 | 검색 결과 0곳 | 검색어나 필터를 바꾸라고 안내 | `src/components/CategoryList.tsx` |
+| 각주를 열 수 없음 | 열람 불가와 이유를 표시 | `src/components/FootnoteSheet.tsx` |
 | 사이트 연결 실패 | 이유를 알리고 다시 시도 | `src/lib/check.ts` |
 
 ## 더 읽기

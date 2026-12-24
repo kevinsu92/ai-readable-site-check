@@ -48,7 +48,7 @@ export default async function Home() {
         {fact && hook && (
           <p className="findline" id="finding-closed" data-testid="findline">
             {factLead(fact)}{" "}
-            <Link href="/crawlers#srcmap">근거 보기</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
+            <Link href="/crawlers#srcmap">근거 보기</Link>{" "}<Link href="/footnotes">각주 검표</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
             <small data-testid="findline-why">
               {factWhy(fact)}{" "}
               <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a>
@@ -57,7 +57,7 @@ export default async function Home() {
           </p>
         )}
         <ExamplePermit />
-        <p className="moment">쇼핑몰이나 블로그 주소를 넣으면 GPTBot과 ClaudeBot이 들어오는지 알려 드려요.</p>
+        <p className="moment">쇼핑몰이나 블로그 주소를 넣으면 GPTBot과 ClaudeBot의 출입을 알려 드려요.</p>
         <div id="check" className="homecheck">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}

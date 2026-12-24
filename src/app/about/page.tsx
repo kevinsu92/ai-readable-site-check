@@ -41,6 +41,9 @@ export default async function About() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "AboutPage", name: "AI에게 읽히는 사이트인가", inLanguage: "ko", url: `${SITE_URL}/about` }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "방법과 표본, 한계" }]} />
       <h1>방법과 표본, 한계</h1>
+      <h2 id="footnotes">AI 각주 검표는 이렇게 만듭니다</h2>
+      <p>GenRank가 저장한 AI 답변의 각주 주소를 열어, 글쓴이가 수수료나 원고료, 제품을 받는다고 화면의 글에 스스로 적은 문장을 찾습니다. 수집기는 GenRankFootnoteCheck라는 이름을 밝히고 각 사이트의 robots.txt를 먼저 읽으며, 막혀 있으면 열지 않습니다. 답변 원문과 페이지 본문은 저장하지 않고 판정과 15어절 이내의 문장 조각만 둡니다. 정정이나 제외를 원하시면 아래 문의로 알려 주세요. <a href="/footnotes">검표 결과 보기</a></p>
+
       <h2>데이터</h2>
       <p>
         순위와 사이트 읽기 정보는 <a href="https://www.genrank.com">GenRank.com</a> API(<a href={GENRANK_API_DOCS}>문서</a>)에서 읽습니다. 서버 코드가 순위와 측정 주, 인용 출처를 6~24시간 주기로 API에서 다시 읽고(키는 서버에서만 사용), 호출이 실패하거나 키가 없으면 주 1회 수집해 둔 저장본으로 되돌아가며 화면에 어느 쪽인지 표시합니다. 표본 통계(차단 비율 등)는 수집하고 직접 확인해야 해서 저장본에서 옵니다. 브라우저가 GenRank API를 직접 호출하지는 않습니다. 순위는 {m.week_start} 주({m.language === "ko" ? "한국어" : "영어"} 인덱스, 방법론 {m.methodology_version}), 사이트 읽기는 GenRank가 월 1회 측정한 값에, 이 프로젝트가 공개 사이트를 직접 열어 본 결과를 교차 검증으로 더했습니다. 이용 조건은 <a href={GENRANK_TERMS}>GenRank 약관</a>을 따릅니다.

@@ -88,6 +88,19 @@ export function allowedPaths(groups: Group[], token: string): string[] {
   return [...seen];
 }
 
+/** 이 크롤러가 해당 경로를 열어도 되는지. 가장 긴 규칙이 우선이고 길이가 같으면 허용(RFC 9309). */
+export function pathAllowed(groups: Group[], token: string, path: string): boolean {
+  const t = token.toLowerCase();
+  let g = groups.filter((x) => x.agents.includes(t));
+  if (!g.length) g = groups.filter((x) => x.agents.includes("*"));
+  let best = { len: -1, allow: true };
+  for (const r of g.flatMap((x) => x.rules)) {
+    const len = matches(r.path, path);
+    if (len > best.len || (len === best.len && r.allow)) best = { len, allow: r.allow };
+  }
+  return best.len < 0 || best.allow;
+}
+
 /** 크롤러 토큰 하나에 대한 '/' 접근 판정. open=전부 허용 · partial=일부 경로 차단 · closed='/' 차단 */
 export function judge(groups: Group[], token: string): CrawlerState {
   const t = token.toLowerCase();

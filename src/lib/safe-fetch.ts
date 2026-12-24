@@ -120,6 +120,8 @@ export interface SafeGetOptions {
   totalMs?: number;
   userAgent?: string; // 시뮬레이션 UA(정직한 접미 포함). 기본은 점검기 UA
   headersOnly?: boolean; // 응답 헤더(상태 코드)만 읽고 본문은 받지 않고 버린다
+  beforeHop?: (url: URL) => Promise<boolean>; // 요청 전에(리다이렉트 포함) 열어도 되는지 묻는다
+  anyCharset?: boolean; // 헤더나 meta 의 charset(EUC-KR 등)대로 푼다
 }
 
 export interface FetchResult {
@@ -129,6 +131,14 @@ export interface FetchResult {
   truncated: boolean;
   contentType: string;
   error?: "timeout" | "network" | "blocked" | "redirects";
+}
+
+function decodeBody(buf: Buffer, contentType: string, any?: boolean): string {
+  if (any) {
+    const cs = (contentType.match(/charset=["']?([\w-]+)/i) ?? buf.subarray(0, 3000).toString("latin1").match(/charset=["']?([\w-]+)/i))?.[1];
+    if (cs) try { return new TextDecoder(cs).decode(buf); } catch { /* 모르는 charset 은 utf-8 로 */ }
+  }
+  return buf.toString("utf8");
 }
 
 function once(url: URL, remainingMs: number, o: SafeGetOptions): Promise<{ status: number; location?: string; text: string; truncated: boolean; contentType: string }> {
@@ -163,7 +173,7 @@ function once(url: URL, remainingMs: number, o: SafeGetOptions): Promise<{ statu
           resolve({
             status: res.statusCode ?? 0,
             location: res.headers.location,
-            text: Buffer.concat(chunks).toString("utf8"),
+            text: decodeBody(Buffer.concat(chunks), String(res.headers["content-type"] ?? ""), o.anyCharset),
             truncated,
             contentType: String(res.headers["content-type"] ?? ""),
           });
@@ -194,6 +204,7 @@ export async function safeGet(host: string, pathname: string, o: SafeGetOptions 
       if (url.username || url.password) throw new BlockedError("credentials");
       const h = url.hostname.replace(/\.$/, "");
       if (net.isIP(h) || (hop > 0 && parseDomainSafe(h) === null)) throw new BlockedError("host");
+      if (o.beforeHop && !(await o.beforeHop(url))) throw new BlockedError("robots");
       if (Date.now() > deadline) return { status: null, text: "", finalHost: h, truncated: false, contentType: "", error: "timeout" };
       const r = await once(url, deadline - Date.now(), o);
       if ([301, 302, 303, 307, 308].includes(r.status) && r.location) {

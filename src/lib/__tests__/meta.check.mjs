@@ -12,7 +12,7 @@ const home = await get("/");
 const sitemap = await get("/sitemap.xml");
 const cat = (sitemap.match(/\/category\/([^<]+)</) ?? [])[1] ?? "";
 const brand = (sitemap.match(/\/brand\/([^<]+)</) ?? [])[1];
-const paths = ["/", "/check", "/generate", "/crawlers", "/categories", "/about", ...(cat ? [`/category/${cat}`] : []), ...(brand ? [`/brand/${brand}`] : [])];
+const paths = ["/", "/check", "/generate", "/crawlers", "/categories", "/about", "/footnotes", "/footnotes/telecom-mobile-best-general-3", ...(cat ? [`/category/${cat}`] : []), ...(brand ? [`/brand/${brand}`] : [])];
 
 let bad = 0;
 const seenT = new Map(), seenD = new Map();

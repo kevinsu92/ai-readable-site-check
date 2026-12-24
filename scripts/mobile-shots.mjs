@@ -61,7 +61,7 @@ const notice = page.locator("[data-testid=new-week]");
 if (await notice.count()) { await measure("/ (새 측정 주 알림)"); await page.locator("[data-testid=revisit]").screenshot({ path: `${OUT}/newweek-390.png` }); console.log("ok  새 측정 주 알림과 다시 점검 버튼"); }
 else rows.push({ name: "새 측정 주 알림이 없음", over: 1 });
 
-for (const p of ["/categories", "/crawlers", "/generate", "/about", "/category/products-fashion-bags"]) {
+for (const p of ["/categories", "/crawlers", "/generate", "/about", "/category/products-fashion-bags", "/footnotes", "/footnotes/telecom-mobile-best-general-3"]) {
   await page.goto(`${BASE}${p}`, { waitUntil: "networkidle" });
   await measure(p);
 }
