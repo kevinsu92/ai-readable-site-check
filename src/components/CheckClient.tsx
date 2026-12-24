@@ -304,13 +304,19 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
                 {diff.lines.length ? <ul>{diff.lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p>네 문과 점검 항목, 실린 각주가 지난번 그대로예요.</p>}
               </aside>
             )}
-            {r.mine && <MyFootnotes m={r.mine} fresh={fresh} />}
+            <div className={`vgrade ${rep!.grade}`} data-testid="grade">
+              <span className="vscore">{r.score ?? "—"}</span>
+              <span className="gtext"><b className="gname">{permitName(rep!.grade, rep!.blocked)}</b><span className="vlabel">{rep!.label}</span></span>
+            </div>
+            <p className="cert-todo"><a href="#todo">지금 할 일 ↓</a> {rep!.todo.text}</p>
             {r.doors && (
               <div data-testid="check-doors">
                 <FourDoors doors={r.doors.doors} big />
-                <p className="hint" style={{ margin: "var(--s2) 0 0" }}>첫 화면(/) 기준이에요. {DOORS_NOTE}</p>
+                <p className="hint" style={{ margin: "var(--s2) 0 0" }}>첫 화면(/)을 검색용 봇 기준으로 본 것이에요. 위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p>
               </div>
             )}
+            {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
+            {r.mine && <MyFootnotes m={r.mine} fresh={fresh} />}
             {(() => {
               const v = r.verdict;
               const h = buildHeadline({
@@ -326,22 +332,16 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
                 </p>
               );
             })()}
-            <div className="cert-body">
-              <div className="cert-left">
-                <div className={`vgrade ${rep!.grade}`} data-testid="grade">
-                  <span className="vscore">{r.score ?? "—"}</span>
-                  <span className="gtext"><b className="gname">{permitName(rep!.grade, rep!.blocked)}</b><span className="vlabel">{rep!.label}</span></span>
-                </div>
-                <div className="cert-stamps"><Stamp3 stamps={r.stamps} labels /></div>
-              </div>
-              <div className="cert-right" data-testid="summary-genrank"><CertRank v={r.verdict} week={certWeek} /></div>
-            </div>
+            <div className="cert-right" data-testid="summary-genrank"><CertRank v={r.verdict} week={certWeek} /></div>
             {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && r.genrankReading.score !== r.score && (
               <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
             )}
-            <p className="cert-todo"><a href="#todo">지금 할 일 ↓</a> {rep!.todo.text}</p>
-            {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
           </div>
+          <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} changes={rep!.todo.file === "robots" && fix?.mode === "merged" ? { added: fix.added ?? "", removed: fix.removed ?? [] } : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
+            prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, robotsMode: fix?.mode, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
+          <details className="evidence">
+            <summary>이렇게 판정한 근거</summary>
+            <div className="cert-stamps"><Stamp3 stamps={r.stamps} labels /></div>
           <ul className="sumlines" data-testid="summary-lines">
             <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
             {r.botView?.state === "done" && r.botView.judge.level !== "ok" && (
@@ -354,13 +354,12 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <li key={i.key} className={i.tone}><span className="txt">{i.text}<FindingDetail k={i.key} raw={r.raw} serverRows={i.key === "server" && r.probe?.state === "done" ? [r.probe.baseline ? `일반 브라우저 ${r.probe.baseline.status ?? "응답 없음"}` : "", ...r.probe.rows.map((x) => `${x.label} ${x.actual.status ?? "응답 없음"}`)].filter(Boolean) : undefined} /></span> <b className="st">{i.state}</b></li>
             ))}
           </ul>
-          <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} changes={rep!.todo.file === "robots" && fix?.mode === "merged" ? { added: fix.added ?? "", removed: fix.removed ?? [] } : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
-            prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, robotsMode: fix?.mode, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
+          </details>
           {r.preview && (
-            <section className="card" aria-labelledby="lp-h" id="preview">
-              <h3 id="lp-h">이 줄을 올리면</h3>
+            <details className="evidence" id="preview">
+              <summary>이 줄을 올리면 각주가 어떻게 되는지</summary>
               <LinePreview key={r.host} p={r.preview} />
-            </section>
+            </details>
           )}
           <BadgeEmbed host={r.host} />
           <details className="fixcode">

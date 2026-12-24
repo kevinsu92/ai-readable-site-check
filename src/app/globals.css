@@ -53,8 +53,6 @@ main,.foot{max-width:var(--max);margin:0 auto;padding:0 var(--s3)}
 main{padding-bottom:var(--s5)}
 main>section+section,main>section+div,main>div+section{margin-top:var(--s5)}
 main>section>h2:first-child{margin-top:0}
-h2::before{content:"";display:block;width:24px;height:3px;background:var(--stamp);margin-bottom:var(--s2)}
-.empty h2::before,.card h2::before,.libcard h2::before,.sr::before{display:none}
 .top{display:flex;justify-content:space-between;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap;padding:var(--s3) max(var(--s3),calc((100vw - var(--max))/2 + var(--s3)));border-bottom:3px double var(--ink)}
 .brand{display:inline-flex;align-items:center;gap:var(--s2);font-weight:800;font-size:17px;color:var(--fg);text-decoration:none;letter-spacing:-.02em}
 .brand::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--stamp);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5px var(--stamp);transform:rotate(-8deg);flex:none}
@@ -115,7 +113,7 @@ h2::before{content:"";display:block;width:24px;height:3px;background:var(--stamp
 .checklist li.bad{color:var(--stamp);--mk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8.5 8.5l7 7M15.5 8.5l-7 7'/%3E%3C/svg%3E")}
 .checklist li.na{color:var(--mute);--mk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-dasharray='3 3'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E")}
 .checklist li .txt{color:var(--fg)}
-.todo{margin:0 0 var(--s4);padding:var(--s3);background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--stamp);border-radius:var(--r)}
+.todo{margin:0 0 var(--s4);padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r)}
 .todo-k{font:600 12px/1 var(--mono);letter-spacing:.04em;color:var(--stamp);margin:0 0 var(--s2)}
 .todo-t{font-size:18px;font-weight:700;line-height:1.45;margin:0 0 var(--s3)}
 .actions{display:flex;gap:var(--s2);flex-wrap:wrap}
@@ -211,8 +209,8 @@ details>:not(summary){margin-bottom:var(--s3)}
 .refs{padding-left:20px}
 
 /* ---- 7. 폼·버튼 ---------------------------------------------- */
-.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--hit);padding:0 var(--s3);font:600 15px/1.2 var(--font);letter-spacing:-.01em;color:var(--paper);background:var(--fg);border:1.5px solid var(--fg);border-radius:var(--r-ctl);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .12s,border-color .12s,color .12s}
-.btn:hover,button:not(:disabled):hover{background:var(--stamp);border-color:var(--stamp);color:var(--card)}
+.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--hit);padding:0 var(--s3);font:600 15px/1.2 var(--font);letter-spacing:-.01em;color:var(--card);background:var(--stamp);border:1.5px solid var(--stamp);border-radius:var(--r-ctl);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .12s,border-color .12s,color .12s}
+.btn:hover,button:not(:disabled):hover{filter:brightness(.9)}
 .btn.ghost,button.ghost{background:transparent;color:var(--fg);border-color:var(--ctl)}
 .btn.ghost:hover,button.ghost:hover{background:transparent;color:var(--stamp);border-color:var(--stamp)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -361,8 +359,6 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .cert-todo a:hover{text-decoration:underline}
 @media (min-width:720px){
   .cert{padding:var(--s4)}
-  .cert-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 var(--s4)}
-  .cert-right{padding-top:0;border-top:0;border-left:1px solid var(--rule);padding-left:var(--s4)}
   .cert .vscore{font-size:64px}
 }
 @media (max-width:359px){.cert .vscore{font-size:44px}.cert .gname{font-size:21px}}
@@ -553,3 +549,12 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:var(--hit)}
 .src-link{display:inline-flex;align-items:center;min-height:var(--hit)}
 .benchfold{margin:var(--s4) 0}.benchfold>summary{min-height:var(--hit);display:flex;align-items:center;cursor:pointer;font-weight:700}
+/* 결과에서 큰 도장은 판정 하나. 근거는 접어 둔다. */
+.cert .vgrade{border:3px double currentColor;border-radius:var(--r);padding:var(--s3);margin:0;transform:rotate(-.6deg)}
+.cert .cert-todo{border-top:0;padding-top:0;margin:var(--s3) 0}
+.cert .cert-right{margin-top:var(--s3)}
+.evidence{margin:0 0 var(--s3);border-bottom:1px solid var(--rule)}
+.evidence>summary{display:flex;align-items:center;justify-content:space-between;min-height:var(--hit);cursor:pointer;font-weight:700}
+.evidence>summary::after{content:"+";color:var(--stamp);font-size:20px}.evidence[open]>summary::after{content:"−"}
+.evidence[open]{padding-bottom:var(--s3)}
+.evidence .cert-stamps{border-top:0;margin-bottom:var(--s3)}
