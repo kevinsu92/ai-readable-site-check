@@ -31,7 +31,7 @@ export default async function Home() {
   const latestRun = await liveLatestWeek(m.week_start);
   const latest = latestRun.week ? { week: latestRun.week, since: latestRun.since ?? latestRun.week } : { week: m.week_start, since: m.week_start };
   // 홈의 숫자 근거: 표본이 큰 카테고리 2곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
-  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 2).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `GenRank.com ${c.name} 순위, ${m.week_start} 주` }));
+  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 2).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `${c.name} 순위` }));
   const notes = getFootnotes();
   const t = ticket(notes);
   const sum = summarize(notes.sheets);
@@ -51,12 +51,8 @@ export default async function Home() {
           <CheckClient embedded selfHost={selfHost()} between={t && <Ticket t={t} counts={byFamily(notes)} total={sum.answers} withShut={sum.answersWithShut} />} />
           <WeekLine />
         </div>
-        <nav className="srclist" data-testid="origins" aria-label="숫자의 원문(GenRank.com)">
-          <h2>숫자의 원문</h2>
-          <ul>
-            {origins.map((o) => <li key={o.href}><a href={o.href} rel="noopener">{o.text}</a></li>)}
-            <li><a href={genrankSourcesUrl()} rel="noopener">GenRank.com 인용 출처, {latest.week} 주</a></li>
-          </ul>
+        <nav className="srclist tap" data-testid="origins" aria-label="숫자의 원문(GenRank.com)">
+          원문 GenRank.com {m.week_start} 주 {origins.map((o) => <a key={o.href} href={o.href} rel="noopener">{o.text}</a>)}<a href={genrankSourcesUrl()} rel="noopener">인용 출처</a>
         </nav>
       </section>
       <nav aria-labelledby="more" className="more-links">

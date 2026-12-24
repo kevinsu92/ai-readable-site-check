@@ -374,12 +374,7 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .simnote>summary{cursor:pointer;font-size:var(--t-small);color:var(--mute);min-height:var(--hit);display:flex;align-items:center}
 .simnote .probe-notice{margin:0 0 var(--s2)}
 /* 홈: 발견 한 문장이 H1 바로 아래 큰 리드 */
-.srclist{margin:var(--s4) 0 0;max-width:var(--read)}
-.srclist h2{font-size:var(--t-small);font-weight:700;color:var(--mute);margin:0 0 var(--s1);text-transform:none;letter-spacing:0}
-.srclist h2::before{display:none}
-.srclist ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
-.srclist li{border-bottom:1px solid var(--rule);font-size:var(--t-small);line-height:1.5}
-.srclist li a{display:block;padding:10px 0;min-height:var(--hit)}
+.srclist{margin:var(--s4) 0 0;max-width:var(--read);font-size:var(--t-small);color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--s3)}
 /* 점검 항목 안의 '왜 중요하고…' 접힘: 홈의 .finding(굵은 위 괘선) 스타일이 새어 들어오지 않게 한다 */
 .checklist .finding{border-top:0;padding-top:0;font-size:14px;font-weight:400;max-width:none;line-height:1.5}
 
