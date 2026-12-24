@@ -78,6 +78,7 @@ export default function Generator() {
       </form>
 
       <div className="outputs">
+        <p className="hint">새로 만드는 파일이에요. 이미 robots.txt가 있으면 덮어쓰지 말고 필요한 묶음만 옮겨 주세요.</p>
         <CopyBlock name="robots.txt" text={robots} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "")}/robots.txt)에 올리세요.`} />
         <CopyBlock name="llms.txt" text={llms} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "")}/llms.txt)에 올리세요.`} />
       </div>

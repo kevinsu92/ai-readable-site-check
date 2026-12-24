@@ -11,12 +11,11 @@ export interface HeadlineInput {
   live?: boolean;
   liveAnswers?: number | null; // 최근 4주 인용 답변 수(실시간)
   saved?: { responses: number; week: string | null } | null; // 인용 상위 도메인 목록에 있을 때
-  peers?: string; // 막혀 있을 때 덧붙이는 인용 상위 전체의 같은 사실(cited-fact.ts)
 }
 
 export interface Headline { text: string; note: string | null }
 
-export const HEADLINE_NOTE = "인용 기록과 접근 설정은 확인한 시점이 달라요. 나란히 보여 줄 뿐이라 왜 그런지는 알 수 없고 인과도 아니에요.";
+export const HEADLINE_NOTE = "인용 기록과 접근 설정은 확인한 시점이 달라요.";
 
 const n = (x: number) => x.toLocaleString("ko-KR");
 
@@ -31,15 +30,14 @@ export function buildHeadline(i: HeadlineInput): Headline {
         : i.partial > 0
           ? `홈은 열려 있고 ${i.partial}종은 일부 경로를 제한해요`
           : "AI 크롤러에 열려 있어요";
-  const extra = i.judged && i.closed > 0 && i.peers ? i.peers : "";
   if (count) {
     const blocked = i.judged && (i.closed > 0 || i.serverBlocked);
     return {
       text: blocked ? `GenRank 집계에서 AI 답변이 ${n(count.n)}건(${count.when}) 인용한 사이트인데 ${access}.` : `GenRank 집계에서 AI 답변이 ${n(count.n)}건(${count.when}) 인용한 사이트이고, ${access}.`,
-      note: extra ? `${extra} ${HEADLINE_NOTE}` : HEADLINE_NOTE,
+      note: HEADLINE_NOTE,
     };
   }
   // 인용 0건이 확인된 경우(실시간 조회)만 '기록 없음', 조회를 못 했으면 '확인하지 못했어요'
   const none = i.state === "not_found" || (i.state === "found" && i.live && i.liveAnswers === 0);
-  return { text: `${none ? "GenRank 인용 기록이 없어요." : "GenRank 인용 기록은 확인하지 못했어요."} ${access}.`, note: extra ? `${extra} 왜 그런지는 알 수 없고 인과도 아니에요.` : null };
+  return { text: `${none ? "GenRank 인용 기록이 없어요." : "GenRank 인용 기록은 확인하지 못했어요."} ${access}.`, note: null };
 }

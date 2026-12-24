@@ -1,5 +1,5 @@
-// 홈 첫 줄, 허가증 판정 줄, /crawlers 가 같이 쓰는 한 가지 사실. 숫자는 stats.json 에서만 온다.
-// 인용 집계와 robots.txt 확인은 시점이 다르고 인과를 말할 수 없으므로 항상 함께 적는다.
+// 홈 아래와 /crawlers 가 같이 쓰는 한 가지 사실. 숫자는 stats.json 에서만 온다.
+// 막음에는 학습용 봇만 막은 곳도 들어가므로 '막았는데도 인용'처럼 쓰지 않는다.
 import { citedHook, probeDate } from "./stats.ts";
 
 export interface CitedFact { n: number; k: number; week: string; checked: string }
@@ -10,10 +10,7 @@ export function citedFact(): CitedFact | null {
 }
 
 export const factLead = (f: CitedFact) =>
-  `AI 답변이 많이 인용한 국내 ${f.n}곳 중 ${f.k}곳은 AI 크롤러를 robots.txt로 막아 두었는데도 인용 상위에 있어요.`;
+  `AI 답변이 많이 인용한 국내 ${f.n}곳 중 ${f.k}곳은 GPTBot, ClaudeBot, Google-Extended, PerplexityBot 가운데 하나 이상을 robots.txt로 막았어요.`;
 
 export const factWhy = (f: CitedFact) =>
-  `이유는 알 수 없고 인과도 아니에요. 인용은 ${f.week} 주, robots.txt 확인은 ${f.checked}로 시점이 달라요. 막음은 핵심 4종 중 하나 이상의 전체 차단이에요.`;
-
-export const factPeers = (f: CitedFact) =>
-  `국내 인용 상위 ${f.n}곳 중에서도 ${f.k}곳은 막아 두었는데 인용 상위에 있었어요(${f.week} 주 집계, robots.txt 확인 ${f.checked}).`;
+  `학습용 봇만 막은 곳도 들어 있고, 학습용 차단은 검색 인용을 막지 않아요. 인용은 ${f.week} 주, robots.txt 확인은 ${f.checked}예요.`;

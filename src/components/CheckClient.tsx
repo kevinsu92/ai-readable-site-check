@@ -9,7 +9,8 @@ import { Stamp3 } from "./Stamp";
 import { Badge } from "./Badge";
 import { AI_CRAWLERS, CRAWLER_LABEL } from "@/lib/readiness";
 import type { Stamps } from "@/lib/readiness";
-import { CONTENT_SIGNAL, allowFor, buildLlms, buildRobots, type Intent } from "@/lib/generate";
+import { CONTENT_SIGNAL, allowFor, buildLlms, type Intent } from "@/lib/generate";
+import { mergeRobots } from "@/lib/robots-merge";
 import IntentPicker from "./IntentPicker";
 import TodoActions from "./TodoActions";
 import FourDoors, { DOORS_NOTE } from "./FourDoors";
@@ -72,6 +73,7 @@ interface Result {
   genrankLive?: GenrankLive;
   report: Report;
   doors?: DoorRow;
+  robotsText?: string | null;
   llmsDraft: { text: string; needsInput: boolean };
   probe?: ProbeSummary;
   raw?: Record<"robots" | "llms" | "sitemap" | "home", RawResp>;
@@ -105,7 +107,13 @@ type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: 
 
 // 서버가 첫 HTML 에 입력창·예시 링크를 그대로 렌더링한다(useSearchParams 를 쓰지 않는다). JS 가 없으면 form 이 /check?domain= 으로 이동하고,
 // /check 페이지는 서버에서 점검 결과를 렌더링해 initialResult 로 넘긴다. JS 가 있으면 같은 form 이 제자리에서 결과를 보여 준다(점진적 향상).
-export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", peers = "" }: { peers?: string; embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
+const ROBOTS_NOTE = {
+  merged: "지금 파일의 규칙은 남기고 AI 봇 묶음만 바꾼 robots.txt예요. 올리기 전에 지금 파일과 한 번 비교해 주세요.",
+  new: "지금은 robots.txt가 없어 새로 만든 파일이에요. 사이트 최상위에 올리면 돼요.",
+  append: "원문을 읽지 못해 합치지 못했어요. 파일을 덮어쓰지 말고 아래 줄만 덧붙이세요. 모든 봇(*)에게 막아 둔 경로가 있으면 이 묶음에도 같은 Disallow를 적어 주세요.",
+};
+
+export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "" }: { embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
   const router = useRouter();
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
@@ -211,9 +219,12 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   const r = state.kind === "done" ? state.r : null;
   const blocked = r ? r.perCrawler.filter((c) => c.state === "closed").map((c) => c.token) : [];
   const site = r ? `https://${r.host}` : "";
-  const robotsFix = r ? buildRobots({ siteUrl: site, siteName: r.host, summary: "", allow: intent ? allowFor(intent) : Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, true])), disallowPaths: "", pages: [], contentSignal: intent && signal ? CONTENT_SIGNAL[intent] : undefined }) : "";
   const llmsFix = r ? r.llmsDraft.text : "";
   const rep = r?.report;
+  // 의도를 고르지 않으면 검색과 사용자 요청 봇만 열고 학습용 봇은 그대로 둔다.
+  const fix = r ? mergeRobots(r.robotsText ?? null, intent ? allowFor(intent) : Object.fromEntries(AI_CRAWLERS.filter((c) => c.kind !== "train").map((c) => [c.token, true])), { sitemap: rep && (rep.todo.key === "sitemap" || rep.items.some((i) => i.key === "sitemap" && i.tone === "ok")) ? `${site}/sitemap.xml` : undefined, contentSignal: intent && signal ? CONTENT_SIGNAL[intent] : undefined }) : null;
+  const robotsFix = fix?.text ?? "";
+  const robotsNote = !fix ? "" : fix.mode === "append" ? ROBOTS_NOTE.append : fix.mode === "new" ? ROBOTS_NOTE.new : ROBOTS_NOTE.merged;
   const certWeek = r ? weekText(r.genrankLive?.week ?? r.compare?.week ?? r.cited?.week ?? null) : "";
   const serverBad = !!rep?.items.some((i) => i.key === "server" && i.tone === "bad");
 
@@ -280,7 +291,6 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
                 serverBlocked: serverBad, partial: r.perCrawler.filter((c) => c.state === "partial").length,
                 state: v?.state ?? "unknown", live: v?.source === "live", liveAnswers: v?.source === "live" ? v.citedAnswers : null,
                 saved: r.cited?.exact ? { responses: r.cited.exact.responses, week: r.cited.week } : null,
-                peers,
               });
               return (
                 <p className="cert-headline" data-testid="headline" style={{ margin: "var(--s2) 0 0", fontSize: 18, fontWeight: 700, lineHeight: 1.5 }}>
@@ -307,7 +317,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
                 <p className="hint" style={{ margin: 0 }}>첫 화면(/) 기준이에요. {DOORS_NOTE}</p>
                 <FourDoors doors={r.doors.doors} />
                 <p className="hint">
-                  {r.doors.cited.length === 0 ? "이번 표본의 AI 답에는 이 사이트의 글이 실리지 않았어요." : <>이 사이트의 글은 이번 표본의 AI 답에 실렸어요. <Link href={`/footnotes/${r.doors.cited[0].slug}`}>{r.doors.cited[0].text}</Link>{r.doors.cited.length > 1 ? ` 밖에 ${r.doors.cited.length - 1}개 질문` : ""}</>}
+                  {r.doors.cited.length === 0 ? `출입 명부의 표본 질문 ${r.doors.sample}개에는 이 사이트의 글이 실리지 않았어요.` : <>이 사이트의 글은 이번 표본의 AI 답에 실렸어요. <Link href={`/footnotes/${r.doors.cited[0].slug}`}>{r.doors.cited[0].text}</Link>{r.doors.cited.length > 1 ? ` 밖에 ${r.doors.cited.length - 1}개 질문` : ""}</>}
                 </p>
               </div>
             )}
@@ -325,15 +335,15 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <li key={i.key} className={i.tone}><span className="txt">{i.text}<FindingDetail k={i.key} raw={r.raw} serverRows={i.key === "server" && r.probe?.state === "done" ? [r.probe.baseline ? `일반 브라우저 ${r.probe.baseline.status ?? "응답 없음"}` : "", ...r.probe.rows.map((x) => `${x.label} ${x.actual.status ?? "응답 없음"}`)].filter(Boolean) : undefined} /></span> <b className="st">{i.state}</b></li>
             ))}
           </ul>
-          <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} needsInput={r.llmsDraft.needsInput}
-            prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
+          <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
+            prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, robotsMode: fix?.mode, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
           <BadgeEmbed host={r.host} />
           <details className="fixcode">
             <summary>고칠 파일(robots.txt, llms.txt) 모두 보기</summary>
             <IntentPicker intent={intent} onIntent={setIntent} signal={signal} onSignal={setSignal} />
-            <p className="hint">{intent ? "고른 의도대로 만든 안입니다." : `의도를 고르지 않으면 AI 크롤러 ${AI_CRAWLERS.length}종을 모두 허용하는 기본안입니다.`} 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
+            <p className="hint">{intent ? "고른 의도대로 만든 안입니다." : "의도를 고르지 않으면 막혀 있는 검색용 봇만 열고 학습용 봇은 그대로 둬요."} {robotsNote} 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
             <div className="gen">
-              <CopyBlock name="robots.txt" text={robotsFix} hint={`${site}/robots.txt`} />
+              <CopyBlock name={fix?.mode === "append" ? "robots-add.txt" : "robots.txt"} text={robotsFix} hint={fix?.mode === "append" ? "덮어쓰지 말고 기존 파일 끝에 덧붙이세요" : `${site}/robots.txt`} />
               <CopyBlock name="llms.txt" text={llmsFix} hint={r.llmsDraft.needsInput ? "소개 문장 한 줄을 채운 뒤 올리세요" : `${site}/llms.txt`} />
             </div>
           </details>
@@ -528,14 +538,13 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
     return (
       <>
         <b>같은 카테고리({c.category.name}) 상위 10곳 중 사이트를 읽은 곳이 {known.length}곳뿐이라 평균은 내지 않아요.</b>{" "}
-        {known.length > 0 ? `비교할 수 있는 곳: ${known.map((x) => `${x.name} ${x.ready}점`).join(", ")}, 내 ${score}점. ` : `내 ${score}점은 비교할 곳이 아직 없어요. `}
-        나머지는 GenRank가 월 1회 사이트를 읽으면 채워져요. 다음에 다시 점검하거나 <button type="button" className="linkbtn" onClick={onOpen}>비교 표에서 순위</button>를 확인해 보세요.
+        {known.length > 0 ? `비교할 수 있는 곳: ${known.map((x) => `${x.name} ${x.ready}점`).join(", ")}, 이 사이트 ${score}점. ` : `이 사이트 ${score}점은 비교할 곳이 아직 없어요. `}
+        나머지는 GenRank가 월 1회 사이트를 읽으면 채워져요. <button type="button" className="linkbtn" onClick={onOpen}>비교 표에서 순위 보기</button>
       </>
     );
   }
-  const standing = c.sample ? ` 대신 저장 표본 ${c.sample.n}곳 중 ${c.sample.lowerPct}%보다 높아요.` : "";
-  if (c.state === "no_category") return <>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 없어요." : "GenRank 순위에 등록된 사이트가 아니라 카테고리 비교는 없어요."}{standing}</>;
-  return <>{c.message ?? "카테고리 비교를 하지 못했어요."}{standing}</>;
+  if (c.state === "no_category") return <>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 없어요." : "GenRank 순위에 등록된 사이트가 아니라 카테고리 비교는 없어요."}</>;
+  return <>{c.message ?? "카테고리 비교를 하지 못했어요."}</>;
 }
 
 /** 사람이 보는 화면 vs AI 봇이 JavaScript 없이 읽는 글자 */
@@ -596,8 +605,8 @@ function ProbeLine({ p, onOpen }: { p?: ProbeSummary; onOpen: () => void }) {
   const refused = sent.filter((x) => x.mismatch).length;
   return (
     <>
-      <b>{sent.length === 0 ? "AI 봇 이름으로는 요청하지 않았어요" : refused ? `허용해 둔 봇 ${sent.length}종 중 ${refused}종을 서버가 거절해요` : `요청한 AI 봇 ${sent.length}종을 서버가 거절하지 않았어요`}</b>
-      {held ? `. robots.txt가 막아 둔 ${held}종은 요청하지 않았어요.` : "."}{" "}
+      <b>{sent.length === 0 ? `robots.txt가 막아 둔 ${held}종 이름으로는 요청하지 않았어요` : refused ? `허용해 둔 봇 ${sent.length}종 중 ${refused}종을 서버가 거절해요` : `요청한 AI 봇 ${sent.length}종을 서버가 거절하지 않았어요`}</b>
+      {held && sent.length ? `. robots.txt가 막아 둔 ${held}종은 요청하지 않았어요.` : "."}{" "}
       <button type="button" className="linkbtn" data-testid="open-probe" onClick={onOpen}>봇별 응답 보기</button>
     </>
   );

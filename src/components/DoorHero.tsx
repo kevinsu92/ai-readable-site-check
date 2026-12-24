@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { homeCase } from "@/lib/footnotes/ledger";
 import { summarize } from "@/lib/footnotes/summary";
-import { genrankCategoryUrl } from "@/lib/genrank";
+import { GENRANK_ORIGIN, genrankCategoryUrl } from "@/lib/genrank";
 
 const particle: Record<string, string> = { Claude: "Claude가", GPT: "GPT가", 구글: "구글이", 네이버: "네이버가" };
 
@@ -29,7 +29,7 @@ export default function DoorHero() {
             <pre>{c.rule}</pre>
           </div>
           <p className="slip-note">robots.txt 원문이에요. AI가 규칙을 어겼다는 뜻은 아니에요.</p>
-          <p className="door-num">AI 답 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 이런 글을 달았어요. <Link href="/footnotes" style={{ whiteSpace: "nowrap" }}>AI 출입 명부</Link></p>
+          <p className="door-num" data-testid="findline">AI 답 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 이런 글을 달았어요. <Link href="/footnotes" style={{ whiteSpace: "nowrap" }}>AI 출입 명부</Link> <small>{d.weekStart} 주 답변, <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></small></p>
         </>
       )}
     </>

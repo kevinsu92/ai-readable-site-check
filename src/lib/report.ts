@@ -88,12 +88,15 @@ export function buildReport(r: ReportInput): Report {
   // 지금 할 일 1개: 가장 큰 문제 순
   let todo: Todo;
   const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
-  if (byKey.robots.tone === "bad" || byKey.crawlers.tone === "bad") todo = { key: "bot-block", text: "AI 크롤러를 허용하는 robots.txt로 바꾸기", file: "robots" };
+  // 학습용 봇만 막은 것은 고칠 일이 아니라 의도를 확인할 일이다.
+  const searchClosed = r.perCrawler.some((c) => c.state === "closed" && AI_CRAWLERS.some((x) => x.token === c.token && x.kind !== "train"));
+  if (byKey.robots.tone === "bad" || searchClosed) todo = { key: "bot-block", text: "검색용 AI 봇을 여는 줄을 robots.txt에 더하기", file: "robots" };
   else if (byKey.server.tone === "bad") todo = { key: "server", text: "서버의 방화벽이나 CDN이 AI 봇 요청을 거절하는지 확인하기" };
   else if (byKey.https.tone === "bad") todo = { key: "https", text: "https로 접속되게 설정하기" };
   else if (byKey.robots.tone === "warn") todo = { key: "robots", text: "robots.txt 만들어 AI 크롤러 허용 의사 남기기", file: "robots" };
   else if (byKey.llms.tone === "warn") todo = { key: "llms", text: r.llms.exists ? "llms.txt에 제목과 링크 목록 채우기" : "llms.txt 올리기(소개 한 줄과 주요 페이지)", file: "llms" };
   else if (byKey.sitemap.tone === "warn") todo = { key: "sitemap", text: "sitemap.xml을 만들고 robots.txt에 Sitemap 줄 넣기", file: "robots" };
+  else if (byKey.crawlers.tone === "bad") todo = { key: "review", text: "학습용 봇만 막혀 있어요. 의도한 것인지 확인하기" };
   else if (byKey.crawlers.tone === "warn") todo = { key: "review", text: "일부 경로 제한이 의도한 것인지 확인하기" };
   else if (byKey.server.tone === "warn") todo = { key: "review", text: "응답이 불안정한 AI 봇 요청이 없는지 잠시 뒤 다시 점검하기" };
   else todo = { key: "none", text: "고칠 것이 없어요. 한 달 뒤 다시 점검해 보세요." };

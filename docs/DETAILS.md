@@ -45,7 +45,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 ## 핵심 발견과 화면
 
-> AI가 가장 많이 인용하는 국내 사이트 100곳 가운데 robots.txt를 확인한 곳은 92곳입니다. 그중 34곳(37%, 95% 신뢰구간 28~47%)이 GPTBot, ClaudeBot, Google-Extended, PerplexityBot 중 하나 이상을 robots.txt로 막았습니다. 인용 횟수로 가중하면 56%이고, 네이버 계열을 빼면 32%입니다. 순위는 2026-12-20 주 집계이고 2026-12-22에 직접 확인했습니다. 출처는 [GenRank.com](https://www.genrank.com)입니다.
+> AI가 가장 많이 인용하는 국내 사이트 100곳 가운데 robots.txt를 확인한 곳은 92곳입니다. 그중 34곳(37%, 95% 신뢰구간 28~47%)이 GPTBot, ClaudeBot, Google-Extended, PerplexityBot 중 하나 이상을 robots.txt로 막았습니다. 학습용 봇만 막은 곳도 들어 있고 학습용 차단은 검색 인용을 막지 않으므로, 막아 두었는데도 인용됐다는 뜻은 아닙니다. 인용 횟수로 가중하면 56%이고, 네이버 계열을 빼면 32%입니다. 순위는 2026-12-20 주 집계이고 2026-12-22에 직접 확인했습니다. 출처는 [GenRank.com](https://www.genrank.com)입니다.
 
 이 수치는 `data/FINDINGS.md`와 `data/derived/stats.json`을 기준으로 하며 빌드할 때 화면에 다시 만들어집니다.
 

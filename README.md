@@ -4,7 +4,9 @@
 
 - 배포: https://ai-readable-site-check.vercel.app
 - 배포본 [자체 점검](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app)은 100점입니다(2026-12-22 확인).
-- GenRank가 있어야 나오는 사실: AI 답변이 많이 인용한 국내 92곳 중 34곳은 AI 크롤러를 robots.txt로 막아 두었는데도 인용 상위에 있습니다. 인용은 2026-12-20 주 집계이고 robots.txt는 2026-12-22에 확인했으며, 이유는 알 수 없고 인과가 아닙니다.
+- 2026-12-20 주 AI 답 252개 중 14개가, 그 AI의 검색용 봇에게 robots.txt가 막혀 있다고 적은 글을 각주로 달았습니다(2026-12-24에 robots.txt 확인, [출입 명부](https://ai-readable-site-check.vercel.app/footnotes), 출처 [GenRank.com](https://www.genrank.com)).
+
+<img src="public/screenshots/home-390.png" width="260" alt="휴대폰 홈 화면. 어두운 아치문에 들어오지 마세요라고 적힌 글이 AI의 각주에 있었다는 문장이 있고 아래에 각주 쪽지와 주소 입력창이 있다">
 
 ## 실행
 
@@ -27,7 +29,11 @@ npm run typecheck && npm test
 | `/categories/{key}/questions`, `/questions/{slug}/results` | 출입 명부용 수집 | `scripts/footnotes.mjs` |
 | `/categories/{key}/citations` | 분석용 수집(주 1회) | `scripts/sources.mjs` |
 
-순위와 runs, 인용 출처는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. 숫자 옆에는 해당 GenRank 페이지의 원문 링크가 첫 HTML에 있습니다.
+순위와 runs, 인용 출처는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. GenRank 수치에는 출처 링크가 첫 HTML에 있습니다.
+
+## 고친 robots.txt
+
+점검 결과의 파일은 지금 쓰는 robots.txt를 살리고 AI 봇 묶음만 바꿉니다. 막아 두었던 경로는 새 묶음에 옮겨 적고, 의도를 고르지 않으면 학습용 봇은 건드리지 않습니다. 원문을 읽지 못하면 덧붙일 줄만 드립니다(`src/lib/robots-merge.ts`).
 
 ## 수집 방법과 robots.txt
 
@@ -48,7 +54,7 @@ GenRank의 AI 답변이 단 각주마다 그 사이트의 robots.txt를 대조�
 2026-12-20 주 답변을 2026-12-24에 읽은 robots.txt와 대조하면 답변 252개 중 14개, 각주 1,333쪽 중 18쪽이 그랬습니다. 18쪽 가운데 15쪽은 구글의 검색용 봇에게는 열려 있었고 3쪽은 네 곳 모두에게 닫혀 있었습니다.
 
 - 네 문은 Claude, GPT, 구글, 네이버의 검색용 봇에게 robots.txt가 어떻게 말하는지를 보인 것입니다.
-- 문패 시험대(`/check`와 `/footnotes` 아래)는 붙여 넣은 robots.txt의 네 문을 브라우저 안에서 판정합니다. 외부 요청은 없습니다.
+- `/check`와 `/footnotes` 아래의 "robots.txt 붙여 넣어 보기"는 붙여 넣은 파일의 네 문을 브라우저 안에서 판정합니다. 외부 요청은 없습니다.
 - 주별 명부는 2026년 12월 6일, 13일, 20일 주를 견줍니다. 달라진 것은 각주이고 robots.txt는 한 번 읽었습니다. 새 주는 사람이 스크립트를 실행해 커밋해야 올라옵니다.
 - 수집은 `scripts/footnotes.mjs`(남의 사이트에서는 robots.txt만 읽음), 판정은 `src/lib/footnotes/`, 결과는 `data/derived/footnotes.json`과 `door-weeks.json`입니다.
 
@@ -84,4 +90,4 @@ Claude (Claude Code)로 코드를 작성하고 검토했습니다.
 
 ## 라이선스와 문의
 
-코드는 MIT 라이선스입니다([LICENSE](LICENSE)). 순위와 사이트 읽기 데이터는 [GenRank.com](https://www.genrank.com) 소유이며 [약관](https://www.genrank.com/terms#data-license)을 따릅니다. 화면의 모든 수치에는 `Source: GenRank.com`을 표기합니다. 문의나 오류 제보는 저장소 Issues에 남겨 주세요.
+코드는 MIT 라이선스입니다([LICENSE](LICENSE)). 순위와 사이트 읽기 데이터는 [GenRank.com](https://www.genrank.com) 소유이며 [약관](https://www.genrank.com/terms#data-license)을 따릅니다. GenRank 수치에는 출처 링크를 답니다. 문의나 오류 제보는 저장소 Issues에 남겨 주세요.

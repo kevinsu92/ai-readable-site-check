@@ -7,12 +7,14 @@ interface Props {
   file?: "robots" | "llms";
   fileText: string; // 고친 파일 전문
   prompt: string | null; // 고칠 것이 없으면 null
+  note?: string; // robots.txt 를 어떻게 올려야 하는지
+  fileName?: string;
   needsInput?: boolean; // llms.txt 소개 문장을 직접 채워야 하는 경우
 }
 
-export default function TodoActions({ text, file, fileText, prompt, needsInput = false }: Props) {
+export default function TodoActions({ text, file, fileText, prompt, needsInput = false, note, fileName }: Props) {
   const [msg, setMsg] = useState("");
-  const name = file === "llms" ? "llms.txt" : "robots.txt";
+  const name = fileName ?? (file === "llms" ? "llms.txt" : "robots.txt");
 
   async function copy(value: string, ok: string) {
     try { await navigator.clipboard.writeText(value); setMsg(ok); }
@@ -33,10 +35,10 @@ export default function TodoActions({ text, file, fileText, prompt, needsInput =
       <p className="todo-t">{text}</p>
       {file && (
         <>
-          <p className="hint" style={{ margin: "0 0 var(--s1)" }}>고친 {name}이에요. 사이트 최상위에 올리면 됩니다.</p>
+          <p className="hint" style={{ margin: "0 0 var(--s1)" }}>{note ?? `고친 ${name}이에요. 사이트 최상위에 올리면 돼요.`}</p>
           <pre data-testid="todo-file" tabIndex={0} aria-label={`고친 ${name}`} style={{ maxHeight: 200, overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "var(--code-bg)", color: "var(--code-fg)", font: "13px/1.6 var(--mono)", padding: "var(--s3)", borderRadius: "var(--r-ctl)", margin: "0 0 var(--s2)" }}>{fileText}</pre>
           <div className="actions">
-            <button type="button" data-testid="todo-copy" onClick={() => copy(fileText, "복사했어요. 사이트 최상위에 올려 주세요.")}>{name} 복사</button>{" "}
+            <button type="button" data-testid="todo-copy" onClick={() => copy(fileText, "복사했어요.")}>{name} 복사</button>{" "}
             <button type="button" className="ghost" onClick={save}>다운로드</button>
           </div>
         </>

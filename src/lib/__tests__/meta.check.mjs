@@ -56,7 +56,7 @@ const words = bodyText.split(" ").length;
 ok(h2s <= 3, `홈: h2 ${h2s}개 (3개 이하여야 함)`);
 ok(words <= 250, `홈: 본문 ${words}어절 (250어절 이하여야 함)`);
 ok(/data-testid="result-region"/.test(home) && /aria-live="polite"/.test(home), "홈: 결과 영역(aria-live)이 첫 HTML 에 없음");
-ok(/class="findline"/.test(home), "홈: 근거 한 줄(findline)이 없음");
+ok(/data-testid="findline"/.test(home), "홈: 근거 한 줄(findline)이 없음");
 ok(!/GenRank API|호출 여유|sources-all|status 200|\/entities\/search|ISR/.test(home), "홈: 개발자 용어가 화면에 남아 있음");
 ok(!/placeholder="example\.com"/.test(home), "홈: example.com placeholder 가 남아 있음");
 console.log(`ok  홈 길이: h2 ${h2s}개 · 본문 ${words}어절 · 결과 영역·근거 한 줄 있음 · 개발자 용어 없음`);

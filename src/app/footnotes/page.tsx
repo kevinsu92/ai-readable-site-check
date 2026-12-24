@@ -92,7 +92,7 @@ function Limits({ readOn, questions }: { readOn: string; questions: number }) {
   return (
     <section className="hint" data-testid="door-limits">
       <h2>읽기 전에 알아 둘 것</h2>
-      <p>robots.txt는 {readOn}에 읽었어요. AI가 그 글을 읽은 때와 다를 수 있어요.</p>
+      <p>robots.txt는 {readOn}에 읽었어요. AI가 그 글을 읽은 때와 다를 수 있고, 왜 실렸는지는 알 수 없어요.</p>
       <p>&lsquo;막았는데 실림&rsquo;은 규칙을 어겼다는 뜻이 아니에요. 검색 색인이나 제휴, 차단하기 전에 읽은 사본을 거쳤을 수 있고 저희는 그 경로를 알 수 없어요.</p>
       <p>robots.txt는 부탁이지 잠금장치가 아니에요. 사용자가 시켜서 읽는 봇은 따르지 않을 수 있어요.</p>
       <p>질문 {questions}개만 살폈고 무작위 표본이 아니에요. 각주 본문은 열지 않았어요.</p>

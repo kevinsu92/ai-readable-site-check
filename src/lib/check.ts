@@ -34,6 +34,8 @@ export interface CheckResult {
   report: Report;
   /** 홈페이지에서 읽은 값으로 만든 llms.txt 초안 */
   llmsDraft: { text: string; needsInput: boolean };
+  /** 고친 파일을 만들 때 살릴 원문. 파일이 없으면 "", 읽지 못했거나 잘렸으면 null */
+  robotsText: string | null;
   /** 허용된 AI 봇 이름으로 홈페이지를 요청한 응답. 생략·속도 제한이면 state 로 표시 */
   probe: ProbeSummary;
   /** AI 봇(GPTBot 시뮬레이션)이 JavaScript 없이 홈 HTML 에서 읽는 글자. 시뮬레이션을 끄면 skipped */
@@ -152,6 +154,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     raw: Object.fromEntries((["robots", "llms", "sitemap", "home"] as const).map((k) => { const f = { robots, llms, sitemap, home }[k]; return [k, { status: f.status, contentType: f.contentType ?? "", finalHost: f.finalHost ?? "", snippet: (f.text ?? "").replace(/\s+/g, " ").slice(0, 300) }]; })) as CheckResult["raw"],
     botView,
     llmsDraft,
+    robotsText: robotsOk ? (parsed?.truncated ? null : robots.text) : robotsMissing ? "" : null,
     report,
     doors: doorRow(getFootnotes(), host, robotsOk ? robots.text : robotsMissing ? "" : null),
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
