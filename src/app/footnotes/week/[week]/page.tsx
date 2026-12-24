@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import IssueView, { WEEK_NOTE, weekLabel } from "@/components/IssueView";
 import { getIssues } from "@/lib/footnotes/weeks-data";
 import { GENRANK_ORIGIN } from "@/lib/genrank";
+import { cardImage } from "@/lib/cards";
 
 export const dynamicParams = false;
 export function generateStaticParams() { return getIssues().list.map((i) => ({ week: i.week.week })); }
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ week: str
   const { week } = await params;
   const title = `${weekLabel(week)} AI 출입 명부`;
   const description = `${weekLabel(week)}의 AI 답에서 robots.txt가 막아 두었다고 적힌 글이 각주에 실린 곳을 앞 주와 견줬어요.`;
-  return { title, description, alternates: { canonical: `/footnotes/week/${week}` }, openGraph: { title, description, url: `/footnotes/week/${week}`, images: "/footnotes/opengraph-image" } };
+  return { title, description, alternates: { canonical: `/footnotes/week/${week}` }, openGraph: { title, description, url: `/footnotes/week/${week}`, images: cardImage(`week-${week}`) } };
 }
 
 export default async function WeekPage({ params }: { params: Promise<{ week: string }> }) {

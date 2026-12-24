@@ -13,10 +13,10 @@ const home = await get("/");
 const sitemap = await get("/sitemap.xml");
 const cat = (sitemap.match(/\/category\/([^<]+)</) ?? [])[1] ?? "";
 const brand = (sitemap.match(/\/brand\/([^<]+)</) ?? [])[1];
-const paths = ["/", "/check", "/generate", "/crawlers", "/categories", "/about", "/footnotes", "/footnotes/week/2026-12-20", "/footnotes/telecom-mobile-best-general-3", ...(cat ? [`/category/${cat}`] : []), ...(brand ? [`/brand/${brand}`] : [])];
+const paths = ["/", "/check", "/preview", "/generate", "/crawlers", "/categories", "/about", "/footnotes", "/footnotes/week/2026-12-20", "/footnotes/telecom-mobile-best-general-3", ...(cat ? [`/category/${cat}`] : []), ...(brand ? [`/brand/${brand}`] : [])];
 
 let bad = 0;
-const seenT = new Map(), seenD = new Map();
+const seenT = new Map(), seenD = new Map(), seenI = new Map();
 const ok = (c, msg) => { if (!c) { bad++; console.log("FAIL", msg); } };
 for (const p of paths) {
   const h = await get(p);
@@ -33,7 +33,10 @@ for (const p of paths) {
   ok(canon.length > 0, `${p}: canonical 없음`);
   ok(!seenT.has(title), `${p}: title 이 ${seenT.get(title)} 와 같음 (${title})`);
   ok(!seenD.has(desc), `${p}: description 이 ${seenD.get(desc)} 와 같음`);
-  seenT.set(title, p); seenD.set(desc, p);
+  const img = ogimg.replace(/^https?:\/\/[^/]+/, "").split("?")[0];
+  ok(!seenI.has(img), `${p}: og:image 가 ${seenI.get(img)} 와 같음 (${img})`);
+  ok((await fetch(BASE + ogimg.replace(/^https?:\/\/[^/]+/, "").replace(/&amp;/g, "&"))).headers.get("content-type")?.startsWith("image/"), `${p}: og:image 가 그림으로 열리지 않음`);
+  seenT.set(title, p); seenD.set(desc, p); seenI.set(img, p);
   console.log(`${bad ? "…" : "ok"}  ${p}  | ${title.slice(0, 50)} | og:image ${ogimg ? "있음" : "없음"}`);
 }
 // 홈의 첫 HTML(JS 실행 전)에 도메인 입력창·점검 버튼·예시 링크가 서버 렌더링되어 있어야 한다(+JS 없이 /check 로 이동하는 form).

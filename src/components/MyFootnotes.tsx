@@ -17,7 +17,7 @@ function Hit({ h, week, isNew }: { h: MineHit; week: string; isNew: boolean }) {
 
 /** 결과 맨 위의 '이번 주 각주에 몇 번'. 0번이면 대신 실린 곳을 보여 준다. */
 export default function MyFootnotes({ m, fresh }: { m: Mine; fresh: string[] }) {
-  if (!m.answers) return null;
+  if (!m.answers) return <p className="mine hint" data-testid="empty-state">이번 주 각주 자료가 아직 없어서 실린 횟수는 보여 드리지 못해요.</p>;
   const hits = [...m.hits].sort((a, b) => Number(fresh.includes(b.key)) - Number(fresh.includes(a.key)) || Number(b.shut) - Number(a.shut));
   const list = (items: MineHit[]) => <ul>{items.map((h) => <Hit key={h.key} h={h} week={m.week} isNew={fresh.includes(h.key)} />)}</ul>;
   return (
@@ -29,6 +29,7 @@ export default function MyFootnotes({ m, fresh }: { m: Mine; fresh: string[] }) 
       </dl>
       {hits.length > 0 && list(hits.slice(0, SHOWN))}
       {hits.length > SHOWN && <details><summary>나머지 {hits.length - SHOWN}번</summary>{list(hits.slice(SHOWN))}</details>}
+      {m.instead && !m.instead.top.length && <p className="hint" data-testid="empty-state">대신 실린 곳도 이번 표본에는 없어요.</p>}
       {m.instead && m.instead.top.length > 0 && (
         <>
           <p className="hint">{m.instead.category ? <><a href={genrankCategoryUrl(m.instead.category.key)} rel="noopener">GenRank.com {m.instead.category.name}</a> 질문에서는 이곳들이 실렸어요.</> : <>이 분야의 질문은 표본에 없어요. 전체 질문에서 많이 실린 곳은 이렇습니다.</>}</p>

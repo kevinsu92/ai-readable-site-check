@@ -62,6 +62,17 @@ npm run typecheck && npm test
 
 순위와 runs, 인용 출처는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. GenRank 수치에는 출처 링크가 첫 HTML에 있습니다.
 
+### 점검 결과에서 API 응답이 판정을 바꾸는 곳
+
+열림 점수는 robots.txt와 llms.txt, sitemap을 직접 읽어 계산합니다(`src/lib/readiness.ts`). GenRank 응답은 그 점수를 바꾸지 않고 아래 판정을 정합니다. 코드는 `src/lib/check.ts`에서 `/entities/search`와 `/overview`를 읽는 데서 시작합니다.
+
+| 결과 화면 | API 응답에 따라 달라지는 것 | 코드 |
+|---|---|---|
+| 맨 위 한 문장 | 인용 답 수가 있으면 "이만큼 인용된 사이트인데 막혀 있다"로, 없으면 다른 문장으로 바뀜 | `src/lib/headline.ts` |
+| 브랜드 판정 | 등록된 브랜드인지, 순위가 몇 위인지 | `src/lib/verdict.ts` |
+| 분야 비교 | 어느 분야의 상위 10곳과 견줄지 | `src/lib/compare.ts` |
+| 0번일 때 | 어느 분야에서 실린 곳을 대신 보여 줄지 | `src/lib/footnotes/mine.ts` |
+
 ## 고친 robots.txt
 
 점검 결과의 파일은 지금 쓰는 robots.txt를 살리고 AI 봇 묶음만 바꿉니다. 막아 두었던 경로는 새 묶음에 옮겨 적고, 의도를 고르지 않으면 학습용 봇은 건드리지 않습니다. 원문을 읽지 못하면 덧붙일 줄만 드립니다(`src/lib/robots-merge.ts`).

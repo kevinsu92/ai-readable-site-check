@@ -5,12 +5,13 @@ import { Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
 import SourceMap from "@/components/SourceMap";
 import { pct, wilson } from "@/lib/stats";
+import { cardImage } from "@/lib/cards";
 
 export const metadata: Metadata = {
   title: "AI 크롤러별 허용과 차단 현황, GPTBot과 ClaudeBot 표본 집계",
   description: "AI 답변에 오른 브랜드 사이트 표본에서 GPTBot, ClaudeBot, Google-Extended 등 AI 크롤러를 허용하거나 차단한 곳의 수를 95% 신뢰구간과 함께 보여 줍니다. 출처 GenRank.com.",
   alternates: { canonical: "/crawlers" },
-  openGraph: { url: "/crawlers", title: "AI 크롤러별 허용과 차단 현황", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
+  openGraph: { url: "/crawlers", title: "AI 크롤러별 허용과 차단 현황", images: cardImage("crawlers") },
 };
 
 export default function Crawlers() {

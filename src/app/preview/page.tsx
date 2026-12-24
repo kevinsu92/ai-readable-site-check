@@ -5,10 +5,11 @@ import { Crumbs } from "@/components/ui";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { previewFor } from "@/lib/footnotes/preview";
 import { GENRANK_ORIGIN } from "@/lib/genrank";
+import { cardImage } from "@/lib/cards";
 
 const TITLE = "robots.txt 이 줄을 올리면, AI 각주에 어떻게 보일까";
 const DESCRIPTION = "검색용 AI 봇을 막는 줄을 켜고 끄면 이번 주 AI 답의 어느 각주에 '막았는데 실림' 도장이 찍히는지 바로 보여 줘요. 출처 GenRank.com.";
-export const metadata: Metadata = { title: TITLE, description: DESCRIPTION, alternates: { canonical: "/preview" }, openGraph: { title: TITLE, description: DESCRIPTION, url: "/preview" } };
+export const metadata: Metadata = { title: TITLE, description: DESCRIPTION, alternates: { canonical: "/preview" }, openGraph: { title: TITLE, description: DESCRIPTION, url: "/preview", images: cardImage("preview") } };
 
 type Search = Promise<{ site?: string | string[]; category?: string | string[] }>;
 const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v) ?? "";

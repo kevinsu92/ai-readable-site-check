@@ -9,6 +9,7 @@ export const weekLabel = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.
 
 function Pages({ pages, gone = false }: { pages: Page[]; gone?: boolean }) {
   return (
+    !pages.length ? <p data-testid="empty-state">이 묶음에 해당하는 글이 이번 주에는 없어요.</p> :
     <ol className="fn-rows">
       {pages.map((p) => (
         <li key={p.url}>

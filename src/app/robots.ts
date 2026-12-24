@@ -8,7 +8,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       // 주요 AI 크롤러 명시 허용 (/api/ 는 X-Robots-Tag 로 색인 제외 — next.config.mjs)
       { userAgent: [...AI_CRAWLERS.map((c) => c.ua), "Applebot-Extended"], allow: "/" },
-      { userAgent: "*", allow: "/", disallow: ["/api/"] },
+      // 공유 카드는 미리보기를 만드는 봇이 읽어야 해서 열어 둔다
+      { userAgent: "*", allow: ["/", "/api/og"], disallow: ["/api/"] },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

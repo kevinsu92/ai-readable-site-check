@@ -6,12 +6,13 @@ import { sampleLine, llmsShare, pct } from "@/lib/stats";
 import { Crumbs, SampleBanner, SourceNote } from "@/components/ui";
 import CategoryList from "@/components/CategoryList";
 import SearchBox, { type SearchItem } from "@/components/SearchBox";
+import { cardImage } from "@/lib/cards";
 
 export const metadata: Metadata = {
   title: "카테고리별 AI 크롤러 열림 점수, 상위권과 하위권 비교",
   description: "GenRank.com 카테고리별로 AI 추천 상위권과 하위권 브랜드 사이트의 AI 크롤러 열림 점수를 비교하고, 브랜드를 이름이나 도메인으로 찾을 수 있습니다.",
   alternates: { canonical: "/categories" },
-  openGraph: { url: "/categories", title: "카테고리별 AI 크롤러 열림 점수", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI에게 읽히는 사이트인가" }] },
+  openGraph: { url: "/categories", title: "카테고리별 AI 크롤러 열림 점수", images: cardImage("categories") },
 };
 
 export default function Categories() {

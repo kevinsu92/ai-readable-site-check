@@ -1,0 +1,11 @@
+/** 주소마다 다른 공유 카드의 글. /card/{이름} 이 그린다. */
+export const CARDS: Record<string, { kicker: string; title: string; note: string }> = {
+  check: { kicker: "내 사이트 점검", title: "AI가 들어올 수 있을까", note: "GPTBot과 ClaudeBot에게 열려 있는지 바로 확인" },
+  preview: { kicker: "미리보기", title: "이 줄을 올리면", note: "robots.txt 한 줄에 각주의 도장이 바뀌어요" },
+  generate: { kicker: "생성기", title: "robots.txt 만들기", note: "허용할 AI 봇을 고르면 llms.txt까지" },
+  crawlers: { kicker: "크롤러별 현황", title: "누가 더 막혀 있을까", note: "AI 크롤러별 허용과 차단 표본 집계" },
+  categories: { kicker: "카테고리", title: "분야별 열림 점수", note: "AI 추천 상위권과 하위권 비교" },
+  about: { kicker: "방법과 한계", title: "이 수치를 읽는 법", note: "표본과 계산식, 선행 연구" },
+};
+
+export const cardImage = (page: string) => [{ url: `/card/${page}`, width: 1200, height: 630, alt: CARDS[page]?.title ?? "AI 출입 명부" }];
