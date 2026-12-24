@@ -56,6 +56,30 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 키가 없거나 호출이 실패한 화면에는 각 표 아래에 `GenRank.com에서 읽음`과 측정 주, 또는 `저장해 둔 값`과 이유가 표시됩니다. 로컬에서 모의 서버로 시험할 때는 `GENRANK_API_BASE=http://127.0.0.1:포트/api/v2`를 쓸 수 있는데, 공식 주소와 로컬 주소만 받습니다. 빌드할 때는 쿼터를 아끼려고 순위와 runs만 약 20번 읽고, 브랜드 overview와 도메인 검색은 첫 방문 때 읽습니다.
 
+## 점검 결과에서 이어서 하는 일
+
+점검 결과에는 '지금 할 일' 카드가 있고 버튼 세 개로 바로 이어서 작업합니다. 카드와 버튼은 `/check?domain=` 페이지의 첫 HTML에 서버가 그려 넣으며 `test:meta`가 이를 검사합니다. 복사와 다운로드 동작에는 JavaScript가 필요합니다. 화면은 [390px 캡처](docs/screens/todo-390.png)에서 볼 수 있습니다.
+
+| 버튼 | 하는 일 | 코드 |
+|---|---|---|
+| robots.txt 복사 (또는 llms.txt 복사) | 고친 파일 전문을 클립보드에 담습니다. | `src/components/CheckClient.tsx`의 `copyFile` |
+| 다운로드 | 같은 내용을 파일로 저장합니다. | `src/components/CheckClient.tsx`의 `saveFile` |
+| 코딩 도구용 프롬프트 복사 | 점검 요약과 고칠 파일을 담은 지시문을 만듭니다. | `src/lib/guide.ts`의 `buildAgentPrompt` |
+
+파일 내용은 `src/lib/generate.ts`와 `src/lib/llms-draft.ts`가 만듭니다. 이전에 점검한 사이트가 새 GenRank 측정보다 오래됐으면 홈 입력창 아래에 다시 점검 버튼이 나옵니다([캡처](docs/screens/newweek-390.png), `src/components/Revisit.tsx`).
+
+## 빈 결과는 이렇게 처리합니다
+
+| 상황 | 화면에 나오는 것 | 코드 |
+|---|---|---|
+| GenRank 순위에 없는 도메인 | 순위가 없다고 알리고 점검 결과는 그대로 보여 줍니다. | `src/components/CheckClient.tsx`의 `CertRank` |
+| 인용 기록 0건 | "인용 기록이 없어요"라고 하며 조회에 실패한 경우는 "확인하지 못했어요"로 구분합니다. | `src/lib/headline.ts` |
+| 브랜드의 인용 출처 0건 | 0건이라고 알리고 GenRank 원문 링크를 둡니다. | `src/app/brand/[slug]/page.tsx` |
+| 카테고리의 순위 표본 0곳 | 이유를 알리고 GenRank 순위 원문과 다른 카테고리로 안내합니다. | `src/app/category/[key]/page.tsx` |
+| 검색이나 필터 결과 0곳 | 검색어를 줄이거나 필터를 풀라고 안내합니다. | `src/components/CategoryList.tsx`, `CitedList.tsx` |
+| 비교할 표본이 3곳 미만 | 평균을 내지 않고 이유와 다음에 할 일을 보여 줍니다. | `src/components/CheckClient.tsx` |
+| 차트 표본이 5곳 미만 | 차트를 그리지 않는다고 알립니다. | `src/components/RankReadyChart.tsx` |
+
 ## GenRank 원문 링크는 어디에 있나
 
 숫자나 행 바로 옆에 해당 GenRank 페이지 링크를 서버가 만든 HTML에 직접 넣었습니다. 링크 글자는 "원문: GenRank.com 쇼핑 앱 순위" 같은 모양입니다.
@@ -77,6 +101,8 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 - https://www.genrank.com/ko-kr/sources
 
 ## 흔한 AI 디자인을 피한 점
+
+디자인 값은 모두 `src/app/globals.css`의 `:root`에 있습니다. 색은 `--paper #F6F2EA`, `--ink #1B1A17`, `--stamp #B42318`이고 상태색은 `--ok #1F6B4A`와 `--warn #8A5A00`, 링크색은 `--info #1F4E79`입니다. 여백은 `--s1`부터 `--s6`까지 4, 8, 16, 24, 40, 64px이며 누르는 영역은 `--hit 44px`입니다. 글꼴은 Pretendard이고 제목 `clamp(28px,7vw,40px)`, 본문 16px, 보조 13.5px의 세 단계를 씁니다. 정보 순서는 홈에서 사실 한 줄 다음에 입력창이 오고, 결과에서 판정, 점검표, 지금 할 일 순입니다.
 
 | 피한 것 | 이 앱의 선택 | 확인할 곳 |
 |---|---|---|

@@ -98,5 +98,7 @@ ok(/id="ua-simulation"/.test(about), "/about: #ua-simulation 절이 없음");
 const refLinks = (about.match(/<li id="ref-[^"]+"><a href="https:\/\/[^"]+"/g) ?? []).length;
 ok(refLinks >= 15, `/about: 선행 연구 링크 ${refLinks}개 (15개 이상 필요)`);
 console.log(`ok  시뮬레이션 고지(홈) , /about#ua-simulation, 선행 연구 ${refLinks}건`);
+const done = await get("/check?domain=patagonia.co.kr&probe=0");
+ok(["todo", "todo-copy", "prompt-copy"].every((id) => done.includes(`data-testid="${id}"`)) && />다운로드</.test(done), "/check 결과: 지금 할 일 카드와 복사, 다운로드, 프롬프트 버튼이 첫 HTML 에 없음");
 console.log(bad ? `\n실패 ${bad}건` : `\n${paths.length}개 페이지 메타 고유·완비`);
 process.exit(bad ? 1 : 0);

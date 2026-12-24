@@ -104,7 +104,7 @@ type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: 
 
 // 서버가 첫 HTML 에 입력창·예시 링크를 그대로 렌더링한다(useSearchParams 를 쓰지 않는다). JS 가 없으면 form 이 /check?domain= 으로 이동하고,
 // /check 페이지는 서버에서 점검 결과를 렌더링해 initialResult 로 넘긴다. JS 가 있으면 같은 form 이 제자리에서 결과를 보여 준다(점진적 향상).
-export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", gap = null }: { embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; gap?: GapFact | null }) {
+export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", gap = null, peers = "" }: { peers?: string; embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; gap?: GapFact | null }) {
   const router = useRouter();
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
@@ -292,6 +292,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
                 serverBlocked: serverBad, partial: r.perCrawler.filter((c) => c.state === "partial").length,
                 state: v?.state ?? "unknown", live: v?.source === "live", liveAnswers: v?.source === "live" ? v.citedAnswers : null,
                 saved: r.cited?.exact ? { responses: r.cited.exact.responses, week: r.cited.week } : null,
+                peers,
               });
               return (
                 <p className="cert-headline" data-testid="headline" style={{ margin: "var(--s2) 0 0", fontSize: 18, fontWeight: 700, lineHeight: 1.5 }}>

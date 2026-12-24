@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { citedFact, factLead, factWhy } from "@/lib/cited-fact";
 import { citedDomains, getStats, probeDate, naverFree, pct, scopeCounts, SCOPE_LABEL, SCOPE_ORDER, TYPE_LABEL, CORE_LABEL } from "@/lib/stats";
 import { SourceNote } from "./ui";
 import ShareLink from "./ShareLink";
@@ -27,6 +28,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
   const types = Object.entries(c.by_type_top100 ?? {}).sort((a, b) => b[1].domains - a[1].domains);
   const r = top.any_core_ai_crawler_closed_of_robots_found;
   const nf = naverFree();
+  const fact = citedFact();
   const fullTop = list.filter((d) => d.scope === "full").sort((a, b) => b.responses - a.responses);
   const rows: CitedRowView[] = list.map((d) => ({
     host: d.host, typeLabel: TYPE_LABEL[d.type] ?? d.type, responses: d.responses, scope: d.scope, scopeLabel: SCOPE_LABEL[d.scope],
@@ -36,6 +38,9 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
   return (
     <section aria-labelledby="srcmap">
       <h2 id="srcmap">출처 사이트 지도 <ShareLink anchor="srcmap" label="출처 사이트 지도" /></h2>
+      {fact && (
+        <p data-testid="cited-fact"><b>{factLead(fact)}</b> <small style={{ display: "block", color: "var(--mute)" }}>{factWhy(fact)}</small></p>
+      )}
       <p className="lead">
         GenRank.com 에서 AI 답변이 가장 많이 인용한 국내 도메인 {top.domains}곳 가운데 robots.txt 를 확인한 {r.n}곳 중 <b className="num">{r.k}곳({pct(r.rate)}, 95% 신뢰구간 {ciText(r)})</b>이 핵심 AI 크롤러 4종 중 하나 이상을 <b>사이트 전체(Disallow: /)</b>로 막았습니다. 이 숫자가 아래 막대의 ‘전체 차단’입니다. 차단 여부는 <b>robots.txt 기준</b>이며 학습이나 검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
       </p>

@@ -8,7 +8,8 @@ import CheckClient from "@/components/CheckClient";
 import Revisit from "@/components/Revisit";
 import ShareLink from "@/components/ShareLink";
 import { genrankCategoryUrl } from "@/lib/genrank";
-import { liveCitedHook } from "@/lib/live";
+import { liveCitedHook, liveLatestWeek } from "@/lib/live";
+import { citedFact, factLead, factPeers, factWhy } from "@/lib/cited-fact";
 import { selfHost } from "@/lib/self-host";
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
@@ -27,6 +28,9 @@ export default async function Home() {
   const src = await liveCitedHook(m.week_start);
   const live = src.hook;
   const ua = uaProbeView();
+  const fact = citedFact();
+  const latestRun = await liveLatestWeek(m.week_start);
+  const latest = latestRun.week ? { week: latestRun.week, since: latestRun.since ?? latestRun.week } : { week: m.week_start, since: m.week_start };
   const gap = ua?.differs.top100 ? { n: ua.differs.top100.n, k: ua.differs.top100.k, rate: ua.differs.top100.rate, measuredOn: ua.measuredOn, sourcesUrl: genrankSourcesUrl() } : null;
   // 홈의 숫자 근거: 표본이 큰 카테고리 4곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
   const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 4).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: GenRank.com ${c.name} 순위` }));
@@ -40,12 +44,14 @@ export default async function Home() {
         temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <section className="hero">
         <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>
-        {hook && (
+        {fact && hook && (
           <p className="findline" id="finding-closed" data-testid="findline">
-            AI가 많이 인용하는 국내 <b>{hook.robotsN}곳 중 {hook.closed}곳</b>이 AI 크롤러를 막았어요.{" "}
+            {factLead(fact)}{" "}
             <Link href="/crawlers#srcmap">근거 보기</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
-            <small>
-              <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a>, {formatWeek(hook.week)} 측정{src.status.source === "live" ? " (이번 주 값을 방금 읽었어요)" : " (저장해 둔 값)"}
+            <small data-testid="findline-why">
+              {factWhy(fact)}{" "}
+              <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a>
+              {live && (live.closed !== fact.k || live.robotsN !== fact.n) ? ` 지금 GenRank 순위를 다시 읽으면 ${formatWeek(hook.week)} 기준 ${live.robotsN}곳 중 ${live.closed}곳이에요.` : ""}
             </small>
           </p>
         )}
@@ -53,8 +59,8 @@ export default async function Home() {
         <div id="check" className="homecheck">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
-          <CheckClient embedded selfHost={selfHost()} gap={gap} />
-          <Revisit />
+          <CheckClient embedded selfHost={selfHost()} gap={gap} peers={fact ? factPeers(fact) : ""} />
+          <Revisit latest={latest} />
         </div>
         {ua?.differs.all && (
           <p className="findline findsub" id="finding-declared" data-testid="findsub">

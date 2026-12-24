@@ -7,7 +7,9 @@ const base: HeadlineInput = { closed: 0, total: 9, judged: true, serverBlocked: 
 test("인용 기록이 있는데 홈이 막히면 건수와 막힌 종 수를 함께 말한다", () => {
   const h = buildHeadline({ ...base, closed: 4 });
   assert.match(h.text, /13건\(브랜드 기록, 최근 4주\) 인용한 사이트인데 홈이 AI 크롤러 9종 중 4종에 막혀/);
-  assert.ok(h.note?.includes("뜻은 아니에요"));
+  assert.ok(h.note?.includes("인과도 아니에요"));
+  assert.ok(buildHeadline({ ...base, closed: 4, peers: "같은 사실" }).note?.startsWith("같은 사실 "));
+  assert.ok(!buildHeadline({ ...base, peers: "같은 사실" }).note?.includes("같은 사실"));
 });
 test("열려 있고 인용이 있으면 건수와 열림", () => {
   assert.match(buildHeadline(base).text, /13건\(브랜드 기록, 최근 4주\) 인용한 사이트이고, AI 크롤러에 열려/);

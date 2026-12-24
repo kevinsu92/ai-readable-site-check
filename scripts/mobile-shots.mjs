@@ -46,9 +46,20 @@ await page.screenshot({ path: `${OUT}/result-firstscreen-390.png` });
 await page.locator("section.verdict").screenshot({ path: `${OUT}/result-390.png` });
 
 await page.evaluate(() => document.querySelectorAll("details.more").forEach((d) => (d.open = true)));
+await page.locator("[data-testid=todo]").screenshot({ path: `${OUT}/todo-390.png` });
 const cmp = page.locator("#compare-card");
 if (await cmp.count()) { await measure(`${HOST} (자세히 열림)`); await cmp.screenshot({ path: `${OUT}/compare-390.png` }); }
 else console.warn("비교 카드가 없어 compare-390.png 를 만들지 못했습니다.");
+
+// 새 측정 주 알림: 지난 측정 전에 점검한 기록을 넣고 홈을 연다
+await page.evaluate((host) => localStorage.setItem(
+  Object.keys(localStorage)[0],
+  JSON.stringify({ [host]: [{ at: "2026-12-01T00:00:00Z", score: 30, llms: false, sitemap: false, crawlers: {} }] }),
+), HOST);
+await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+const notice = page.locator("[data-testid=new-week]");
+if (await notice.count()) { await measure("/ (새 측정 주 알림)"); await page.locator("[data-testid=revisit]").screenshot({ path: `${OUT}/newweek-390.png` }); console.log("ok  새 측정 주 알림과 다시 점검 버튼"); }
+else rows.push({ name: "새 측정 주 알림이 없음", over: 1 });
 
 for (const p of ["/categories", "/crawlers", "/generate", "/about", "/category/products-fashion-bags"]) {
   await page.goto(`${BASE}${p}`, { waitUntil: "networkidle" });

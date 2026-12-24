@@ -39,7 +39,9 @@ export async function liveLatestWeek(savedWeek: string) {
   const r = await getRuns();
   if (!r.ok) return { status: saved(savedWeek, r), week: null as string | null };
   const w = latestCompletedWeek(r.data);
-  return { status: live(w, r.fetchedAt), week: w };
+  // 그 주 측정이 처음 끝난 시각(없으면 주 시작일). 이보다 먼저 점검한 기록에는 다시 점검을 권한다.
+  const done = r.data.runs.filter((x) => x.week_start === w && x.status === "completed").map((x) => x.completed_at ?? "").filter(Boolean).sort()[0];
+  return { status: live(w, r.fetchedAt), week: w, since: done ?? w };
 }
 
 // ---- /api/check 용: 입력 도메인 → GenRank 브랜드 조회 (24시간 메모리 캐시) ----

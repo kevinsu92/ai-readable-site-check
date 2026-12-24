@@ -18,3 +18,9 @@ export function mergeSnapshot(list: Snap[], next: Snap, max = 10): { list: Snap[
   }
   return { list: [...list, next].slice(-max), previous: last ?? null, refreshed: false };
 }
+
+/** 마지막 점검이 새 GenRank 측정(since)보다 먼저인 기록. since 는 측정 완료 시각이거나 측정 주 시작일이다. */
+export function checkedBefore<T extends { at: string }>(recs: T[], since: string): T[] {
+  const t = Date.parse(since);
+  return Number.isNaN(t) ? [] : recs.filter((r) => Date.parse(r.at) < t);
+}
