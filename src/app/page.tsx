@@ -26,7 +26,7 @@ export default async function Home() {
   const latestRun = await liveLatestWeek(m.week_start);
   const latest = latestRun.week ? { week: latestRun.week, since: latestRun.since ?? latestRun.week } : { week: m.week_start, since: m.week_start };
   // 홈의 숫자 근거: 표본이 큰 카테고리 2곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
-  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 2).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: GenRank.com ${c.name} 순위` }));
+  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 2).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: GenRank.com ${c.name} 순위, ${m.week_start} 주 측정` }));
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "AI에게 읽히는 사이트인가", url: SITE_URL, inLanguage: "ko", isBasedOn: GENRANK_ORIGIN }} />
@@ -49,7 +49,7 @@ export default async function Home() {
           <h2>숫자의 원문</h2>
           <ul>
             {origins.map((o) => <li key={o.href}><a href={o.href} rel="noopener">{o.text}</a></li>)}
-            <li><a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a></li>
+            <li><a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위, {latest.week} 주 측정</a></li>
           </ul>
         </nav>
       </section>

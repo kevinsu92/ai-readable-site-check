@@ -13,7 +13,7 @@ import { WEEK_NOTE, weekLabel } from "@/components/IssueView";
 import { cases } from "@/lib/footnotes/roster";
 import { ledger } from "@/lib/footnotes/ledger";
 import { marksOf, shutAnswers, summarize } from "@/lib/footnotes/summary";
-import { GENRANK_ORIGIN } from "@/lib/genrank";
+import { genrankCategoryUrl, GENRANK_ORIGIN } from "@/lib/genrank";
 
 const TITLE = "AI 출입 명부, 막아 둔 글이 AI 각주에 있었어요";
 
@@ -71,7 +71,7 @@ export default function FootnotesPage() {
             {cases(d).map((c) => (
               <li key={c.footnote.url}>
                 <a href={c.footnote.url} rel="nofollow noopener"><b>{c.footnote.domain}</b></a>
-                <p>{shortName(c.modelId).replace("\n", " ")}의 &lsquo;<Link href={`/footnotes/${c.slug}`}>{c.question}</Link>&rsquo; 답에 실렸어요. 이 사이트의 robots.txt에는 이렇게 적혀 있어요.</p>
+                <p>{shortName(c.modelId).replace("\n", " ")}의 &lsquo;<Link href={`/footnotes/${c.slug}`}>{c.question}</Link>&rsquo; 답에 실렸어요(<a href={genrankCategoryUrl(c.categoryKey)} rel="noopener">GenRank.com {c.categoryName}</a>, {d.weekStart} 주). 이 사이트의 robots.txt에는 이렇게 적혀 있어요.</p>
                 <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "var(--s1) 0 0", fontSize: 13 }}>{c.footnote.rule}</pre>
                 {c.footnote.doors && <FourDoors doors={c.footnote.doors} by={familyOf(c.modelId)} />}
               </li>

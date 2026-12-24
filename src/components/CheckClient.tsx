@@ -522,6 +522,7 @@ function ProbeSection({ p }: { p?: ProbeSummary }) {
 
 /** 결과 위쪽에 바로 보이는 한 줄 요약 ①: 같은 카테고리 상위와의 비교(집계 문장, 브랜드 이름 없음) */
 function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number | null; verdict?: Verdict; onOpen: () => void }) {
+  const src = c?.state === "ok" && c.category ? <> <a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">원문: GenRank.com {c.category.name}</a>{c.week ? `, ${c.week} 주 측정` : ""}</> : null;
   if (!c || score === null) return <>같은 카테고리 비교는 점수를 계산하지 못해 하지 않았어요.</>;
   if (c.state === "ok" && c.category) {
     const others = c.rows.filter((x) => !x.you && x.ready !== null) as { ready: number }[];
@@ -530,7 +531,7 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
       return (
         <>
           <b>같은 카테고리({c.category.name}) 상위 {others.length}곳 평균 {avg}점, 이 사이트 {score}점</b>{". "}
-          <button type="button" className="linkbtn" data-testid="open-compare" onClick={onOpen}>비교 표 보기</button>
+          <button type="button" className="linkbtn" data-testid="open-compare" onClick={onOpen}>비교 표 보기</button>{src}
         </>
       );
     }
@@ -539,7 +540,7 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
       <>
         <b>같은 카테고리({c.category.name}) 상위 10곳 중 사이트를 읽은 곳이 {known.length}곳뿐이라 평균은 내지 않아요.</b>{" "}
         {known.length > 0 ? `비교할 수 있는 곳: ${known.map((x) => `${x.name} ${x.ready}점`).join(", ")}, 이 사이트 ${score}점. ` : `이 사이트 ${score}점은 비교할 곳이 아직 없어요. `}
-        나머지는 GenRank가 월 1회 사이트를 읽으면 채워져요. <button type="button" className="linkbtn" onClick={onOpen}>비교 표에서 순위 보기</button>
+        나머지는 GenRank가 월 1회 사이트를 읽으면 채워져요. <button type="button" className="linkbtn" onClick={onOpen}>비교 표에서 순위 보기</button>{src}
       </>
     );
   }

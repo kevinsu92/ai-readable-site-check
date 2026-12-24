@@ -19,6 +19,7 @@ export default async function ExamplePermit() {
         <b style={{ fontSize: 18 }}>{name}</b>
       </p>
       <Stamp3 stamps={s.stamps} labels />
+      <p style={{ margin: "var(--s1) 0 0", fontSize: "var(--t-small)", color: "var(--mute)" }}>이 앱이 직접 읽어 계산한 점수예요. GenRank 순위에 없는 사이트라 원문은 없어요.</p>
     </aside>
   );
 }
