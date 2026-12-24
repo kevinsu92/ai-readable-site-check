@@ -1,0 +1,88 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { genrankQuestionUrl } from "@/lib/genrank";
+import { layout, UNKNOWN_BIT, type View } from "@/lib/footnotes/building-view";
+import type { Door, Family } from "@/lib/footnotes/doors";
+
+const VISIT: [Family, string][] = [["google", "구글"], ["naver", "네이버"], ["gpt", "GPT"], ["claude", "Claude"]];
+const NAME = Object.fromEntries(VISIT) as Record<Family, string>;
+const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일`;
+const shutClass = (bits: number) => (bits & UNKNOWN_BIT ? "win wu" : `win${VISIT.map((_, i) => (bits & (1 << i) ? ` w${i}` : "")).join("")}`);
+
+interface Mine { host: string; doors: Record<Family, Door> }
+
+/** 각주 건물. 방문객 전환은 라디오와 CSS 만으로 되고, 창의 근거는 눌렀을 때 편다. */
+export default function FootnoteBuilding({ v, shut }: { v: View; shut: Record<Family, number> }) {
+  const [who, setWho] = useState<Family>("google");
+  const [open, setOpen] = useState<number | null>(null);
+  const [mine, setMine] = useState<Mine | null>(null);
+  useEffect(() => {
+    // 이 브라우저에서 마지막으로 점검한 주소를 옥상 창으로 단다
+    try {
+      const last = Object.entries(JSON.parse(localStorage.getItem("aisite.check.v1") ?? "{}") as Record<string, { doors?: Mine["doors"] }[]>).at(-1);
+      const doors = last?.[1].at(-1)?.doors;
+      if (last && doors) setMine({ host: last[0], doors });
+    } catch { /* 저장소를 못 쓰면 건너뛴다 */ }
+    const on = (e: Event) => { const x = (e as CustomEvent<Mine>).detail; if (x.doors) setMine(x); };
+    window.addEventListener("aisite:checked", on);
+    return () => window.removeEventListener("aisite:checked", on);
+  }, []);
+
+  const g = layout(v);
+  const bit = 1 << VISIT.findIndex(([f]) => f === who);
+  const host = mine?.host.replace(/^www\./, "");
+  const closed = v.floors.flatMap((f) => f.windows).filter((w) => w[2] >= 0 && w[1] & bit).map((w) => w[2]);
+  const myWindows = host ? v.floors.flatMap((f) => f.windows).filter((w) => w[0] === host).length : 0;
+  const d = open === null ? null : v.details[open];
+  const next = () => setOpen(closed[(closed.indexOf(open ?? -1) + 1) % closed.length]);
+
+  return (
+    <div className="bld" data-testid="building">
+      <fieldset className="bld-who">
+        <legend>방문객을 골라 보세요</legend>
+        {VISIT.map(([f, name]) => (
+          <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{shut[f]}</b></span></label>
+        ))}
+      </fieldset>
+      <svg viewBox={`0 0 360 ${g.height}`} role="img" aria-label={`${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
+        <defs>
+          <pattern id="slat" width="3" height="2.6" patternUnits="userSpaceOnUse"><rect width="3" height="2.6" className="slat-bg" /><rect width="3" height="0.9" className="slat-line" /></pattern>
+        </defs>
+        <path className="bld-wall" d={`M1 ${g.roof}H359V${g.height - 1}H1Z`} />
+        <path className="bld-roof" d={`M1 ${g.roof}L44 8H316L359 ${g.roof}Z`} />
+        {mine && (
+          <g data-testid="my-window">
+            <rect x="173" y="13" width="14" height="16" className={shutClass(VISIT.reduce((n, [f], i) => (mine.doors[f] === "shut" ? n | (1 << i) : n), 0) | (VISIT.some(([f]) => mine.doors[f] === "unknown") ? UNKNOWN_BIT : 0))} />
+            <rect x="171" y="11" width="18" height="20" className="win-me" />
+          </g>
+        )}
+        {v.floors.map((f, n) => (
+          <g key={f.name}>
+            {f.windows.map((w, i) => (
+              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${host && w[0] === host ? " mine" : ""}`} onClick={w[2] >= 0 && w[1] & bit ? () => setOpen(w[2]) : undefined} />
+            ))}
+            <line x1="1" x2="359" y1={g.floors[n].line} y2={g.floors[n].line} className="bld-floor" />
+          </g>
+        ))}
+        <path className="bld-door" d={`M164 ${g.height - 1}V${g.door + 14}a16 12 0 0 1 32 0V${g.height - 1}Z`} />
+      </svg>
+      {mine && <p className="bld-mine" role="status">옥상이 내 창이에요. {mine.host}의 글이 꽂힌 창 {myWindows}개.</p>}
+      <button type="button" className="ghost needs-js" data-testid="open-window" onClick={next}>{open === null ? "닫힌 창 열어 보기" : "다음 닫힌 창"}</button>
+      <div aria-live="polite">
+        {d && (
+          <article className="bld-card" data-testid="window-card">
+            <h3>{d.floor} 층, 어느 사이트의 글</h3>
+            <pre>{d.rules[who]}</pre>
+            <p>&ldquo;{d.question}&rdquo; 답의 각주예요. <a href={genrankQuestionUrl(d.slug)} rel="noopener">GenRank.com 이 질문</a></p>
+            <table>
+              <caption>대출 카드: 이 글이 각주에 꽂힌 주</caption>
+              <tbody>{d.weeks.map((w) => <tr key={w.week}><th scope="row">{day(w.week)} 주</th><td>{w.who.length ? w.who.map((f) => <span key={f} className="bld-stamp">{NAME[f]}</span>) : "없음"}</td></tr>)}</tbody>
+            </table>
+            <p className="hint">robots.txt는 {v.readOn}에 한 번 읽었어요. 지난 주에도 같았는지는 몰라요. <Link href={`/footnotes/${d.slug}`}>사이트 이름은 명부에서</Link></p>
+          </article>
+        )}
+      </div>
+    </div>
+  );
+}

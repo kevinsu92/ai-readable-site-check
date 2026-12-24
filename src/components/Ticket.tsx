@@ -3,12 +3,12 @@ import Link from "next/link";
 import { useState } from "react";
 import ShareImage from "./ShareImage";
 import { genrankQuestionUrl } from "@/lib/genrank";
-import type { FamilyCount, Ticket as T } from "@/lib/footnotes/ticket";
+import type { Ticket as T } from "@/lib/footnotes/ticket";
 
 const stampText = (shut: boolean) => (shut ? "막았는데 실림" : "열려 있음");
 
 /** 홈의 검표. 질문 하나의 각주에 도장을 차례로 찍고, 도장을 누르면 근거가 펴진다. JS 가 없으면 도장이 찍힌 채로 보인다. */
-export default function Ticket({ t, counts, total, withShut }: { t: T; counts: FamilyCount[]; total: number; withShut: number }) {
+export default function Ticket({ t, }: { t: T }) {
   const [round, setRound] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
   const answer = t.stubs.find((s) => s.shut)!.n;
@@ -16,7 +16,7 @@ export default function Ticket({ t, counts, total, withShut }: { t: T; counts: F
   return (
     <section className="ticket" data-testid="ticket" data-stamped={round ? "" : undefined} aria-labelledby="tk-q">
       <p className="tk-kicker">{t.who} 답</p>
-      <h3 id="tk-q">&ldquo;{t.question}&rdquo;</h3>
+      <h2 id="tk-q">&ldquo;{t.question}&rdquo;</h2>
       <p className="tk-ask">{t.who} 검색 봇을 막은 각주는 몇 번일까요?<span className="needs-js"> 눌러 보세요.</span></p>
       <ol className="tk-stubs" key={round}>
         {t.stubs.map((s, i) => (
@@ -45,10 +45,6 @@ export default function Ticket({ t, counts, total, withShut }: { t: T; counts: F
           foot: ["AI가 규칙을 어겼다는 뜻은 아니에요.", `${t.week} 주 답변, 출처 GenRank.com`],
         }} />
       </p>
-      <p className="tk-find" data-testid="findline">AI 답 {total}개 중 <b>{withShut}개</b>가 막힌 글을 각주로 달았어요.</p>
-      <dl className="tk-fam">
-        {counts.map((c) => <div key={c.family}><dt>{c.label}</dt><dd>{c.answers}개 중 <b>{c.withShut}개</b></dd></div>)}
-      </dl>
       <p className="tk-note">위반이나 순위는 아니에요. <Link href={`/footnotes/${t.slug}`}>사이트 이름 보기</Link>, {t.week} 주</p>
     </section>
   );

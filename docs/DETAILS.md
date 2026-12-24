@@ -33,7 +33,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 ## 흔한 AI 디자인을 피한 점
 
-디자인 값은 모두 `src/app/globals.css`의 `:root`에 있습니다. 색은 `--paper #F6F2EA`, `--ink #1B1A17`, `--stamp #B42318`이고 상태색은 `--ok #1F6B4A`와 `--warn #8A5A00`, 링크색은 `--info #1F4E79`입니다. 여백은 `--s1`부터 `--s6`까지 4, 8, 16, 24, 40, 64px이며 누르는 영역은 `--hit 44px`입니다. 글꼴은 Pretendard이고 제목 `clamp(28px,7vw,40px)`, 본문 16px, 보조 13.5px의 세 단계를 씁니다. 정보 순서는 홈에서 사실 한 줄 다음에 입력창이 오고, 결과에서 판정 도장, 지금 할 일, 네 문, 근거 순이고 점검표는 접혀 있습니다.
+디자인 값은 모두 `src/app/globals.css`의 `:root`에 있습니다. 색은 `--paper #F6F2EA`, `--ink #1B1A17`, `--stamp #B42318`이고 상태색은 `--ok #1F6B4A`와 `--warn #8A5A00`, 링크색은 `--info #1F4E79`입니다. 여백은 `--s1`부터 `--s6`까지 4, 8, 16, 24, 40, 64px이며 누르는 영역은 `--hit 44px`입니다. 글꼴은 Pretendard이고 제목 `clamp(28px,7vw,40px)`, 본문 16px, 보조 13.5px의 세 단계를 씁니다. 정보 순서는 홈에서 수치 문장, 입력창, 각주 건물 순이고, 결과에서 판정 도장, 지금 할 일, 네 문, 근거 순이고 점검표는 접혀 있습니다.
 
 | 피한 것 | 이 앱의 선택 | 확인할 곳 |
 |---|---|---|
@@ -51,7 +51,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 | 홈에서 주소를 넣는 화면 | 이 사이트를 점검한 열람 허가증 | 크롤러마다 허용하고 막는 비율 |
 |:---:|:---:|:---:|
-| <img src="../public/screenshots/home-390.png" width="250" alt="휴대폰 홈 화면. 어두운 아치문 아래에 주소 입력창과 예시 단추가 있다"> | <img src="../public/screenshots/check-390.png" width="250" alt="이 사이트를 점검한 결과. 열람 허가 100점 허가증 안에 네 문이 열려 있다"> | <img src="../public/screenshots/crawlers-390.png" width="250" alt="GPTBot과 ClaudeBot 같은 AI 크롤러별로 허용한 곳과 막은 곳을 센 목록"> |
+| <img src="../public/screenshots/home-390.png" width="250" alt="휴대폰 홈 화면. 수치 문장과 주소 입력창 아래에 각주 건물이 있다"> | <img src="../public/screenshots/check-390.png" width="250" alt="이 사이트를 점검한 결과. 열람 허가 100점 허가증 안에 네 문이 열려 있다"> | <img src="../public/screenshots/crawlers-390.png" width="250" alt="GPTBot과 ClaudeBot 같은 AI 크롤러별로 허용한 곳과 막은 곳을 센 목록"> |
 
 | robots.txt와 llms.txt 만들기 | 카테고리별 AI 추천 순위와 사이트 준비도 |
 |:---:|:---:|

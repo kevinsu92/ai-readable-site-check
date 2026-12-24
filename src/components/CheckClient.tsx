@@ -120,7 +120,7 @@ const ROBOTS_NOTE = {
   append: "원문을 읽지 못해 합치지 못했어요. 파일을 덮어쓰지 말고 아래 줄만 덧붙이세요. 모든 봇(*)에게 막아 둔 경로가 있으면 이 묶음에도 같은 Disallow를 적어 주세요.",
 };
 
-export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", between = null }: { between?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
+export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", building = null }: { building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
   const router = useRouter();
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
@@ -157,6 +157,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     const was = merged.previous ? doorChanges(merged.previous, r.doors?.doors, r.mine?.hits.map((x) => x.key)) : null;
     const newHits = was?.fresh.length ? [`각주 ${was.fresh.length}곳이 새로 실렸어요`] : [];
     setFresh(was?.fresh ?? []);
+    window.dispatchEvent(new CustomEvent("aisite:checked", { detail: { host: r.host, doors: r.doors?.doors } }));
     setDiff(merged.previous ? { at: merged.previous.at, lines: [...(was?.lines ?? []), ...newHits, ...diffText(merged.previous, r)] } : null);
     const list = merged.list;
     delete h[r.host];
@@ -261,7 +262,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   return (
     <>
       {r ? null : formEl}
-      {state.kind === "idle" && between}
+      {/* 각주 건물: 결과가 없으면 입력창 바로 아래, 결과가 있으면 결과 뒤에 둔다 */}
+      {!r && building}
 
       {!embedded && recent.length > 0 && state.kind === "idle" && (
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
@@ -436,6 +438,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       )}
       </div>
       {r && <details className="recheck"><summary>다른 도메인 점검하기</summary>{formEl}</details>}
+      {r && building}
     </>
   );
 }

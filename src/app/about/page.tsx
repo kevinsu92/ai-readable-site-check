@@ -1,3 +1,4 @@
+import weekOf from "../../../data/derived/building.json";
 import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -37,6 +38,9 @@ export default async function About() {
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "방법과 표본, 한계" }]} />
       <h1>방법과 표본, 한계</h1>
       <h2 id="footnotes">AI 출입 명부는 이렇게 만듭니다</h2>
+      <h3 id="building">첫 화면의 각주 건물</h3>
+      <p>창 하나는 {weekOf.week} 주 답의 각주 주소 하나입니다. 어느 AI가 달았는지와 상관없이 구글, 네이버, GPT, Claude의 검색 봇 규칙에 똑같이 대 보았습니다. AI가 그 글을 읽었다거나 규칙을 어겼다는 뜻이 아닙니다. 방문객마다 같은 글을 견주려고 구글, 네이버, 유튜브, 레딧의 글은 모두에게서 뺐습니다. 계산은 <code>scripts/building.mjs</code>와 <code>src/lib/footnotes/building.ts</code>에 있습니다.</p>
+      <p>{weekOf.retention.to} 주 각주 {weekOf.retention.total.toLocaleString("ko-KR")}개 가운데 {weekOf.retention.from} 주에 같은 AI의 같은 질문에도 있던 주소는 {weekOf.retention.kept}개였습니다. 같은 날 두 번 물은 자료가 없어 일주일 사이에 바뀐 몫과 물을 때마다 달라지는 몫은 가려내지 못했습니다. 두 주는 GenRank의 측정 방법 버전도 다르고 질문 42개는 무작위 표본이 아닙니다.</p>
       <p>GenRank가 저장한 AI 답변의 각주 주소마다 그 사이트의 robots.txt를 읽고, 답한 AI의 검색용 봇에게 그 경로가 열려 있는지 판정합니다. 검색용 봇이 모두 금지일 때만 막았는데 실림으로 표시합니다. 각주 페이지의 본문은 받지 않고 답변 원문도 저장하지 않습니다. 이 표시는 규칙을 어겼다는 뜻이 아닙니다. 정정이나 제외를 원하시면 아래 문의로 알려 주세요. <a href="/footnotes">명부 보기</a></p>
 
       <h2>데이터</h2>

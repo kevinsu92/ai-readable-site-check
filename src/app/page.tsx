@@ -7,11 +7,7 @@ import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
 import Revisit from "@/components/Revisit";
 import WeekLine from "@/components/WeekLine";
-import DoorHero from "@/components/DoorHero";
-import Ticket from "@/components/Ticket";
-import { getFootnotes } from "@/lib/footnotes/data";
-import { byFamily, ticket } from "@/lib/footnotes/ticket";
-import { summarize } from "@/lib/footnotes/summary";
+import BuildingHero, { BuildingTitle } from "@/components/BuildingHero";
 import { genrankCategoryUrl } from "@/lib/genrank";
 import { liveLatestWeek } from "@/lib/live";
 import { selfHost } from "@/lib/self-host";
@@ -32,9 +28,6 @@ export default async function Home() {
   const latest = latestRun.week ? { week: latestRun.week, since: latestRun.since ?? latestRun.week } : { week: m.week_start, since: m.week_start };
   // 홈의 숫자 근거: 표본이 큰 카테고리 2곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
   const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 2).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `${c.name} 순위` }));
-  const notes = getFootnotes();
-  const t = ticket(notes);
-  const sum = summarize(notes.sheets);
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "AI에게 읽히는 사이트인가", url: SITE_URL, inLanguage: "ko", isBasedOn: GENRANK_ORIGIN }} />
@@ -44,11 +37,11 @@ export default async function Home() {
         temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <section className="hero">
         <Revisit latest={latest} />
-        <DoorHero />
+        <BuildingTitle />
         <div id="check" className="homecheck home">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
-          <CheckClient embedded selfHost={selfHost()} between={t && <Ticket t={t} counts={byFamily(notes)} total={sum.answers} withShut={sum.answersWithShut} />} />
+          <CheckClient embedded selfHost={selfHost()} building={<BuildingHero />} />
           <WeekLine />
         </div>
         <nav className="srclist tap" data-testid="origins" aria-label="숫자의 원문(GenRank.com)">
