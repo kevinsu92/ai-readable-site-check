@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import CopyBlock from "./CopyBlock";
 import { addOneDay, addOneMonth, kstDate, kstDateTime } from "@/lib/date";
-import { mergeSnapshot, type Snap } from "@/lib/history";
+import { doorChanges, mergeSnapshot, type Snap } from "@/lib/history";
+import MyFootnotes from "./MyFootnotes";
+import type { Mine } from "@/lib/footnotes/mine";
 import { Stamp3 } from "./Stamp";
 import { Badge } from "./Badge";
 import { AI_CRAWLERS, CRAWLER_LABEL } from "@/lib/readiness";
@@ -75,6 +77,7 @@ interface Result {
   report: Report;
   doors?: DoorRow;
   preview?: Preview | null;
+  mine?: Mine;
   robotsText?: string | null;
   llmsDraft: { text: string; needsInput: boolean };
   probe?: ProbeSummary;
@@ -122,6 +125,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   const ran = useRef(initialResult || initialError ? initialDomain : "");
   const inputRef = useRef<HTMLInputElement>(null);
   const [diff, setDiff] = useState<{ at: string; lines: string[] } | null>(null);
+  const [fresh, setFresh] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [shareMsg, setShareMsg] = useState("");
   const [skipProbe, setSkipProbe] = useState(false);
@@ -147,8 +151,11 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     const r = state.r;
     const h = loadHist();
     const genrank = r.verdict?.state === "found" && r.verdict.url ? { url: r.verdict.url, name: r.verdict.name ?? r.host, week: r.genrankLive?.week ?? r.compare?.week ?? null } : null;
-    const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, genrank, score: r.score, llms: r.llms.found, botChars: r.botView?.state === "done" ? r.botView.view.textChars : null, sitemap: r.sitemap.found || r.sitemap.listedInRobots, crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
-    setDiff(merged.previous ? { at: merged.previous.at, lines: diffText(merged.previous, r) } : null);
+    const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, genrank, score: r.score, llms: r.llms.found, botChars: r.botView?.state === "done" ? r.botView.view.textChars : null, sitemap: r.sitemap.found || r.sitemap.listedInRobots, doors: r.doors?.doors, cited: r.mine?.hits.map((x) => x.key), crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
+    const was = merged.previous ? doorChanges(merged.previous, r.doors?.doors, r.mine?.hits.map((x) => x.key)) : null;
+    const newHits = was?.fresh.length ? [`각주 ${was.fresh.length}곳이 새로 실렸어요`] : [];
+    setFresh(was?.fresh ?? []);
+    setDiff(merged.previous ? { at: merged.previous.at, lines: [...(was?.lines ?? []), ...newHits, ...diffText(merged.previous, r)] } : null);
     const list = merged.list;
     delete h[r.host];
     h[r.host] = list;
@@ -288,13 +295,17 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <span className="cert-when">{certWeek && <span>GenRank 측정 주 {certWeek}</span>}<span>점검 {kstDateTime(r.checkedAt)}</span></span>
             </div>
             <h2 className="vhost" id="res">{r.host}</h2>
+            {diff && (
+              <aside className="since" aria-label="지난번 점검과 비교" data-testid="since-last">
+                <h3>지난번({kstDate(diff.at)})과 달라진 것</h3>
+                {diff.lines.length ? <ul>{diff.lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p>네 문과 점검 항목, 실린 각주가 지난번 그대로예요.</p>}
+              </aside>
+            )}
+            {r.mine && <MyFootnotes m={r.mine} fresh={fresh} />}
             {r.doors && (
               <div data-testid="check-doors">
                 <FourDoors doors={r.doors.doors} big />
                 <p className="hint" style={{ margin: "var(--s2) 0 0" }}>첫 화면(/) 기준이에요. {DOORS_NOTE}</p>
-                <p className="hint">
-                  {r.doors.cited.length === 0 ? `출입 명부는 질문 ${r.doors.sample}개만 살펴요. 그 답의 각주에는 이 사이트의 글이 없었어요.` : <>이 사이트의 글은 이번 표본의 AI 답에 실렸어요. <Link href={`/footnotes/${r.doors.cited[0].slug}`}>{r.doors.cited[0].text}</Link>{r.doors.cited.length > 1 ? ` 밖에 ${r.doors.cited.length - 1}개 질문` : ""}</>}
-                </p>
               </div>
             )}
             {(() => {
@@ -360,13 +371,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <p className="vmeta">점검 {kstDateTime(r.checkedAt)} <button type="button" className="linkbtn" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 복사</button> {shareMsg || "결과는 서버에 남기지 않고 점검 이력만 이 브라우저에 저장해요."}</p>
 
           <details className="more" ref={moreRef}>
-            <summary>자세히 보기 (봇별 판정, 지난번 비교, GenRank 정보, 공유 카드)</summary>
-            {diff && (
-              <aside className="card" aria-label="지난번 점검과 비교">
-                <h3>지난번({kstDate(diff.at)}) 대비</h3>
-                {diff.lines.length ? <ul>{diff.lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p>달라진 것이 없어요.</p>}
-              </aside>
-            )}
+            <summary>자세히 보기 (봇별 판정, GenRank 정보, 공유 카드)</summary>
             <div className="tablewrap">
               <table>
                 <caption className="sr">AI 크롤러별 판정</caption>

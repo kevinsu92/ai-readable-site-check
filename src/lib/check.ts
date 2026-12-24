@@ -4,6 +4,7 @@ import { createGate } from "./robots-gate";
 import { getFootnotes } from "./footnotes/data";
 import { doorRow, type DoorRow } from "./footnotes/own";
 import { previewFor, type Preview } from "./footnotes/preview";
+import { mineFor, type Mine } from "./footnotes/mine";
 import { allowedPaths, judge, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse";
 import { validateLlms } from "./llms-validate";
 import { buildLlmsDraft, parseHome } from "./llms-draft";
@@ -32,6 +33,8 @@ export interface CheckResult {
   /** AI 출입 명부 한 줄: 첫 화면(/) 기준 AI별 문과, 표본 각주에 실린 적이 있는지 */
   doors?: DoorRow;
   preview?: Preview | null;
+  /** 이번 주 표본 각주에 이 도메인이 실린 횟수 */
+  mine?: Mine;
   /** 총평·항목 체크리스트·지금 할 일(화면은 이것만 쓴다) */
   report: Report;
   /** 홈페이지에서 읽은 값으로 만든 llms.txt 초안 */
@@ -160,6 +163,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     report,
     doors: doorRow(getFootnotes(), host, robotsOk ? robots.text : robotsMissing ? "" : null),
     preview: previewFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsOk ? robots.text : robotsMissing ? "" : null }),
+    mine: mineFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsOk ? robots.text : robotsMissing ? "" : null }),
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
     score: readiness(reading),
     // 요청하지 않은 파일은 '없음'이 아니라 '미확인' 도장이다.

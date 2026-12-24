@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { genrankCategoryUrl } from "@/lib/genrank";
+import type { Mine, MineHit } from "@/lib/footnotes/mine";
+
+const SHOWN = 3;
+const SUBJECT = { claude: "Claude가", gpt: "GPT가", google: "구글이", naver: "네이버가" } as const;
+
+function Hit({ h, week, isNew }: { h: MineHit; week: string; isNew: boolean }) {
+  return (
+    <li>
+      {isNew && <span className="new">새로</span>}
+      {SUBJECT[h.family]} &lsquo;<Link href={`/footnotes/${h.slug}`}>{h.question}</Link>&rsquo; 답에 실었어요{h.shut ? ". 그 AI에게는 막아 둔 글이에요." : "."}
+      <small><a href={genrankCategoryUrl(h.categoryKey)} rel="noopener">GenRank.com {h.categoryName}</a>, {week} 주</small>
+    </li>
+  );
+}
+
+/** 결과 맨 위의 '이번 주 각주에 몇 번'. 0번이면 대신 실린 곳을 보여 준다. */
+export default function MyFootnotes({ m, fresh }: { m: Mine; fresh: string[] }) {
+  if (!m.answers) return null;
+  const hits = [...m.hits].sort((a, b) => Number(fresh.includes(b.key)) - Number(fresh.includes(a.key)) || Number(b.shut) - Number(a.shut));
+  const list = (items: MineHit[]) => <ul>{items.map((h) => <Hit key={h.key} h={h} week={m.week} isNew={fresh.includes(h.key)} />)}</ul>;
+  return (
+    <div className="mine" data-testid="my-footnotes">
+      <p className="mine-h">이번 주 AI 답 {m.answers}개의 각주를 살펴보니</p>
+      <dl className="mine-num">
+        <div><dt>이 사이트가 실린 횟수</dt><dd data-testid="mine-hits">{m.hits.length}번</dd></div>
+        {m.hits.length > 0 && <div><dt>그중 그 AI에게 막아 둔 글</dt><dd>{m.shut}번</dd></div>}
+      </dl>
+      {hits.length > 0 && list(hits.slice(0, SHOWN))}
+      {hits.length > SHOWN && <details><summary>나머지 {hits.length - SHOWN}번</summary>{list(hits.slice(SHOWN))}</details>}
+      {m.instead && m.instead.top.length > 0 && (
+        <>
+          <p className="hint">{m.instead.category ? <><a href={genrankCategoryUrl(m.instead.category.key)} rel="noopener">GenRank.com {m.instead.category.name}</a> 질문에서는 이곳들이 실렸어요.</> : <>이 분야의 질문은 표본에 없어요. 전체 질문에서 많이 실린 곳은 이렇습니다.</>}</p>
+          <ul>{m.instead.top.map((t) => <li key={t.domain}>{t.domain} <small>답 {t.answers}개의 각주, {m.week} 주</small></li>)}</ul>
+        </>
+      )}
+      <p className="hint">질문 {m.questions}개만 뽑아 본 표본이에요.{m.hits.length === 0 && " AI가 이 사이트를 한 번도 안 썼다는 뜻은 아니에요."} <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
+    </div>
+  );
+}

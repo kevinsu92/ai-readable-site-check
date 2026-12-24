@@ -8,3 +8,13 @@ test("새 측정보다 먼저 점검한 기록만 고른다", () => {
   assert.deepEqual(checkedBefore(recs, "2026-12-24T00:00:00Z"), recs);
   assert.deepEqual(checkedBefore(recs, ""), []);
 });
+
+test("지난번과 달라진 문과 새 각주만 돌려준다", async () => {
+  const { doorChanges } = await import("../history.ts");
+  const doors = { claude: "open", gpt: "open", google: "open", naver: "open" } as const;
+  const prev = { at: "2026-12-13T00:00:00Z", score: 80, llms: false, sitemap: true, crawlers: {}, doors, cited: ["a"] };
+  const r = doorChanges(prev, { ...doors, claude: "shut" }, ["a", "b"]);
+  assert.deepEqual(r.fresh, ["b"]);
+  assert.deepEqual(r.lines, ["Claude 문이 열림이었는데 지금은 닫힘이에요"]);
+  assert.equal(doorChanges({ ...prev, doors: undefined, cited: undefined }, doors, ["b"]).compared, false);
+});

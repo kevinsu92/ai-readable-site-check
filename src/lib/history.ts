@@ -1,9 +1,10 @@
 // 점검 이력(브라우저 localStorage) 병합 규칙: 새로고침·재제출로 같은 결과가 쌓이지 않게 한다.
 import { kstDate } from "./date.ts";
+import { FAMILIES, type Door, type Doors, type Family } from "./footnotes/doors.ts";
 
-export interface Snap { at: string; score: number | null; llms: boolean; sitemap: boolean; crawlers: Record<string, string | null>; botChars?: number | null; genrank?: { url: string; name: string; week: string | null } | null }
+export interface Snap { at: string; score: number | null; llms: boolean; sitemap: boolean; crawlers: Record<string, string | null>; botChars?: number | null; genrank?: { url: string; name: string; week: string | null } | null; doors?: Doors; cited?: string[] }
 
-const sig = (s: Snap) => JSON.stringify([s.score, s.llms, s.sitemap, s.crawlers, s.botChars ?? null]);
+const sig = (s: Snap) => JSON.stringify([s.score, s.llms, s.sitemap, s.crawlers, s.botChars ?? null, s.doors ?? null, s.cited ?? null]);
 
 /**
  * 같은 분 안의 재점검이거나, 같은 날(KST)에 결과가 완전히 같으면 마지막 기록을 '갱신'만 하고 새로 쌓지 않는다.
@@ -23,4 +24,13 @@ export function mergeSnapshot(list: Snap[], next: Snap, max = 10): { list: Snap[
 export function checkedBefore<T extends { at: string }>(recs: T[], since: string): T[] {
   const t = Date.parse(since);
   return Number.isNaN(t) ? [] : recs.filter((r) => Date.parse(r.at) < t);
+}
+
+const DOOR_TEXT: Record<Door, string> = { open: "열림", shut: "닫힘", unknown: "확인 못 함" };
+
+/** 지난번과 달라진 문과 새로 실린 각주. 지난 기록에 그 값이 없으면 견주지 않는다(compared=false). */
+export function doorChanges(prev: Snap, doors: Doors | undefined, cited: string[] | undefined): { compared: boolean; lines: string[]; fresh: string[] } {
+  const lines = prev.doors && doors ? (Object.keys(FAMILIES) as Family[]).filter((f) => prev.doors![f] !== doors[f]).map((f) => `${FAMILIES[f].label} 문이 ${DOOR_TEXT[prev.doors![f]]}이었는데 지금은 ${DOOR_TEXT[doors[f]]}이에요`) : [];
+  const fresh = prev.cited && cited ? cited.filter((k) => !prev.cited!.includes(k)) : [];
+  return { compared: !!(prev.doors && prev.cited), lines, fresh };
 }

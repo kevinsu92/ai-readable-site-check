@@ -4,7 +4,6 @@ import { icsFor, loadHist } from "./CheckClient";
 import { kstDate } from "@/lib/date";
 import { checkedBefore, type Snap } from "@/lib/history";
 
-const ST = { margin: "var(--s3) 0 0", paddingTop: "var(--s2)", borderTop: "1px solid var(--rule)", fontSize: 15, lineHeight: 1.6, maxWidth: "34em" } as const;
 interface Rec { host: string; at: string; score: number | null; prev: number | null; genrank: Snap["genrank"] }
 
 function change(r: Rec): string {
@@ -26,9 +25,9 @@ function Basis({ r }: { r: Rec }) {
 
 /**
  * 지난 점검 기록(이 브라우저에만 저장).
- * top: 다시 온 사람에게 첫 화면 맨 위에 보인다. bottom: 처음 온 사람에게 입력창 아래에서 알려 준다.
+ * 다시 온 사람에게 첫 화면 맨 위에 지난 주소를 보이고, 누르면 다시 점검해 달라진 것을 보여 준다.
  */
-export default function Revisit({ latest = null, slot }: { latest?: { week: string; since: string } | null; slot: "top" | "bottom" }) {
+export default function Revisit({ latest = null }: { latest?: { week: string; since: string } | null }) {
   const [recs, setRecs] = useState<Rec[] | null>(null);
   useEffect(() => {
     const h = loadHist();
@@ -41,9 +40,6 @@ export default function Revisit({ latest = null, slot }: { latest?: { week: stri
     a.click();
     URL.revokeObjectURL(a.href);
   }
-  if (slot === "bottom") {
-    return recs?.length ? null : <p className="revisit" data-testid="revisit" style={ST}>점검을 마치면 <b>배지</b>와 <b>한 달 뒤 재점검 알림(.ics)</b>을 받을 수 있어요. 지난 점검 기록은 이 브라우저에만 남아요.</p>;
-  }
   if (!recs?.length) return null;
   const [first, ...rest] = recs;
   const stale = latest ? checkedBefore(recs, latest.since) : [];
@@ -52,7 +48,7 @@ export default function Revisit({ latest = null, slot }: { latest?: { week: stri
     <div className="revisit-top" data-testid="revisit">
       {latest && stale.length > 0 && <p data-testid="new-week" role="status"><b>{latest.week} 주 측정이 새로 나왔어요.</b></p>}
       <p data-testid="score-changes">지난번 <b>{first.host}</b>: {change(first)} <Basis r={first} /></p>
-      <a className="btn" data-testid="recheck-now" href={`/check?domain=${encodeURIComponent(again)}`}>{again} 다시 점검</a>
+      <a className="btn" data-testid="recheck-now" href={`/check?domain=${encodeURIComponent(again)}`}>{again} 다시 점검해 달라진 것 보기</a>
       <details>
         <summary>다른 기록과 알림</summary>
         {rest.length > 0 && <ul>{rest.map((r) => <li key={r.host}><a href={`/check?domain=${encodeURIComponent(r.host)}`}>{r.host}: {change(r)}</a> <Basis r={r} /></li>)}</ul>}
