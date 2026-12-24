@@ -137,7 +137,7 @@ export default async function About() {
         {" "}내 사이트 결과 화면에서 같은 배지의 HTML이나 마크다운 코드를 복사할 수 있어요.
       </p>
       <p>이 사이트도 /check 와 같은 판정 로직으로 배포할 때 스스로 점검합니다.</p>
-      <p><Badge score={me.score} /> <Stamp3 stamps={me.stamps} labels /></p>
+      <p><Badge score={me.score} reading={me.reading} /> <Stamp3 stamps={me.stamps} labels /></p>
       {me.todo.length > 0 ? <ul>{me.todo.map((t) => <li key={t}>{t}</li>)}</ul> : <p>고칠 곳이 없습니다.</p>}
       <p>배포본(ai-readable-site-check.vercel.app)을 <Link href="/check?domain=ai-readable-site-check.vercel.app">/check</Link> 로 직접 점검한 결과는 <b>100점</b>(AI 크롤러 9종 허용, robots.txt, sitemap, llms.txt, https 모두 확인, 2026-12-22 확인)이었습니다.</p>
       <p className="hint">위 배지는 빌드 때 계산한 것입니다. 배포된 사이트의 실제 /robots.txt 를 지금 읽어 보려면 {SITE_URL.startsWith("http://localhost") ? "배포 후 " : ""}<a href={`/check?domain=${encodeURIComponent(me.host)}`}>배포본 점검하기</a>를 누르세요.</p>

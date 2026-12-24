@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
-import { badgeSvg, type BadgeGrade } from "@/lib/badge";
+import { badgeSvg } from "@/lib/badge";
+import { permitName } from "@/lib/report";
 import { parseDomain } from "@/lib/safe-fetch";
 import { runCheck } from "@/lib/check";
 import { allow } from "@/lib/rate-limit";
@@ -8,7 +9,6 @@ import { allow } from "@/lib/rate-limit";
 // 도메인당 6시간 메모리 캐시 + CDN 6시간(이후 최대 24시간은 이전 그림을 보이며 갱신) 이다. 결과는 저장하지 않는다.
 export const dynamic = "force-dynamic";
 const TTL = 6 * 3600_000;
-const GRADE: Record<BadgeGrade, string> = { good: "열람 허가", fair: "조건부 허가", poor: "열람 불허", na: "심사 보류" };
 const memo = new Map<string, { at: number; svg: string }>();
 
 const svg = (body: string, cache: string) =>
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   try {
     const r = await runCheck(host, { withGenrank: false, withProbe: false });
     if ("error" in r) return pending("점검 못 함");
-    const out = badgeSvg(`${GRADE[r.report.grade]}${r.score === null ? "" : ` ${r.score}`}`, r.report.grade);
+    const out = badgeSvg(`${permitName(r.report.grade, r.report.blocked)}${r.score === null ? "" : ` ${r.score}`}`, r.report.grade);
     memo.set(host, { at: Date.now(), svg: out });
     if (memo.size > 500) memo.delete(memo.keys().next().value as string);
     return svg(out, OK_CACHE);

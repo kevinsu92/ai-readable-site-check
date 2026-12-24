@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { excludedReason, familyOf, findRule, judgeAll, judgeDoor } from "../footnotes/doors.ts";
+import { excludedReason, familyOf, findRule, judgeAll, judgeDoor, namedAllowed } from "../footnotes/doors.ts";
 
 test("모든 봇 금지는 Claude 와 GPT 에게 막힘", () => {
   const r = "User-agent: *\nDisallow: /";
@@ -42,4 +42,10 @@ test("네 문: 구글만 들이는 robots.txt 는 Claude 와 GPT 가 닫힘", ()
   const txt = "User-agent: Googlebot\nDisallow:\n\nUser-agent: *\nDisallow: /";
   assert.deepEqual(judgeAll(txt, "/a"), { claude: "shut", gpt: "shut", google: "open", naver: "shut" });
   assert.deepEqual(judgeAll(null, "/a"), { claude: "unknown", gpt: "unknown", google: "unknown", naver: "unknown" });
+});
+
+test("이름을 적어 따로 열어 둔 봇은 원문 표기대로 돌려주고 * 는 넣지 않는다", () => {
+  const txt = "User-agent: Googlebot\nUser-agent: Yeti\nAllow: /\n\nUser-agent: BadBot\nDisallow: /\n\nUser-agent: *\nDisallow: /";
+  assert.deepEqual(namedAllowed(txt, "/products/a"), ["Googlebot", "Yeti"]);
+  assert.deepEqual(namedAllowed("User-agent: *\nDisallow: /", "/"), []);
 });

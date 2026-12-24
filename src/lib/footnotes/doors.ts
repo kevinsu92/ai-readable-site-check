@@ -62,6 +62,13 @@ export function findRule(text: string, bot: string, path: string): string | null
   return best && !best.allow ? `${best.agent}\n${best.raw}` : null;
 }
 
+/** robots.txt 에 이름을 적어 두고 이 경로를 열어 둔 봇(원문 표기). * 묶음은 넣지 않는다. */
+export function namedAllowed(robots: string, path: string): string[] {
+  const { groups } = parseRobots(robots);
+  const written = [...robots.matchAll(/^[ \t]*user-agent[ \t]*:[ \t]*([^#\r\n]+)/gim)].map((m) => m[1].trim());
+  return [...new Map(written.filter((a) => a !== "*").map((a) => [a.toLowerCase(), a])).values()].filter((a) => pathAllowed(groups, a, path));
+}
+
 export type Door = "shut" | "open" | "unknown";
 export interface Judgement { door: Door; blockedBots: string[]; trainingBlocked: boolean; rule?: string; ruleBot?: string }
 

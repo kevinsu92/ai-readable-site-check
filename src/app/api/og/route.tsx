@@ -4,6 +4,7 @@ import { parseDomain } from "@/lib/safe-fetch";
 import { runCheck } from "@/lib/check";
 import { allow } from "@/lib/rate-limit";
 import { sampleStanding } from "@/lib/compare";
+import { permitName } from "@/lib/report";
 
 // 공유 카드: 도메인을 서버가 직접 다시 점검해 그린다(값을 URL 에 싣지 않으므로 위조할 수 없다). 저장 없음, CDN 1시간 캐시.
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
     const r = await runCheck(host, { withGenrank: false, withProbe: false, withBotView: req.nextUrl.searchParams.get("probe") === "1" });
     if ("error" in r) return fallback();
     const img = ogImage({
-      kicker: (() => { const st = sampleStanding(r.score); const g = ({ good: "열람 허가", fair: "조건부 허가", poor: "열람 불허", na: "심사 보류" } as const)[r.report.grade]; return st ? `열람 허가증: ${g} (저장 표본 ${st.n}곳 중 ${st.lowerPct}%보다 높음)` : `열람 허가증: ${g}`; })(),
+      kicker: (() => { const st = sampleStanding(r.score); const g = permitName(r.report.grade, r.report.blocked); return st ? `열람 허가증: ${g} (저장 표본 ${st.n}곳 중 ${st.lowerPct}%보다 높음)` : `열람 허가증: ${g}`; })(),
       title: r.host,
       note: `robots ${L[r.stamps.robots]}, sitemap ${L[r.stamps.sitemap]}, llms.txt ${L[r.stamps.llms]}${r.botView.state === "done" ? `, AI 봇이 읽는 글자 ${r.botView.view.textChars.toLocaleString("ko-KR")}자` : ""}`,
       big: r.score === null ? undefined : String(r.score),

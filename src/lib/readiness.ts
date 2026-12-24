@@ -68,6 +68,21 @@ export function grade(score: number | null): Grade {
 }
 export const GRADE_LABEL: Record<Grade, string> = { good: "잘 읽힘", fair: "보통", poor: "막혀 있음", none: "측정 전" };
 
+/** 배지 옆 글자. '막혀 있음'은 실제로 막은 크롤러가 있을 때만 쓰고, 아니면 점수가 낮은 이유를 적는다. */
+export function scoreLabel(score: number | null, r: Reading | null): string {
+  const g = grade(score);
+  if (g !== "poor" || crawlerCounts(r).closed > 0) return GRADE_LABEL[g];
+  return r && (!r.sitemap || !r.llms_txt || !robotsFound(r)) ? "파일 없음" : "준비 부족";
+}
+
+/** 막은 곳 없이 점수가 낮을 때 문장에 넣는, 빠진 파일 이름 */
+export function missingFiles(r: Reading): string[] {
+  return [!robotsFound(r) && !robotsUnreadable(r) && "robots.txt", !r.sitemap && "sitemap", !r.llms_txt && "llms.txt"].filter((x): x is string => !!x);
+}
+
+/** "a", "a과 b", "a와 b, c" 꼴. sitemap 뒤에는 '과', robots.txt 뒤에는 '와'. */
+export const joinFiles = ([a, ...rest]: string[]) => (rest.length ? `${a}${a === "sitemap" ? "과" : "와"} ${rest.join(", ")}` : (a ?? ""));
+
 /** 도장 3칸: robots(AI 크롤러 허용 여부) · sitemap · llms.txt */
 export type StampState = "ok" | "partial" | "denied" | "blank" | "unknown";
 export interface Stamps { robots: StampState; sitemap: StampState; llms: StampState }

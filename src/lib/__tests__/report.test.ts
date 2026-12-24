@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { AI_CRAWLERS } from "../readiness.ts";
-import { buildReport, gradeOf, type ReportInput } from "../report.ts";
+import { buildReport, gradeOf, permitName, type ReportInput } from "../report.ts";
+import { scoreLabel } from "../readiness.ts";
 
 const all = (state: "open" | "partial" | "closed" | null) => AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state }));
 const base = (o: Partial<ReportInput> = {}): ReportInput => ({
@@ -55,7 +56,7 @@ test("시뮬레이션을 끄거나 기준 응답이 막혔으면 서버 항목�
 test("등급 경계와 상한: 막힌 항목이 있으면 90점이어도 '잘 읽혀요'가 아니다", () => {
   assert.equal(gradeOf(90, false).label, "잘 읽혀요");
   assert.equal(gradeOf(89, false).label, "대체로 읽혀요");
-  assert.equal(gradeOf(59, false).label, "막혀 있어요");
+  assert.equal(gradeOf(59, false, true).label, "막혀 있어요");
   assert.equal(gradeOf(95, true).grade, "fair");
   assert.equal(gradeOf(null, false).grade, "na");
 });
@@ -69,4 +70,19 @@ test("홈이 막힌 봇 중 일부 경로를 허용한 곳은 '전부 막힘'으
   assert.match(crawl.text, /이 중 3종은 일부 경로만 허용해요\(예: \/kr\/local-profile\/, \/wv\/faqs\)/);
   const none = buildReport(base({ score: 30, perCrawler: all("closed") })).items.find((i) => i.key === "crawlers")!;
   assert.ok(!none.text.includes("일부 경로만 허용"));
+});
+
+test("막은 곳이 없으면 점수가 낮아도 '막혀 있어요'나 '열람 불허'라고 하지 않는다", () => {
+  assert.equal(gradeOf(50, false, false, ["sitemap", "llms.txt"]).label, "sitemap과 llms.txt 없음");
+  assert.equal(gradeOf(50, false, false).label, "준비가 부족해요");
+  assert.equal(permitName("poor", false), "보완 필요");
+  assert.equal(permitName("poor", true), "열람 불허");
+});
+
+test("배지 글자는 실제 차단이 있을 때만 '막혀 있음'", () => {
+  const open = Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, "open" as const]));
+  const base = { robots: "found" as const, robots_state: "found" as const, sitemap: false, llms_txt: false, https: true };
+  assert.equal(scoreLabel(50, { ...base, crawlers: open }), "파일 없음");
+  assert.equal(scoreLabel(50, { ...base, crawlers: { ...open, gptbot: "closed" } }), "막혀 있음");
+  assert.equal(scoreLabel(50, { ...base, sitemap: true, llms_txt: true, crawlers: open }), "준비 부족");
 });

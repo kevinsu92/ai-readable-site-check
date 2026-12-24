@@ -27,6 +27,7 @@ export default function DoorHero() {
             <small>{particle[c.who]} <a href={genrankCategoryUrl(c.categoryKey)} rel="noopener">{c.categoryName}</a> 질문에 단 각주<span className="sr">, 막았는데 실림</span></small>
             <b>{c.label}</b>
             <pre>{c.rule}</pre>
+            {c.allowed.length > 0 && <small data-testid="slip-allowed">{c.allowed.slice(0, 2).join(", ")}{c.allowed.length > 2 ? ` 등 ${c.allowed.length}종` : ""}은 따로 허용해요</small>}
           </div>
           <p className="slip-note">robots.txt 원문이에요. AI가 규칙을 어겼다는 뜻은 아니에요.</p>
           <p className="door-num" data-testid="findline">AI 답 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 이런 글을 달았어요. <Link href="/footnotes" style={{ whiteSpace: "nowrap" }}>AI 출입 명부</Link> <small>{d.weekStart} 주 답변, <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></small></p>

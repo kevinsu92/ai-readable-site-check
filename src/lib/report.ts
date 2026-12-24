@@ -1,6 +1,6 @@
 // 점검 결과 → 사용자에게 보여 줄 총평·항목 체크리스트·'지금 할 일 1개'. 화면은 이 한 곳의 판정만 쓴다
 // (항목 상태와 총평·할 일이 어긋나지 않게: 예전에는 robots 가 '일부'인데 '고칠 곳이 없어요'가 나왔다).
-import { AI_CRAWLERS } from "./readiness.ts";
+import { AI_CRAWLERS, joinFiles } from "./readiness.ts";
 import type { CrawlerState } from "./types.ts";
 
 export type Tone = "ok" | "warn" | "bad" | "na";
@@ -17,17 +17,20 @@ export interface ReportInput {
   llms: { found: boolean; exists?: boolean; skipped?: boolean };
   probe?: { state: string; baseline?: { kind: string; status: number | null }; rows: { label: string; actual: { status: number | null; kind: string }; mismatch: string | null }[] };
 }
-export interface Report { score: number | null; grade: Grade; label: string; items: Item[]; todo: Todo; fixesNeeded: boolean }
+export interface Report { score: number | null; grade: Grade; label: string; blocked: boolean; items: Item[]; todo: Todo; fixesNeeded: boolean }
 
 const ST: Record<Tone, Item["state"]> = { ok: "열림", warn: "주의", bad: "막힘", na: "해당 없음" };
 const item = (key: string, tone: Tone, text: string): Item => ({ key, tone, text, state: ST[tone] });
 const names = (xs: string[]) => (xs.length <= 3 ? xs.join(", ") : `${xs.slice(0, 3).join(", ")} 등`);
 
-export function gradeOf(score: number | null, hasBad: boolean): { grade: Grade; label: string } {
+/** 허가증 등급명. '열람 불허'는 실제로 막은 것이 있을 때만 쓴다. */
+export const permitName = (g: Grade, blocked: boolean) => (g === "good" ? "열람 허가" : g === "fair" ? "조건부 허가" : g === "na" ? "심사 보류" : blocked ? "열람 불허" : "보완 필요");
+
+export function gradeOf(score: number | null, hasBad: boolean, blocked = false, missing: string[] = []): { grade: Grade; label: string } {
   if (score === null) return { grade: "na", label: "점검하지 못했어요" };
   let g: Grade = score >= 90 ? "good" : score >= 60 ? "fair" : "poor";
   if (hasBad && g === "good") g = "fair"; // 막힌 항목이 있으면 '잘 읽혀요'가 될 수 없다
-  return { grade: g, label: g === "good" ? "잘 읽혀요" : g === "fair" ? "대체로 읽혀요" : "막혀 있어요" };
+  return { grade: g, label: g === "good" ? "잘 읽혀요" : g === "fair" ? "대체로 읽혀요" : blocked ? "막혀 있어요" : missing.length ? `${joinFiles(missing)} 없음` : "준비가 부족해요" };
 }
 
 export function buildReport(r: ReportInput): Report {
@@ -83,7 +86,14 @@ export function buildReport(r: ReportInput): Report {
   items.push(item("https", r.https ? "ok" : "bad", r.https ? "https로 접속돼요" : "https로 접속되지 않아요"));
 
   const hasBad = items.some((i) => i.tone === "bad");
-  const { grade, label } = gradeOf(r.score, hasBad);
+  // https 가 아닌 것은 문제지만 '차단'은 아니다.
+  const blocked = items.some((i) => i.tone === "bad" && ["robots", "crawlers", "server"].includes(i.key));
+  const missing = [
+    r.robots.outcome === "unavailable" && "robots.txt",
+    !r.sitemap.found && !r.sitemap.listedInRobots && !r.sitemap.skipped && "sitemap",
+    !r.llms.exists && !r.llms.found && !r.llms.skipped && "llms.txt",
+  ].filter((x): x is string => !!x);
+  const { grade, label } = gradeOf(r.score, hasBad, blocked, missing);
 
   // 지금 할 일 1개: 가장 큰 문제 순
   let todo: Todo;
@@ -101,5 +111,5 @@ export function buildReport(r: ReportInput): Report {
   else if (byKey.server.tone === "warn") todo = { key: "review", text: "응답이 불안정한 AI 봇 요청이 없는지 잠시 뒤 다시 점검하기" };
   else todo = { key: "none", text: "고칠 것이 없어요. 한 달 뒤 다시 점검해 보세요." };
 
-  return { score: r.score, grade, label, items, todo, fixesNeeded: todo.key !== "none" };
+  return { score: r.score, grade, label, blocked, items, todo, fixesNeeded: todo.key !== "none" };
 }

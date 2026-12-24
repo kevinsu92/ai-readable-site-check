@@ -23,10 +23,9 @@ import type { ProbeSummary } from "@/lib/ua-probe";
 import type { BotView, BotSuspicion } from "@/lib/bot-view";
 import type { CrawlerState } from "@/lib/types";
 import type { Verdict } from "@/lib/verdict";
-import type { Report } from "@/lib/report";
+import { permitName, type Report } from "@/lib/report";
 import { typeLabel } from "@/lib/labels";
 
-const GRADE_NAME: Record<string, string> = { good: "열람 허가", fair: "조건부 허가", poor: "열람 불허", na: "심사 보류" };
 const pct1 = (x: number) => `${Math.round(x * 1000) / 10}%`;
 const weekText = (w?: string | null) => { const m = w?.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일 주` : w ?? ""; };
 const KEY = "aisite.check.v1"; // 브라우저 안에만 저장(서버로 보내지 않음)
@@ -303,7 +302,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <div className="cert-left">
                 <div className={`vgrade ${rep!.grade}`} data-testid="grade">
                   <span className="vscore">{r.score ?? "—"}</span>
-                  <span className="gtext"><b className="gname">{GRADE_NAME[rep!.grade]}</b><span className="vlabel">{rep!.label}</span></span>
+                  <span className="gtext"><b className="gname">{permitName(rep!.grade, rep!.blocked)}</b><span className="vlabel">{rep!.label}</span></span>
                 </div>
                 <div className="cert-stamps"><Stamp3 stamps={r.stamps} labels /></div>
               </div>

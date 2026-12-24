@@ -449,6 +449,7 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .slip small{display:block;font-size:12px;color:var(--mute);font-weight:700;padding-right:52px}
 .slip b{display:block;font-size:15px;padding-right:44px}
 .slip pre{margin:6px 0 0;padding:6px 8px;background:var(--paper);color:var(--ink);border:0;font:600 12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.slip pre+small{margin-top:6px;padding-right:0;line-height:1.5}
 .seal{position:absolute;right:-8px;top:-20px;width:64px;height:64px;border:3px double var(--stamp);border-radius:50%;color:var(--stamp);background:var(--card);display:grid;place-items:center;text-align:center;font-weight:800;font-size:12.5px;line-height:1.2;transform:rotate(9deg)}
 .slip-note{margin:8px 14px 0;font-size:12.5px;color:var(--mute);line-height:1.5}
 .door-num small{display:block;color:var(--mute)}.door-num{margin:var(--s2) 0 0}.door-num b{color:var(--stamp)}

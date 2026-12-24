@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { brandById, getBrand, getBrands, getCategory } from "@/lib/data";
-import { AI_CRAWLERS, CRAWLER_LABEL, crawlerStateOf, fixes, readiness, stamps } from "@/lib/readiness";
+import { AI_CRAWLERS, CRAWLER_LABEL, crawlerCounts, crawlerStateOf, fixes, grade, joinFiles, missingFiles, readiness, stamps } from "@/lib/readiness";
 import { Badge, Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { Stamp3 } from "@/components/Stamp";
 import { liveOverview, toReading } from "@/lib/live";
@@ -83,9 +83,9 @@ export default async function BrandPage({ params }: P) {
           <>
             <div className="cardfoot">
               <Stamp3 stamps={stamps(reading)} labels />
-              <Badge score={score} />
+              <Badge score={score} reading={reading} />
             </div>
-            <p data-testid="score-kind"><b>GenRank 읽기 기준 {score}점</b>. 점검 화면은 방금 직접 읽기 때문에 숫자가 다를 수 있어요.</p>
+            <p data-testid="score-kind"><b>GenRank 읽기 기준 {score}점</b>. {grade(score) === "poor" && crawlerCounts(reading).closed === 0 && missingFiles(reading).length > 0 ? `막은 크롤러는 없고 ${joinFiles(missingFiles(reading))} 파일이 없어서 낮아요. ` : ""}점검 화면은 방금 직접 읽기 때문에 숫자가 다를 수 있어요.</p>
             <p className="hint" data-testid="score-basis">
               열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트의 robots.txt와 llms.txt, sitemap을 기준으로 AI 크롤러 9종을 같은 계산식으로 점수화했습니다. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 시점과 접속 주체가 달라 다를 수 있습니다.
             </p>

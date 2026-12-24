@@ -81,7 +81,7 @@ export default async function CategoryPage({ params }: P) {
                 <span className="rk" aria-label={`${r.rank}위`}>{r.rank}</span>
                 <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>원문: GenRank.com {r.brand.name}</a>, {getDataset().meta.week_start} 주 측정</small></span>
                 <span className="st"><Stamp3 stamps={stamps(r.brand.reading)} /></span>
-                <span className="sc"><Badge score={r.ready} /></span>
+                <span className="sc"><Badge score={r.ready} reading={r.brand.reading} /></span>
               </li>
             ))}
           </ol>

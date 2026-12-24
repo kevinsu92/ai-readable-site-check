@@ -4,7 +4,7 @@ import type { Mark, MarkState } from "./marks.ts";
 export type FootnoteDoor = "shut_but_cited" | "open_cited" | "unknown" | "excluded";
 export interface Footnote {
   url: string; domain: string; door: FootnoteDoor; doors?: Doors; excluded?: Excluded; trainingBlocked?: boolean;
-  blockedBots?: string[]; rule?: string; ruleBot?: string; robotsUrl?: string; robotsReadAt?: string;
+  blockedBots?: string[]; rule?: string; ruleBot?: string; robotsUrl?: string; robotsReadAt?: string; namedAllowed?: string[];
 }
 export interface Answer { modelId: string; footnotes: Footnote[] }
 export interface QuestionSheet { slug: string; text: string; categoryKey: string; categoryName: string; answers: Answer[] }

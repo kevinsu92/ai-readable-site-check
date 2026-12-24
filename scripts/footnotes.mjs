@@ -4,7 +4,7 @@
 // GenRank 응답(data/raw/footnotes/questions.json)이 없을 때만 API 를 부른다. 키는 .env 에서 메모리로만 읽고 출력하지 않는다.
 import fs from "node:fs";
 import { safeGet } from "../src/lib/safe-fetch.ts";
-import { excludedReason, familyOf, FAMILIES, judgeAll, judgeDoor } from "../src/lib/footnotes/doors.ts";
+import { excludedReason, familyOf, FAMILIES, judgeAll, judgeDoor, namedAllowed } from "../src/lib/footnotes/doors.ts";
 
 const DIR = "data/raw/footnotes";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -119,7 +119,7 @@ function judge(list) {
           ...base, door: j.door === "shut" ? "shut_but_cited" : j.door === "open" ? "open_cited" : "unknown",
           doors: judgeAll(bot.text, u.pathname + u.search),
           ...(j.trainingBlocked && { trainingBlocked: true }),
-          ...(j.door === "shut" && { blockedBots: j.blockedBots, rule: j.rule, ruleBot: j.ruleBot, robotsUrl: `${u.origin}/robots.txt`, robotsReadAt: bot.readAt }),
+          ...(j.door === "shut" && { blockedBots: j.blockedBots, rule: j.rule, ruleBot: j.ruleBot, robotsUrl: `${u.origin}/robots.txt`, robotsReadAt: bot.readAt, namedAllowed: namedAllowed(bot.text, u.pathname + u.search) }),
         };
       }),
     })),
