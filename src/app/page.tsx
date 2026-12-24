@@ -7,6 +7,7 @@ import { SITE_URL, GENRANK_ORIGIN, formatWeek, genrankSourcesUrl } from "@/lib/g
 import CheckClient from "@/components/CheckClient";
 import Revisit from "@/components/Revisit";
 import ShareLink from "@/components/ShareLink";
+import ExamplePermit from "@/components/ExamplePermit";
 import { genrankCategoryUrl } from "@/lib/genrank";
 import { liveCitedHook, liveLatestWeek } from "@/lib/live";
 import { citedFact, factLead, factPeers, factWhy } from "@/lib/cited-fact";
@@ -55,7 +56,8 @@ export default async function Home() {
             </small>
           </p>
         )}
-        <p className="moment">쇼핑몰이나 블로그 주소를 넣으면 GPTBot과 ClaudeBot이 들어올 수 있는지 1분 안에 알려 드려요.</p>
+        <ExamplePermit />
+        <p className="moment">쇼핑몰이나 블로그 주소를 넣으면 GPTBot과 ClaudeBot이 들어오는지 알려 드려요.</p>
         <div id="check" className="homecheck">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
@@ -64,9 +66,9 @@ export default async function Home() {
         </div>
         {ua?.differs.all && (
           <p className="findline findsub" id="finding-declared" data-testid="findsub">
-            선언과 실제 응답은 달라요. 일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{pct(ua.differs.all.rate)}</b>(판정 가능한 {ua.differs.all.n}곳 중).{" "}
+            일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{pct(ua.differs.all.rate)}</b>(판정 가능한 {ua.differs.all.n}곳 중).{" "}
             <Link href="/crawlers#declared">자세히 보기</Link>{" "}<ShareLink anchor="finding-declared" label="선언과 실제 응답 통계" />{" "}
-            <small>표본은 GenRank가 많이 인용했다고 집계한 도메인이에요. <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a>, {formatWeek(hook?.week ?? m.week_start)} 측정이고 응답은 {ua.measuredOn}에 확인했어요.</small>
+            <small>표본은 GenRank 인용 상위 도메인. <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a>, {formatWeek(hook?.week ?? m.week_start)} 측정, 응답 확인 {ua.measuredOn}.</small>
           </p>
         )}
         <nav className="srclist" data-testid="origins" aria-label="숫자의 원문(GenRank.com)">

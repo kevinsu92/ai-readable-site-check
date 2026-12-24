@@ -22,15 +22,19 @@ export function generateStaticParams() {
 type P = { params: Promise<{ slug: string }> };
 const find = async (p: P["params"]) => getBrand(decodeURIComponent((await p).slug));
 
+// 제목, 첫 줄, 본문 목록이 같은 순위를 말하도록 가장 높은 순위의 카테고리를 앞에 둔다.
+const bestFirst = <T extends { rank: number }>(list: T[]) => [...list].sort((a, b) => a.rank - b.rank);
+
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const b = await find(params);
   if (!b) return {};
   const r = readiness(b.reading);
-  const top = b.categories[0];
+  const lo = await liveOverview(b.id, getDataset().meta.week_start);
+  const top = bestFirst(lo.data?.categories?.length ? lo.data.categories.map((c) => ({ key: c.key, rank: c.rank })) : b.categories)[0];
   const cat = top ? getCategory(top.key)?.name : undefined;
   const title = `${b.name} AI 추천 ${top ? `${cat} ${top.rank}위` : "순위"}, 사이트는 AI에 열려 있을까`;
   const description = b.reading
-    ? `${b.name} 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태와 AI 추천 순위${r !== null ? `, 준비도 ${r}점` : ""}. 출처 GenRank.com.`
+    ? `${b.name} 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태와 AI 추천 순위${r !== null ? `, GenRank 읽기 기준 준비도 ${r}점` : ""}. 출처 GenRank.com.`
     : `${b.name}의 AI 추천 순위${cat ? `(${cat})` : ""}. 사이트 읽기 측정은 아직 없습니다. 출처 GenRank.com.`;
   const path = `/brand/${encodeURIComponent(b.slug)}`;
   return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path, type: "article" } };
@@ -43,9 +47,9 @@ export default async function BrandPage({ params }: P) {
   const lo = await liveOverview(b.id, getDataset().meta.week_start);
   const ov = lo.data;
   const reading = toReading(ov?.entity.site?.reading) ?? b.reading;
-  const categories = ov?.categories?.length
+  const categories = bestFirst(ov?.categories?.length
     ? ov.categories.map((c) => ({ key: c.key, name: c.name_ko as string | undefined, rank: c.rank, total: c.total, previous_rank: b.categories.find((x) => x.key === c.key)?.previous_rank ?? null }))
-    : b.categories.map((c) => ({ ...c, name: undefined as string | undefined }));
+    : b.categories.map((c) => ({ ...c, name: undefined as string | undefined })));
   const score = readiness(reading);
   const todo = fixes(reading);
   const url = `${SITE_URL}/brand/${encodeURIComponent(b.slug)}`;
@@ -81,6 +85,7 @@ export default async function BrandPage({ params }: P) {
               <Stamp3 stamps={stamps(reading)} labels />
               <Badge score={score} />
             </div>
+            <p data-testid="score-kind"><b>GenRank 읽기 기준 {score}점</b>. 점검 화면은 방금 직접 읽기 때문에 숫자가 다를 수 있어요.</p>
             <p className="hint" data-testid="score-basis">
               열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트의 robots.txt와 llms.txt, sitemap을 기준으로 AI 크롤러 9종을 같은 계산식으로 점수화했습니다. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 시점과 접속 주체가 달라 다를 수 있습니다.
             </p>

@@ -56,7 +56,7 @@ export function buildReport(r: ReportInput): Report {
 
   // 3 sitemap
   if (r.sitemap.found) items.push(item("sitemap", "ok", "sitemap.xml이 열려요"));
-  else if (r.sitemap.listedInRobots) items.push(item("sitemap", "warn", "sitemap.xml은 직접 열리지 않지만 robots.txt가 안내해요"));
+  else if (r.sitemap.listedInRobots) items.push(item("sitemap", "ok", "robots.txt가 sitemap 위치를 안내해요"));
   else items.push(item("sitemap", "warn", "sitemap.xml이 없어요"));
 
   // 4 llms.txt

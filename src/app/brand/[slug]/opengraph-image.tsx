@@ -13,11 +13,11 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const r = readiness(b.reading);
   const s = stamps(b.reading);
   const L = { ok: "열림", partial: "일부", denied: "차단", blank: "없음", unknown: "미확인" } as const;
-  const top = b.categories[0];
+  const top = [...b.categories].sort((a, c) => a.rank - c.rank)[0];
   return ogImage({
     kicker: `${getCategory(top?.key ?? "")?.name ?? "브랜드"}${top ? `, AI 추천 ${top.rank}위` : ""}`,
     title: b.name,
-    note: b.reading ? "AI 크롤러 준비도" : "사이트 읽기 측정 전",
+    note: b.reading ? "GenRank 읽기 기준 AI 크롤러 준비도" : "사이트 읽기 측정 전",
     big: r === null ? undefined : String(r),
     stamps: b.reading ? `robots ${L[s.robots]}, sitemap ${L[s.sitemap]}, llms.txt ${L[s.llms]}` : undefined,
   });

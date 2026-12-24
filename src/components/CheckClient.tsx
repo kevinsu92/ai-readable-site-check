@@ -11,6 +11,7 @@ import { AI_CRAWLERS, CRAWLER_LABEL } from "@/lib/readiness";
 import type { Stamps } from "@/lib/readiness";
 import { CONTENT_SIGNAL, allowFor, buildLlms, buildRobots, type Intent } from "@/lib/generate";
 import IntentPicker from "./IntentPicker";
+import TodoActions from "./TodoActions";
 import BadgeEmbed from "./BadgeEmbed";
 import { buildHeadline } from "@/lib/headline";
 import FindingDetail, { type RawResp } from "./FindingDetail";
@@ -164,19 +165,6 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     if (moreRef.current) moreRef.current.open = true;
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
-  const [copyMsg, setCopyMsg] = useState("");
-  async function copyFile(text: string, ok = "복사했어요. 사이트 최상위에 올려 주세요.") {
-    try { await navigator.clipboard.writeText(text); setCopyMsg(ok); }
-    catch { setCopyMsg("복사하지 못했어요. 아래 ‘고칠 파일 전체 보기’에서 직접 선택해 복사하세요."); }
-    setTimeout(() => setCopyMsg(""), 5000);
-  }
-  function saveFile(name: string, text: string) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    a.download = name;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
   const [intent, setIntent] = useState<Intent | null>(null);
   const [signal, setSignal] = useState(true);
   function downloadIcs(host: string) {
@@ -317,6 +305,9 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
                 <a href={gap.sourcesUrl} rel="noopener">원문: GenRank.com 인용 출처 순위</a>
               </p>
             )}
+            {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && r.genrankReading.score !== r.score && (
+              <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
+            )}
             <p className="cert-todo"><a href="#todo">지금 할 일 ↓</a> {rep!.todo.text}</p>
           </div>
           <ul className="sumlines" data-testid="summary-lines">
@@ -331,23 +322,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <li key={i.key} className={i.tone}><span className="txt">{i.text}<FindingDetail k={i.key} raw={r.raw} serverRows={i.key === "server" && r.probe?.state === "done" ? [r.probe.baseline ? `일반 브라우저 ${r.probe.baseline.status ?? "응답 없음"}` : "", ...r.probe.rows.map((x) => `${x.label} ${x.actual.status ?? "응답 없음"}`)].filter(Boolean) : undefined} /></span> <b className="st">{i.state}</b></li>
             ))}
           </ul>
-          <div className="todo" id="todo" data-testid="todo">
-            <p className="todo-k">지금 할 일</p>
-            <p className="todo-t">{rep!.todo.text}</p>
-            {rep!.todo.file && (
-              <div className="actions">
-                <button type="button" data-testid="todo-copy" onClick={() => copyFile(rep!.todo.file === "robots" ? robotsFix : llmsFix)}>{rep!.todo.file === "robots" ? "robots.txt 복사" : "llms.txt 복사"}</button>{" "}
-                <button type="button" className="ghost" onClick={() => saveFile(rep!.todo.file === "robots" ? "robots.txt" : "llms.txt", rep!.todo.file === "robots" ? robotsFix : llmsFix)}>다운로드</button>
-              </div>
-            )}
-            {rep!.fixesNeeded && (
-              <div className="actions" data-testid="prompt-row">
-                <button type="button" className="ghost" data-testid="prompt-copy" onClick={() => copyFile(buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }), "프롬프트를 복사했어요. Claude Code나 Cursor 같은 코딩 도구에 붙여 넣으세요.")}>코딩 도구용 프롬프트 복사</button>
-              </div>
-            )}
-            {rep!.todo.file === "llms" && r.llmsDraft.needsInput && <p className="hint">홈페이지에서 소개 문장을 찾지 못해 안내 줄이 들어 있어요. 올리기 전에 한 문장으로 바꿔 주세요.</p>}
-            {copyMsg && <p className="hint" role="status">{copyMsg}</p>}
-          </div>
+          <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} needsInput={r.llmsDraft.needsInput}
+            prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
           <BadgeEmbed host={r.host} />
           <details className="fixcode">
             <summary>고칠 파일(robots.txt, llms.txt) 모두 보기</summary>
@@ -543,7 +519,7 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
       const avg = Math.round(others.reduce((a, x) => a + x.ready, 0) / others.length);
       return (
         <>
-          <b>같은 카테고리({c.category.name}) 상위 {others.length}곳 평균 {avg}점, 내 {score}점</b>{". "}
+          <b>같은 카테고리({c.category.name}) 상위 {others.length}곳 평균 {avg}점, 이 사이트 {score}점</b>{". "}
           <button type="button" className="linkbtn" data-testid="open-compare" onClick={onOpen}>비교 표 보기</button>
         </>
       );
@@ -619,10 +595,10 @@ function ProbeLine({ p, onOpen }: { p?: ProbeSummary; onOpen: () => void }) {
   // 어긋남을 두 종류로 센다: 금지로 선언했는데 서버는 응답 / 허용으로 선언했는데 서버가 막음(비난이 아니라 선언과 집행이 다르다는 뜻). 봇 이름은 자세히 보기에 있다.
   const openedDespiteBan = mism.filter((x) => x.declared === "closed" && x.actual.kind === "allowed").length;
   const blockedDespiteAllow = mism.filter((x) => (x.declared === "open" || x.declared === "partial") && x.actual.kind === "blocked").length;
-  const parts = [openedDespiteBan ? `금지인데 응답 ${openedDespiteBan}` : "", blockedDespiteAllow ? `허용인데 차단 ${blockedDespiteAllow}` : ""].filter(Boolean).join(", ");
+  const parts = [openedDespiteBan ? `robots.txt는 막았는데 서버가 응답한 봇 ${openedDespiteBan}종` : "", blockedDespiteAllow ? `허용인데 서버가 막은 봇 ${blockedDespiteAllow}종` : ""].filter(Boolean).join("과 ");
   return (
     <>
-      <b>AI 봇으로 요청한 {mism.length}/{p.rows.length}종이 선언과 달라요</b>({parts}). 
+      <b>robots.txt 선언과 서버 응답이 다른 봇이 {p.rows.length}종 중 {mism.length}종이에요.</b> {parts}이에요. 
       <button type="button" className="linkbtn" data-testid="open-probe" onClick={onOpen}>선언 vs 실제 보기</button>
     </>
   );
