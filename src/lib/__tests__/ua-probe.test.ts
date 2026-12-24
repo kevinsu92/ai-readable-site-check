@@ -17,10 +17,10 @@ test("UA 에 정직한 시뮬레이션 표기가 붙는다", () => {
   assert.match(ua, /GPTBot/);
   assert.match(ua, / GenRankCheck-Simulation \(\+https:\/\/site\.example\/about#ua-simulation\)$/);
 });
-test("선언 vs 실제 불일치: 허용인데 403, 금지인데 200", () => {
+test("선언과 다른 응답: 허용인데 403", () => {
   const ok = { status: 200, kind: "allowed" as const }, no = { status: 403, kind: "blocked" as const };
   assert.match(compareDeclared("open", no, ok) ?? "", /허용인데 서버는 403/);
-  assert.match(compareDeclared("closed", ok, ok) ?? "", /금지인데 서버는 200/);
+  assert.equal(compareDeclared("closed", ok, ok), null); // 금지면 애초에 요청하지 않는다
   assert.equal(compareDeclared("open", ok, ok), null);
   assert.equal(compareDeclared("closed", no, ok), null); // 선언도 금지, 실제도 차단: 일치
   assert.equal(compareDeclared(null, no, ok), null);
@@ -28,6 +28,13 @@ test("선언 vs 실제 불일치: 허용인데 403, 금지인데 200", () => {
 test("기준(브라우저) 응답이 허용이 아니면 불일치를 판정하지 않는다", () => {
   const no = { status: 403, kind: "blocked" as const };
   assert.equal(compareDeclared("open", no, no), null);
+});
+test("robots.txt 때문에 보내지 않은 봇은 not_sent 로 남는다", async () => {
+  const get = async (_h: string, _p: string, _o: unknown, bots: string[]) => (bots.includes("gptbot") ? res(null, "robots") : res(200));
+  const s = await probeAgents("b.test", "https://s.example", { gptbot: "closed" }, get as never, 1_000);
+  const g = s.rows.find((r) => r.token === "gptbot")!;
+  assert.equal(g.actual.kind, "not_sent");
+  assert.equal(g.mismatch, null);
 });
 test("probeAgents: 5회 요청(헤더만), 봇별 선언과 비교, 24시간 캐시", async () => {
   const calls: { ua?: string; headersOnly?: boolean }[] = [];
@@ -42,7 +49,7 @@ test("probeAgents: 5회 요청(헤더만), 봇별 선언과 비교, 24시간 캐
   assert.ok(calls.every((c) => c.headersOnly === true && /GenRankCheck-Simulation/.test(c.ua ?? "")));
   const byToken = Object.fromEntries(s.rows.map((r) => [r.token, r]));
   assert.match(byToken["gptbot"].mismatch ?? "", /허용인데 서버는 403/);
-  assert.match(byToken["claudebot"].mismatch ?? "", /금지인데 서버는 200/);
+  assert.equal(byToken["claudebot"].mismatch, null);
   assert.equal(byToken["oai-searchbot"].mismatch, null);
   assert.equal(byToken["perplexitybot"].mismatch, null);
   await probeAgents("a.test", "https://s.example", {}, get as never, 2_000);

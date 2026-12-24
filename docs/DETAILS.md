@@ -77,7 +77,6 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 320, 390, 768, 1280px 폭에서 라이트와 다크를 각각 찍은 그림은 `docs/screens/cert-{320,390,768,1280}-{light,dark}.png`와 `home-{320,390,768,1280}-{light,dark}.png`에 있습니다. 16개 조합 모두 가로 넘침이 0px였고, 캡처와 측정은 `scripts/design-shots.mjs`가 함께 합니다.
 
-허가증 아래쪽의 집계 한 줄은 `data/derived/ua-probe.json`의 인용 상위 100곳 값을 그대로 씁니다. 판정할 수 있었던 87곳 중 17곳(19.5%)이며 사이트 이름은 밝히지 않습니다.
 
 ## 모바일 화면 (390px)
 
@@ -156,7 +155,7 @@ Vercel은 2024-12-17 글에서 당시 GPTBot, ClaudeBot, PerplexityBot 등은 Ja
 
 ### 한계 (먼저 읽어 주세요)
 
-표본은 화면에 적힌 그대로입니다. 브랜드를 635곳 조회했고 사이트가 저장된 곳은 165곳, 직접 확인한 곳은 156곳입니다. 인용 상위 100개 도메인 중에서는 92곳의 robots.txt를 확인했습니다. 일부 카테고리의 상위권만 본 것이라 대형 공식 사이트로 쏠려 있고 신뢰구간이 넓습니다. llms.txt 보유율은 직접 확인한 브랜드 사이트 기준인 45%(71/156곳) 하나만 대표값으로 씁니다. 41%와 47%는 순위 구간별 값입니다.
+표본은 화면에 적힌 그대로입니다. 브랜드를 635곳 조회했고 사이트가 저장된 곳은 165곳, 직접 확인한 곳은 156곳입니다. 인용 상위 100개 도메인 중에서는 92곳의 robots.txt를 확인했습니다. 일부 카테고리의 상위권만 본 것이라 대형 공식 사이트로 쏠려 있고 신뢰구간이 넓습니다. llms.txt 보유율은 직접 확인한 브랜드 사이트 기준인 46%(69/149곳) 하나만 대표값으로 씁니다. 42%와 48%는 순위 구간별 값입니다. robots.txt가 우리에게 막아 둔 파일은 요청하지 않았고 분모에서 뺐습니다.
 
 상관은 인과가 아니며, robots.txt 차단이 학습이나 검색 이용의 허용 여부 또는 법적 효력을 뜻하지도 않습니다. 0~100점인 준비도 점수는 이 앱이 계산한 파생 지표이지 GenRank.com의 점수가 아닙니다. 자세한 내용은 `/about`에 있습니다.
 
@@ -223,13 +222,13 @@ Vercel은 2024-12-17 글에서 당시 GPTBot, ClaudeBot, PerplexityBot 등은 Ja
 | `/llms.txt`, `/llms-full.txt` | 절대 주소 링크를 담은 AI용 안내 파일 |
 | `/sitemap.xml`, `/robots.txt` | 이 사이트도 AI에게 열려 있습니다. |
 
-## 선언과 실제 응답 비교
+## AI 봇 이름으로 보내는 요청
 
-점검할 때 서버는 입력한 도메인의 홈페이지(`/`)를 일반 브라우저와 GPTBot, ClaudeBot, OAI-SearchBot, PerplexityBot의 UA로 한 번씩 요청해 응답 코드만 읽고 본문은 버립니다. 별도로 GPTBot UA로 여섯 번째 요청을 보내 홈 HTML을 받고 AI 봇이 읽는 글자를 셉니다. 그다음 결과를 robots.txt 선언과 비교합니다(`src/lib/ua-probe.ts`).
+점검할 때 서버는 입력한 도메인의 홈페이지(`/`)를 일반 브라우저와 GPTBot, ClaudeBot, OAI-SearchBot, PerplexityBot의 UA로 한 번씩 요청해 응답 코드만 읽고 본문은 버립니다. 별도로 GPTBot UA로 한 번 더 홈 HTML을 받아 AI 봇이 읽는 글자를 셉니다. 봇 이름을 붙인 요청은 robots.txt가 그 봇에게 홈을 허용할 때만 보내며, 막혀 있거나 robots.txt를 읽지 못하면 보내지 않습니다(`src/lib/ua-probe.ts`, `src/lib/robots-gate.ts`).
 
 이 요청은 모두 시뮬레이션입니다. UA 끝에 `GenRankCheck-Simulation (+배포주소/about#ua-simulation)`을 붙이고, 입력창에 그 사실을 알리며 끌 수 있는 체크박스(`probe=0`)를 둡니다. 도메인당 분당 3회, 전체 분당 30회로 제한하고 24시간 캐시합니다.
 
-Google-Extended는 별도 크롤러가 아니라 robots.txt 토큰이며 자체 User-Agent가 없다고 Google 문서(Google's common crawlers)가 밝히고 있습니다. 그래서 흉내 낼 수 없어 선언만 확인하고, 실측은 위의 네 봇만 합니다.
+Google-Extended는 별도 크롤러가 아니라 robots.txt 토큰이며 자체 User-Agent가 없다고 Google 문서(Google's common crawlers)가 밝히고 있습니다. 그래서 흉내 낼 수 없어 선언만 확인하고, 요청은 위의 네 봇 이름으로만 합니다.
 
 robots.txt 판정은 RFC 9309를 따릅니다. 4xx면 접근 가능, 5xx면 전면 금지로 보고 500KiB까지 읽으며 가장 긴 규칙을 우선합니다. llms.txt는 H1과 링크 구조까지 검증합니다. 근거 문헌 17건은 `/about#research`에 있습니다.
 

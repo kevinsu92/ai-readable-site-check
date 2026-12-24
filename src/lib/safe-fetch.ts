@@ -130,7 +130,7 @@ export interface FetchResult {
   finalHost: string;
   truncated: boolean;
   contentType: string;
-  error?: "timeout" | "network" | "blocked" | "redirects";
+  error?: "timeout" | "network" | "blocked" | "redirects" | "robots";
 }
 
 function decodeBody(buf: Buffer, contentType: string, any?: boolean): string {
@@ -146,7 +146,7 @@ function once(url: URL, remainingMs: number, o: SafeGetOptions): Promise<{ statu
     const lib = url.protocol === "https:" ? https : http;
     const req = lib.request(
       url,
-      { method: "GET", lookup: o.lookup ?? safeLookup, headers: { "user-agent": o.userAgent ?? "AIReadableSiteCheck/1.0 (+robots/llms.txt checker)", accept: "text/plain,text/xml,*/*;q=0.5", "accept-encoding": "identity" }, timeout: TIMEOUT_MS },
+      { method: "GET", lookup: o.lookup ?? safeLookup, headers: { "user-agent": o.userAgent ?? "GenRankCheck/1.0 (+https://ai-readable-site-check.vercel.app/about#collection)", accept: "text/plain,text/xml,*/*;q=0.5", "accept-encoding": "identity" }, timeout: TIMEOUT_MS },
       (res) => {
         if (o.headersOnly) {
           // 본문은 읽지 않는다: 상태 코드와 헤더만 돌려주고 연결을 끊는다.
@@ -217,7 +217,7 @@ export async function safeGet(host: string, pathname: string, o: SafeGetOptions 
     return { status: null, text: "", finalHost: host, truncated: false, contentType: "", error: "redirects" };
   } catch (e) {
     const code = (e as { code?: string }).code;
-    const error = e instanceof BlockedError ? "blocked" : code === "TIMEOUT" || code === "ETIMEDOUT" ? "timeout" : "network";
+    const error = e instanceof BlockedError ? (e.message === "robots" ? "robots" : "blocked") : code === "TIMEOUT" || code === "ETIMEDOUT" ? "timeout" : "network";
     return { status: null, text: "", finalHost: host, truncated: false, contentType: "", error };
   }
 }

@@ -29,6 +29,10 @@ npm run typecheck && npm test
 
 순위와 runs, 인용 출처는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. 숫자 옆에는 해당 GenRank 페이지의 원문 링크가 첫 HTML에 있습니다.
 
+## 수집 방법과 robots.txt
+
+남의 사이트에는 GenRankCheck라는 이름으로 요청합니다. robots.txt를 먼저 읽고, GenRankCheck나 모든 봇(*)에게 막아 둔 경로는 요청하지 않으며 리다이렉트로 옮겨 가는 곳에서도 다시 확인합니다(`src/lib/robots-gate.ts`). AI 봇 이름을 붙인 점검 요청은 robots.txt가 그 봇에게도 허용할 때만 보냅니다. robots.txt를 읽지 못하면(서버 오류, 429, 연결 실패) 아무것도 더 요청하지 않습니다. 순위와 인용 자료는 발급받은 키로 GenRank API에서 가져옵니다.
+
 ## 화면 근거
 
 | 점검 결과의 허가증 | 지금 할 일과 고친 파일 | 새 측정 주 알림 |

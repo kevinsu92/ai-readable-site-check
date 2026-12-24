@@ -8,7 +8,7 @@ import { Stamp3 } from "@/components/Stamp";
 import { Badge } from "@/components/Badge";
 import { getDataset } from "@/lib/data";
 import { REFS } from "@/lib/research";
-import { plainUa, uaProbeView } from "@/lib/stats";
+import { plainUa } from "@/lib/stats";
 import { Faq, FAQ_BLOCKED, FAQ_GPTBOT, FAQ_LLMS, FAQ_PRIVACY } from "@/components/Faq";
 import { ci, FINDING_DEF, getStats, pct, sampleLine, type Rate } from "@/lib/stats";
 import { getCategories, getFindings } from "@/lib/data";
@@ -32,7 +32,6 @@ export default async function About() {
   const me = await selfCheck();
   const m = getDataset().meta;
   const st = getStats();
-  const ua = uaProbeView();
   const o = st?.overall;
   const bands = Object.entries(st?.by_rank_band ?? {});
   const findings = getFindings();
@@ -106,7 +105,7 @@ export default async function About() {
       )}
       <h2 id="ua-simulation">AI 봇 시뮬레이션 요청이란</h2>
       <p>
-        점검할 때 이 서버는 입력한 도메인의 <b>홈페이지(/) 한 곳</b>을 일반 브라우저와 GPTBot, ClaudeBot, OAI-SearchBot, PerplexityBot의 식별 정보(User-Agent)로 <b>1회씩, 모두 5회</b> 요청하고 <b>응답 코드(상태 줄과 헤더)만</b> 읽습니다. 본문은 받지 않고 버립니다(아래 ‘6번째 요청’ 제외). robots.txt 가 선언한 것과 서버가 실제로 돌려주는 응답이 다른지(예: 허용이라 썼는데 403, 금지라 썼는데 200)를 보기 위해서입니다.
+        점검할 때 이 서버는 입력한 도메인의 <b>홈페이지(/) 한 곳</b>을 일반 브라우저와 GPTBot, ClaudeBot, OAI-SearchBot, PerplexityBot의 식별 정보(User-Agent)로 <b>1회씩, 많아야 5회</b> 요청하고 <b>응답 코드(상태 줄과 헤더)만</b> 읽습니다. 본문은 받지 않고 버립니다(아래 ‘6번째 요청’ 제외). robots.txt 는 허용이라 썼는데 서버가 403 으로 거절하는 경우를 찾기 위해서입니다. robots.txt 가 그 봇에게 홈페이지를 막아 두었거나 robots.txt 를 읽지 못하면 그 봇 이름으로는 요청하지 않습니다.
       </p>
       <ul>
         <li><b>이것은 시뮬레이션입니다.</b> 실제 OpenAI나 Anthropic, Perplexity의 요청이 아닙니다. 모든 요청의 식별 정보 끝에 <code>GenRankCheck-Simulation (+{SITE_URL}/about#ua-simulation)</code> 을 붙이므로 서버 로그에서 구별됩니다. 사이트 운영자는 이 문자열로 차단하거나 문의할 수 있습니다.</li>
@@ -115,19 +114,9 @@ export default async function About() {
         <li>점검 입력창의 ‘시뮬레이션 요청 없이 robots.txt 선언만 점검’을 켜면 6번을 포함해 이 요청들을 보내지 않습니다(주소에 <code>&amp;probe=0</code>).</li>
         <li>판정은 2xx와 3xx면 허용, 401, 403, 451이면 차단 또는 챌린지입니다. 429, 5xx, 404, 시간 초과는 ‘판정 불가’(허용도 차단도 아님). 기준(일반 브라우저) 응답이 허용이 아니면 봇과의 차이를 비교하지 않습니다.</li>
       </ul>
-      {ua && (
-        <>
-          <h2 id="ua-method">선언 vs 실제 측정의 방법과 한계</h2>
-          <p>이 사이트 통계의 ‘선언 vs 실제’({ua.measuredOn} 측정, 표본 {ua.domains.toLocaleString("ko-KR")}곳)는 아래 방법으로 만들었습니다. 도메인별 결과(도메인 이름과 분류, 상태 코드만)는 저장소의 측정 데이터 파일에 있고, 이 사이트 화면에서는 도메인 이름을 나열하지 않고 집계만 보여 줍니다.</p>
-          <ul>
-            {[ua.method.requests, ua.method.classes, ua.method.declaration, ua.method.cross_modes, ua.method.sample_frame].filter(Boolean).map((t) => <li key={t}>{plainUa(t as string)}</li>)}
-            <li>윤리: 요청은 홈페이지 한 곳을 도메인당 봇별 1회(리다이렉트 제외), 요청 사이 2초 간격으로 보냈고 429를 받으면 그 도메인은 중단했습니다. 응답 본문과 헤더는 저장하지 않았고, 모든 UA에 신원을 밝히는 접미를 붙였습니다.</li>
-          </ul>
-          <p>한계:</p>
-          <ul>{ua.limitations.map((l) => <li key={l}>{plainUa(l)}</li>)}</ul>
-          <p>결과는 <Link href="/crawlers#declared">크롤러별 현황의 ‘선언 vs 실제’</Link>에서 볼 수 있습니다.</p>
-        </>
-      )}
+      <h2 id="collection">무엇을 어떤 이름으로 가져오는가</h2>
+      <p>점검기는 GenRankCheck라는 이름으로 입력한 도메인의 robots.txt를 먼저 읽습니다. 그 파일이 GenRankCheck나 모든 봇(*)에게 막아 둔 경로는 요청하지 않고, 화면에 요청하지 않았다고 적습니다. 허용된 경우에만 llms.txt, sitemap.xml, 홈페이지를 읽으며 리다이렉트로 옮겨 가는 곳에서도 다시 확인합니다. robots.txt가 서버 오류나 429를 돌려주면 아무것도 더 요청하지 않습니다. 표본 수집 스크립트도 같은 규칙을 따릅니다. 순위와 인용 자료는 발급받은 키로 GenRank API를 불러 가져옵니다.</p>
+
       <h2 id="research">방법과 선행 연구</h2>
       <p>점검 규칙은 아래 문서에 근거합니다. 2026-12-22~23 에 원문 페이지를 열어 제목과 날짜, 핵심 수치를 확인한 것만 실었고, 확인하지 못한 자료는 뺐습니다. <code>noai</code>, <code>noimageai</code> 메타와 <code>ai.txt</code> 는 신뢰할 출처를 찾지 못해 <b>표준으로 보지 않으며</b> 점검하지 않습니다. 벤더 블로그(HasData)와 초안(aipref)은 참고용으로 표시했습니다.</p>
       <ul className="refs">

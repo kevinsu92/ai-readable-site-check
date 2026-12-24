@@ -4,7 +4,6 @@ import { headers } from "next/headers";
 import { citedFact, factPeers } from "@/lib/cited-fact";
 import { serverCheck } from "@/lib/check-page";
 import { selfHost } from "@/lib/self-host";
-import { uaProbeView } from "@/lib/stats";
 import { genrankSourcesUrl } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
 import { JsonLd, Crumbs } from "@/components/ui";
@@ -42,7 +41,7 @@ export default async function CheckPage({ searchParams }: { searchParams: Promis
       <h1 className={c.result ? "h1-compact" : undefined}>AI 크롤러 차단 확인: 내 사이트, AI가 읽을 수 있을까?</h1>
       {!c.result && <p className="moment">도메인을 넣으면 AI 크롤러가 읽을 수 있는지 알려 드려요.</p>}
       <h2 className="sr">도메인 점검</h2>
-      <CheckClient selfHost={selfHost()} gap={gapFact()} peers={peers()} initialDomain={c.domain} initialResult={(c.result as never) ?? null} initialError={c.error ?? null} />
+      <CheckClient selfHost={selfHost()} peers={peers()} initialDomain={c.domain} initialResult={(c.result as never) ?? null} initialError={c.error ?? null} />
       <p className="lead">AI 크롤러 차단 확인은 사이트의 robots.txt 가 GPTBot이나 ClaudeBot 같은 AI 크롤러의 접근을 허용하는지 살펴보는 일입니다. 크롤러별 허용 여부와 서버의 실제 응답을 판정하고, 고칠 파일을 바로 복사할 수 있게 만들어 드립니다.</p>
       <Faq items={[FAQ_BLOCKED, FAQ_GPTBOT, FAQ_PRIVACY]} />
     </>
@@ -54,7 +53,3 @@ function peers() {
   return f ? factPeers(f) : "";
 }
 
-function gapFact() {
-  const t = uaProbeView()?.differs.top100;
-  return t ? { n: t.n, k: t.k, rate: t.rate, measuredOn: uaProbeView()?.measuredOn ?? "", sourcesUrl: genrankSourcesUrl() } : null;
-}

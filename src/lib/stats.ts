@@ -21,25 +21,8 @@ export interface Stats {
   total_categories?: number;
   limitations?: string[];
   cited_sources?: CitedSources;
-  ua_probe?: UaProbeStats;
 }
 
-/** stats.json 의 ua_probe: 선언(robots.txt) vs 실제(AI UA 홈 요청 응답) 실측 통계 */
-export interface Cross { n: number; cells: Record<string, number>; declared_allow_actual_block: { n: number; k: number; rate: number; ci95?: [number, number] }; declared_block_actual_allow: { n: number; k: number; rate: number; ci95?: [number, number] }; agree: { n: number; k: number; rate: number; ci95?: [number, number] } }
-export interface UaProbeStats {
-  note?: string;
-  method?: { measured_on?: string; uas?: string; requests?: string; classes?: string; declaration?: string; cross_modes?: string; sample_frame?: string };
-  sample?: { domains_probed: number; top100_in_sample: number; stopped_429?: number };
-  baseline_response?: Record<string, Rate>;
-  ai_ua_response_rates?: Record<string, { blocked: Rate; undetermined: Rate }>;
-  crosstab_all_sample?: { all?: Record<string, Cross>; baseline_allowed?: Record<string, Cross> };
-  crosstab_top100_unweighted?: { baseline_allowed?: Record<string, Cross> };
-  crosstab_top100_weighted_by_answers?: { baseline_allowed?: Record<string, Cross> };
-  crosstab_top100_weighted_excluding_naver_family?: { baseline_allowed?: Record<string, Cross> };
-  baseline_vs_ai_differs?: { all_sample?: Record<string, Rate>; top100?: Record<string, Rate> };
-  reference_hasdata?: string;
-  limitations?: string[];
-}
 
 export interface TypeAgg {
   domains: number; probed: number;
@@ -214,39 +197,6 @@ export function wilson(k: number, n: number): [number, number] {
   const z = 1.96, p = k / n, d = 1 + (z * z) / n;
   const c = (p + (z * z) / (2 * n)) / d, h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
   return [Math.max(0, c - h), Math.min(1, c + h)];
-}
-
-// ---- UA 실측(선언 vs 실제) 화면용 값: 숫자는 모두 stats.json 에서 읽는다(화면 문구에 하드코딩하지 않는다) ----
-export interface UaScope { label: string; blockActualAllow: { n: number; k: number; rate: number; ci?: [number, number] }; allowActualBlock: { n: number; k: number; rate: number; ci?: [number, number] }; cells?: Record<string, number> }
-export interface UaView {
-  measuredOn: string;
-  domains: number;
-  top100: number;
-  differs: { all: Rate | null; top100: Rate | null }; // 기준 UA 와 AI UA 의 응답 분류가 다른 도메인
-  scopes: UaScope[]; // 기준 UA 가 허용인 도메인의 쌍(봇 3종 합산)
-  perBot: { token: string; blocked: Rate; undetermined: Rate }[];
-  method: NonNullable<UaProbeStats["method"]>;
-  limitations: string[];
-  hasdata: string;
-}
-export function uaProbeView(): UaView | null {
-  const u = getStats()?.ua_probe;
-  if (!u?.crosstab_all_sample?.baseline_allowed?.pooled_3bots) return null;
-  const mk = (label: string, c?: Cross): UaScope | null => c ? ({ label, blockActualAllow: { n: c.declared_block_actual_allow.n, k: c.declared_block_actual_allow.k, rate: c.declared_block_actual_allow.rate, ci: c.declared_block_actual_allow.ci95 }, allowActualBlock: { n: c.declared_allow_actual_block.n, k: c.declared_allow_actual_block.k, rate: c.declared_allow_actual_block.rate, ci: c.declared_allow_actual_block.ci95 }, cells: c.cells }) : null;
-  const scopes = [
-    mk("표본 전체", u.crosstab_all_sample.baseline_allowed.pooled_3bots),
-    mk("인용 상위 100곳", u.crosstab_top100_unweighted?.baseline_allowed?.pooled_3bots),
-    mk("인용 횟수 가중", u.crosstab_top100_weighted_by_answers?.baseline_allowed?.pooled_3bots),
-    mk("인용 가중(네이버 계열 제외)", u.crosstab_top100_weighted_excluding_naver_family?.baseline_allowed?.pooled_3bots),
-  ].filter((x): x is UaScope => !!x);
-  const BOT: Record<string, string> = { gptbot: "GPTBot", claudebot: "ClaudeBot", perplexitybot: "PerplexityBot" };
-  return {
-    measuredOn: u.method?.measured_on ?? "", domains: u.sample?.domains_probed ?? 0, top100: u.sample?.top100_in_sample ?? 0,
-    differs: { all: u.baseline_vs_ai_differs?.all_sample?.class_differs_any_ai_ua ?? null, top100: u.baseline_vs_ai_differs?.top100?.class_differs_any_ai_ua ?? null },
-    scopes,
-    perBot: Object.entries(u.ai_ua_response_rates ?? {}).map(([k, v]) => ({ token: BOT[k] ?? k, blocked: v.blocked, undetermined: v.undetermined })),
-    method: u.method ?? {}, limitations: u.limitations ?? [], hasdata: u.reference_hasdata ?? "",
-  };
 }
 
 /** 데이터 파일의 방법 문구에 섞인 개발자 용어를 사람 말로 바꿔 보여 준다 */

@@ -13,8 +13,8 @@ export interface ReportInput {
   https: boolean;
   robots: { status: number | null; outcome: "ok" | "unavailable" | "unreachable" | "unknown" };
   perCrawler: { token: string; ua: string; state: CrawlerState | null; allowPaths?: string[] }[];
-  sitemap: { found: boolean; listedInRobots: boolean };
-  llms: { found: boolean; exists?: boolean };
+  sitemap: { found: boolean; listedInRobots: boolean; skipped?: boolean };
+  llms: { found: boolean; exists?: boolean; skipped?: boolean };
   probe?: { state: string; baseline?: { kind: string; status: number | null }; rows: { label: string; actual: { status: number | null; kind: string }; mismatch: string | null }[] };
 }
 export interface Report { score: number | null; grade: Grade; label: string; items: Item[]; todo: Todo; fixesNeeded: boolean }
@@ -57,10 +57,12 @@ export function buildReport(r: ReportInput): Report {
   // 3 sitemap
   if (r.sitemap.found) items.push(item("sitemap", "ok", "sitemap.xml이 열려요"));
   else if (r.sitemap.listedInRobots) items.push(item("sitemap", "ok", "robots.txt가 sitemap 위치를 안내해요"));
+  else if (r.sitemap.skipped) items.push(item("sitemap", "na", "robots.txt가 막아 두어 sitemap.xml은 요청하지 않았어요"));
   else items.push(item("sitemap", "warn", "sitemap.xml이 없어요"));
 
   // 4 llms.txt
-  if (r.llms.found) items.push(item("llms", "ok", "llms.txt가 있어요"));
+  if (r.llms.skipped) items.push(item("llms", "na", "robots.txt가 막아 두어 llms.txt는 요청하지 않았어요"));
+  else if (r.llms.found) items.push(item("llms", "ok", "llms.txt가 있어요"));
   else if (r.llms.exists) items.push(item("llms", "warn", "llms.txt가 있지만 제목과 링크 형식이 미흡해요"));
   else items.push(item("llms", "warn", "llms.txt가 없어요"));
 
@@ -68,6 +70,7 @@ export function buildReport(r: ReportInput): Report {
   const p = r.probe;
   let serverBlocked: string[] = [];
   if (!p || p.state !== "done") items.push(item("server", "na", "AI 봇 UA 응답은 확인하지 않았어요"));
+  else if (p.baseline?.kind === "not_sent" || (p.rows.length > 0 && p.rows.every((x) => x.actual.kind === "not_sent"))) items.push(item("server", "na", "robots.txt가 막아 두어 AI 봇 이름으로 요청하지 않았어요"));
   else if (p.baseline?.kind !== "allowed") items.push(item("server", "na", "서버가 기본 요청도 허용하지 않아 AI 봇 응답을 비교하지 못했어요"));
   else {
     serverBlocked = p.rows.filter((x) => x.actual.kind === "blocked").map((x) => `${x.label} ${x.actual.status}`);

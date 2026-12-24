@@ -62,8 +62,8 @@ const metrics = (arr) => {
     claudebot_closed: rate(P.filter(robotsFound), (b) => b.probe.robots.crawlers.claudebot === 'closed'),
     google_extended_closed: rate(P.filter(robotsFound), (b) => b.probe.robots.crawlers['google-extended'] === 'closed'),
     all_core_ai_open: rate(P, allCoreOpen),
-    llms_txt: rate(P, (b) => b.probe.llms_txt),
-    sitemap_xml: rate(P, (b) => b.probe.sitemap_xml),
+    llms_txt: rate(P.filter((b) => b.probe.llms_txt !== null), (b) => b.probe.llms_txt),
+    sitemap_xml: rate(P.filter((b) => b.probe.sitemap_xml !== null), (b) => b.probe.sitemap_xml),
     genrank_bot_blocked_status: rate(arr.filter((b) => b.reading), (b) => b.reading.status >= 400 || b.reading.status === 0),
   };
 };
@@ -93,9 +93,9 @@ const tests = {
   top10_vs_rest_llms: null,
 };
 // 순위(최고 순위)와 llms/sitemap 보유의 단순 비교
-const lt = (pred) => { const A = top.filter(probed), B = rest.filter(probed); return { top10: rate(A, pred), rest: rate(B, pred) }; };
-tests.top10_vs_rest_llms_txt = lt((b) => b.probe.llms_txt);
-tests.top10_vs_rest_sitemap = lt((b) => b.probe.sitemap_xml);
+const lt = (pred, key) => { const has = (b) => probed(b) && b.probe[key] !== null; const A = top.filter(has), B = rest.filter(has); return { top10: rate(A, pred), rest: rate(B, pred) }; };
+tests.top10_vs_rest_llms_txt = lt((b) => b.probe.llms_txt, 'llms_txt');
+tests.top10_vs_rest_sitemap = lt((b) => b.probe.sitemap_xml, 'sitemap_xml');
 
 // 카테고리별(각 카테고리 내 등장 브랜드)
 const byCat = Object.entries(rankings).map(([key]) => {
@@ -132,8 +132,8 @@ for (const b of both) {
   if (gr.robots !== 'found') { cv.genrank_unreadable_or_blocked++; }
   if ((gr.robots === 'found') !== robotsFound(b) && gr.robots !== 'unreadable') cv.robots_found_mismatch++;
   if (gr.status === 200) {
-    if (gr.llms_txt !== b.probe.llms_txt) cv.llms_txt_mismatch++;
-    if (gr.sitemap !== b.probe.sitemap_xml) cv.sitemap_mismatch++;
+    if (b.probe.llms_txt !== null && gr.llms_txt !== b.probe.llms_txt) cv.llms_txt_mismatch++;
+    if (b.probe.sitemap_xml !== null && gr.sitemap !== b.probe.sitemap_xml) cv.sitemap_mismatch++;
   }
   if (gr.robots === 'found' && gr.crawlers && robotsFound(b))
     for (const t of CORE) if (gr.crawlers[t]) { cv.crawler_state_compared++; const x = gr.crawlers[t], y = b.probe.robots.crawlers[t]; if ((x === 'closed') !== (y === 'closed')) cv.closed_vs_notclosed_mismatch++; else if (x !== y) cv.open_vs_partial_definition_diff++; }
@@ -170,11 +170,11 @@ if (fs.existsSync(SRCDIR)) {
       claudebot_closed: rate(robotsOk, (x) => x.probe.robots.crawlers.claudebot === 'closed'),
       google_extended_closed: rate(robotsOk, (x) => x.probe.robots.crawlers['google-extended'] === 'closed'),
       perplexitybot_closed: rate(robotsOk, (x) => x.probe.robots.crawlers.perplexitybot === 'closed'),
-      robots_403_429: rate(P, blocked403), llms_txt: rate(P, (x) => x.probe.llms_txt), sitemap_xml: rate(P, (x) => x.probe.sitemap_xml),
+      robots_403_429: rate(P, blocked403), llms_txt: rate(P.filter((x) => x.probe.llms_txt !== null), (x) => x.probe.llms_txt), sitemap_xml: rate(P.filter((x) => x.probe.sitemap_xml !== null), (x) => x.probe.sitemap_xml),
       ...(w ? { citation_weighted: {
         closed_core_share_of_probed: share(P, (x) => x.probe.robots.found && closed(x)),
         robots_403_429_share_of_probed: share(P, blocked403),
-        llms_txt_share: share(P, (x) => x.probe.llms_txt), sitemap_share: share(P, (x) => x.probe.sitemap_xml) } } : {}),
+        llms_txt_share: share(P.filter((x) => x.probe.llms_txt !== null), (x) => x.probe.llms_txt), sitemap_share: share(P.filter((x) => x.probe.sitemap_xml !== null), (x) => x.probe.sitemap_xml) } } : {}),
     };
   };
   const byType = {};

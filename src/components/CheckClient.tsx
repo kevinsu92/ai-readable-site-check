@@ -23,8 +23,6 @@ import type { Verdict } from "@/lib/verdict";
 import type { Report } from "@/lib/report";
 import { typeLabel } from "@/lib/labels";
 
-/** 인용 상위 100곳 중 판정 가능한 도메인에서, 일반 브라우저는 통과하는데 AI 봇 요청은 막힌 비율(data/derived/ua-probe.json 의 top100). 이름 없이 집계만 보여 준다 */
-export interface GapFact { n: number; k: number; rate: number; measuredOn: string; sourcesUrl: string }
 const GRADE_NAME: Record<string, string> = { good: "열람 허가", fair: "조건부 허가", poor: "열람 불허", na: "심사 보류" };
 const pct1 = (x: number) => `${Math.round(x * 1000) / 10}%`;
 const weekText = (w?: string | null) => { const m = w?.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일 주` : w ?? ""; };
@@ -71,7 +69,6 @@ interface Result {
   genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number }[] } | null;
   genrankLive?: GenrankLive;
   report: Report;
-  uaSample?: { domains: number; n: number; k: number; rate: number; measuredOn: string } | null;
   llmsDraft: { text: string; needsInput: boolean };
   probe?: ProbeSummary;
   raw?: Record<"robots" | "llms" | "sitemap" | "home", RawResp>;
@@ -105,7 +102,7 @@ type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: 
 
 // 서버가 첫 HTML 에 입력창·예시 링크를 그대로 렌더링한다(useSearchParams 를 쓰지 않는다). JS 가 없으면 form 이 /check?domain= 으로 이동하고,
 // /check 페이지는 서버에서 점검 결과를 렌더링해 initialResult 로 넘긴다. JS 가 있으면 같은 form 이 제자리에서 결과를 보여 준다(점진적 향상).
-export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", gap = null, peers = "" }: { peers?: string; embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; gap?: GapFact | null }) {
+export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", peers = "" }: { peers?: string; embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
   const router = useRouter();
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
@@ -299,12 +296,6 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               </div>
               <div className="cert-right" data-testid="summary-genrank"><CertRank v={r.verdict} week={certWeek} /></div>
             </div>
-            {serverBad && gap && (
-              <p className="cert-gap" data-testid="cert-gap">
-                GenRank 인용 상위 100곳 중 응답을 비교할 수 있던 <b>{gap.n}곳 가운데 {gap.k}곳({pct1(gap.rate)})</b>은 일반 브라우저는 통과시키는데 AI 봇 요청은 막아요. 사이트 이름은 밝히지 않는 집계예요(응답 실측 {gap.measuredOn}).{" "}
-                <a href={gap.sourcesUrl} rel="noopener">원문: GenRank.com 인용 출처 순위</a>
-              </p>
-            )}
             {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && r.genrankReading.score !== r.score && (
               <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
             )}
@@ -361,7 +352,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             {r.robots.rfcNote && <p className="hint" data-testid="rfc-note">{r.robots.rfcNote}.</p>}
             {r.robots.truncated && <p className="hint">robots.txt 가 500KiB 를 넘어 앞부분만 해석했습니다.</p>}
             <BotViewSection b={r.botView} />
-            <ProbeSection p={r.probe} sample={r.uaSample ?? null} />
+            <ProbeSection p={r.probe} />
             {r.portalBots && r.portalBots.length > 0 && (
               <p data-testid="portal-bots"><b>한국 포털과 검색 봇 (robots.txt 기준)</b>: {r.portalBots.map((b) => `${b.label} ${b.state ? CRAWLER_LABEL[b.state] : "판정 불가"}`).join(", ")}</p>
             )}
@@ -468,24 +459,24 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
   );
 }
 
-const KIND_LABEL = { allowed: "허용", blocked: "차단 또는 확인 요구", unknown: "판정 불가" } as const;
+const KIND_LABEL = { allowed: "허용", blocked: "차단 또는 확인 요구", unknown: "판정 불가", not_sent: "요청하지 않음" } as const;
 const DECL_LABEL: Record<string, string> = { open: "허용", partial: "일부 경로 제한", closed: "금지" };
 
 /** 선언(robots.txt) 대 실제(UA별 응답 코드) — 불일치를 따로 강조한다 */
-function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: number; n: number; k: number; rate: number; measuredOn: string } | null }) {
+function ProbeSection({ p }: { p?: ProbeSummary }) {
   if (!p || p.state === "skipped") return <p className="hint">AI 봇으로 요청한 응답은 확인하지 않았습니다(robots.txt 선언만 점검).</p>;
   if (p.state === "rate_limited") return <p className="hint" role="status">{p.note}</p>;
   const mism = p.rows.filter((r) => r.mismatch);
   return (
     <section id="probe-section" aria-label="선언 대 실제 응답" data-testid="probe-section">
-      <h3>선언 vs 실제: AI 봇으로 홈페이지를 요청한 응답</h3>
-      <p className="hint">일반 브라우저 요청은 {p.baseline?.status ?? "응답 없음"}{p.baseline ? ` (${KIND_LABEL[p.baseline.kind]})` : ""}였어요. {p.at ? `${kstDateTime(p.at)}에 ` : ""}AI 봇을 흉내 내 요청해 응답 코드만 확인했고, 결과는 24시간 동안 다시 씁니다.</p>
+      <h3>AI 봇 이름으로 홈페이지를 요청한 응답</h3>
+      <p className="hint">일반 브라우저 요청은 {p.baseline?.status ?? "응답 없음"}{p.baseline ? ` (${KIND_LABEL[p.baseline.kind]})` : ""}였어요. {p.at ? `${kstDateTime(p.at)}에 ` : ""}robots.txt가 허용한 봇 이름으로만 요청해 응답 코드를 확인했고, 결과는 24시간 동안 다시 씁니다. robots.txt가 막아 둔 봇으로는 요청하지 않아요.</p>
       {mism.length > 0 ? (
         <div className="empty" role="status" style={{ textAlign: "left" }} data-testid="probe-mismatch">
-          <b>선언과 실제가 다릅니다</b>
+          <b>robots.txt는 허용인데 서버가 거절했어요</b>
           <ul>{mism.map((m) => <li key={m.token}><b>{m.label}</b>: {m.mismatch}</li>)}</ul>
         </div>
-      ) : p.baseline?.kind === "allowed" ? <p>robots.txt 선언과 실제 응답이 어긋나는 봇은 없었습니다.</p> : null}
+      ) : p.baseline?.kind === "allowed" ? <p>허용해 두고 서버가 거절한 봇은 없었습니다.</p> : null}
       <div className="tablewrap">
         <table>
           <caption className="sr">AI 봇별 robots.txt 선언과 실제 응답</caption>
@@ -495,16 +486,13 @@ function ProbeSection({ p, sample }: { p?: ProbeSummary; sample: { domains: numb
               <tr key={r.token}>
                 <th scope="row">{r.label}</th>
                 <td>{r.declared ? DECL_LABEL[r.declared] : "선언 없음"}</td>
-                <td>{r.actual.status ?? "응답 없음"}, {KIND_LABEL[r.actual.kind]}{r.mismatch ? " (선언과 달라요)" : ""}</td>
+                <td>{r.actual.kind === "not_sent" ? "robots.txt가 막아 두어 요청하지 않았어요" : `${r.actual.status ?? "응답 없음"}, ${KIND_LABEL[r.actual.kind]}`}{r.mismatch ? " (선언과 달라요)" : ""}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {p.note && <p className="hint">{p.note}</p>}
-      {sample && (
-        <p data-testid="ua-sample">이 연구 표본(판정 가능한 {sample.n}곳, {sample.measuredOn} 측정)에서는 일반 브라우저는 통과하는데 AI 봇으로 요청하면 막힌 도메인이 <b>{(sample.rate * 100).toFixed(1)}%</b>였어요. <a href="/crawlers#declared">선언 vs 실제 자세히</a></p>
-      )}
       <p className="hint">‘차단 또는 확인 요구’는 서버가 접근을 거절한 응답이에요. ‘판정 불가’는 오류나 너무 잦은 요청, 시간 초과 때문이라서 허용이나 차단으로 보지 않아요.</p>
     </section>
   );
@@ -589,17 +577,16 @@ function CertRank({ v, week }: { v?: Verdict; week: string }) {
 function ProbeLine({ p, onOpen }: { p?: ProbeSummary; onOpen: () => void }) {
   if (!p || p.state === "skipped") return <>AI 봇으로 요청한 응답은 확인하지 않았어요(시뮬레이션을 껐어요).</>;
   if (p.state === "rate_limited") return <>AI 봇으로 요청한 응답은 요청이 많아 확인하지 못했어요. 잠시 뒤 다시 점검해 보세요.</>;
+  if (p.baseline?.kind === "not_sent") return <>robots.txt가 막아 두었거나 읽지 못해 홈페이지를 요청하지 않았어요.</>;
   if (p.baseline?.kind !== "allowed") return <>서버가 일반 브라우저 요청도 허용하지 않아 AI 봇 응답을 비교하지 못했어요.</>;
-  const mism = p.rows.filter((x) => x.mismatch);
-  if (mism.length === 0) return <><b>AI 봇으로 요청한 응답이 선언과 일치해요</b>({p.rows.length}종). <button type="button" className="linkbtn" onClick={onOpen}>선언 vs 실제 보기</button></>;
-  // 어긋남을 두 종류로 센다: 금지로 선언했는데 서버는 응답 / 허용으로 선언했는데 서버가 막음(비난이 아니라 선언과 집행이 다르다는 뜻). 봇 이름은 자세히 보기에 있다.
-  const openedDespiteBan = mism.filter((x) => x.declared === "closed" && x.actual.kind === "allowed").length;
-  const blockedDespiteAllow = mism.filter((x) => (x.declared === "open" || x.declared === "partial") && x.actual.kind === "blocked").length;
-  const parts = [openedDespiteBan ? `robots.txt는 막았는데 서버가 응답한 봇 ${openedDespiteBan}종` : "", blockedDespiteAllow ? `허용인데 서버가 막은 봇 ${blockedDespiteAllow}종` : ""].filter(Boolean).join("과 ");
+  const sent = p.rows.filter((x) => x.actual.kind !== "not_sent");
+  const held = p.rows.length - sent.length;
+  const refused = sent.filter((x) => x.mismatch).length;
   return (
     <>
-      <b>robots.txt 선언과 서버 응답이 다른 봇이 {p.rows.length}종 중 {mism.length}종이에요.</b> {parts}이에요. 
-      <button type="button" className="linkbtn" data-testid="open-probe" onClick={onOpen}>선언 vs 실제 보기</button>
+      <b>{sent.length === 0 ? "AI 봇 이름으로는 요청하지 않았어요" : refused ? `허용해 둔 봇 ${sent.length}종 중 ${refused}종을 서버가 거절해요` : `요청한 AI 봇 ${sent.length}종을 서버가 거절하지 않았어요`}</b>
+      {held ? `. robots.txt가 막아 둔 ${held}종은 요청하지 않았어요.` : "."}{" "}
+      <button type="button" className="linkbtn" data-testid="open-probe" onClick={onOpen}>봇별 응답 보기</button>
     </>
   );
 }

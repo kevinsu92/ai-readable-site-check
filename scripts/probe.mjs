@@ -1,46 +1,21 @@
 #!/usr/bin/env node
-// 공개 사이트 직접 확인: 도메인당 robots.txt / llms.txt / sitemap.xml 각 1회 GET (재요청 없음).
-// UA 'GenRankReadinessResearch/1.0', 타임아웃 8초, 동시 4개, 리다이렉트 최대 3회.
+// 공개 사이트 직접 확인: 도메인당 robots.txt 를 먼저 읽고, 허용된 경우에만 llms.txt 와 sitemap.xml 을 1회씩 GET 한다.
+// 이름은 GenRankCheck (safe-fetch 기본 User-Agent), 타임아웃 8초, 동시 4개, 리다이렉트 최대 3회(옮겨 간 곳의 robots.txt 도 확인).
 // robots.txt 원문은 저장하지 않고 파싱 결과만 data/raw/probe/{host}.json 에 저장(이미 있으면 건너뜀).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { safeGet } from '../src/lib/safe-fetch.ts';
+import { createGate } from '../src/lib/robots-gate.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OV = path.join(ROOT, 'data', 'raw', 'overview');
 const OUT = path.join(ROOT, 'data', 'raw', 'probe');
 fs.mkdirSync(OUT, { recursive: true });
-const UA = 'GenRankReadinessResearch/1.0';
 export const TOKENS = ['gptbot', 'chatgpt-user', 'oai-searchbot', 'claudebot', 'claude-web', 'anthropic-ai',
   'google-extended', 'perplexitybot', 'bytespider', 'ccbot', 'applebot-extended', 'cohere-ai'];
 
-async function get(url, max = 262144) {
-  let u = url;
-  for (let hop = 0; hop <= 3; hop++) {
-    const ctl = AbortSignal.timeout(8000);
-    const res = await fetch(u, { headers: { 'User-Agent': UA, Accept: '*/*' }, redirect: 'manual', signal: ctl });
-    if ([301, 302, 303, 307, 308].includes(res.status)) {
-      const loc = res.headers.get('location');
-      if (!loc) return { status: res.status, body: '', ct: '' };
-      u = new URL(loc, u).toString();
-      continue;
-    }
-    const ct = res.headers.get('content-type') ?? '';
-    const reader = res.body?.getReader();
-    let body = '', got = 0;
-    const dec = new TextDecoder();
-    while (reader) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      got += value.length;
-      body += dec.decode(value, { stream: true });
-      if (got >= max) { await reader.cancel(); break; }
-    }
-    return { status: res.status, body, ct };
-  }
-  return { status: 0, body: '', ct: '', err: 'redirects' };
-}
-const isHtml = (r) => /html/i.test(r.ct) || /^\s*<(!doctype|html)/i.test(r.body);
+const isHtml = (r) => /html/i.test(r.contentType) || /^\s*<(!doctype|html)/i.test(r.text);
 
 // robots.txt 파싱: 토큰별 open|closed|partial (해당 그룹이 없으면 * 그룹, 없으면 open)
 export function parseRobots(text) {
@@ -73,19 +48,20 @@ export function parseRobots(text) {
   return { crawlers: out, has_star_group: !!star, has_sitemap_directive: /^\s*sitemap\s*:/im.test(text) };
 }
 
+// robots.txt 를 먼저 읽고, 우리에게 허용한 파일만 연다. 막혀 있거나 robots.txt 를 읽지 못하면 요청하지 않고 null 로 남긴다.
 async function probe(host) {
   const p = path.join(OUT, `${host}.json`);
   if (fs.existsSync(p)) return;
-  const base = `https://${host}`;
   const res = { host, probed_at: new Date().toISOString() };
-  const safe = async (fn) => { try { return await fn(); } catch (e) { return { status: 0, body: '', ct: '', err: e.name }; } };
-  const rb = await safe(() => get(`${base}/robots.txt`));
-  if (rb.status === 200 && !isHtml(rb) && rb.body.trim()) res.robots = { found: true, ...parseRobots(rb.body) };
-  else res.robots = { found: false, status: rb.status, err: rb.err ?? null };
-  const lt = await safe(() => get(`${base}/llms.txt`, 4096));
-  res.llms_txt = lt.status === 200 && !isHtml(lt) && lt.body.trim().length > 0;
-  const sm = await safe(() => get(`${base}/sitemap.xml`, 4096));
-  res.sitemap_xml = sm.status === 200 && /<(urlset|sitemapindex)/i.test(sm.body);
+  const rb = await safeGet(host, '/robots.txt');
+  if (rb.status === 200 && !isHtml(rb) && rb.text.trim()) res.robots = { found: true, ...parseRobots(rb.text) };
+  else res.robots = { found: false, status: rb.status ?? 0, err: rb.error ?? null };
+  const gate = createGate();
+  gate.seed(`https://${host}`, rb);
+  const lt = await gate.get(host, '/llms.txt', { maxBytes: 4096 });
+  res.llms_txt = lt.error === 'robots' ? null : lt.status === 200 && !isHtml(lt) && lt.text.trim().length > 0;
+  const sm = await gate.get(host, '/sitemap.xml', { maxBytes: 4096 });
+  res.sitemap_xml = sm.error === 'robots' ? null : sm.status === 200 && /<(urlset|sitemapindex)/i.test(sm.text);
   res.reachable = [rb, lt, sm].some((r) => r.status > 0);
   fs.writeFileSync(p, JSON.stringify(res));
 }

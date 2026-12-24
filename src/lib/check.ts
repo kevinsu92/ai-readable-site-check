@@ -1,5 +1,6 @@
 import { AI_CRAWLERS, fixes, readiness, stamps, type Stamps } from "./readiness";
 import { safeGet } from "./safe-fetch";
+import { createGate } from "./robots-gate";
 import { allowedPaths, judge, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse";
 import { validateLlms } from "./llms-validate";
 import { buildLlmsDraft, parseHome } from "./llms-draft";
@@ -11,7 +12,7 @@ import { findBrandByHost, getCategory, getDataset } from "./data";
 import { decideVerdict, type Verdict } from "./verdict";
 import { fmtReadRange } from "./date";
 import { categoryLabel } from "./labels";
-import { findCited, getStats, uaProbeView, type CitedDomain } from "./stats";
+import { findCited, getStats, type CitedDomain } from "./stats";
 import { genrankBrandUrl } from "./genrank";
 import { lookupDomain, type DomainLookup } from "./live";
 import { compareWithCategory, sampleStanding, type Compare } from "./compare";
@@ -25,8 +26,6 @@ export interface CheckResult {
   robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[]; outcome: RobotsFetchOutcome; truncated: boolean; rfcNote?: string };
   llms: { status: number | null; found: boolean; exists: boolean; links: number; note?: string };
   portalBots: { label: string; state: CrawlerState | null }[];
-  /** 연구 표본의 ‘기준 UA는 허용인데 AI UA만 막힌 도메인’ 비율(내 결과와 나란히 보여 주는 맥락, stats.json 에서 읽음) */
-  uaSample: { domains: number; n: number; k: number; rate: number; measuredOn: string } | null;
   /** 총평·항목 체크리스트·지금 할 일(화면은 이것만 쓴다) */
   report: Report;
   /** 홈페이지에서 읽은 값으로 만든 llms.txt 초안 */
@@ -59,12 +58,17 @@ export type CheckError = { error: "timeout" | "unreachable"; message: string };
 export async function runCheck(host: string, opts: { withGenrank?: boolean; withProbe?: boolean; withBotView?: boolean } = {}): Promise<CheckResult | CheckError> {
   // GenRank 조회는 사이트 읽기와 동시에 시작한다(둘 다 네트워크 대기). 공유 카드(OG)는 조회를 생략한다.
   const lookup: Promise<DomainLookup> = opts.withGenrank === false ? Promise.resolve({ state: "unavailable", reason: "skipped" }) : lookupDomain(host).catch(() => ({ state: "unavailable", reason: "network", message: "GenRank에 연결하지 못했습니다." }));
-  const [robots, llms, sitemap, home] = await Promise.all([safeGet(host, "/robots.txt"), safeGet(host, "/llms.txt"), safeGet(host, "/sitemap.xml"), safeGet(host, "/", { maxBytes: 200_000, totalMs: 6000 })]);
-
-  if (robots.error === "blocked" || (robots.status === null && llms.status === null && sitemap.status === null)) {
+  // robots.txt 를 먼저 읽고, 그것이 우리에게 허용한 경로만 요청한다.
+  const robots = await safeGet(host, "/robots.txt");
+  if (robots.error === "blocked" || robots.status === null) {
     const timeout = robots.error === "timeout";
     return { error: timeout ? "timeout" : "unreachable", message: timeout ? "사이트가 8초 안에 응답하지 않았어요." : "사이트에 연결하지 못했어요. 주소를 확인해 주세요." };
   }
+
+  const gate = createGate();
+  gate.seed(`https://${host}`, robots);
+  const [llms, sitemap, home] = await Promise.all([gate.get(host, "/llms.txt"), gate.get(host, "/sitemap.xml"), gate.get(host, "/", { maxBytes: 200_000, totalMs: 6000 })]);
+  const skipped = { llms: llms.error === "robots", sitemap: sitemap.error === "robots", home: home.error === "robots" };
 
   // robots.txt 처리는 RFC 9309 를 따른다: 2xx 파싱 · 4xx 는 아무 곳이나 접근 가능 · 5xx 는 전면 금지로 간주 · 우리 쪽 시간 초과는 판정 불가.
   const outcome: RobotsFetchOutcome = robots.status === 200 && /<html[\s>]/i.test(robots.text.slice(0, 500)) ? "unavailable" : robotsOutcome(robots.status, robots.error);
@@ -89,7 +93,8 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   // 선언(robots) 대 실제(UA별 응답): 이 서버가 시뮬레이션 UA 5개로 홈페이지를 1회씩 요청한다(헤더만 읽음, 24시간 캐시).
   const botViewP: Promise<CheckResult["botView"]> = (opts.withBotView ?? opts.withProbe) === false
     ? Promise.resolve({ state: "skipped" as const, status: null, note: "시뮬레이션을 껐어요." })
-    : safeGet(host, "/", { userAgent: simUa(PROBE_AGENTS.find((a) => a.token === "gptbot")!, SITE_URL), maxBytes: 200_000, totalMs: 6000 }).then((r): CheckResult["botView"] => {
+    : gate.get(host, "/", { userAgent: simUa(PROBE_AGENTS.find((a) => a.token === "gptbot")!, SITE_URL), maxBytes: 200_000, totalMs: 6000 }, ["GPTBot"]).then((r): CheckResult["botView"] => {
+        if (r.error === "robots") return { state: "skipped", status: null, note: "robots.txt가 GPTBot에게 홈페이지를 막아 두었거나 읽지 못해 요청하지 않았어요." };
         if (r.status === null) return { state: "unavailable", status: null, note: "홈페이지를 AI 봇 요청으로 읽지 못했어요." };
         if (r.status !== 200) return { state: "unavailable", status: r.status, note: `AI 봇 요청에 응답 코드 ${r.status}이 돌아와 본문을 읽지 못했어요.` };
         if (!/html|xml|text\//i.test(r.contentType) && r.contentType) return { state: "unavailable", status: r.status, note: "홈페이지가 HTML 이 아니라서 글자를 뽑지 않았어요." };
@@ -113,7 +118,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const llmsDraft = buildLlmsDraft(host, home.status === 200 ? parseHome(home.text, host) : null, sitemapOk || sitemapListed);
   const scoreNow = readiness(reading);
   const report = buildReport({
-    score: scoreNow, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed }, llms: { found: llmsOk, exists: llmsCheck.exists },
+    score: scoreNow, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms },
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua) : [] })), probe,
   });
   const brand = findBrandByHost(host);
@@ -136,7 +141,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     checkedAt: new Date().toISOString(),
     reading,
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, operator: c.operator, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua).slice(0, 6) : [] })),
-    robots: { status: robots.status, found: robotsOk, missing: robotsMissing, unreadable: !robotsOk && !robotsMissing && !robotsDenied, sitemaps: parsed?.sitemaps.slice(0, 5) ?? [], outcome, truncated: parsed?.truncated ?? false, rfcNote: robotsDenied ? "robots.txt 가 5xx 를 돌려줘 RFC 9309 에 따라 크롤러는 전면 금지로 간주합니다" : robots.status !== null && robots.status >= 400 && robots.status < 500 ? `robots.txt 가 ${robots.status} 를 돌려줘 RFC 9309 에 따라 접근 가능으로 간주합니다(서버가 실제로 막고 있는지는 아래 UA 실측 참고)` : undefined },
+    robots: { status: robots.status, found: robotsOk, missing: robotsMissing, unreadable: !robotsOk && !robotsMissing && !robotsDenied, sitemaps: parsed?.sitemaps.slice(0, 5) ?? [], outcome, truncated: parsed?.truncated ?? false, rfcNote: robotsDenied ? "robots.txt 가 5xx 를 돌려줘 RFC 9309 에 따라 크롤러는 전면 금지로 간주합니다" : robots.status !== null && robots.status >= 400 && robots.status < 500 ? `robots.txt 가 ${robots.status} 를 돌려줘 RFC 9309 에 따라 접근 가능으로 간주합니다(서버가 실제로 막고 있는지는 아래 봇 요청 결과 참고)` : undefined },
     llms: { status: llms.status, found: llmsOk, exists: llmsCheck.exists, links: llmsCheck.links, note: llmsCheck.note },
     portalBots,
     probe,
@@ -144,10 +149,10 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     botView,
     llmsDraft,
     report,
-    uaSample: (() => { const u = uaProbeView(); const d = u?.differs.all; return u && d ? { domains: u.domains, n: d.n, k: d.k, rate: d.rate, measuredOn: u.measuredOn } : null; })(),
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
     score: readiness(reading),
-    stamps: stamps(reading),
+    // 요청하지 않은 파일은 '없음'이 아니라 '미확인' 도장이다.
+    stamps: { ...stamps(reading), ...(skipped.llms && { llms: "unknown" as const }), ...(skipped.sitemap && !sitemapListed && { sitemap: "unknown" as const }) },
     fixes: fixes(reading),
     genrank: brand ? { slug: brand.slug, name: brand.name, url: genrankBrandUrl(brand.slug), categories: brand.categories } : null,
     genrankLive,

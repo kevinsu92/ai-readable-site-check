@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T16:23:27.795Z",
+  "generated_at": "2026-12-24T09:32:31.183Z",
   "source": "GenRank.com (language=ko). robots/llms/sitemap는 공개 사이트 직접 GET 결과와 교차 검증",
   "sample": {
     "overviews_collected": 635,
@@ -78,21 +78,21 @@
       ]
     },
     "llms_txt": {
-      "n": 156,
-      "k": 71,
-      "rate": 0.455,
+      "n": 149,
+      "k": 69,
+      "rate": 0.463,
       "ci95": [
-        0.379,
-        0.533
+        0.385,
+        0.543
       ]
     },
     "sitemap_xml": {
-      "n": 156,
-      "k": 108,
-      "rate": 0.692,
+      "n": 149,
+      "k": 106,
+      "rate": 0.711,
       "ci95": [
-        0.616,
-        0.759
+        0.634,
+        0.778
       ]
     },
     "genrank_bot_blocked_status": {
@@ -164,21 +164,21 @@
         ]
       },
       "llms_txt": {
-        "n": 39,
+        "n": 38,
         "k": 16,
-        "rate": 0.41,
+        "rate": 0.421,
         "ci95": [
-          0.271,
-          0.566
+          0.279,
+          0.578
         ]
       },
       "sitemap_xml": {
-        "n": 39,
-        "k": 25,
-        "rate": 0.641,
+        "n": 38,
+        "k": 24,
+        "rate": 0.632,
         "ci95": [
-          0.484,
-          0.773
+          0.473,
+          0.766
         ]
       },
       "genrank_bot_blocked_status": {
@@ -249,21 +249,21 @@
         ]
       },
       "llms_txt": {
-        "n": 57,
-        "k": 23,
-        "rate": 0.404,
+        "n": 52,
+        "k": 22,
+        "rate": 0.423,
         "ci95": [
-          0.286,
-          0.533
+          0.299,
+          0.558
         ]
       },
       "sitemap_xml": {
-        "n": 57,
+        "n": 52,
         "k": 36,
-        "rate": 0.632,
+        "rate": 0.692,
         "ci95": [
-          0.502,
-          0.745
+          0.557,
+          0.801
         ]
       },
       "genrank_bot_blocked_status": {
@@ -334,21 +334,21 @@
         ]
       },
       "llms_txt": {
-        "n": 60,
-        "k": 32,
-        "rate": 0.533,
+        "n": 59,
+        "k": 31,
+        "rate": 0.525,
         "ci95": [
-          0.409,
-          0.654
+          0.4,
+          0.647
         ]
       },
       "sitemap_xml": {
-        "n": 60,
-        "k": 47,
-        "rate": 0.783,
+        "n": 59,
+        "k": 46,
+        "rate": 0.78,
         "ci95": [
-          0.664,
-          0.869
+          0.659,
+          0.866
         ]
       },
       "genrank_bot_blocked_status": {
@@ -378,41 +378,41 @@
     "top10_vs_rest_llms": null,
     "top10_vs_rest_llms_txt": {
       "top10": {
-        "n": 39,
+        "n": 38,
         "k": 16,
-        "rate": 0.41,
+        "rate": 0.421,
         "ci95": [
-          0.271,
-          0.566
+          0.279,
+          0.578
         ]
       },
       "rest": {
-        "n": 117,
-        "k": 55,
-        "rate": 0.47,
+        "n": 111,
+        "k": 53,
+        "rate": 0.477,
         "ci95": [
-          0.382,
-          0.56
+          0.387,
+          0.57
         ]
       }
     },
     "top10_vs_rest_sitemap": {
       "top10": {
-        "n": 39,
-        "k": 25,
-        "rate": 0.641,
+        "n": 38,
+        "k": 24,
+        "rate": 0.632,
         "ci95": [
-          0.484,
-          0.773
+          0.473,
+          0.766
         ]
       },
       "rest": {
-        "n": 117,
-        "k": 83,
-        "rate": 0.709,
+        "n": 111,
+        "k": 82,
+        "rate": 0.739,
         "ci95": [
-          0.622,
-          0.784
+          0.65,
+          0.811
         ]
       }
     }
@@ -478,21 +478,21 @@
         ]
       },
       "llms_txt": {
-        "n": 15,
-        "k": 4,
-        "rate": 0.267,
+        "n": 13,
+        "k": 3,
+        "rate": 0.231,
         "ci95": [
-          0.109,
-          0.52
+          0.082,
+          0.503
         ]
       },
       "sitemap_xml": {
-        "n": 15,
+        "n": 13,
         "k": 9,
-        "rate": 0.6,
+        "rate": 0.692,
         "ci95": [
-          0.357,
-          0.802
+          0.424,
+          0.873
         ]
       },
       "genrank_bot_blocked_status": {
@@ -652,21 +652,21 @@
         ]
       },
       "llms_txt": {
-        "n": 28,
+        "n": 27,
         "k": 16,
-        "rate": 0.571,
+        "rate": 0.593,
         "ci95": [
-          0.391,
-          0.735
+          0.407,
+          0.755
         ]
       },
       "sitemap_xml": {
-        "n": 28,
+        "n": 27,
         "k": 21,
-        "rate": 0.75,
+        "rate": 0.778,
         "ci95": [
-          0.566,
-          0.873
+          0.592,
+          0.894
         ]
       },
       "genrank_bot_blocked_status": {
@@ -739,21 +739,21 @@
         ]
       },
       "llms_txt": {
-        "n": 33,
-        "k": 12,
-        "rate": 0.364,
+        "n": 30,
+        "k": 11,
+        "rate": 0.367,
         "ci95": [
-          0.222,
-          0.534
+          0.219,
+          0.545
         ]
       },
       "sitemap_xml": {
-        "n": 33,
-        "k": 19,
-        "rate": 0.576,
+        "n": 30,
+        "k": 17,
+        "rate": 0.567,
         "ci95": [
-          0.408,
-          0.728
+          0.392,
+          0.726
         ]
       },
       "genrank_bot_blocked_status": {
@@ -826,21 +826,21 @@
         ]
       },
       "llms_txt": {
-        "n": 26,
+        "n": 24,
         "k": 10,
-        "rate": 0.385,
+        "rate": 0.417,
         "ci95": [
-          0.224,
-          0.575
+          0.245,
+          0.612
         ]
       },
       "sitemap_xml": {
-        "n": 26,
-        "k": 14,
-        "rate": 0.538,
+        "n": 24,
+        "k": 13,
+        "rate": 0.542,
         "ci95": [
-          0.355,
-          0.712
+          0.351,
+          0.721
         ]
       },
       "genrank_bot_blocked_status": {
@@ -1172,28 +1172,28 @@
         ]
       },
       "llms_txt": {
-        "n": 98,
-        "k": 28,
-        "rate": 0.286,
+        "n": 82,
+        "k": 26,
+        "rate": 0.317,
         "ci95": [
-          0.206,
-          0.382
+          0.226,
+          0.424
         ]
       },
       "sitemap_xml": {
-        "n": 98,
-        "k": 48,
-        "rate": 0.49,
+        "n": 82,
+        "k": 44,
+        "rate": 0.537,
         "ci95": [
-          0.393,
-          0.587
+          0.429,
+          0.64
         ]
       },
       "citation_weighted": {
         "closed_core_share_of_probed": 0.557,
         "robots_403_429_share_of_probed": 0.021,
-        "llms_txt_share": 0.122,
-        "sitemap_share": 0.291
+        "llms_txt_share": 0.115,
+        "sitemap_share": 0.208
       }
     },
     "union_unweighted": {
@@ -1263,21 +1263,21 @@
         ]
       },
       "llms_txt": {
-        "n": 373,
-        "k": 102,
-        "rate": 0.273,
+        "n": 340,
+        "k": 97,
+        "rate": 0.285,
         "ci95": [
-          0.231,
-          0.321
+          0.24,
+          0.335
         ]
       },
       "sitemap_xml": {
-        "n": 373,
-        "k": 239,
-        "rate": 0.641,
+        "n": 341,
+        "k": 230,
+        "rate": 0.674,
         "ci95": [
-          0.591,
-          0.688
+          0.623,
+          0.722
         ]
       }
     },
@@ -1349,21 +1349,21 @@
           ]
         },
         "llms_txt": {
-          "n": 6,
+          "n": 4,
           "k": 0,
           "rate": 0,
           "ci95": [
             0,
-            0.39
+            0.49
           ]
         },
         "sitemap_xml": {
-          "n": 6,
+          "n": 4,
           "k": 1,
-          "rate": 0.167,
+          "rate": 0.25,
           "ci95": [
-            0.03,
-            0.564
+            0.046,
+            0.699
           ]
         },
         "citation_weighted": {
@@ -1440,28 +1440,28 @@
           ]
         },
         "llms_txt": {
-          "n": 43,
-          "k": 14,
-          "rate": 0.326,
+          "n": 38,
+          "k": 12,
+          "rate": 0.316,
           "ci95": [
-            0.205,
+            0.191,
             0.475
           ]
         },
         "sitemap_xml": {
-          "n": 43,
-          "k": 23,
-          "rate": 0.535,
+          "n": 38,
+          "k": 20,
+          "rate": 0.526,
           "ci95": [
-            0.389,
+            0.373,
             0.675
           ]
         },
         "citation_weighted": {
           "closed_core_share_of_probed": 0.552,
           "robots_403_429_share_of_probed": 0.043,
-          "llms_txt_share": 0.204,
-          "sitemap_share": 0.521
+          "llms_txt_share": 0.187,
+          "sitemap_share": 0.3
         }
       },
       "other": {
@@ -1531,28 +1531,28 @@
           ]
         },
         "llms_txt": {
-          "n": 25,
+          "n": 23,
           "k": 13,
-          "rate": 0.52,
+          "rate": 0.565,
           "ci95": [
-            0.335,
-            0.7
+            0.368,
+            0.744
           ]
         },
         "sitemap_xml": {
-          "n": 25,
-          "k": 18,
-          "rate": 0.72,
+          "n": 23,
+          "k": 17,
+          "rate": 0.739,
           "ci95": [
-            0.524,
-            0.857
+            0.535,
+            0.875
           ]
         },
         "citation_weighted": {
           "closed_core_share_of_probed": 0.056,
           "robots_403_429_share_of_probed": 0.017,
           "llms_txt_share": 0.298,
-          "sitemap_share": 0.405
+          "sitemap_share": 0.377
         }
       },
       "social": {
@@ -1622,21 +1622,21 @@
           ]
         },
         "llms_txt": {
-          "n": 5,
+          "n": 2,
           "k": 0,
           "rate": 0,
           "ci95": [
             0,
-            0.434
+            0.658
           ]
         },
         "sitemap_xml": {
-          "n": 5,
+          "n": 2,
           "k": 0,
           "rate": 0,
           "ci95": [
             0,
-            0.434
+            0.658
           ]
         },
         "citation_weighted": {
@@ -1713,21 +1713,21 @@
           ]
         },
         "llms_txt": {
-          "n": 4,
+          "n": 3,
           "k": 0,
           "rate": 0,
           "ci95": [
             0,
-            0.49
+            0.562
           ]
         },
         "sitemap_xml": {
-          "n": 4,
+          "n": 3,
           "k": 1,
-          "rate": 0.25,
+          "rate": 0.333,
           "ci95": [
-            0.046,
-            0.699
+            0.061,
+            0.792
           ]
         },
         "citation_weighted": {
@@ -1804,21 +1804,21 @@
           ]
         },
         "llms_txt": {
-          "n": 6,
+          "n": 4,
           "k": 0,
           "rate": 0,
           "ci95": [
             0,
-            0.39
+            0.49
           ]
         },
         "sitemap_xml": {
-          "n": 6,
+          "n": 4,
           "k": 3,
-          "rate": 0.5,
+          "rate": 0.75,
           "ci95": [
-            0.188,
-            0.812
+            0.301,
+            0.954
           ]
         },
         "citation_weighted": {
@@ -2077,21 +2077,21 @@
           ]
         },
         "llms_txt": {
-          "n": 2,
+          "n": 1,
           "k": 0,
           "rate": 0,
           "ci95": [
             0,
-            0.658
+            0.793
           ]
         },
         "sitemap_xml": {
-          "n": 2,
+          "n": 1,
           "k": 0,
           "rate": 0,
           "ci95": [
             0,
-            0.658
+            0.793
           ]
         },
         "citation_weighted": {
@@ -3291,1328 +3291,5 @@
     "closed_vs_notclosed_mismatch": 0,
     "open_vs_partial_definition_diff": 357,
     "genrank_unreadable_or_blocked": 16
-  },
-  "ua_probe": {
-    "note": "선언(robots.txt) vs 실제(AI UA 홈 요청 응답). 단일 위치(한국 내 가정용 PC)·단일 시점·UA만 바꾼 요청(IP는 그대로). 응답 헤더·본문 미저장. 도메인별 결과는 ua-probe.json(도메인·분류·상태코드만).",
-    "method": {
-      "measured_on": "2026-12-22",
-      "uas": "기준=일반 Chrome UA, GPTBot/1.2·ClaudeBot/1.0·PerplexityBot/1.0 공식 UA 문자열. 모두 뒤에 \" GenRankCheck-Simulation (+https://ai-readable-site-check.vercel.app/about#ua-simulation)\" 접미를 붙여 시뮬레이션임을 밝힘.",
-      "requests": "도메인 홈 GET, UA당 1회(도메인당 4회, 리다이렉트 홉 별도), 리다이렉트 ≤3회·http/https만·사설 IP 중단, 타임아웃 8초, 동시 4개, 도메인 내 요청 간 2초, 429 시 해당 도메인 중단, 본문 미읽음.",
-      "classes": "allow=2xx/3xx, block=401/403/429/451/5xx, undetermined=타임아웃·연결실패·DNS 실패·사설 IP 리다이렉트, other=그 외 4xx(예: 400/404; 교차표에서 제외하되 개수 보고).",
-      "declaration": "선언 금지=해당 봇(없으면 *) 그룹이 Disallow: / (partial=일부 경로만 금지는 허용으로 취급). robots.txt 404/410 등 4xx=허용. robots.txt를 못 읽은 도메인(403/429/연결실패/HTML 응답)은 교차표에서 제외.",
-      "cross_modes": "all=판정된 모든 쌍, baseline_allowed=기준 UA가 허용(2xx/3xx)인 도메인만(전면 차단 WAF 때문이 아니라 UA 때문일 가능성이 큰 쌍). 쌍은 봇×도메인이라 같은 도메인의 3개 봇은 독립이 아님(CI는 참고).",
-      "sample_frame": "data/raw/probe 에서 직접 확인이 가능했던(reachable) 도메인. robots.txt 확인 단계에서 전부 실패한 도메인은 제외."
-    },
-    "sample": {
-      "domains_probed": 528,
-      "top100_in_sample": 98,
-      "stopped_429": 9,
-      "domains_with_any_undetermined": 133
-    },
-    "baseline_response": {
-      "allow": {
-        "n": 528,
-        "k": 429,
-        "rate": 0.813,
-        "ci95": [
-          0.777,
-          0.843
-        ]
-      },
-      "block": {
-        "n": 528,
-        "k": 35,
-        "rate": 0.066,
-        "ci95": [
-          0.048,
-          0.091
-        ]
-      },
-      "other": {
-        "n": 528,
-        "k": 8,
-        "rate": 0.015,
-        "ci95": [
-          0.008,
-          0.03
-        ]
-      },
-      "undetermined": {
-        "n": 528,
-        "k": 56,
-        "rate": 0.106,
-        "ci95": [
-          0.083,
-          0.135
-        ]
-      }
-    },
-    "ai_ua_response_counts": {
-      "gptbot": {
-        "allow": 371,
-        "block": 95,
-        "other": 7,
-        "undetermined": 50,
-        "skipped": 5
-      },
-      "claudebot": {
-        "allow": 358,
-        "block": 99,
-        "other": 7,
-        "undetermined": 56,
-        "skipped": 8
-      },
-      "perplexitybot": {
-        "allow": 396,
-        "block": 61,
-        "other": 6,
-        "undetermined": 56,
-        "skipped": 9
-      }
-    },
-    "ai_ua_response_rates": {
-      "gptbot": {
-        "blocked": {
-          "n": 528,
-          "k": 95,
-          "rate": 0.18,
-          "ci95": [
-            0.15,
-            0.215
-          ]
-        },
-        "undetermined": {
-          "n": 528,
-          "k": 55,
-          "rate": 0.104,
-          "ci95": [
-            0.081,
-            0.133
-          ]
-        }
-      },
-      "claudebot": {
-        "blocked": {
-          "n": 528,
-          "k": 99,
-          "rate": 0.188,
-          "ci95": [
-            0.157,
-            0.223
-          ]
-        },
-        "undetermined": {
-          "n": 528,
-          "k": 64,
-          "rate": 0.121,
-          "ci95": [
-            0.096,
-            0.152
-          ]
-        }
-      },
-      "perplexitybot": {
-        "blocked": {
-          "n": 528,
-          "k": 61,
-          "rate": 0.116,
-          "ci95": [
-            0.091,
-            0.146
-          ]
-        },
-        "undetermined": {
-          "n": 528,
-          "k": 65,
-          "rate": 0.123,
-          "ci95": [
-            0.098,
-            0.154
-          ]
-        }
-      }
-    },
-    "crosstab_all_sample": {
-      "all": {
-        "pooled_3bots": {
-          "n": 1352,
-          "cells": {
-            "allow_allow": 885,
-            "allow_block": 206,
-            "block_allow": 212,
-            "block_block": 49
-          },
-          "declared_allow_actual_block": {
-            "n": 1091,
-            "k": 206,
-            "rate": 0.189,
-            "ci95": [
-              0.167,
-              0.213
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 261,
-            "k": 212,
-            "rate": 0.812,
-            "ci95": [
-              0.76,
-              0.855
-            ]
-          },
-          "agree": {
-            "n": 1352,
-            "k": 934,
-            "rate": 0.691,
-            "ci95": [
-              0.666,
-              0.715
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 39,
-            "undetermined": 173,
-            "other_4xx": 20,
-            "baseline_not_allowed": 0
-          }
-        },
-        "gptbot": {
-          "n": 457,
-          "cells": {
-            "allow_allow": 272,
-            "allow_block": 76,
-            "block_allow": 90,
-            "block_block": 19
-          },
-          "declared_allow_actual_block": {
-            "n": 348,
-            "k": 76,
-            "rate": 0.218,
-            "ci95": [
-              0.178,
-              0.265
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 109,
-            "k": 90,
-            "rate": 0.826,
-            "ci95": [
-              0.744,
-              0.885
-            ]
-          },
-          "agree": {
-            "n": 457,
-            "k": 291,
-            "rate": 0.637,
-            "ci95": [
-              0.592,
-              0.68
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 13,
-            "undetermined": 51,
-            "other_4xx": 7,
-            "baseline_not_allowed": 0
-          }
-        },
-        "claudebot": {
-          "n": 448,
-          "cells": {
-            "allow_allow": 277,
-            "allow_block": 77,
-            "block_allow": 72,
-            "block_block": 22
-          },
-          "declared_allow_actual_block": {
-            "n": 354,
-            "k": 77,
-            "rate": 0.218,
-            "ci95": [
-              0.178,
-              0.263
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 94,
-            "k": 72,
-            "rate": 0.766,
-            "ci95": [
-              0.671,
-              0.84
-            ]
-          },
-          "agree": {
-            "n": 448,
-            "k": 299,
-            "rate": 0.667,
-            "ci95": [
-              0.623,
-              0.709
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 13,
-            "undetermined": 60,
-            "other_4xx": 7,
-            "baseline_not_allowed": 0
-          }
-        },
-        "perplexitybot": {
-          "n": 447,
-          "cells": {
-            "allow_allow": 336,
-            "allow_block": 53,
-            "block_allow": 50,
-            "block_block": 8
-          },
-          "declared_allow_actual_block": {
-            "n": 389,
-            "k": 53,
-            "rate": 0.136,
-            "ci95": [
-              0.106,
-              0.174
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 58,
-            "k": 50,
-            "rate": 0.862,
-            "ci95": [
-              0.751,
-              0.928
-            ]
-          },
-          "agree": {
-            "n": 447,
-            "k": 344,
-            "rate": 0.77,
-            "ci95": [
-              0.728,
-              0.806
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 13,
-            "undetermined": 62,
-            "other_4xx": 6,
-            "baseline_not_allowed": 0
-          }
-        }
-      },
-      "baseline_allowed": {
-        "pooled_3bots": {
-          "n": 1149,
-          "cells": {
-            "allow_allow": 812,
-            "allow_block": 123,
-            "block_allow": 187,
-            "block_block": 27
-          },
-          "declared_allow_actual_block": {
-            "n": 935,
-            "k": 123,
-            "rate": 0.132,
-            "ci95": [
-              0.111,
-              0.155
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 214,
-            "k": 187,
-            "rate": 0.874,
-            "ci95": [
-              0.823,
-              0.912
-            ]
-          },
-          "agree": {
-            "n": 1149,
-            "k": 839,
-            "rate": 0.73,
-            "ci95": [
-              0.704,
-              0.755
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 39,
-            "undetermined": 173,
-            "other_4xx": 20,
-            "baseline_not_allowed": 203
-          }
-        },
-        "gptbot": {
-          "n": 402,
-          "cells": {
-            "allow_allow": 259,
-            "allow_block": 48,
-            "block_allow": 83,
-            "block_block": 12
-          },
-          "declared_allow_actual_block": {
-            "n": 307,
-            "k": 48,
-            "rate": 0.156,
-            "ci95": [
-              0.12,
-              0.201
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 95,
-            "k": 83,
-            "rate": 0.874,
-            "ci95": [
-              0.792,
-              0.926
-            ]
-          },
-          "agree": {
-            "n": 402,
-            "k": 271,
-            "rate": 0.674,
-            "ci95": [
-              0.627,
-              0.718
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 13,
-            "undetermined": 51,
-            "other_4xx": 7,
-            "baseline_not_allowed": 55
-          }
-        },
-        "claudebot": {
-          "n": 378,
-          "cells": {
-            "allow_allow": 254,
-            "allow_block": 50,
-            "block_allow": 62,
-            "block_block": 12
-          },
-          "declared_allow_actual_block": {
-            "n": 304,
-            "k": 50,
-            "rate": 0.164,
-            "ci95": [
-              0.127,
-              0.21
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 74,
-            "k": 62,
-            "rate": 0.838,
-            "ci95": [
-              0.738,
-              0.905
-            ]
-          },
-          "agree": {
-            "n": 378,
-            "k": 266,
-            "rate": 0.704,
-            "ci95": [
-              0.656,
-              0.748
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 13,
-            "undetermined": 60,
-            "other_4xx": 7,
-            "baseline_not_allowed": 70
-          }
-        },
-        "perplexitybot": {
-          "n": 369,
-          "cells": {
-            "allow_allow": 299,
-            "allow_block": 25,
-            "block_allow": 42,
-            "block_block": 3
-          },
-          "declared_allow_actual_block": {
-            "n": 324,
-            "k": 25,
-            "rate": 0.077,
-            "ci95": [
-              0.053,
-              0.111
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 45,
-            "k": 42,
-            "rate": 0.933,
-            "ci95": [
-              0.821,
-              0.977
-            ]
-          },
-          "agree": {
-            "n": 369,
-            "k": 302,
-            "rate": 0.818,
-            "ci95": [
-              0.776,
-              0.854
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 13,
-            "undetermined": 62,
-            "other_4xx": 6,
-            "baseline_not_allowed": 78
-          }
-        }
-      }
-    },
-    "crosstab_top100_unweighted": {
-      "all": {
-        "pooled_3bots": {
-          "n": 253,
-          "cells": {
-            "allow_allow": 158,
-            "allow_block": 29,
-            "block_allow": 50,
-            "block_block": 16
-          },
-          "declared_allow_actual_block": {
-            "n": 187,
-            "k": 29,
-            "rate": 0.155,
-            "ci95": [
-              0.11,
-              0.214
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 66,
-            "k": 50,
-            "rate": 0.758,
-            "ci95": [
-              0.642,
-              0.845
-            ]
-          },
-          "agree": {
-            "n": 253,
-            "k": 174,
-            "rate": 0.688,
-            "ci95": [
-              0.628,
-              0.742
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 6,
-            "undetermined": 32,
-            "other_4xx": 3,
-            "baseline_not_allowed": 0
-          }
-        },
-        "gptbot": {
-          "n": 85,
-          "cells": {
-            "allow_allow": 47,
-            "allow_block": 11,
-            "block_allow": 21,
-            "block_block": 6
-          },
-          "declared_allow_actual_block": {
-            "n": 58,
-            "k": 11,
-            "rate": 0.19,
-            "ci95": [
-              0.109,
-              0.309
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 27,
-            "k": 21,
-            "rate": 0.778,
-            "ci95": [
-              0.592,
-              0.894
-            ]
-          },
-          "agree": {
-            "n": 85,
-            "k": 53,
-            "rate": 0.624,
-            "ci95": [
-              0.517,
-              0.719
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 2,
-            "undetermined": 10,
-            "other_4xx": 1,
-            "baseline_not_allowed": 0
-          }
-        },
-        "claudebot": {
-          "n": 83,
-          "cells": {
-            "allow_allow": 48,
-            "allow_block": 11,
-            "block_allow": 17,
-            "block_block": 7
-          },
-          "declared_allow_actual_block": {
-            "n": 59,
-            "k": 11,
-            "rate": 0.186,
-            "ci95": [
-              0.107,
-              0.304
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 24,
-            "k": 17,
-            "rate": 0.708,
-            "ci95": [
-              0.508,
-              0.851
-            ]
-          },
-          "agree": {
-            "n": 83,
-            "k": 55,
-            "rate": 0.663,
-            "ci95": [
-              0.556,
-              0.755
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 2,
-            "undetermined": 12,
-            "other_4xx": 1,
-            "baseline_not_allowed": 0
-          }
-        },
-        "perplexitybot": {
-          "n": 85,
-          "cells": {
-            "allow_allow": 63,
-            "allow_block": 7,
-            "block_allow": 12,
-            "block_block": 3
-          },
-          "declared_allow_actual_block": {
-            "n": 70,
-            "k": 7,
-            "rate": 0.1,
-            "ci95": [
-              0.049,
-              0.192
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 15,
-            "k": 12,
-            "rate": 0.8,
-            "ci95": [
-              0.548,
-              0.93
-            ]
-          },
-          "agree": {
-            "n": 85,
-            "k": 66,
-            "rate": 0.776,
-            "ci95": [
-              0.677,
-              0.852
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 2,
-            "undetermined": 10,
-            "other_4xx": 1,
-            "baseline_not_allowed": 0
-          }
-        }
-      },
-      "baseline_allowed": {
-        "pooled_3bots": {
-          "n": 220,
-          "cells": {
-            "allow_allow": 148,
-            "allow_block": 16,
-            "block_allow": 42,
-            "block_block": 14
-          },
-          "declared_allow_actual_block": {
-            "n": 164,
-            "k": 16,
-            "rate": 0.098,
-            "ci95": [
-              0.061,
-              0.153
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 56,
-            "k": 42,
-            "rate": 0.75,
-            "ci95": [
-              0.623,
-              0.845
-            ]
-          },
-          "agree": {
-            "n": 220,
-            "k": 162,
-            "rate": 0.736,
-            "ci95": [
-              0.674,
-              0.79
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 6,
-            "undetermined": 32,
-            "other_4xx": 3,
-            "baseline_not_allowed": 33
-          }
-        },
-        "gptbot": {
-          "n": 76,
-          "cells": {
-            "allow_allow": 45,
-            "allow_block": 6,
-            "block_allow": 19,
-            "block_block": 6
-          },
-          "declared_allow_actual_block": {
-            "n": 51,
-            "k": 6,
-            "rate": 0.118,
-            "ci95": [
-              0.055,
-              0.234
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 25,
-            "k": 19,
-            "rate": 0.76,
-            "ci95": [
-              0.566,
-              0.885
-            ]
-          },
-          "agree": {
-            "n": 76,
-            "k": 51,
-            "rate": 0.671,
-            "ci95": [
-              0.559,
-              0.766
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 2,
-            "undetermined": 10,
-            "other_4xx": 1,
-            "baseline_not_allowed": 9
-          }
-        },
-        "claudebot": {
-          "n": 72,
-          "cells": {
-            "allow_allow": 46,
-            "allow_block": 7,
-            "block_allow": 13,
-            "block_block": 6
-          },
-          "declared_allow_actual_block": {
-            "n": 53,
-            "k": 7,
-            "rate": 0.132,
-            "ci95": [
-              0.065,
-              0.248
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 19,
-            "k": 13,
-            "rate": 0.684,
-            "ci95": [
-              0.46,
-              0.846
-            ]
-          },
-          "agree": {
-            "n": 72,
-            "k": 52,
-            "rate": 0.722,
-            "ci95": [
-              0.61,
-              0.812
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 2,
-            "undetermined": 12,
-            "other_4xx": 1,
-            "baseline_not_allowed": 11
-          }
-        },
-        "perplexitybot": {
-          "n": 72,
-          "cells": {
-            "allow_allow": 57,
-            "allow_block": 3,
-            "block_allow": 10,
-            "block_block": 2
-          },
-          "declared_allow_actual_block": {
-            "n": 60,
-            "k": 3,
-            "rate": 0.05,
-            "ci95": [
-              0.017,
-              0.137
-            ]
-          },
-          "declared_block_actual_allow": {
-            "n": 12,
-            "k": 10,
-            "rate": 0.833,
-            "ci95": [
-              0.552,
-              0.953
-            ]
-          },
-          "agree": {
-            "n": 72,
-            "k": 59,
-            "rate": 0.819,
-            "ci95": [
-              0.715,
-              0.891
-            ]
-          },
-          "excluded": {
-            "no_robots_declaration": 2,
-            "undetermined": 10,
-            "other_4xx": 1,
-            "baseline_not_allowed": 13
-          }
-        }
-      }
-    },
-    "crosstab_top100_weighted_by_answers": {
-      "all": {
-        "pooled_3bots": {
-          "n": 95142,
-          "cells": {
-            "allow_allow": 48201,
-            "allow_block": 6457,
-            "block_allow": 28704,
-            "block_block": 11780
-          },
-          "declared_allow_actual_block": {
-            "n": 54658,
-            "k": 6457,
-            "rate": 0.118
-          },
-          "declared_block_actual_allow": {
-            "n": 40484,
-            "k": 28704,
-            "rate": 0.709
-          },
-          "agree": {
-            "n": 95142,
-            "k": 59981,
-            "rate": 0.63
-          }
-        },
-        "gptbot": {
-          "n": 31383,
-          "cells": {
-            "allow_allow": 14833,
-            "allow_block": 2360,
-            "block_allow": 10204,
-            "block_block": 3986
-          },
-          "declared_allow_actual_block": {
-            "n": 17193,
-            "k": 2360,
-            "rate": 0.137
-          },
-          "declared_block_actual_allow": {
-            "n": 14190,
-            "k": 10204,
-            "rate": 0.719
-          },
-          "agree": {
-            "n": 31383,
-            "k": 18819,
-            "rate": 0.6
-          }
-        },
-        "claudebot": {
-          "n": 31843,
-          "cells": {
-            "allow_allow": 14908,
-            "allow_block": 2610,
-            "block_allow": 9947,
-            "block_block": 4378
-          },
-          "declared_allow_actual_block": {
-            "n": 17518,
-            "k": 2610,
-            "rate": 0.149
-          },
-          "declared_block_actual_allow": {
-            "n": 14325,
-            "k": 9947,
-            "rate": 0.694
-          },
-          "agree": {
-            "n": 31843,
-            "k": 19286,
-            "rate": 0.606
-          }
-        },
-        "perplexitybot": {
-          "n": 31916,
-          "cells": {
-            "allow_allow": 18460,
-            "allow_block": 1487,
-            "block_allow": 8553,
-            "block_block": 3416
-          },
-          "declared_allow_actual_block": {
-            "n": 19947,
-            "k": 1487,
-            "rate": 0.075
-          },
-          "declared_block_actual_allow": {
-            "n": 11969,
-            "k": 8553,
-            "rate": 0.715
-          },
-          "agree": {
-            "n": 31916,
-            "k": 21876,
-            "rate": 0.685
-          }
-        }
-      },
-      "baseline_allowed": {
-        "pooled_3bots": {
-          "n": 86424,
-          "cells": {
-            "allow_allow": 46244,
-            "allow_block": 3845,
-            "block_allow": 25339,
-            "block_block": 10996
-          },
-          "declared_allow_actual_block": {
-            "n": 50089,
-            "k": 3845,
-            "rate": 0.077
-          },
-          "declared_block_actual_allow": {
-            "n": 36335,
-            "k": 25339,
-            "rate": 0.697
-          },
-          "agree": {
-            "n": 86424,
-            "k": 57240,
-            "rate": 0.662
-          }
-        },
-        "gptbot": {
-          "n": 29193,
-          "cells": {
-            "allow_allow": 14480,
-            "allow_block": 1418,
-            "block_allow": 9309,
-            "block_block": 3986
-          },
-          "declared_allow_actual_block": {
-            "n": 15898,
-            "k": 1418,
-            "rate": 0.089
-          },
-          "declared_block_actual_allow": {
-            "n": 13295,
-            "k": 9309,
-            "rate": 0.7
-          },
-          "agree": {
-            "n": 29193,
-            "k": 18466,
-            "rate": 0.633
-          }
-        },
-        "claudebot": {
-          "n": 28704,
-          "cells": {
-            "allow_allow": 14571,
-            "allow_block": 1775,
-            "block_allow": 8372,
-            "block_block": 3986
-          },
-          "declared_allow_actual_block": {
-            "n": 16346,
-            "k": 1775,
-            "rate": 0.109
-          },
-          "declared_block_actual_allow": {
-            "n": 12358,
-            "k": 8372,
-            "rate": 0.677
-          },
-          "agree": {
-            "n": 28704,
-            "k": 18557,
-            "rate": 0.646
-          }
-        },
-        "perplexitybot": {
-          "n": 28527,
-          "cells": {
-            "allow_allow": 17193,
-            "allow_block": 652,
-            "block_allow": 7658,
-            "block_block": 3024
-          },
-          "declared_allow_actual_block": {
-            "n": 17845,
-            "k": 652,
-            "rate": 0.037
-          },
-          "declared_block_actual_allow": {
-            "n": 10682,
-            "k": 7658,
-            "rate": 0.717
-          },
-          "agree": {
-            "n": 28527,
-            "k": 20217,
-            "rate": 0.709
-          }
-        }
-      }
-    },
-    "crosstab_top100_weighted_excluding_naver_family": {
-      "all": {
-        "pooled_3bots": {
-          "n": 73929,
-          "cells": {
-            "allow_allow": 45012,
-            "allow_block": 6457,
-            "block_allow": 10680,
-            "block_block": 11780
-          },
-          "declared_allow_actual_block": {
-            "n": 51469,
-            "k": 6457,
-            "rate": 0.125
-          },
-          "declared_block_actual_allow": {
-            "n": 22460,
-            "k": 10680,
-            "rate": 0.476
-          },
-          "agree": {
-            "n": 73929,
-            "k": 56792,
-            "rate": 0.768
-          }
-        },
-        "gptbot": {
-          "n": 24312,
-          "cells": {
-            "allow_allow": 13770,
-            "allow_block": 2360,
-            "block_allow": 4196,
-            "block_block": 3986
-          },
-          "declared_allow_actual_block": {
-            "n": 16130,
-            "k": 2360,
-            "rate": 0.146
-          },
-          "declared_block_actual_allow": {
-            "n": 8182,
-            "k": 4196,
-            "rate": 0.513
-          },
-          "agree": {
-            "n": 24312,
-            "k": 17756,
-            "rate": 0.73
-          }
-        },
-        "claudebot": {
-          "n": 24772,
-          "cells": {
-            "allow_allow": 13845,
-            "allow_block": 2610,
-            "block_allow": 3939,
-            "block_block": 4378
-          },
-          "declared_allow_actual_block": {
-            "n": 16455,
-            "k": 2610,
-            "rate": 0.159
-          },
-          "declared_block_actual_allow": {
-            "n": 8317,
-            "k": 3939,
-            "rate": 0.474
-          },
-          "agree": {
-            "n": 24772,
-            "k": 18223,
-            "rate": 0.736
-          }
-        },
-        "perplexitybot": {
-          "n": 24845,
-          "cells": {
-            "allow_allow": 17397,
-            "allow_block": 1487,
-            "block_allow": 2545,
-            "block_block": 3416
-          },
-          "declared_allow_actual_block": {
-            "n": 18884,
-            "k": 1487,
-            "rate": 0.079
-          },
-          "declared_block_actual_allow": {
-            "n": 5961,
-            "k": 2545,
-            "rate": 0.427
-          },
-          "agree": {
-            "n": 24845,
-            "k": 20813,
-            "rate": 0.838
-          }
-        }
-      },
-      "baseline_allowed": {
-        "pooled_3bots": {
-          "n": 65211,
-          "cells": {
-            "allow_allow": 43055,
-            "allow_block": 3845,
-            "block_allow": 7315,
-            "block_block": 10996
-          },
-          "declared_allow_actual_block": {
-            "n": 46900,
-            "k": 3845,
-            "rate": 0.082
-          },
-          "declared_block_actual_allow": {
-            "n": 18311,
-            "k": 7315,
-            "rate": 0.399
-          },
-          "agree": {
-            "n": 65211,
-            "k": 54051,
-            "rate": 0.829
-          }
-        },
-        "gptbot": {
-          "n": 22122,
-          "cells": {
-            "allow_allow": 13417,
-            "allow_block": 1418,
-            "block_allow": 3301,
-            "block_block": 3986
-          },
-          "declared_allow_actual_block": {
-            "n": 14835,
-            "k": 1418,
-            "rate": 0.096
-          },
-          "declared_block_actual_allow": {
-            "n": 7287,
-            "k": 3301,
-            "rate": 0.453
-          },
-          "agree": {
-            "n": 22122,
-            "k": 17403,
-            "rate": 0.787
-          }
-        },
-        "claudebot": {
-          "n": 21633,
-          "cells": {
-            "allow_allow": 13508,
-            "allow_block": 1775,
-            "block_allow": 2364,
-            "block_block": 3986
-          },
-          "declared_allow_actual_block": {
-            "n": 15283,
-            "k": 1775,
-            "rate": 0.116
-          },
-          "declared_block_actual_allow": {
-            "n": 6350,
-            "k": 2364,
-            "rate": 0.372
-          },
-          "agree": {
-            "n": 21633,
-            "k": 17494,
-            "rate": 0.809
-          }
-        },
-        "perplexitybot": {
-          "n": 21456,
-          "cells": {
-            "allow_allow": 16130,
-            "allow_block": 652,
-            "block_allow": 1650,
-            "block_block": 3024
-          },
-          "declared_allow_actual_block": {
-            "n": 16782,
-            "k": 652,
-            "rate": 0.039
-          },
-          "declared_block_actual_allow": {
-            "n": 4674,
-            "k": 1650,
-            "rate": 0.353
-          },
-          "agree": {
-            "n": 21456,
-            "k": 19154,
-            "rate": 0.893
-          }
-        }
-      }
-    },
-    "baseline_vs_ai_differs": {
-      "all_sample": {
-        "class_differs_any_ai_ua": {
-          "n": 463,
-          "k": 81,
-          "rate": 0.175,
-          "ci95": [
-            0.143,
-            0.212
-          ]
-        },
-        "status_code_differs_any_ai_ua": {
-          "n": 463,
-          "k": 84,
-          "rate": 0.181,
-          "ci95": [
-            0.149,
-            0.219
-          ]
-        },
-        "baseline_allowed_but_some_ai_ua_blocked": {
-          "n": 463,
-          "k": 71,
-          "rate": 0.153,
-          "ci95": [
-            0.123,
-            0.189
-          ]
-        },
-        "baseline_blocked_but_some_ai_ua_allowed": {
-          "n": 463,
-          "k": 3,
-          "rate": 0.006,
-          "ci95": [
-            0.002,
-            0.019
-          ]
-        }
-      },
-      "top100": {
-        "class_differs_any_ai_ua": {
-          "n": 87,
-          "k": 17,
-          "rate": 0.195,
-          "ci95": [
-            0.126,
-            0.291
-          ]
-        },
-        "status_code_differs_any_ai_ua": {
-          "n": 87,
-          "k": 20,
-          "rate": 0.23,
-          "ci95": [
-            0.154,
-            0.329
-          ]
-        },
-        "baseline_allowed_but_some_ai_ua_blocked": {
-          "n": 87,
-          "k": 14,
-          "rate": 0.161,
-          "ci95": [
-            0.098,
-            0.252
-          ]
-        },
-        "baseline_blocked_but_some_ai_ua_allowed": {
-          "n": 87,
-          "k": 1,
-          "rate": 0.011,
-          "ci95": [
-            0.002,
-            0.062
-          ]
-        }
-      },
-      "top100_weighted": {
-        "weighted_share_class_differs": 0.219,
-        "answers_total": 31897
-      }
-    },
-    "domain_level_any_of_3_bots": {
-      "declared_block_any": {
-        "n": 515,
-        "k": 127,
-        "rate": 0.247,
-        "ci95": [
-          0.211,
-          0.286
-        ]
-      }
-    },
-    "reference_hasdata": "HasData(벤더, 2026-10-26 갱신)는 GPTBot UA로 robots 금지 592곳 중 234곳(39.5%)이 200을 돌려줬다고 보고. 표본·방법(UA 접미 여부, IP, 도메인 선정)이 달라 직접 비교 불가 — 참고용.",
-    "limitations": [
-      "단일 위치·단일 시점: 한 곳(가정용 IP)에서 한 번 측정. 지역·시간에 따라 응답이 달라질 수 있음.",
-      "UA만 바꾼 요청: 많은 WAF·봇 관리는 UA가 아니라 IP 대역·역DNS(공식 봇 IP 검증)·TLS/행동 지문으로 판정하므로, 진짜 GPTBot/ClaudeBot/PerplexityBot의 실제 응답과 다를 수 있음(UA만 위장하면 오히려 막히는 사이트도, 진짜 봇은 통과시키는 사이트도 있음).",
-      "홈페이지(/) 한 경로만 확인: 하위 경로·API·기사 페이지의 정책은 다를 수 있음.",
-      "판정 불가(타임아웃·연결실패)와 기타 4xx는 교차표에서 제외 — 비율은 판정된 쌍 기준이며 제외 건수는 excluded 에 표기.",
-      "HTTP 200이어도 챌린지 페이지·빈 본문·로그인 벽일 수 있음(본문은 읽지 않음) → 허용 판정은 하한이 아닌 상한에 가까운 낙관적 값.",
-      "표본은 GenRank에 웹사이트가 저장된 브랜드와 인용 상위 도메인으로 쏠려 있어 웹 전체로 일반화할 수 없음."
-    ]
   }
 }

@@ -1,10 +1,11 @@
-// UA별 실제 응답 실측("선언 vs 실제"): 같은 도메인의 홈페이지('/')를 일반 브라우저 UA(기준)와 AI 봇 UA 4종으로 각 1회씩 GET 해
-// 상태 코드만 본다(본문은 받지 않고 버린다). robots.txt 가 선언한 것과 서버가 실제로 돌려주는 응답이 어긋나는 곳을 찾는다.
+// 점검하는 도메인의 AI 봇 응답 확인: 그 도메인의 홈페이지('/')를 일반 브라우저 UA(기준)와 AI 봇 UA 4종으로 각 1회씩 GET 해
+// 상태 코드만 본다(본문은 받지 않고 버린다). robots.txt 가 그 봇에게 홈을 허용할 때만 보내고, 막혀 있으면 보내지 않는다(robots-gate).
 //
 // 정직한 표기: 모든 요청의 UA 끝에 `GenRankCheck-Simulation (+배포주소/about#ua-simulation)` 을 붙인다. 이 점검은 AI 봇을
 // '시뮬레이션'하는 것이며 실제 OpenAI·Anthropic·Perplexity 의 요청이 아니다. 호출 제한(도메인당·전체)과 24시간 캐시를 둔다.
 import { allow } from "./rate-limit.ts";
-import { safeGet, type FetchResult, type SafeGetOptions } from "./safe-fetch.ts";
+import { type FetchResult, type SafeGetOptions } from "./safe-fetch.ts";
+import { createGate } from "./robots-gate.ts";
 import type { CrawlerState } from "./types.ts";
 
 export const PROBE_TIMEOUT_MS = 6_000;
@@ -23,7 +24,7 @@ export const PROBE_AGENTS: ProbeAgent[] = [
 
 export const simUa = (a: ProbeAgent, site: string) => `${a.ua} GenRankCheck-Simulation (+${site}/about#ua-simulation)`;
 
-export type ProbeKind = "allowed" | "blocked" | "unknown";
+export type ProbeKind = "allowed" | "blocked" | "unknown" | "not_sent";
 export interface ProbeResult { status: number | null; kind: ProbeKind; error?: string }
 
 /** 응답 코드 → 허용 / 차단(또는 챌린지) / 판정 불가. 403·401·451 은 차단·챌린지, 429·5xx·시간 초과·404 는 판정 불가. */
@@ -55,23 +56,25 @@ export interface ProbeSummary {
 export function compareDeclared(declared: CrawlerState | null, actual: ProbeResult, baseline: ProbeResult): string | null {
   if (declared === null || baseline.kind !== "allowed") return null;
   if ((declared === "open" || declared === "partial") && actual.kind === "blocked") return `robots.txt 는 허용인데 서버는 ${actual.status}로 막음`;
-  if (declared === "closed" && actual.kind === "allowed") return `robots.txt 는 금지인데 서버는 ${actual.status}로 응답함(robots.txt 는 요청일 뿐 서버가 막는 것은 아님)`;
   return null;
 }
 
-type Getter = (host: string, path: string, o: SafeGetOptions) => Promise<FetchResult>;
+/** 요청 함수는 robots.txt 를 확인하는 문지기여야 한다. 마지막 인자는 함께 허용돼야 하는 봇 이름. */
+type Getter = (host: string, path: string, o: SafeGetOptions, bots: string[]) => Promise<FetchResult>;
 const memo = new Map<string, { at: number; rows: { token: string; res: ProbeResult }[] }>();
 const DAY = 86_400_000;
 
-/** 5회(브라우저 1 + 봇 4) 병렬 실측. 도메인당 3회/분·전체 30회/분 제한, 24시간 캐시. */
-export async function probeAgents(host: string, site: string, declared: Record<string, CrawlerState | null>, get: Getter = safeGet, now = Date.now()): Promise<ProbeSummary> {
+/** 많아야 5회(브라우저 1 + 봇 4) 병렬 실측. 도메인당 3회/분·전체 30회/분 제한, 24시간 캐시. */
+export async function probeAgents(host: string, site: string, declared: Record<string, CrawlerState | null>, get?: Getter, now = Date.now()): Promise<ProbeSummary> {
   let hit = memo.get(host);
   if (!hit || now - hit.at > DAY) {
     if (!allow(`probe:${host}`, 3) || !allow("probe:all", 30)) return { state: "rate_limited", rows: [], note: "요청이 많아 UA 실측을 건너뛰었습니다. 잠시 뒤 다시 점검해 주세요." };
+    const gate = createGate();
+    const send: Getter = get ?? ((h, p, o, bots) => gate.get(h, p, o, bots));
     const rows = await Promise.all(
       PROBE_AGENTS.map(async (a) => {
-        const r = await get(host, "/", { userAgent: simUa(a, site), headersOnly: true, totalMs: PROBE_TIMEOUT_MS });
-        return { token: a.token, res: { status: r.status, kind: classifyStatus(r.status, r.error), error: r.error } as ProbeResult };
+        const r = await send(host, "/", { userAgent: simUa(a, site), headersOnly: true, totalMs: PROBE_TIMEOUT_MS }, a.token === "browser" ? [] : [a.token]);
+        return { token: a.token, res: { status: r.status, kind: r.error === "robots" ? "not_sent" : classifyStatus(r.status, r.error), error: r.error } as ProbeResult };
       }),
     );
     hit = { at: now, rows };
@@ -84,7 +87,7 @@ export async function probeAgents(host: string, site: string, declared: Record<s
     const d = declared[a.token] ?? null;
     return { token: a.token, label: a.label, declared: d, actual, mismatch: compareDeclared(d, actual, baseline) };
   });
-  const note = baseline.kind !== "allowed" ? "기준(일반 브라우저) 응답이 허용이 아니라서 봇과의 차이를 비교하지 않았습니다." : undefined;
+  const note = baseline.kind === "not_sent" ? "robots.txt가 막아 두었거나 읽지 못해 홈페이지를 요청하지 않았어요." : baseline.kind !== "allowed" ? "기준(일반 브라우저) 응답이 허용이 아니라서 봇과의 차이를 비교하지 않았습니다." : undefined;
   return { state: "done", at: new Date(hit.at).toISOString(), baseline, rows: out, note };
 }
 
