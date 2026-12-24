@@ -51,7 +51,7 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
                 <small>{r.typeLabel}, 인용 응답 {r.responses.toLocaleString("ko-KR")}건</small>
                 <small>{r.week} 주 집계</small><small>{r.checked} KST 확인</small>
                 <small>
-                  {r.genrankUrl ? <><a href={r.genrankUrl} rel="noopener" style={W}>원문: GenRank.com 브랜드</a>{" "}</> : null}<a href={r.sourcesUrl} rel="noopener" style={W}>원문: GenRank.com 인용 출처</a>
+                  {r.genrankUrl ? <><a href={r.genrankUrl} rel="noopener" className="src-link" style={W}>원문: GenRank.com 브랜드</a>{" "}</> : null}<a href={r.sourcesUrl} rel="noopener" className="src-link" style={W}>원문: GenRank.com 인용 출처</a>
                 </small>
               </span>
               <span className="st">{r.blockedText}</span>

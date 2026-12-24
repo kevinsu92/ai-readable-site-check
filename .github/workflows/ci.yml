@@ -18,7 +18,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Page meta check (unique title/description, og:image)
+      - name: Page meta and mobile check
         run: |
           npm run start -- -p 3000 > server.log 2>&1 &
           ok=""
@@ -28,4 +28,6 @@ jobs:
           done
           if [ -z "$ok" ]; then echo "server did not start"; cat server.log; exit 1; fi
           BASE_URL=http://localhost:3000 npm run test:meta
+          # 320px, 390px 가로 넘침 0 과 누르는 곳 44px 이상(러너에 설치된 Chrome 사용)
+          BASE_URL=http://localhost:3000 npm run test:mobile
           kill %1 || true

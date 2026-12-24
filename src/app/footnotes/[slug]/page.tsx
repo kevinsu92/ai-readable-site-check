@@ -53,7 +53,7 @@ export default async function SheetPage({ params }: Props) {
         </div>
         <div className="fn-main">
           <FootnoteSheet sheet={q} models={d.models} />
-          <p><Link href="/check">내 사이트 명부 만들기</Link></p>
+          <p className="tap"><Link href="/check">내 사이트 명부 만들기</Link></p>
         </div>
       </div>
     </>

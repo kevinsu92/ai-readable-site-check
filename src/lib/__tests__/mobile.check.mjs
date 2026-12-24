@@ -1,0 +1,46 @@
+// 휴대폰 화면 검사. 320px 과 390px 에서 가로 넘침이 0 이고 누르는 곳의 높이가 44px 이상인지 실제 브라우저로 잰다.
+// 사용: 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:mobile` (컴퓨터에 설치된 Chrome 을 쓴다)
+// 문장 속에 섞인 링크는 뺀다(WCAG 2.5.8 의 inline 예외).
+import { chromium } from "playwright-core";
+
+const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const PATHS = ["/", "/check", "/check?domain=patagonia.co.kr&probe=0", "/preview", "/footnotes", "/footnotes/week/2026-12-20", "/footnotes/financial-banks-best-general-3", "/generate", "/crawlers", "/categories", "/category/products-fashion-bags", "/about"];
+const sitemap = await (await fetch(BASE + "/sitemap.xml")).text();
+const brand = sitemap.match(/\/brand\/([^<]+)</)?.[1];
+if (brand) PATHS.push(`/brand/${brand}`);
+
+function measure() {
+  const problems = [];
+  const over = document.documentElement.scrollWidth - innerWidth;
+  if (over > 0) problems.push(`가로 넘침 ${over}px`);
+  const inline = (a) => {
+    const block = a.closest("p,li,dd,td,small,figcaption");
+    return !!block && block.textContent.replace(/\s/g, "").length > a.textContent.replace(/\s/g, "").length + 1;
+  };
+  for (const el of document.querySelectorAll('a[href],button,summary,select,input:not([type=hidden]),textarea')) {
+    const target = el.matches("input[type=checkbox],input[type=radio]") ? el.closest("label") ?? el : el;
+    const r = target.getBoundingClientRect();
+    if (!r.width || !r.height || !el.checkVisibility() || el.closest(".sr,.skip")) continue;
+    if (el.tagName === "A" && inline(el)) continue;
+    // 보이는 상자보다 누르는 곳을 넓힌 ::after 는 그 높이로 친다
+    const after = getComputedStyle(target, "::after");
+    const height = Math.max(r.height, after.position === "absolute" && after.content !== "none" ? parseFloat(after.height) || 0 : 0);
+    if (height < 43.5) problems.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("name") || "").trim().slice(0, 24)}" 높이 ${Math.round(height)}px`);
+  }
+  return problems;
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+let bad = 0;
+for (const width of [320, 390]) {
+  const page = await (await browser.newContext({ viewport: { width, height: 844 }, hasTouch: true, isMobile: true })).newPage();
+  for (const path of PATHS) {
+    await page.goto(BASE + path, { waitUntil: "networkidle" });
+    const problems = [...new Set(await page.evaluate(measure))];
+    bad += problems.length;
+    console.log(`${problems.length ? "FAIL" : "ok  "} ${width}px ${path}${problems.length ? `\n     ${problems.join("\n     ")}` : ""}`);
+  }
+}
+await browser.close();
+console.log(bad ? `\n실패 ${bad}건` : `\n${PATHS.length}개 화면 × 320px, 390px: 가로 넘침 0, 44px 미만 0`);
+process.exit(bad ? 1 : 0);

@@ -553,3 +553,7 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 @media (scripting:none){.needs-js{display:none}}
 .empty-note{margin:var(--s2) 0;padding:var(--s3);border:1px dashed var(--ctl);border-radius:var(--r-ctl)}
 .empty-note p{margin:0}
+/* 누르는 곳은 44px 이상. 문장 속 링크가 아닌 홀로 선 링크와 입력칸에 적용한다(mobile.check.mjs 가 잰다). */
+.top .brand,.top nav a,.crumbs a,.inline a,.ledger .who a,.tap a,.lp-entry a,.fn-src a,.empty-note a{display:inline-flex;align-items:center;min-height:var(--hit)}
+input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:var(--hit)}
+.src-link{display:inline-flex;align-items:center;min-height:var(--hit)}

@@ -38,7 +38,7 @@ export default async function PreviewPage({ searchParams }: { searchParams: Sear
           {categories.map(([k, n]) => <option key={k} value={k}>{n}</option>)}
         </select>
       </form>
-      <p><Link href="/check">지금 내 robots.txt부터 점검하기</Link></p>
+      <p className="tap"><Link href="/check">지금 내 robots.txt부터 점검하기</Link></p>
     </>
   );
 }

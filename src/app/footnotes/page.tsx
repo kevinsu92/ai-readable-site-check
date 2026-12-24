@@ -81,7 +81,7 @@ export default function FootnotesPage() {
               </li>
             ))}
           </ol>
-          <p><Link href="/check">내 사이트의 문은 누구에게 열려 있는지 확인하기</Link></p>
+          <p className="tap"><Link href="/check">내 사이트의 문은 누구에게 열려 있는지 확인하기</Link></p>
           <h2>질문별로 보기</h2>
           <FootnoteList rows={rows} />
           <DoorBench />

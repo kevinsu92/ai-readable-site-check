@@ -23,7 +23,7 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
   if (!issue) notFound();
   return (
     <>
-      <p className="hint"><Link href="/footnotes">AI 출입 명부</Link></p>
+      <p className="hint tap"><Link href="/footnotes">AI 출입 명부</Link></p>
       <h1>{weekLabel(week)} 명부</h1>
       <p>AI 답 {issue.week.answers}개 중 <b>{issue.week.answersWithShut}개</b>가 막혀 있다고 적힌 글을 각주로 달았어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
       <IssueView issue={issue} />
