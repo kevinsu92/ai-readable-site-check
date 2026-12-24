@@ -283,3 +283,51 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 
 준비도 0~100점은 GenRank가 아니라 이 앱이 계산한 파생 지표이며 공식은 `/about`에 공개했습니다(`src/lib/readiness.ts`). 모든 데이터 블록 아래에는 `Source: GenRank.com`과 측정 주, GenRank 페이지 링크를 표시하고, 링크 경로 모양은 `src/lib/genrank.ts` 한 곳에서 관리합니다. 순위와의 상관은 인과가 아니며 특정 브랜드를 보증하지 않습니다.
 
+## 쓴 GenRank API 경로
+
+서버 코드(`src/lib/genrank-api.ts`)만 호출하고 키 `GENRANK_API_KEY`는 브라우저, 로그, 응답에 넣지 않습니다.
+
+| 경로 | 용도 | 호출하는 곳 |
+|---|---|---|
+| `/sources` | 홈의 인용 상위 도메인 다시 세기 | `src/app/page.tsx` |
+| `/runs` | 새 측정 주 확인과 다시 점검 알림 | `src/app/page.tsx` |
+| `/entities/search?domain=` | 입력한 도메인의 브랜드와 인용 수 | `src/lib/check.ts`(`/check`, `/api/check`) |
+| `/entities/{id}/overview` | 순위, 사이트 읽기, 인용 출처, 추세 | `src/app/brand/[slug]/page.tsx`, `src/lib/check.ts` |
+| `/categories/{key}/rankings` | 카테고리 순위와 비교 | `src/app/category/[key]/page.tsx`, `src/lib/compare.ts` |
+| `/categories/{key}/questions`, `/questions/{slug}/results` | 출입 명부용 수집 | `scripts/footnotes.mjs` |
+| `/categories/{key}/citations` | 분석용 수집(주 1회) | `scripts/sources.mjs` |
+
+순위와 runs, 인용 출처는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. GenRank 수치에는 출처 링크가 첫 HTML에 있습니다.
+
+### 점검 결과에서 API 응답이 판정을 바꾸는 곳
+
+열림 점수는 robots.txt와 llms.txt, sitemap을 직접 읽어 계산합니다(`src/lib/readiness.ts`). GenRank 응답은 그 점수를 바꾸지 않고 아래 판정을 정합니다. 코드는 `src/lib/check.ts`에서 `/entities/search`와 `/overview`를 읽는 데서 시작합니다.
+
+| 결과 화면 | API 응답에 따라 달라지는 것 | 코드 |
+|---|---|---|
+| 맨 위 한 문장 | 인용 답 수가 있으면 "이만큼 인용된 사이트인데 막혀 있다"로, 없으면 다른 문장으로 바뀜 | `src/lib/headline.ts` |
+| 브랜드 판정 | 등록된 브랜드인지, 순위가 몇 위인지 | `src/lib/verdict.ts` |
+| 분야 비교 | 어느 분야의 상위 10곳과 견줄지 | `src/lib/compare.ts` |
+| 0번일 때 | 어느 분야에서 실린 곳을 대신 보여 줄지 | `src/lib/footnotes/mine.ts` |
+
+## 고친 robots.txt
+
+점검 결과의 파일은 지금 쓰는 robots.txt를 살리고 AI 봇 묶음만 바꿉니다. 막아 두었던 경로는 새 묶음에 옮겨 적고, 의도를 고르지 않으면 학습용 봇은 건드리지 않습니다. 원문을 읽지 못하면 덧붙일 줄만 드립니다(`src/lib/robots-merge.ts`).
+
+## 점검 결과에서 이어서 하는 일
+
+'지금 할 일' 카드는 고친 파일을 펼쳐 보여 주며 서버가 첫 HTML에 그립니다. 버튼 코드는 `src/components/TodoActions.tsx`에 있습니다.
+
+| 버튼 | 하는 일 |
+|---|---|
+| robots.txt 복사 또는 llms.txt 복사 | 파일 전문을 클립보드에 담습니다. |
+| 다운로드 | 같은 내용을 파일로 저장합니다. |
+| 코딩 도구용 프롬프트 복사 | 점검 요약과 고칠 파일을 담은 지시문을 만듭니다(`src/lib/guide.ts`). |
+
+## 화면 근거
+
+| 점검 결과의 허가증 | 지금 할 일과 고친 파일 | 새 측정 주 알림 |
+|---|---|---|
+| <img src="screens/result-390.png" width="220" alt="허가증 390px"> | <img src="screens/todo-390.png" width="220" alt="지금 할 일 390px"> | <img src="screens/newweek-390.png" width="220" alt="새 측정 주 알림 390px"> |
+
+종이색 바탕에 붉은 도장색 하나를 쓰고, 색과 여백, 글꼴 토큰은 `src/app/globals.css`의 `:root`에 있습니다. 390px과 320px은 `src/lib/__tests__/mobile.check.mjs`가 잽니다.

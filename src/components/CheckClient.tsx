@@ -305,7 +305,6 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               </aside>
             )}
             {r.mine && <MyFootnotes m={r.mine} fresh={fresh} />}
-            {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
             {r.doors && (
               <div data-testid="check-doors">
                 <FourDoors doors={r.doors.doors} big />
@@ -341,6 +340,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
             )}
             <p className="cert-todo"><a href="#todo">지금 할 일 ↓</a> {rep!.todo.text}</p>
+            {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
           </div>
           <ul className="sumlines" data-testid="summary-lines">
             <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
