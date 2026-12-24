@@ -41,6 +41,14 @@ npm run typecheck && npm test
 
 GenRank의 AI 답변이 단 각주를 robots.txt를 지키며 열고, 글쓴이가 대가를 받는다고 스스로 밝힌 문장을 찾아 질문별 검표지로 보여 줍니다. 수집은 `scripts/footnotes.mjs`, 판정은 `src/lib/footnotes/`, 결과는 `data/derived/footnotes.json`입니다. 이용자 요청 때는 GenRank도 각주 페이지도 부르지 않습니다.
 
+화면은 [각주 검표 목록](https://ai-readable-site-check.vercel.app/footnotes)과 [eSIM 질문 검표지](https://ai-readable-site-check.vercel.app/footnotes/telecom-mobile-best-general-3)에서 볼 수 있습니다. AI 여섯 곳의 도장에는 AI 이름과 기호(표기, ○, –)를 함께 적어 색만으로 구분하지 않게 했고, 브랜드 이름에는 도장을 찍지 않습니다.
+
+| 질문 검표지 390px 라이트 | 질문 검표지 390px 다크 |
+|---|---|
+| <img src="docs/screens/footnotes-q-390-light.png" width="300" alt="eSIM 추천 질문의 검표지. 원문 링크와 측정 주 아래에 AI 여섯 곳의 도장이 있다"> | <img src="docs/screens/footnotes-q-390-dark.png" width="300" alt="같은 검표지의 다크 화면"> |
+
+목록과 검표지를 320, 390, 768, 1280px에서 라이트와 다크로 찍은 그림은 `docs/screens/footnotes-{320,390,768,1280}-{light,dark}.png`와 `footnotes-q-{320,390,768,1280}-{light,dark}.png`에 있습니다.
+
 ## 점검 결과에서 이어서 하는 일
 
 '지금 할 일' 카드는 고친 파일을 펼쳐 보여 주며 서버가 첫 HTML에 그립니다. 버튼 코드는 `src/components/TodoActions.tsx`에 있습니다.

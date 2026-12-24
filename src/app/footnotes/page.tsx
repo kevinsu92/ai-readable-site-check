@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FootnoteList from "@/components/FootnoteList";
+import { Legend } from "@/components/FootnoteMarks";
 import { Empty } from "@/components/ui";
 import { getFootnotes } from "@/lib/footnotes/data";
-import { hasPaid, paidAnswers, share, summarize } from "@/lib/footnotes/summary";
+import { marksOf, paidAnswers, share, summarize } from "@/lib/footnotes/summary";
 import { GENRANK_ORIGIN } from "@/lib/genrank";
 
 export function generateMetadata(): Metadata {
@@ -18,21 +19,34 @@ export default function FootnotesPage() {
   if (!d.sheets.length) return <Empty h1 title="아직 검표한 질문이 없어요">각주를 연 결과가 만들어지면 여기에 보여 드려요.</Empty>;
   const s = summarize(d.sheets);
   const rows = d.sheets
-    .map((q) => ({ slug: q.slug, text: q.text, category: q.categoryName, marks: q.answers.map(hasPaid), paid: paidAnswers(q) }))
+    .map((q) => ({ slug: q.slug, text: q.text, category: q.categoryName, marks: marksOf(q), paid: paidAnswers(q) }))
     .sort((a, b) => b.paid - a.paid);
   return (
     <>
       <h1>AI 각주 검표</h1>
-      <p className="findline">
-        AI 답변 {s.answers}개 중 {s.answersWithPaid}개({share(s.answersWithPaid, s.answers)})는 글쓴이가 대가를 받는다고 밝힌 글을 각주로 달았어요.
-        <small style={{ display: "block" }}>
-          질문 {s.questions}개의 각주 {s.pages.toLocaleString("ko-KR")}쪽 중 {s.readable}쪽을 읽었고 그중 {s.paid}쪽에 표기가 있었어요. {s.robots}쪽은 robots.txt가 막아 열지 않았어요.{" "}
-          {d.weekStart} 주 답변이고 각주는 {d.checkedOn}에 열었어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a>
-        </small>
-      </p>
-      <FootnoteList rows={rows} />
-      <Limits checkedOn={d.checkedOn} questions={s.questions} />
-      <p><Link href="/check">내 사이트는 AI가 읽을 수 있는지 점검하기</Link></p>
+      <div className="fn-split">
+        <div className="fn-side">
+          <div className="fn-slip">
+            <span className="fn-tab">각주 검표지 모음</span>
+            <p className="fn-lead">AI 답변 {s.answers}개 중 <b>{s.answersWithPaid}개({share(s.answersWithPaid, s.answers)})</b>는 글쓴이가 대가를 받는다고 밝힌 글을 각주로 달았어요.</p>
+            <dl className="fn-dl">
+              <dt>살핀 질문</dt><dd>{s.questions}개</dd>
+              <dt>읽은 각주</dt><dd>{s.pages.toLocaleString("ko-KR")}쪽 중 {s.readable}쪽</dd>
+              <dt>표기가 있던 쪽</dt><dd>{s.paid}쪽</dd>
+              <dt>robots.txt가 막아 열지 않은 쪽</dt><dd>{s.robots}쪽</dd>
+              <dt>답변 주</dt><dd>{d.weekStart}</dd>
+              <dt>각주를 연 날</dt><dd>{d.checkedOn}</dd>
+            </dl>
+            <p className="fn-src"><a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
+          </div>
+          <Legend />
+        </div>
+        <div className="fn-main">
+          <FootnoteList rows={rows} />
+          <Limits checkedOn={d.checkedOn} questions={s.questions} />
+          <p><Link href="/check">내 사이트는 AI가 읽을 수 있는지 점검하기</Link></p>
+        </div>
+      </div>
     </>
   );
 }

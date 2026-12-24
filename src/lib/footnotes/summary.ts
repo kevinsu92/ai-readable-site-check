@@ -10,6 +10,8 @@ export const REASON_LABEL: Record<Reason, string> = {
 };
 
 export const hasPaid = (a: Answer) => a.footnotes.some((f) => f.verdict === "paid");
+/** 도장 상태: 대가 표기가 있는 각주 / 못 찾음 / 각주가 없는 답변 */
+export const marksOf = (s: QuestionSheet) => s.answers.map((a) => ({ id: a.modelId, state: hasPaid(a) ? ("paid" as const) : a.footnotes.length ? ("clear" as const) : ("none" as const) }));
 export const paidAnswers = (s: QuestionSheet) => s.answers.filter(hasPaid).length;
 
 /** 쪽수는 주소 기준 한 번씩, 비율의 분모는 읽을 수 있었던 쪽만 센다. */
