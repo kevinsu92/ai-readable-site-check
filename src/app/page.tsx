@@ -8,6 +8,9 @@ import CheckClient from "@/components/CheckClient";
 import Revisit from "@/components/Revisit";
 import ShareLink from "@/components/ShareLink";
 import ExamplePermit from "@/components/ExamplePermit";
+import DoorHero from "@/components/DoorHero";
+import { getFootnotes } from "@/lib/footnotes/data";
+import { homeCase } from "@/lib/footnotes/ledger";
 import { genrankCategoryUrl } from "@/lib/genrank";
 import { liveCitedHook, liveLatestWeek } from "@/lib/live";
 import { citedFact, factLead, factPeers, factWhy } from "@/lib/cited-fact";
@@ -29,10 +32,12 @@ export default async function Home() {
   const src = await liveCitedHook(m.week_start);
   const live = src.hook;
   const fact = citedFact();
+  const d = getFootnotes();
+  const c = homeCase(d);
   const latestRun = await liveLatestWeek(m.week_start);
   const latest = latestRun.week ? { week: latestRun.week, since: latestRun.since ?? latestRun.week } : { week: m.week_start, since: m.week_start };
-  // 홈의 숫자 근거: 표본이 큰 카테고리 4곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
-  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 4).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: GenRank.com ${c.name} 순위` }));
+  // 홈의 숫자 근거: 표본이 큰 카테고리 2곳의 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
+  const origins = cats.filter((c) => !isThinCategory(c.key)).map((c) => ({ c, n: categorySummary(c.key).measured })).sort((a, b) => b.n - a.n).slice(0, 2).map(({ c }) => ({ href: genrankCategoryUrl(c.key), text: `원문: GenRank.com ${c.name} 순위` }));
   const hook = live ? { domains: live.domains, closed: live.closed, robotsN: live.robotsN, week: live.week ?? m.week_start } : saved && { domains: saved.domains, closed: saved.closed, robotsN: saved.robotsN, week: saved.when ?? m.week_start };
   return (
     <>
@@ -42,11 +47,18 @@ export default async function Home() {
         url: SITE_URL, creator: { "@type": "Organization", name: "GenRank.com", url: GENRANK_ORIGIN }, isBasedOn: GENRANK_ORIGIN,
         temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <section className="hero">
-        <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>
+        <DoorHero />
+        <div id="check" className="homecheck home">
+          <h2 className="sr">내 사이트 점검</h2>
+          {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
+          <CheckClient embedded selfHost={selfHost()} peers={fact ? factPeers(fact) : ""} />
+          <Revisit latest={latest} />
+        </div>
+        {c && <p className="hint">{d.weekStart} 주 답변, <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>}
         {fact && hook && (
           <p className="findline" id="finding-closed" data-testid="findline">
             {factLead(fact)}{" "}
-            <Link href="/crawlers#srcmap">근거 보기</Link>{" "}<Link href="/footnotes">AI 출입 명부</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
+            <Link href="/crawlers#srcmap">근거 보기</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
             <small data-testid="findline-why">
               {factWhy(fact)}{" "}
               <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a>
@@ -55,13 +67,6 @@ export default async function Home() {
           </p>
         )}
         <ExamplePermit />
-        <p className="moment">쇼핑몰이나 블로그 주소를 넣으면 GPTBot과 ClaudeBot의 출입을 알려 드려요.</p>
-        <div id="check" className="homecheck">
-          <h2 className="sr">내 사이트 점검</h2>
-          {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
-          <CheckClient embedded selfHost={selfHost()} peers={fact ? factPeers(fact) : ""} />
-          <Revisit latest={latest} />
-        </div>
         <nav className="srclist" data-testid="origins" aria-label="숫자의 원문(GenRank.com)">
           <h2>숫자의 원문</h2>
           <ul>

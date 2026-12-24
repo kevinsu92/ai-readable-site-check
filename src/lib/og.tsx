@@ -60,3 +60,28 @@ export function ogImage(opts: { kicker: string; title: string; big?: string; not
   );
   return new ImageResponse(node, { ...ogSize, fonts: [{ name: "Pretendard", data: loadFont(), weight: 700, style: "normal" }] });
 }
+
+/** 홈의 문과 쪽지를 1200×630 에 옮긴 것(design-v4). 왼쪽 문, 오른쪽 쪽지. */
+export function doorOg(opts: { say: string; small: string; title: string; lines: string[]; seal?: string }): ImageResponse {
+  const node: ReactNode = (
+    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "flex-end", background: PAPER, fontFamily: "Pretendard", color: INK, padding: "36px 48px 0" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: 560, height: 594, background: INK, color: PAPER, border: "4px solid #4A463C", borderTopLeftRadius: 280, borderTopRightRadius: 280, padding: "90px 36px 0", textAlign: "center" }}>
+        <div style={{ display: "flex", fontSize: 58, color: "#FF8F7A", letterSpacing: -2 }}>“들어오지 마세요”</div>
+        <div style={{ display: "flex", fontSize: 40, lineHeight: 1.4, marginTop: 18, letterSpacing: -1 }}>{opts.say}</div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, marginLeft: -40, marginBottom: 96, background: CARD, border: `3px solid ${INK}`, padding: "34px 40px", transform: "rotate(-1.6deg)", position: "relative" }}>
+        <div style={{ display: "flex", fontSize: 25, color: MUTE }}>{opts.small}</div>
+        <div style={{ display: "flex", fontSize: 40, marginTop: 10, lineHeight: 1.3 }}>{opts.title}</div>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 20, background: PAPER, padding: "16px 20px", fontSize: 30, lineHeight: 1.5 }}>
+          {opts.lines.map((l) => <div key={l} style={{ display: "flex" }}>{l}</div>)}
+        </div>
+        {opts.seal && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", position: "absolute", right: -14, top: -76, width: 132, height: 132, borderRadius: 66, border: `3px solid ${STAMP}`, background: CARD, color: STAMP, transform: "rotate(9deg)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 112, height: 112, borderRadius: 56, border: `3px solid ${STAMP}`, fontSize: 28 }}>{opts.seal}</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+  return new ImageResponse(node, { ...ogSize, fonts: [{ name: "Pretendard", data: loadFont(), weight: 700, style: "normal" }] });
+}

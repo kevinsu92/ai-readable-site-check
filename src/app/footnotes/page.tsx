@@ -4,10 +4,11 @@ import FootnoteList from "@/components/FootnoteList";
 import FourDoors, { DOORS_NOTE } from "@/components/FourDoors";
 import { familyOf } from "@/lib/footnotes/doors";
 import FootnoteRoster from "@/components/FootnoteRoster";
-import { Legend, shortName } from "@/components/FootnoteMarks";
+import { shortName } from "@/components/FootnoteMarks";
 import { Empty } from "@/components/ui";
 import { getFootnotes } from "@/lib/footnotes/data";
-import { cases, roster } from "@/lib/footnotes/roster";
+import { cases } from "@/lib/footnotes/roster";
+import { ledger } from "@/lib/footnotes/ledger";
 import { marksOf, shutAnswers, summarize } from "@/lib/footnotes/summary";
 import { GENRANK_ORIGIN } from "@/lib/genrank";
 
@@ -28,11 +29,13 @@ export default function FootnotesPage() {
     .sort((a, b) => b.shut - a.shut);
   return (
     <>
-      <h1>&ldquo;들어오지 마세요&rdquo;라고 적힌 글이 AI의 각주에 있었어요</h1>
+      <h1>AI 출입 명부</h1>
+      <p className="door-num">&ldquo;들어오지 마세요&rdquo;라고 적힌 글이 AI의 각주에 <b>{s.shutPages}쪽</b> 있었어요. {d.weekStart} 주 답변이고 robots.txt는 {d.robotsReadOn}에 읽었어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
+      <FootnoteRoster rows={ledger(d)} />
       <div className="fn-split">
         <div className="fn-side">
           <div className="fn-slip">
-            <span className="fn-tab">AI 출입 명부</span>
+            <span className="fn-tab">이번 집계</span>
             <p className="fn-lead">AI 답변 {s.answers}개 중 <b>{s.answersWithShut}개</b>가, 그 AI의 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요.</p>
             <dl className="fn-dl">
               <dt>살핀 질문</dt><dd>{s.questions}개 중 {s.questionsWithShut}개</dd>
@@ -46,7 +49,6 @@ export default function FootnotesPage() {
             </dl>
             <p className="fn-src"><a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
           </div>
-          <Legend />
         </div>
         <div className="fn-main">
           <h2>이런 곳이었어요</h2>
@@ -63,7 +65,6 @@ export default function FootnotesPage() {
             ))}
           </ol>
           <p><Link href="/check">내 사이트의 문은 누구에게 열려 있는지 확인하기</Link></p>
-          <FootnoteRoster rows={roster(d)} models={Object.keys(d.models)} />
           <h2>질문별로 보기</h2>
           <FootnoteList rows={rows} />
           <Limits readOn={d.robotsReadOn} questions={s.questions} />

@@ -1,7 +1,12 @@
-import { ogImage, ogSize } from "@/lib/og";
-export const alt = "AI에게 읽히는 사이트인가: AI 추천 순위와 크롤러 준비도";
+import { doorOg, ogImage, ogSize } from "@/lib/og";
+import { getFootnotes } from "@/lib/footnotes/data";
+import { homeCase } from "@/lib/footnotes/ledger";
+
+export const alt = "들어오지 마세요라고 적힌 글이 AI의 각주에 있었어요";
 export const size = ogSize;
 export const contentType = "image/png";
 export default function Image() {
-  return ogImage({ kicker: "AI 추천 순위와 사이트의 크롤러 준비도", title: "AI에게 읽히는 사이트인가", note: "내 사이트를 점검하고 robots.txt와 llms.txt를 만들어 보세요" });
+  const c = homeCase(getFootnotes());
+  if (!c) return ogImage({ kicker: "AI 추천 순위와 사이트의 크롤러 준비도", title: "AI에게 읽히는 사이트인가", note: "내 사이트의 문은 누구에게 열려 있는지 확인해 보세요" });
+  return doorOg({ say: "라고 적힌 글이 AI의 각주에", small: `${c.who} 답의 각주`, title: c.label, lines: c.rule.split("\n"), seal: "실림" });
 }

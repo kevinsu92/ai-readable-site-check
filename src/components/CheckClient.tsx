@@ -12,7 +12,7 @@ import type { Stamps } from "@/lib/readiness";
 import { CONTENT_SIGNAL, allowFor, buildLlms, buildRobots, type Intent } from "@/lib/generate";
 import IntentPicker from "./IntentPicker";
 import TodoActions from "./TodoActions";
-import { Marks } from "./FootnoteMarks";
+import FourDoors, { DOORS_NOTE } from "./FourDoors";
 import type { DoorRow } from "@/lib/footnotes/own";
 import BadgeEmbed from "./BadgeEmbed";
 import { buildHeadline } from "@/lib/headline";
@@ -219,10 +219,10 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
 
   const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
-        <label htmlFor="dom">내 사이트 도메인</label>
+        <label htmlFor="dom">{embedded ? "내 사이트의 문은 누구에게 열려 있나요" : "내 사이트 도메인"}</label>
         <div className="row">
-          <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="내 쇼핑몰이나 블로그 주소" inputMode="url" autoComplete="off" aria-describedby="dom-h" />
-          <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : "점검하기"}</button>
+          <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
+          <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
         </div>
         <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap을 읽고 결과는 서버에 저장하지 않아요.</p>
         <details className="simnote">
@@ -302,13 +302,13 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && r.genrankReading.score !== r.score && (
               <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
             )}
-            {r.doors && r.doors.marks.length > 0 && (
+            {r.doors && (
               <div data-testid="check-doors">
-                <p className="hint" style={{ margin: 0 }}>AI의 검색용 봇에게 첫 화면(/)이 열려 있는지예요. ?는 robots.txt를 확인하지 못한 곳이에요.</p>
-                <Marks marks={r.doors.marks} />
-                {r.doors.cited.length > 0 && (
-                  <p className="hint">이 사이트의 글은 이번 표본의 AI 답에 실렸어요. <Link href={`/footnotes/${r.doors.cited[0].slug}`}>{r.doors.cited[0].text}</Link>{r.doors.cited.length > 1 ? ` 밖에 ${r.doors.cited.length - 1}개 질문` : ""}</p>
-                )}
+                <p className="hint" style={{ margin: 0 }}>첫 화면(/) 기준이에요. {DOORS_NOTE}</p>
+                <FourDoors doors={r.doors.doors} />
+                <p className="hint">
+                  {r.doors.cited.length === 0 ? "이번 표본의 AI 답에는 이 사이트의 글이 실리지 않았어요." : <>이 사이트의 글은 이번 표본의 AI 답에 실렸어요. <Link href={`/footnotes/${r.doors.cited[0].slug}`}>{r.doors.cited[0].text}</Link>{r.doors.cited.length > 1 ? ` 밖에 ${r.doors.cited.length - 1}개 질문` : ""}</>}
+                </p>
               </div>
             )}
             <p className="cert-todo"><a href="#todo">지금 할 일 ↓</a> {rep!.todo.text}</p>

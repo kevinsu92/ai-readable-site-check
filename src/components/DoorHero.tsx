@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { getFootnotes } from "@/lib/footnotes/data";
+import { homeCase } from "@/lib/footnotes/ledger";
+import { summarize } from "@/lib/footnotes/summary";
+import { genrankCategoryUrl } from "@/lib/genrank";
+
+const particle: Record<string, string> = { Claude: "Claude가", GPT: "GPT가", 구글: "구글이", 네이버: "네이버가" };
+
+/** 홈 첫 화면의 문과 그 아래로 삐져나온 각주 쪽지. 쪽지에는 도메인을 쓰지 않는다. */
+export default function DoorHero() {
+  const d = getFootnotes();
+  const c = homeCase(d);
+  const s = summarize(d.sheets);
+  return (
+    <>
+      <div className="door">
+        <div className="door-in">
+          <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>
+          {c && <p className="door-say">&ldquo;<em>들어오지 마세요</em>&rdquo;라고<br />적힌 글이<br />AI의 각주에 있었어요</p>}
+        </div>
+        <span className="knob" aria-hidden="true" />
+      </div>
+      {c && (
+        <>
+          <div className="slip">
+            <span className="seal" aria-hidden="true">막았는데<br />실림</span>
+            <small>{particle[c.who]} <a href={genrankCategoryUrl(c.categoryKey)} rel="noopener">{c.categoryName}</a> 질문에 단 각주<span className="sr">, 막았는데 실림</span></small>
+            <b>{c.label}</b>
+            <pre>{c.rule}</pre>
+          </div>
+          <p className="slip-note">robots.txt 원문이에요. AI가 규칙을 어겼다는 뜻은 아니에요.</p>
+          <p className="door-num">AI 답 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 이런 글을 달았어요. <Link href="/footnotes">AI 출입 명부</Link></p>
+        </>
+      )}
+    </>
+  );
+}
