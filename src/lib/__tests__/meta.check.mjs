@@ -1,5 +1,6 @@
 // 페이지별 메타(title·description·canonical·og:image)가 각각 고유하고 비어 있지 않은지 실제 응답으로 확인한다.
 // 사용: 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:meta` (CI 는 build → start → 이 검사 순서)
+import { brokenMeta } from "../meta-guard.ts";
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const get = async (p) => {
   const r = await fetch(BASE + p);
@@ -24,6 +25,7 @@ for (const p of paths) {
   const canon = meta(h, /<link rel="canonical" href="([^"]*)"/);
   const ogimg = meta(h, /<meta property="og:image" content="([^"]*)"/);
   const ogtitle = meta(h, /<meta property="og:title" content="([^"]*)"/);
+  ok(brokenMeta(h).length === 0, `${p}: 채우지 못한 값이 보임 (${brokenMeta(h).join(" | ")})`);
   ok(title.length >= 8, `${p}: title 비어 있음/너무 짧음 (${title})`);
   ok(desc.length >= 40, `${p}: description 비어 있음/너무 짧음 (${desc.length}자)`);
   ok(ogimg.length > 0, `${p}: og:image 없음`);

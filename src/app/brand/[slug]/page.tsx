@@ -11,6 +11,7 @@ import { categoryLabel, typeLabel } from "@/lib/labels";
 import { StatusLine } from "@/components/StatusLine";
 import { getDataset } from "@/lib/data";
 import { genrankBrandUrl, SITE_URL } from "@/lib/genrank";
+import { brandTitle } from "@/lib/brand-meta";
 
 // 브랜드 페이지는 빌드 때 미리 만들지 않고 첫 방문 때 GenRank API 로 읽어 만든다(on-demand ISR). 모르는 slug 는 404.
 export const dynamicParams = true;
@@ -30,9 +31,10 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!b) return {};
   const r = readiness(b.reading);
   const lo = await liveOverview(b.id, getDataset().meta.week_start);
-  const top = bestFirst(lo.data?.categories?.length ? lo.data.categories.map((c) => ({ key: c.key, rank: c.rank })) : b.categories)[0];
-  const cat = top ? getCategory(top.key)?.name : undefined;
-  const title = `${b.name} AI 추천 ${top ? `${cat} ${top.rank}위` : "순위"}, 사이트는 AI에 열려 있을까`;
+  const top = bestFirst(lo.data?.categories?.length ? lo.data.categories.map((c) => ({ key: c.key, rank: c.rank, name: c.name_ko as string | undefined })) : b.categories.map((c) => ({ ...c, name: undefined as string | undefined })))[0];
+  const names = [top?.name, top ? getCategory(top.key)?.name : undefined];
+  const cat = names.some(Boolean) ? categoryLabel(...names) : undefined;
+  const title = brandTitle(b.name, top, names);
   const description = b.reading
     ? `${b.name} 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태와 AI 추천 순위${r !== null ? `, GenRank 읽기 기준 준비도 ${r}점` : ""}. 출처 GenRank.com.`
     : `${b.name}의 AI 추천 순위${cat ? `(${cat})` : ""}. 사이트 읽기 측정은 아직 없습니다. 출처 GenRank.com.`;
