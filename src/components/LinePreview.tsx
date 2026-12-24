@@ -3,26 +3,29 @@ import Link from "next/link";
 import { useState } from "react";
 import { shortName } from "./FootnoteMarks";
 import { genrankCategoryUrl } from "@/lib/genrank";
-import { PREVIEW_LINES, stamped, type Preview } from "@/lib/footnotes/preview";
+import { orderedLines, stamped, type Preview } from "@/lib/footnotes/preview";
 
 /** robots.txt 한 줄을 켜고 끄면 이번 주 각주의 도장이 바로 바뀐다. */
-export default function LinePreview({ p }: { p: Preview }) {
-  const [on, setOn] = useState<ReadonlySet<string>>(new Set());
+export default function LinePreview({ p, asked = true }: { p: Preview; asked?: boolean }) {
+  const lines = orderedLines(p.rows);
+  // 처음부터 도장이 가장 많이 늘어나는 줄을 켜 둔다.
+  const [on, setOn] = useState<ReadonlySet<string>>(() => new Set(lines[0].adds > 0 ? [lines[0].id] : []));
   const toggle = (id: string) => setOn((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; });
   const hit = p.rows.filter((r) => stamped(r, on)).length;
   const questions = [...new Set(p.rows.map((r) => r.slug))];
   return (
     <div className="linepreview" data-testid="line-preview">
-      <p>{p.example ? <>내 사이트는 이번 표본의 각주에 없어요. 실린 사이트인 <b>{p.host}</b>를 예로 보여 드려요.</> : <><b>{p.host}</b>의 글이 실린 각주예요.</>}</p>
+      <p>{p.example ? <>{asked && "내 사이트는 이번 표본의 각주에 없어요. "}예로 <b>{p.host}</b>를 보여 드려요.</> : <><b>{p.host}</b>의 글이 실린 각주예요.</>}</p>
       <p className="lp-count" role="status" data-testid="preview-count">각주 {p.rows.length}곳 중 <b>{hit}곳</b>에 &lsquo;막았는데 실림&rsquo; 도장</p>
       <div className="lp-lines" role="group" aria-label="올려 볼 robots.txt 줄">
-        {PREVIEW_LINES.map((l) => (
+        {lines.map((l) => (
           <label key={l.id} data-on={on.has(l.id) || undefined}>
-            <span><input type="checkbox" checked={on.has(l.id)} onChange={() => toggle(l.id)} /> {l.name}{l.id !== "train" && <small>각주 {p.rows.filter((r) => r.family === l.id).length}곳</small>}</span>
-            {on.has(l.id) && <pre>{l.text}</pre>}
+            <input type="checkbox" checked={on.has(l.id)} onChange={() => toggle(l.id)} />
+            <span>{l.name}{l.id !== "train" && <small>각주 {l.count}곳</small>}</span>
           </label>
         ))}
       </div>
+      {on.size > 0 && <pre className="lp-text" aria-label="켠 robots.txt 줄">{lines.filter((l) => on.has(l.id)).map((l) => l.text).join("\n\n")}</pre>}
       {on.has("train") && <p className="hint">학습용 봇만 막는 줄은 검색 각주의 도장을 바꾸지 않아요.</p>}
       <ul className="lp-list">
         {questions.map((slug) => {

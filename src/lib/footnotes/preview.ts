@@ -52,3 +52,11 @@ export function previewFor(d: Footnotes, host: string, opts: { categoryKey?: str
 }
 
 export const stamped = (r: PreviewRow, on: ReadonlySet<string>) => r.already || on.has(r.family);
+
+/** 켜면 도장이 많이 늘어나는 줄부터. 이 사이트 각주가 0곳인 줄과 학습 봇 줄은 뒤에 둔다. */
+export function orderedLines(rows: PreviewRow[]) {
+  return PREVIEW_LINES.map((l) => {
+    const mine = rows.filter((r) => r.family === l.id);
+    return { ...l, count: mine.length, adds: mine.filter((r) => !r.already).length };
+  }).sort((a, b) => b.adds - a.adds || b.count - a.count || Number(a.id === "train") - Number(b.id === "train"));
+}

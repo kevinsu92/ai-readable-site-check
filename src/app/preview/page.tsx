@@ -24,7 +24,8 @@ export default async function PreviewPage({ searchParams }: { searchParams: Sear
     <>
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "이 줄을 올리면" }]} />
       <h1>이 줄을 올리면</h1>
-      <p>robots.txt 한 줄을 켜 보면 이번 주 AI 각주 어디에 도장이 찍히는지 바로 보여요. {d.weekStart} 주 답변이에요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
+      <p>robots.txt 한 줄로 각주의 도장이 바뀌어요. {d.weekStart} 주 답변, <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a>. <a href="#site">내 사이트로 바꿔 보기</a></p>
+      {p ? <LinePreview key={p.host} p={p} asked={!!site.trim()} /> : <p className="empty">아직 명부가 없어요.</p>}
       <form className="checkform" action="/preview" method="get">
         <label htmlFor="site">내 사이트 주소</label>
         <div className="row">
@@ -37,7 +38,6 @@ export default async function PreviewPage({ searchParams }: { searchParams: Sear
           {categories.map(([k, n]) => <option key={k} value={k}>{n}</option>)}
         </select>
       </form>
-      {p ? <LinePreview key={p.host} p={p} /> : <p className="empty">아직 명부가 없어요.</p>}
       <p><Link href="/check">지금 내 robots.txt부터 점검하기</Link></p>
     </>
   );

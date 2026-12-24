@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { exampleHost, PREVIEW_LINES, previewFor, stamped } from "../footnotes/preview.ts";
+import { exampleHost, orderedLines, PREVIEW_LINES, previewFor, stamped } from "../footnotes/preview.ts";
 import { bench } from "../footnotes/bench.ts";
 import type { Footnotes } from "../footnotes/summary.ts";
 
@@ -35,4 +35,8 @@ test("화면에 적는 줄은 실제 판정과 같다", () => {
     const doors = bench(l.text, "/").doors;
     assert.deepEqual(Object.entries(doors).filter(([, v]) => v === "shut").map(([k]) => k), l.id === "train" ? [] : [l.id]);
   }
+});
+test("도장이 가장 많이 느는 줄이 맨 앞, 0곳인 줄은 뒤", () => {
+  const lines = orderedLines(previewFor(d, "a.com")!.rows);
+  assert.deepEqual(lines.map((l) => [l.id, l.count]), [["gpt", 1], ["google", 1], ["claude", 0], ["naver", 0], ["train", 0]]);
 });
