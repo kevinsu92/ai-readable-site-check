@@ -1,4 +1,5 @@
 "use client";
+import EmptyState from "@/components/EmptyState";
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 
@@ -19,7 +20,7 @@ export default function SearchBox({ items }: { items: SearchItem[] }) {
       <input id={id} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="브랜드명 또는 도메인" autoComplete="off" aria-describedby={`${id}-s`} />
       <div id={`${id}-s`} aria-live="polite" className="searchres">
         {s && hits.length === 0 && (
-          <p className="hint">&lsquo;{s}&rsquo;로 찾은 브랜드가 없습니다. 철자를 줄이거나 아래 카테고리에서 찾아보세요. 내 사이트라면 <Link href={`/check?domain=${encodeURIComponent(s)}`}>바로 점검</Link>할 수 있어요.</p>
+          <EmptyState id="brand-search" q={s}><p className="hint">내 사이트라면 <Link href={`/check?domain=${encodeURIComponent(s)}`}>바로 점검</Link>할 수 있어요.</p></EmptyState>
         )}
         {hits.length > 0 && (
           <ul>

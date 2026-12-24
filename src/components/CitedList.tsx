@@ -1,4 +1,5 @@
 "use client";
+import EmptyState from "@/components/EmptyState";
 import { genrankSourcesUrl } from "@/lib/genrank";
 import { useId, useMemo, useState } from "react";
 
@@ -39,7 +40,7 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
       </div>
       <p className="hint" role="status" aria-live="polite">{list.length}곳 표시</p>
       {list.length === 0 ? (
-        <div className="empty"><h3>조건에 맞는 도메인이 0곳입니다.</h3><p>검색어를 줄이거나 필터를 풀어 보세요. 인용 자체가 없는 주에는 <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처</a>에서 확인할 수 있어요.</p></div>
+        <EmptyState id="cited-search"><p className="hint">인용 자체가 없는 주에는 <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처</a>에서 확인할 수 있어요.</p></EmptyState>
       ) : (
         <ul className="cards">
           {list.slice(0, shown).map((r) => (

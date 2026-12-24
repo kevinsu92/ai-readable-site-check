@@ -1,3 +1,5 @@
+import { pageMeta } from "@/lib/page-meta";
+import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
 import { getBrands, getCategories, categorySummary, overallStats, getDataset, allPoints, isThinCategory } from "@/lib/data";
 import { RankReadyChart } from "@/components/RankReadyChart";
@@ -6,14 +8,8 @@ import { sampleLine, llmsShare, pct } from "@/lib/stats";
 import { Crumbs, SampleBanner, SourceNote } from "@/components/ui";
 import CategoryList from "@/components/CategoryList";
 import SearchBox, { type SearchItem } from "@/components/SearchBox";
-import { cardImage } from "@/lib/cards";
 
-export const metadata: Metadata = {
-  title: "카테고리별 AI 크롤러 열림 점수, 상위권과 하위권 비교",
-  description: "GenRank.com 카테고리별로 AI 추천 상위권과 하위권 브랜드 사이트의 AI 크롤러 열림 점수를 비교하고, 브랜드를 이름이나 도메인으로 찾을 수 있습니다.",
-  alternates: { canonical: "/categories" },
-  openGraph: { url: "/categories", title: "카테고리별 AI 크롤러 열림 점수", images: cardImage("categories") },
-};
+export const metadata: Metadata = pageMeta("/categories");
 
 export default function Categories() {
   const cats = getCategories();
@@ -47,7 +43,7 @@ export default function Categories() {
       <section id="cats" aria-labelledby="c">
         <h2 id="c">카테고리별: 상위권 vs 하위권 열림 점수</h2>
         {cats.length === 0 ? (
-          <div className="empty"><h2>카테고리 데이터를 불러오지 못했습니다.</h2><p>잠시 뒤 새로고침해 주세요.</p></div>
+          <EmptyState id="category-data" />
         ) : (
           <CategoryList week={m.week_start} items={cats.map((c) => { const x = categorySummary(c.key); return { key: c.key, name: c.name, rows: x.rows, measured: x.measured, topAvg: x.topAvg, bottomAvg: x.bottomAvg, thin: isThinCategory(c.key) }; })} />
         )}

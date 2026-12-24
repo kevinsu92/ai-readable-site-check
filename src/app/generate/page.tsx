@@ -1,17 +1,12 @@
+import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/genrank";
 import { Suspense } from "react";
 import Generator from "@/components/Generator";
 import { JsonLd, Crumbs } from "@/components/ui";
 import { Faq, FAQ_GPTBOT, FAQ_LLMS, FAQ_WHERE } from "@/components/Faq";
-import { cardImage } from "@/lib/cards";
 
-export const metadata: Metadata = {
-  title: "llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기",
-  description: "AI 크롤러(GPTBot, ClaudeBot, Google-Extended 등)를 허용하는 robots.txt와 AI가 읽을 페이지를 안내하는 llms.txt를 브라우저에서 바로 만들어 복사하세요.",
-  alternates: { canonical: "/generate" },
-  openGraph: { url: "/generate", title: "llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기", images: cardImage("generate") },
-};
+export const metadata: Metadata = pageMeta("/generate");
 
 export default function ToolPage() {
   return (

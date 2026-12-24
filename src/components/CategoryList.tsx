@@ -1,4 +1,5 @@
 "use client";
+import EmptyState from "@/components/EmptyState";
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { genrankCategoryUrl } from "@/lib/genrank";
@@ -44,7 +45,7 @@ export default function CategoryList({ items: all, week }: { items: CatItem[]; w
       </div>
       <p className="hint" role="status" aria-live="polite">카테고리 {list.length}개, {pages}쪽 중 {cur}쪽</p>
       {list.length === 0 ? (
-        <div className="empty"><h3>&lsquo;{q.trim()}&rsquo;에 맞는 카테고리가 없습니다.</h3><p>검색어를 줄이거나 필터를 풀어 보세요.</p></div>
+        <EmptyState id="category-search" q={q.trim()} />
       ) : (
         <ul className="grid">
           {shown.map((c) => (

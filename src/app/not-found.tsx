@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Empty } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "페이지를 찾을 수 없습니다",
@@ -10,9 +9,10 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <Empty title="찾을 수 없는 페이지입니다." h1>
+    <div className="empty">
+      <h1>찾을 수 없는 페이지입니다.</h1>
       <p>주소가 바뀌었거나 이 주에 수집되지 않은 항목일 수 있어요.</p>
       <p><Link className="btn" href="/">처음으로</Link> <Link className="btn ghost" href="/check">내 사이트 점검</Link></p>
-    </Empty>
+    </div>
   );
 }

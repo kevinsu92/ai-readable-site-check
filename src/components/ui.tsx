@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { SOURCE_LABEL, formatWeek } from "@/lib/genrank";
 import { getDataset } from "@/lib/data";
 
@@ -46,15 +45,5 @@ export function Crumbs({ items }: { items: { href?: string; label: string }[] })
         </span>
       ))}
     </nav>
-  );
-}
-
-export function Empty({ title, children, h1 = false }: { title: string; children?: ReactNode; h1?: boolean }) {
-  const H = h1 ? "h1" : "h2";
-  return (
-    <div className="empty">
-      <H>{title}</H>
-      {children}
-    </div>
   );
 }

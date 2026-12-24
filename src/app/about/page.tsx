@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
@@ -12,14 +13,8 @@ import { plainUa } from "@/lib/stats";
 import { Faq, FAQ_BLOCKED, FAQ_GPTBOT, FAQ_LLMS, FAQ_PRIVACY } from "@/components/Faq";
 import { ci, FINDING_DEF, getStats, pct, sampleLine, type Rate } from "@/lib/stats";
 import { getCategories, getFindings } from "@/lib/data";
-import { cardImage } from "@/lib/cards";
 
-export const metadata: Metadata = {
-  title: "방법과 표본, 한계",
-  description: "데이터 출처(GenRank.com), 표본 크기와 95% 신뢰구간, 준비도 점수 계산 방식, 한계와 갱신 주기.",
-  alternates: { canonical: "/about" },
-  openGraph: { url: "/about", title: "방법과 표본, 한계", images: cardImage("about") },
-};
+export const metadata: Metadata = pageMeta("/about");
 
 const ROWS: [string, string][] = [
   ["llms_txt", "llms.txt 보유"],

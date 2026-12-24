@@ -1,4 +1,5 @@
 "use client";
+import EmptyState from "@/components/EmptyState";
 import Link from "next/link";
 import { useState } from "react";
 import { Marks, type Mark } from "./FootnoteMarks";
@@ -16,7 +17,7 @@ export default function FootnoteList({ rows }: { rows: Row[] }) {
     <>
       <label htmlFor="fnq">질문이나 분야로 거르기</label>
       <input id="fnq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="예: 캠핑" />
-      {shown.length === 0 && <p role="status">맞는 질문이 없어요. 다른 낱말로 검색해 보세요.</p>}
+      {shown.length === 0 && <EmptyState id="question-search" />}
       <ol className="fn-rows">
         {shown.map((r, i) => (
           <li key={r.slug} hidden={!all && !q.trim() && i >= FIRST}>

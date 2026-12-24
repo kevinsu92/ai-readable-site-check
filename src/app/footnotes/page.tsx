@@ -1,3 +1,5 @@
+import { pageMeta } from "@/lib/page-meta";
+import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -7,7 +9,6 @@ import FourDoors, { DOORS_NOTE } from "@/components/FourDoors";
 import { familyOf } from "@/lib/footnotes/doors";
 import FootnoteRoster from "@/components/FootnoteRoster";
 import { shortName } from "@/components/FootnoteMarks";
-import { Empty } from "@/components/ui";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { getIssues } from "@/lib/footnotes/weeks-data";
 import { WEEK_NOTE, weekLabel } from "@/components/IssueView";
@@ -17,17 +18,14 @@ import { marksOf, shutAnswers, summarize } from "@/lib/footnotes/summary";
 import { byFamily } from "@/lib/footnotes/ticket";
 import { genrankCategoryUrl, genrankQuestionUrl, GENRANK_ORIGIN } from "@/lib/genrank";
 
-const TITLE = "AI 출입 명부, 막아 둔 글이 AI 각주에 있었어요";
-
 export function generateMetadata(): Metadata {
   const s = summarize(getFootnotes().sheets);
-  const description = `AI 답변 ${s.answers}개가 단 각주를 사이트의 robots.txt와 대조했어요. 검색용 봇에게 막혀 있다고 적힌 주소 ${s.shutPages}쪽이 각주에 있었어요.`;
-  return { title: TITLE, description, alternates: { canonical: "/footnotes" }, openGraph: { title: TITLE, description, url: "/footnotes" } };
+  return pageMeta("/footnotes", { description: `AI 답변 ${s.answers}개가 단 각주를 사이트의 robots.txt와 대조했어요. 검색용 봇에게 막혀 있다고 적힌 주소 ${s.shutPages}쪽이 각주에 있었어요.` });
 }
 
 export default function FootnotesPage() {
   const d = getFootnotes();
-  if (!d.sheets.length) return <Empty h1 title="아직 명부가 없어요">각주를 robots.txt와 대조한 결과가 만들어지면 여기에 보여 드려요.</Empty>;
+  if (!d.sheets.length) return <><h1>AI 출입 명부</h1><EmptyState id="footnotes-none" /></>;
   const s = summarize(d.sheets);
   const { list: issueList, robotsReadOn } = getIssues();
   const last = issueList.at(-1);

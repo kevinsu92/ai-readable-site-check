@@ -1,3 +1,5 @@
+import { pageMeta } from "@/lib/page-meta";
+import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
 import { crawlerTable, getDataset } from "@/lib/data";
 import { AI_CRAWLERS } from "@/lib/readiness";
@@ -5,14 +7,8 @@ import { Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
 import SourceMap from "@/components/SourceMap";
 import { pct, wilson } from "@/lib/stats";
-import { cardImage } from "@/lib/cards";
 
-export const metadata: Metadata = {
-  title: "AI 크롤러별 허용과 차단 현황, GPTBot과 ClaudeBot 표본 집계",
-  description: "AI 답변에 오른 브랜드 사이트 표본에서 GPTBot, ClaudeBot, Google-Extended 등 AI 크롤러를 허용하거나 차단한 곳의 수를 95% 신뢰구간과 함께 보여 줍니다. 출처 GenRank.com.",
-  alternates: { canonical: "/crawlers" },
-  openGraph: { url: "/crawlers", title: "AI 크롤러별 허용과 차단 현황", images: cardImage("crawlers") },
-};
+export const metadata: Metadata = pageMeta("/crawlers");
 
 export default function Crawlers() {
   const m = getDataset().meta;
@@ -30,7 +26,7 @@ export default function Crawlers() {
       <p className="lead">AI 크롤러는 robots.txt 의 User-agent 규칙에 따라 허용되거나 차단됩니다. 아래는 GenRank.com 이 사이트를 읽은 브랜드 {n}곳 표본에서 크롤러별로 집계한 값입니다.</p>
       <SampleBanner />
       {n === 0 ? (
-        <div className="empty"><h2>이번 주 크롤러별 집계가 아직 없습니다.</h2><p>GenRank의 새 주 측정이 반영되면 자동으로 채워집니다.</p></div>
+        <EmptyState id="crawler-stats" />
       ) : (
         <>
           <SourceNote what="reading" href={genrankSourcesUrl()} linkText="원문: GenRank.com 인용 출처 순위" />

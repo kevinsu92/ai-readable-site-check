@@ -551,3 +551,5 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
   @keyframes thud{from{opacity:0;transform:rotate(-14deg) scale(1.9)}to{opacity:1;transform:rotate(-6deg) scale(1)}}
 }
 @media (scripting:none){.needs-js{display:none}}
+.empty-note{margin:var(--s2) 0;padding:var(--s3);border:1px dashed var(--ctl);border-radius:var(--r-ctl)}
+.empty-note p{margin:0}

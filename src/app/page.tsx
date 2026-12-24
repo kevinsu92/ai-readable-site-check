@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { categorySummary, getCategories, getDataset, isThinCategory } from "@/lib/data";
@@ -15,7 +16,7 @@ import { genrankCategoryUrl } from "@/lib/genrank";
 import { liveLatestWeek } from "@/lib/live";
 import { selfHost } from "@/lib/self-host";
 
-export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
+export const metadata: Metadata = pageMeta("/");
 
 // ISR: 6시간마다 GenRank 의 인용 출처 순위를 다시 읽어 아래 한 줄을 새로 계산한다(실패하면 저장해 둔 값).
 export const revalidate = 21600;

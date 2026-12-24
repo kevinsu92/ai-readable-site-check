@@ -1,3 +1,4 @@
+import EmptyState from "@/components/EmptyState";
 import type { StampState } from "@/lib/readiness";
 import { stampCount, type Stamps } from "@/lib/readiness";
 
@@ -8,7 +9,7 @@ const W = 400, H = 240, L = 36, B = 30, T = 34, R = 12;
 /** x = AI 순위(1이 왼쪽), y = 열림 표시 수 0~3. 모양: 3 채운 원 · 2 반원 · 1 마름모 외곽 · 0 × (색은 보조) */
 export function RankReadyChart({ points, caption }: { points: Pt[]; caption: string }) {
   const pts = points.map((p) => ({ ...p, n: stampCount(p.stamps) }));
-  if (pts.length < 5) return <p className="empty">표본이 5곳 미만이라 차트를 그리지 않습니다.</p>;
+  if (pts.length < 5) return <EmptyState id="chart-sample" />;
   const maxRank = Math.max(...pts.map((p) => p.rank));
   const x = (r: number) => L + ((r - 1) / Math.max(1, maxRank - 1)) * (W - L - R);
   const y = (n: number) => H - B - (n / 3) * (H - B - T);

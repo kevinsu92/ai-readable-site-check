@@ -1,8 +1,9 @@
+import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategories, getCategory, categoryRows, categorySummary, getDataset, isThinCategory } from "@/lib/data";
-import { Crumbs, Empty, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
+import { Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { Stamp3 } from "@/components/Stamp";
 import { RankReadyChart } from "@/components/RankReadyChart";
 import { Badge } from "@/components/ui";
@@ -71,7 +72,7 @@ export default async function CategoryPage({ params }: P) {
       <SampleBanner />
       <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나옵니다. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페나 스포츠 브랜드)가 낮은 순위에 올라 있을 수 있습니다.</p>
       {rows.length === 0 ? (
-        <Empty title="이번 주 이 카테고리의 순위 표본이 0곳입니다."><p>GenRank에 순위는 있어도 사이트를 읽은 브랜드가 아직 없으면 표가 비어요. 새 주 측정이 반영되면 채워집니다. 지금 순위는 <a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>에서 볼 수 있어요.</p><p><Link className="btn" href="/categories">다른 카테고리 보기</Link></p></Empty>
+        <EmptyState id="category-sample"><p>지금 순위는 <a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>에서 볼 수 있어요.</p><p><Link className="btn" href="/categories">다른 카테고리 보기</Link></p></EmptyState>
       ) : (
         <>
           <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 열림 표시가 많나? (측정 ${pts.length}곳)`} />

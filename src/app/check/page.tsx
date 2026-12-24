@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/genrank";
 import { headers } from "next/headers";
@@ -8,14 +9,8 @@ import DoorBench from "@/components/DoorBench";
 import CheckClient from "@/components/CheckClient";
 import { JsonLd, Crumbs } from "@/components/ui";
 import { Faq, FAQ_BLOCKED, FAQ_GPTBOT, FAQ_PRIVACY } from "@/components/Faq";
-import { cardImage } from "@/lib/cards";
 
-const base: Metadata = {
-  title: "AI 크롤러 차단 확인: 내 사이트의 GPTBot과 ClaudeBot 점검",
-  description: "도메인만 넣으면 GPTBot, ClaudeBot, Google-Extended 같은 AI 크롤러가 내 사이트를 읽을 수 있는지 robots.txt와 llms.txt, sitemap으로 점검하고, 바로 복사할 수정안을 드립니다.",
-  alternates: { canonical: "/check" },
-  openGraph: { url: "/check", title: "AI 크롤러 차단 확인: 내 사이트의 GPTBot과 ClaudeBot 점검", images: cardImage("check") },
-};
+const base: Metadata = pageMeta("/check");
 
 // ?domain= 이 있으면 공유 카드(OG)가 그 도메인의 점검 결과를 보여 준다. 이 때문에 /check 는 요청 시 렌더링된다.
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ domain?: string | string[]; probe?: string }> }): Promise<Metadata> {

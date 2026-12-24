@@ -1,0 +1,55 @@
+// 주소별 title, description, 공유 그림을 한곳에 적는다. page-meta.test.ts 가 서로 겹치지 않는지와 빠진 주소가 없는지를 본다.
+// 주소가 값에 따라 늘어나는 쪽(/brand, /category, /footnotes/{질문}, /footnotes/week/{주})은 각 page.tsx 의 generateMetadata 가 만든다.
+import type { Metadata } from "next";
+
+export interface PageMeta { title: string; description: string; image: string }
+
+export const PAGES = {
+  "/": {
+    title: "AI에게 읽히는 사이트인가: AI 추천 순위와 크롤러 준비도",
+    description: "AI가 추천하는 브랜드는 AI 크롤러에게 사이트를 열어 두었을까? GenRank.com 순위와 robots.txt, llms.txt, sitemap 준비도를 나란히 보고, 내 사이트를 점검해 고칠 파일을 바로 복사하세요.",
+    image: "/opengraph-image",
+  },
+  "/check": {
+    title: "AI 크롤러 차단 확인: 내 사이트의 GPTBot과 ClaudeBot 점검",
+    description: "도메인만 넣으면 GPTBot, ClaudeBot, Google-Extended 같은 AI 크롤러가 내 사이트를 읽을 수 있는지 robots.txt와 llms.txt, sitemap으로 점검하고, 바로 복사할 수정안을 드립니다.",
+    image: "/card/check",
+  },
+  "/preview": {
+    title: "robots.txt 이 줄을 올리면, AI 각주에 어떻게 보일까",
+    description: "검색용 AI 봇을 막는 줄을 켜고 끄면 이번 주 AI 답의 어느 각주에 '막았는데 실림' 도장이 찍히는지 바로 보여 줘요. 출처 GenRank.com.",
+    image: "/card/preview",
+  },
+  "/footnotes": {
+    title: "AI 출입 명부, 막아 둔 글이 AI 각주에 있었어요",
+    description: "AI 답변이 단 각주를 사이트의 robots.txt와 대조해, 검색용 봇에게 막혀 있다고 적힌 주소가 각주에 실린 곳을 보여 줘요.",
+    image: "/footnotes/opengraph-image",
+  },
+  "/generate": {
+    title: "llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기",
+    description: "AI 크롤러(GPTBot, ClaudeBot, Google-Extended 등)를 허용하는 robots.txt와 AI가 읽을 페이지를 안내하는 llms.txt를 브라우저에서 바로 만들어 복사하세요.",
+    image: "/card/generate",
+  },
+  "/crawlers": {
+    title: "AI 크롤러별 허용과 차단 현황, GPTBot과 ClaudeBot 표본 집계",
+    description: "AI 답변에 오른 브랜드 사이트 표본에서 GPTBot, ClaudeBot, Google-Extended 등 AI 크롤러를 허용하거나 차단한 곳의 수를 95% 신뢰구간과 함께 보여 줍니다. 출처 GenRank.com.",
+    image: "/card/crawlers",
+  },
+  "/categories": {
+    title: "카테고리별 AI 크롤러 열림 점수, 상위권과 하위권 비교",
+    description: "GenRank.com 카테고리별로 AI 추천 상위권과 하위권 브랜드 사이트의 AI 크롤러 열림 점수를 비교하고, 브랜드를 이름이나 도메인으로 찾을 수 있습니다.",
+    image: "/card/categories",
+  },
+  "/about": {
+    title: "방법과 표본, 한계",
+    description: "데이터 출처(GenRank.com), 표본 크기와 95% 신뢰구간, 준비도 점수 계산 방식, 한계와 갱신 주기.",
+    image: "/card/about",
+  },
+} satisfies Record<string, PageMeta>;
+
+export function pageMeta(path: keyof typeof PAGES, over: { description?: string } = {}): Metadata {
+  const p = PAGES[path];
+  const description = over.description ?? p.description;
+  const images = [{ url: p.image, width: 1200, height: 630, alt: p.title }];
+  return { ...(path !== "/" && { title: p.title }), description, alternates: { canonical: path }, openGraph: { url: path, title: p.title, description, images } };
+}

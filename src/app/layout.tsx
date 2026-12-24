@@ -1,3 +1,4 @@
+import { PAGES } from "@/lib/page-meta";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -7,9 +8,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "AI에게 읽히는 사이트인가: AI 추천 순위와 크롤러 준비도", template: "%s | AI에게 읽히는 사이트인가" },
-  description:
-    "AI가 추천하는 브랜드는 AI 크롤러에게 사이트를 열어 두었을까? GenRank.com 순위와 robots.txt, llms.txt, sitemap 준비도를 나란히 보고, 내 사이트를 점검해 고칠 파일을 바로 복사하세요.",
+  title: { default: PAGES["/"].title, template: "%s | AI에게 읽히는 사이트인가" },
+  description: PAGES["/"].description,
   openGraph: { type: "website", locale: "ko_KR", siteName: "AI에게 읽히는 사이트인가" },
   twitter: { card: "summary_large_image" },
 };

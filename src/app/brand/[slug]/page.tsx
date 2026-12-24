@@ -1,3 +1,4 @@
+import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -80,7 +81,7 @@ export default async function BrandPage({ params }: P) {
         </header>
         <SampleBanner />
         {!reading ? (
-          <p className="empty">{b.host ? "이 사이트는 아직 읽지 못했습니다(월 1회 측정)." : "GenRank에 등록된 웹사이트가 없습니다."}</p>
+          b.host ? <EmptyState id="brand-site" /> : <EmptyState id="brand-no-website" />
         ) : (
           <>
             <div className="cardfoot">
@@ -145,11 +146,11 @@ export default async function BrandPage({ params }: P) {
         </section>
       )}
       {!(ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0)) && (
-        <p className="hint" data-testid="no-citations">이 브랜드를 AI 답변이 인용한 출처 기록이 아직 0건이에요. 새로 쌓이면 이 자리에 나옵니다. <a href={genrankBrandUrl(b.slug)} rel="noopener">원문: GenRank.com {b.name}</a></p>
+        <EmptyState id="brand-citations"><a href={genrankBrandUrl(b.slug)} rel="noopener">원문: GenRank.com {b.name}</a></EmptyState>
       )}
       <section aria-labelledby="k">
         <h2 id="k">카테고리 순위</h2>
-        {categories.length === 0 && <p className="hint">이번 주 카테고리 순위에 오른 기록이 없어요.</p>}
+        {categories.length === 0 && <EmptyState id="brand-ranks" />}
         <ul>
           {categories.map((c) => (
             <li key={c.key}>
