@@ -5,7 +5,6 @@ import ShareImage from "./ShareImage";
 import { genrankQuestionUrl } from "@/lib/genrank";
 import type { FamilyCount, Ticket as T } from "@/lib/footnotes/ticket";
 
-const TOPIC: Record<string, string> = { Claude: "Claude에게", GPT: "GPT에게", 구글: "구글에게", 네이버: "네이버에게" };
 const stampText = (shut: boolean) => (shut ? "막았는데 실림" : "열려 있음");
 
 /** 홈의 검표. 질문 하나의 각주에 도장을 차례로 찍고, 도장을 누르면 근거가 펴진다. JS 가 없으면 도장이 찍힌 채로 보인다. */
@@ -16,9 +15,9 @@ export default function Ticket({ t, counts, total, withShut }: { t: T; counts: F
   const reveal = (n: number | null) => { setPick(n); setRound(round + 1); };
   return (
     <section className="ticket" data-testid="ticket" data-stamped={round ? "" : undefined} aria-labelledby="tk-q">
-      <p className="tk-kicker">{TOPIC[t.who]} 물었어요</p>
+      <p className="tk-kicker">{t.who} 답</p>
       <h3 id="tk-q">&ldquo;{t.question}&rdquo;</h3>
-      <p className="tk-ask">{t.who}에게 막아 둔 곳의 글은 몇 번일까요?<span className="needs-js"> 눌러 보세요.</span></p>
+      <p className="tk-ask">{t.who} 검색 봇을 막은 각주는 몇 번일까요?<span className="needs-js"> 눌러 보세요.</span></p>
       <ol className="tk-stubs" key={round}>
         {t.stubs.map((s, i) => (
           <li key={s.n}>
@@ -50,7 +49,7 @@ export default function Ticket({ t, counts, total, withShut }: { t: T; counts: F
       <dl className="tk-fam">
         {counts.map((c) => <div key={c.family}><dt>{c.label}</dt><dd>{c.answers}개 중 <b>{c.withShut}개</b></dd></div>)}
       </dl>
-      <p className="tk-note">어겼다는 뜻은 아니에요. <Link href={`/footnotes/${t.slug}`}>사이트 이름 보기</Link>, {t.week} 주</p>
+      <p className="tk-note">위반이나 순위는 아니에요. <Link href={`/footnotes/${t.slug}`}>사이트 이름 보기</Link>, {t.week} 주</p>
     </section>
   );
 }
