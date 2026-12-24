@@ -46,7 +46,7 @@ export default async function Home() {
         {fact && hook && (
           <p className="findline" id="finding-closed" data-testid="findline">
             {factLead(fact)}{" "}
-            <Link href="/crawlers#srcmap">근거 보기</Link>{" "}<Link href="/footnotes">각주 검표</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
+            <Link href="/crawlers#srcmap">근거 보기</Link>{" "}<Link href="/footnotes">AI 출입 명부</Link>{" "}<ShareLink anchor="finding-closed" label="AI 크롤러 차단 통계" />{" "}
             <small data-testid="findline-why">
               {factWhy(fact)}{" "}
               <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처 순위</a>

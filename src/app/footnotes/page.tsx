@@ -1,65 +1,89 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FootnoteList from "@/components/FootnoteList";
-import { Legend } from "@/components/FootnoteMarks";
+import FootnoteRoster from "@/components/FootnoteRoster";
+import { Legend, shortName } from "@/components/FootnoteMarks";
 import { Empty } from "@/components/ui";
 import { getFootnotes } from "@/lib/footnotes/data";
-import { marksOf, paidAnswers, share, summarize } from "@/lib/footnotes/summary";
+import { cases, roster } from "@/lib/footnotes/roster";
+import { marksOf, shutAnswers, summarize } from "@/lib/footnotes/summary";
 import { GENRANK_ORIGIN } from "@/lib/genrank";
+
+const TITLE = "AI 출입 명부, 막아 둔 글이 AI 각주에 있었어요";
 
 export function generateMetadata(): Metadata {
   const s = summarize(getFootnotes().sheets);
-  const title = "AI 각주 검표, 추천 답변이 단 글을 열어 봤어요";
-  const description = `AI 답변 ${s.answers}개가 단 각주를 robots.txt를 지키며 열고, 글쓴이가 대가를 받는다고 스스로 밝힌 문장을 찾았습니다.`;
-  return { title, description, alternates: { canonical: "/footnotes" }, openGraph: { title, description, url: "/footnotes", images: "/opengraph-image" } };
+  const description = `AI 답변 ${s.answers}개가 단 각주를 사이트의 robots.txt와 대조했어요. 검색용 봇에게 막혀 있다고 적힌 주소 ${s.shutPages}쪽이 각주에 있었어요.`;
+  return { title: TITLE, description, alternates: { canonical: "/footnotes" }, openGraph: { title: TITLE, description, url: "/footnotes" } };
 }
 
 export default function FootnotesPage() {
   const d = getFootnotes();
-  if (!d.sheets.length) return <Empty h1 title="아직 검표한 질문이 없어요">각주를 연 결과가 만들어지면 여기에 보여 드려요.</Empty>;
+  if (!d.sheets.length) return <Empty h1 title="아직 명부가 없어요">각주를 robots.txt와 대조한 결과가 만들어지면 여기에 보여 드려요.</Empty>;
   const s = summarize(d.sheets);
   const rows = d.sheets
-    .map((q) => ({ slug: q.slug, text: q.text, category: q.categoryName, marks: marksOf(q), paid: paidAnswers(q) }))
-    .sort((a, b) => b.paid - a.paid);
+    .map((q) => ({ slug: q.slug, text: q.text, category: q.categoryName, marks: marksOf(q), shut: shutAnswers(q) }))
+    .sort((a, b) => b.shut - a.shut);
   return (
     <>
-      <h1>AI 각주 검표</h1>
+      <h1>&ldquo;들어오지 마세요&rdquo;라고 적힌 글이 AI의 각주에 있었어요</h1>
       <div className="fn-split">
         <div className="fn-side">
           <div className="fn-slip">
-            <span className="fn-tab">각주 검표지 모음</span>
-            <p className="fn-lead">AI 답변 {s.answers}개 중 <b>{s.answersWithPaid}개({share(s.answersWithPaid, s.answers)})</b>는 글쓴이가 대가를 받는다고 밝힌 글을 각주로 달았어요.</p>
+            <span className="fn-tab">AI 출입 명부</span>
+            <p className="fn-lead">AI 답변 {s.answers}개 중 <b>{s.answersWithShut}개</b>가, 그 AI의 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요.</p>
             <dl className="fn-dl">
-              <dt>살핀 질문</dt><dd>{s.questions}개</dd>
-              <dt>읽은 각주</dt><dd>{s.pages.toLocaleString("ko-KR")}쪽 중 {s.readable}쪽</dd>
-              <dt>표기가 있던 쪽</dt><dd>{s.paid}쪽</dd>
-              <dt>robots.txt가 막아 열지 않은 쪽</dt><dd>{s.robots}쪽</dd>
+              <dt>살핀 질문</dt><dd>{s.questions}개 중 {s.questionsWithShut}개</dd>
+              <dt>각주 주소</dt><dd>{s.pages.toLocaleString("ko-KR")}쪽</dd>
+              <dt>막았는데 실린 곳</dt><dd>{s.shutPages}쪽</dd>
+              <dt>robots.txt를 확인 못 한 곳</dt><dd>{s.unknownPages}쪽</dd>
+              <dt>명부에서 뺀 회사 자신의 글</dt><dd>{s.platformPages}쪽</dd>
+              <dt>명부에서 뺀 레딧</dt><dd>{s.redditPages}쪽</dd>
               <dt>답변 주</dt><dd>{d.weekStart}</dd>
-              <dt>각주를 연 날</dt><dd>{d.checkedOn}</dd>
+              <dt>robots.txt를 읽은 날</dt><dd>{d.robotsReadOn}</dd>
             </dl>
             <p className="fn-src"><a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
           </div>
           <Legend />
         </div>
         <div className="fn-main">
+          <h2>이런 곳이었어요</h2>
+          <ol className="fn-rows" data-testid="door-cases">
+            {cases(d).map((c) => (
+              <li key={c.footnote.url}>
+                <a href={c.footnote.url} rel="nofollow noopener"><b>{c.footnote.domain}</b></a>
+                <p>{shortName(c.modelId).replace("\n", " ")}의 &lsquo;<Link href={`/footnotes/${c.slug}`}>{c.question}</Link>&rsquo; 답에 실렸어요. 이 사이트의 robots.txt에는 이렇게 적혀 있어요.</p>
+                <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "var(--s1) 0 0", fontSize: 13 }}>{c.footnote.rule}</pre>
+              </li>
+            ))}
+          </ol>
+          <p><Link href="/check">내 사이트의 문은 누구에게 열려 있는지 확인하기</Link></p>
+          <FootnoteRoster rows={roster(d)} models={Object.keys(d.models)} />
+          <h2>질문별로 보기</h2>
           <FootnoteList rows={rows} />
-          <Limits checkedOn={d.checkedOn} questions={s.questions} />
-          <p><Link href="/check">내 사이트는 AI가 읽을 수 있는지 점검하기</Link></p>
+          <Limits readOn={d.robotsReadOn} questions={s.questions} />
         </div>
       </div>
     </>
   );
 }
 
-function Limits({ checkedOn, questions }: { checkedOn: string; questions: number }) {
+function Limits({ readOn, questions }: { readOn: string; questions: number }) {
   return (
-    <section className="hint">
+    <section className="hint" data-testid="door-limits">
       <h2>읽기 전에 알아 둘 것</h2>
-      <p>{checkedOn}에 저희가 각주를 직접 열어 본 결과예요. AI가 답을 만들 때 본 내용과 다를 수 있어요.</p>
-      <p>대가 표기는 글쓴이가 수수료나 원고료, 제품을 받는다고 그 글에 스스로 적은 경우예요. 그 브랜드가 돈을 냈다는 뜻도 글이 틀렸다는 뜻도 아니에요. 사이트 전체에 붙은 공통 안내 문구일 수도 있어요.</p>
-      <p>표기를 못 찾았다고 광고가 아니라는 보증은 아니에요. 이미지로 적은 표기는 읽지 못해요.</p>
-      <p>각주에서 이름을 못 찾았다는 것은 그 답의 각주 안에 없었다는 뜻이에요. AI가 지어냈다는 뜻이 아니에요.</p>
-      <p>질문 {questions}개만 살폈고 무작위 표본이 아니에요.</p>
+      <p>robots.txt는 {readOn}에 읽었어요. AI가 그 글을 읽은 때와 다를 수 있어요.</p>
+      <p>&lsquo;막았는데 실림&rsquo;은 규칙을 어겼다는 뜻이 아니에요. 검색 색인이나 제휴, 차단하기 전에 읽은 사본을 거쳤을 수 있고 저희는 그 경로를 알 수 없어요.</p>
+      <p>robots.txt는 부탁이지 잠금장치가 아니에요. 사용자가 시켜서 읽는 봇은 따르지 않을 수 있어요.</p>
+      <p>질문 {questions}개만 살폈고 무작위 표본이 아니에요. 각주 본문은 열지 않았어요.</p>
+      <p>GPT와 Claude, Gemini는 GenRank가 API로 물은 모델이라 앱 화면의 답과 다를 수 있어요.</p>
+      <p>
+        검색용 봇은 Claude가 Claude-SearchBot과 Claude-User, GPT가 OAI-SearchBot과 ChatGPT-User, 구글이 Googlebot, 네이버가 Yeti로 보았어요. 네이버의 구분은 공식 문서를 확인하지 못했어요.
+      </p>
+      <p>
+        레딧은 <a href="https://openai.com/index/openai-and-reddit-partnership/" rel="noopener">OpenAI</a>와 <a href="https://blog.google/inside-google/company-announcements/expanded-reddit-partnership/" rel="noopener">Google</a>이 2024년에 데이터 이용 제휴를 발표해 공개 규칙만으로는 판단할 수 없어서 모든 AI에서 뺐어요.
+      </p>
+      <p>정정이나 제외를 원하시면 아래 문의로 알려 주세요.</p>
     </section>
   );
 }

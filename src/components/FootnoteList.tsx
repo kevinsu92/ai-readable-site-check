@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Marks, type Mark } from "./FootnoteMarks";
 
-export interface Row { slug: string; text: string; category: string; marks: Mark[]; paid: number }
+export interface Row { slug: string; text: string; category: string; marks: Mark[]; shut: number }
 
 export default function FootnoteList({ rows }: { rows: Row[] }) {
   const [q, setQ] = useState("");
@@ -17,7 +17,7 @@ export default function FootnoteList({ rows }: { rows: Row[] }) {
         {shown.map((r) => (
           <li key={r.slug}>
             <Link href={`/footnotes/${r.slug}`}><b>{r.text}</b></Link>
-            <p>{r.category}, AI {r.marks.length}곳 중 {r.paid}곳의 각주에 대가 표기</p>
+            <p>{r.category}, AI {r.marks.length}곳 중 {r.shut}곳의 답에 막았는데 실린 글</p>
             <Marks marks={r.marks} />
           </li>
         ))}

@@ -72,7 +72,7 @@ function globMatch(pat: string, s: string): boolean {
   return j === p.length;
 }
 
-function matches(pattern: string, path: string): number {
+export function matches(pattern: string, path: string): number {
   // 반환: 일치 시 패턴 길이(우선순위), 아니면 -1. * 와 $ 지원.
   if (pattern === "" || pattern.length > MAX_PATTERN) return -1;
   return globMatch(pattern, path) ? pattern.length : -1;

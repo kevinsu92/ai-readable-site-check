@@ -1,0 +1,39 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { excludedReason, familyOf, findRule, judgeDoor } from "../footnotes/doors.ts";
+
+test("모든 봇 금지는 Claude 와 GPT 에게 막힘", () => {
+  const r = "User-agent: *\nDisallow: /";
+  assert.equal(judgeDoor(r, "claude", "/a").door, "shut");
+  assert.equal(judgeDoor(r, "gpt", "/a").door, "shut");
+});
+test("ClaudeBot 만 금지면 열림이고 학습 거절만 표시", () => {
+  const j = judgeDoor("User-agent: ClaudeBot\nDisallow: /", "claude", "/");
+  assert.deepEqual([j.door, j.trainingBlocked, j.rule], ["open", true, undefined]);
+});
+test("검색용 봇 중 하나라도 열려 있으면 열림", () => {
+  assert.equal(judgeDoor("User-agent: Claude-SearchBot\nDisallow: /", "claude", "/").door, "open");
+});
+test("루트는 열려 있고 /pdf 만 금지면 /pdf 각주만 막힘", () => {
+  const r = "User-agent: *\nDisallow: /pdf";
+  assert.equal(judgeDoor(r, "gpt", "/").door, "open");
+  assert.equal(judgeDoor(r, "gpt", "/pdf/1.pdf").door, "shut");
+});
+test("robots.txt 를 못 읽었으면 unknown, 없으면 open", () => {
+  assert.equal(judgeDoor(null, "gpt", "/").door, "unknown");
+  assert.equal(judgeDoor("", "gpt", "/").door, "open");
+});
+test("걸린 줄은 원문 그대로이고 여러 이름을 묶은 그룹에서는 해당 이름 줄", () => {
+  const r = "# c\nUser-agent: GPTBot\nUser-agent: OAI-SearchBot\nUser-Agent: ChatGPT-User\nDisallow: / # no\nAllow: /x\n\nUser-agent: *\nAllow: /";
+  assert.equal(findRule(r, "OAI-SearchBot", "/a"), "User-agent: OAI-SearchBot\nDisallow: / # no");
+  assert.equal(findRule(r, "OAI-SearchBot", "/x/1"), null);
+  assert.equal(judgeDoor(r, "gpt", "/a").rule, "User-agent: OAI-SearchBot\nDisallow: / # no");
+});
+test("회사 자신의 글과 레딧은 명부에서 빠진다", () => {
+  assert.equal(excludedReason("blog.naver.com", "naver"), "platform");
+  assert.equal(excludedReason("blog.naver.com", "gpt"), null);
+  assert.equal(excludedReason("www.youtube.com", "google"), "platform");
+  assert.equal(excludedReason("www.reddit.com", "claude"), "reddit");
+  assert.equal(familyOf("serpapi/google-ai-overview"), "google");
+  assert.equal(familyOf("serpapi/naver-ai-mode"), "naver");
+});

@@ -40,8 +40,8 @@ export default async function About() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "AboutPage", name: "AI에게 읽히는 사이트인가", inLanguage: "ko", url: `${SITE_URL}/about` }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "방법과 표본, 한계" }]} />
       <h1>방법과 표본, 한계</h1>
-      <h2 id="footnotes">AI 각주 검표는 이렇게 만듭니다</h2>
-      <p>GenRank가 저장한 AI 답변의 각주 주소를 열어, 글쓴이가 수수료나 원고료, 제품을 받는다고 화면의 글에 스스로 적은 문장을 찾습니다. 수집기는 GenRankFootnoteCheck라는 이름을 밝히고 각 사이트의 robots.txt를 먼저 읽으며, 막혀 있으면 열지 않습니다. 답변 원문과 페이지 본문은 저장하지 않고 판정과 15어절 이내의 문장 조각만 둡니다. 정정이나 제외를 원하시면 아래 문의로 알려 주세요. <a href="/footnotes">검표 결과 보기</a></p>
+      <h2 id="footnotes">AI 출입 명부는 이렇게 만듭니다</h2>
+      <p>GenRank가 저장한 AI 답변의 각주 주소마다 그 사이트의 robots.txt를 읽고, 답한 AI의 검색용 봇에게 그 경로가 열려 있는지 판정합니다. 검색용 봇이 모두 금지일 때만 막았는데 실림으로 표시합니다. 각주 페이지의 본문은 받지 않고 답변 원문도 저장하지 않습니다. 이 표시는 규칙을 어겼다는 뜻이 아닙니다. 정정이나 제외를 원하시면 아래 문의로 알려 주세요. <a href="/footnotes">명부 보기</a></p>
 
       <h2>데이터</h2>
       <p>
@@ -115,7 +115,7 @@ export default async function About() {
         <li>판정은 2xx와 3xx면 허용, 401, 403, 451이면 차단 또는 챌린지입니다. 429, 5xx, 404, 시간 초과는 ‘판정 불가’(허용도 차단도 아님). 기준(일반 브라우저) 응답이 허용이 아니면 봇과의 차이를 비교하지 않습니다.</li>
       </ul>
       <h2 id="collection">무엇을 어떤 이름으로 가져오는가</h2>
-      <p>점검기는 GenRankCheck라는 이름으로 입력한 도메인의 robots.txt를 먼저 읽습니다. 그 파일이 GenRankCheck나 모든 봇(*)에게 막아 둔 경로는 요청하지 않고, 화면에 요청하지 않았다고 적습니다. 허용된 경우에만 llms.txt, sitemap.xml, 홈페이지를 읽으며 리다이렉트로 옮겨 가는 곳에서도 다시 확인합니다. robots.txt가 서버 오류나 429를 돌려주면 아무것도 더 요청하지 않습니다. 표본 수집 스크립트도 같은 규칙을 따릅니다. 순위와 인용 자료는 발급받은 키로 GenRank API를 불러 가져옵니다.</p>
+      <p>점검기는 GenRankCheck라는 이름으로 입력한 도메인의 robots.txt를 먼저 읽습니다. 그 파일이 GenRankCheck나 모든 봇(*)에게 막아 둔 경로는 요청하지 않고, 화면에 요청하지 않았다고 적습니다. 허용된 경우에만 llms.txt, sitemap.xml, 홈페이지를 읽으며 리다이렉트로 옮겨 가는 곳에서도 다시 확인합니다. robots.txt가 서버 오류나 429를 돌려주면 아무것도 더 요청하지 않습니다. 표본 수집 스크립트도 같은 규칙을 따르고, 출입 명부는 robots.txt 파일만 읽습니다. 순위와 인용 자료는 발급받은 키로 GenRank API를 불러 가져옵니다.</p>
 
       <h2 id="research">방법과 선행 연구</h2>
       <p>점검 규칙은 아래 문서에 근거합니다. 2026-12-22~23 에 원문 페이지를 열어 제목과 날짜, 핵심 수치를 확인한 것만 실었고, 확인하지 못한 자료는 뺐습니다. <code>noai</code>, <code>noimageai</code> 메타와 <code>ai.txt</code> 는 신뢰할 출처를 찾지 못해 <b>표준으로 보지 않으며</b> 점검하지 않습니다. 벤더 블로그(HasData)와 초안(aipref)은 참고용으로 표시했습니다.</p>

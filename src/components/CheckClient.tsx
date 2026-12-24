@@ -12,6 +12,8 @@ import type { Stamps } from "@/lib/readiness";
 import { CONTENT_SIGNAL, allowFor, buildLlms, buildRobots, type Intent } from "@/lib/generate";
 import IntentPicker from "./IntentPicker";
 import TodoActions from "./TodoActions";
+import { Marks } from "./FootnoteMarks";
+import type { DoorRow } from "@/lib/footnotes/own";
 import BadgeEmbed from "./BadgeEmbed";
 import { buildHeadline } from "@/lib/headline";
 import FindingDetail, { type RawResp } from "./FindingDetail";
@@ -69,6 +71,7 @@ interface Result {
   genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number }[] } | null;
   genrankLive?: GenrankLive;
   report: Report;
+  doors?: DoorRow;
   llmsDraft: { text: string; needsInput: boolean };
   probe?: ProbeSummary;
   raw?: Record<"robots" | "llms" | "sitemap" | "home", RawResp>;
@@ -298,6 +301,15 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             </div>
             {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && r.genrankReading.score !== r.score && (
               <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
+            )}
+            {r.doors && r.doors.marks.length > 0 && (
+              <div data-testid="check-doors">
+                <p className="hint" style={{ margin: 0 }}>AI의 검색용 봇에게 첫 화면(/)이 열려 있는지예요. ?는 robots.txt를 확인하지 못한 곳이에요.</p>
+                <Marks marks={r.doors.marks} />
+                {r.doors.cited.length > 0 && (
+                  <p className="hint">이 사이트의 글은 이번 표본의 AI 답에 실렸어요. <Link href={`/footnotes/${r.doors.cited[0].slug}`}>{r.doors.cited[0].text}</Link>{r.doors.cited.length > 1 ? ` 밖에 ${r.doors.cited.length - 1}개 질문` : ""}</p>
+                )}
+              </div>
             )}
             <p className="cert-todo"><a href="#todo">지금 할 일 ↓</a> {rep!.todo.text}</p>
           </div>

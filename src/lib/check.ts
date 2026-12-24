@@ -1,6 +1,8 @@
 import { AI_CRAWLERS, fixes, readiness, stamps, type Stamps } from "./readiness";
 import { safeGet } from "./safe-fetch";
 import { createGate } from "./robots-gate";
+import { getFootnotes } from "./footnotes/data";
+import { doorRow, type DoorRow } from "./footnotes/own";
 import { allowedPaths, judge, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse";
 import { validateLlms } from "./llms-validate";
 import { buildLlmsDraft, parseHome } from "./llms-draft";
@@ -26,11 +28,13 @@ export interface CheckResult {
   robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[]; outcome: RobotsFetchOutcome; truncated: boolean; rfcNote?: string };
   llms: { status: number | null; found: boolean; exists: boolean; links: number; note?: string };
   portalBots: { label: string; state: CrawlerState | null }[];
+  /** AI 출입 명부 한 줄: 첫 화면(/) 기준 AI별 문과, 표본 각주에 실린 적이 있는지 */
+  doors?: DoorRow;
   /** 총평·항목 체크리스트·지금 할 일(화면은 이것만 쓴다) */
   report: Report;
   /** 홈페이지에서 읽은 값으로 만든 llms.txt 초안 */
   llmsDraft: { text: string; needsInput: boolean };
-  /** UA별 실제 응답 실측(선언 vs 실제). 생략·속도 제한이면 state 로 표시 */
+  /** 허용된 AI 봇 이름으로 홈페이지를 요청한 응답. 생략·속도 제한이면 state 로 표시 */
   probe: ProbeSummary;
   /** AI 봇(GPTBot 시뮬레이션)이 JavaScript 없이 홈 HTML 에서 읽는 글자. 시뮬레이션을 끄면 skipped */
   /** 항목별 ‘원 응답 보기’: 상태 코드·콘텐츠 유형·최종 호스트·본문 앞부분(저장하지 않음) */
@@ -149,6 +153,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     botView,
     llmsDraft,
     report,
+    doors: doorRow(getFootnotes(), host, robotsOk ? robots.text : robotsMissing ? "" : null),
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
     score: readiness(reading),
     // 요청하지 않은 파일은 '없음'이 아니라 '미확인' 도장이다.

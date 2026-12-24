@@ -24,7 +24,7 @@ npm run typecheck && npm test
 | `/entities/search?domain=` | 입력한 도메인의 브랜드와 인용 수 | `src/lib/check.ts`(`/check`, `/api/check`) |
 | `/entities/{id}/overview` | 순위, 사이트 읽기, 인용 출처, 추세 | `src/app/brand/[slug]/page.tsx`, `src/lib/check.ts` |
 | `/categories/{key}/rankings` | 카테고리 순위와 비교 | `src/app/category/[key]/page.tsx`, `src/lib/compare.ts` |
-| `/categories/{key}/questions`, `/questions/{slug}/results`, `/entities/{id}` | 각주 검표용 수집 | `scripts/footnotes.mjs` |
+| `/categories/{key}/questions`, `/questions/{slug}/results` | 출입 명부용 수집 | `scripts/footnotes.mjs` |
 | `/categories/{key}/citations` | 분석용 수집(주 1회) | `scripts/sources.mjs` |
 
 순위와 runs, 인용 출처는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. 숫자 옆에는 해당 GenRank 페이지의 원문 링크가 첫 HTML에 있습니다.
@@ -41,17 +41,9 @@ npm run typecheck && npm test
 
 종이색 바탕에 붉은 도장색 하나를 쓰고, 색과 여백, 글꼴 토큰은 `src/app/globals.css`의 `:root`에 있습니다. 390px 가로 넘침은 `scripts/mobile-shots.mjs`가 잽니다.
 
-## AI 각주 검표 (/footnotes)
+## AI 출입 명부 (/footnotes)
 
-GenRank의 AI 답변이 단 각주를 robots.txt를 지키며 열고, 글쓴이가 대가를 받는다고 스스로 밝힌 문장을 찾아 질문별 검표지로 보여 줍니다. 수집은 `scripts/footnotes.mjs`, 판정은 `src/lib/footnotes/`, 결과는 `data/derived/footnotes.json`입니다. 이용자 요청 때는 GenRank도 각주 페이지도 부르지 않습니다.
-
-화면은 [각주 검표 목록](https://ai-readable-site-check.vercel.app/footnotes)과 [eSIM 질문 검표지](https://ai-readable-site-check.vercel.app/footnotes/telecom-mobile-best-general-3)에서 볼 수 있습니다. AI 여섯 곳의 도장에는 AI 이름과 기호(표기, ○, –)를 함께 적어 색만으로 구분하지 않게 했고, 브랜드 이름에는 도장을 찍지 않습니다.
-
-| 질문 검표지 390px 라이트 | 질문 검표지 390px 다크 |
-|---|---|
-| <img src="docs/screens/footnotes-q-390-light.png" width="300" alt="eSIM 추천 질문의 검표지. 원문 링크와 측정 주 아래에 AI 여섯 곳의 도장이 있다"> | <img src="docs/screens/footnotes-q-390-dark.png" width="300" alt="같은 검표지의 다크 화면"> |
-
-목록과 검표지를 320, 390, 768, 1280px에서 라이트와 다크로 찍은 그림은 `docs/screens/footnotes-{320,390,768,1280}-{light,dark}.png`와 `footnotes-q-{320,390,768,1280}-{light,dark}.png`에 있습니다.
+GenRank의 AI 답변이 단 각주마다 그 사이트의 robots.txt를 답한 AI의 검색용 봇 이름으로 대조합니다. 막혀 있다고 적힌 주소가 각주에 있으면 근거 줄과 함께 보여 줍니다. 규칙을 어겼다는 뜻은 아니며 경로는 알 수 없습니다. 2026-12-24 확인 기준으로 답변 252개 중 14개, 각주 1,333쪽 중 18쪽이 그랬습니다. 수집은 `scripts/footnotes.mjs`(robots.txt만 읽음), 판정은 `src/lib/footnotes/doors.ts`, 결과는 `data/derived/footnotes.json`입니다.
 
 ## 점검 결과에서 이어서 하는 일
 
@@ -71,7 +63,7 @@ GenRank의 AI 답변이 단 각주를 robots.txt를 지키며 열고, 글쓴이�
 | 인용 0건과 조회 실패 | "기록이 없어요"와 "확인하지 못했어요"를 구분 | `src/lib/headline.ts` |
 | 순위 표본 0곳 | 이유와 원문 링크, 다른 카테고리 안내 | `src/app/category/[key]/page.tsx` |
 | 검색 결과 0곳 | 검색어나 필터를 바꾸라고 안내 | `src/components/CategoryList.tsx` |
-| 각주를 열 수 없음 | 열람 불가와 이유를 표시 | `src/components/FootnoteSheet.tsx` |
+| 각주 사이트의 robots.txt를 읽지 못함 | 확인 못 함으로 표시 | `src/components/FootnoteSheet.tsx` |
 | 사이트 연결 실패 | 이유를 알리고 다시 시도 | `src/lib/check.ts` |
 
 ## 더 읽기
