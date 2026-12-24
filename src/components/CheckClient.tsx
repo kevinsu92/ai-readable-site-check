@@ -15,6 +15,8 @@ import IntentPicker from "./IntentPicker";
 import TodoActions from "./TodoActions";
 import FourDoors, { DOORS_NOTE } from "./FourDoors";
 import type { DoorRow } from "@/lib/footnotes/own";
+import type { Preview } from "@/lib/footnotes/preview";
+import LinePreview from "./LinePreview";
 import BadgeEmbed from "./BadgeEmbed";
 import { buildHeadline } from "@/lib/headline";
 import FindingDetail, { type RawResp } from "./FindingDetail";
@@ -72,6 +74,7 @@ interface Result {
   genrankLive?: GenrankLive;
   report: Report;
   doors?: DoorRow;
+  preview?: Preview | null;
   robotsText?: string | null;
   llmsDraft: { text: string; needsInput: boolean };
   probe?: ProbeSummary;
@@ -261,6 +264,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           ))}
         </p>
       )}
+      {embedded && state.kind === "idle" && <p className="lp-entry"><Link href="/preview">robots.txt 한 줄을 켜 보면 각주가 어떻게 되는지 보기</Link></p>}
       <div aria-live="polite">
         {state.kind === "loading" && <p className="hint" aria-busy="true">3가지 파일과 AI 봇 응답을 읽는 중이에요(보통 5~10초).</p>}
         {state.kind === "error" && (
@@ -337,6 +341,12 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           </ul>
           <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
             prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, robotsMode: fix?.mode, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
+          {r.preview && (
+            <section className="card" aria-labelledby="lp-h" id="preview">
+              <h3 id="lp-h">이 줄을 올리면</h3>
+              <LinePreview key={r.host} p={r.preview} />
+            </section>
+          )}
           <BadgeEmbed host={r.host} />
           <details className="fixcode">
             <summary>고칠 파일(robots.txt, llms.txt) 모두 보기</summary>

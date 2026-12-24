@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/crawlers`, lastModified: now, priority: 0.8 },
     { url: `${SITE_URL}/about`, lastModified: now, priority: 0.4 },
     { url: `${SITE_URL}/footnotes`, lastModified: now, priority: 0.8 },
+    { url: `${SITE_URL}/preview`, lastModified: now, priority: 0.7 },
     ...getIssues().list.map((i) => ({ url: `${SITE_URL}/footnotes/week/${i.week.week}`, lastModified: now, priority: 0.5 })),
     ...getFootnotes().sheets.map((s) => ({ url: `${SITE_URL}/footnotes/${s.slug}`, lastModified: now, priority: 0.6 })),
     ...getCategories().filter((c) => !isThinCategory(c.key)).map((c) => ({ url: `${SITE_URL}/category/${c.key}`, lastModified: now, priority: 0.8 })),

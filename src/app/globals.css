@@ -485,3 +485,18 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .bench label{font-weight:700;font-size:15px}
 .bench-presets{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}.bench-presets button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .bench .doors{margin:0 0 var(--s2)}
+
+/* ---- 15. 이 줄을 올리면 -------------------------------------------------- */
+.lp-entry{margin:var(--s2) 0 0;font-weight:700}
+.lp-lines{display:grid;gap:var(--s2);grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.lp-lines label{display:block;border:1.5px solid var(--ctl);background:var(--card);padding:8px 10px;cursor:pointer;margin:0;font-weight:700;min-width:0}
+.lp-lines label[data-on]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lp-lines pre{margin:6px 0 0;padding:6px 8px;background:var(--paper);color:var(--ink);border:0;font:600 12px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.lp-count{font-size:18px}.lp-count b{color:var(--stamp);font-size:26px}
+.lp-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.lp-list li{margin:0;padding:var(--s2) 0;border-bottom:1px solid var(--rule)}
+.lp-list small{display:block;color:var(--mute);margin-top:4px}
+.lp-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.lp-chips span{border:1.5px solid var(--ctl);border-radius:4px;padding:1px 7px;font-size:12px;color:var(--mute)}
+.lp-chips .lp-hit{border:3px double var(--stamp);color:var(--stamp);font-weight:800;transform:rotate(-2deg)}
+.lp-lines label small{margin-left:6px;font-weight:400;color:var(--mute)}
