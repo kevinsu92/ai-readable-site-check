@@ -43,7 +43,13 @@ npm run typecheck && npm test
 
 ## AI 출입 명부 (/footnotes)
 
-GenRank의 AI 답변이 단 각주마다 그 사이트의 robots.txt를 답한 AI의 검색용 봇 이름으로 대조합니다. 막혀 있다고 적힌 주소가 각주에 있으면 근거 줄과 함께 보여 줍니다. 규칙을 어겼다는 뜻은 아니며 경로는 알 수 없습니다. 2026-12-24 확인 기준으로 답변 252개 중 14개, 각주 1,333쪽 중 18쪽이 그랬습니다. 수집은 `scripts/footnotes.mjs`(robots.txt만 읽음), 판정은 `src/lib/footnotes/doors.ts`, 결과는 `data/derived/footnotes.json`입니다.
+GenRank의 AI 답변이 단 각주마다 그 사이트의 robots.txt를 대조합니다. 막혀 있다고 적힌 주소가 답한 AI의 각주에 있으면 근거 줄과 함께 보여 줍니다. 규칙을 어겼다는 뜻은 아니며 AI가 어떤 경로로 읽었는지는 알 수 없습니다.
+
+2026-12-20 주 답변을 2026-12-24에 읽은 robots.txt와 대조하면 답변 252개 중 14개, 각주 1,333쪽 중 18쪽이 그랬습니다. 18쪽 가운데 15쪽은 구글의 검색용 봇에게는 열려 있었고 3쪽은 네 곳 모두에게 닫혀 있었습니다.
+
+- 네 문은 Claude, GPT, 구글, 네이버의 검색용 봇에게 robots.txt가 어떻게 말하는지를 보인 것입니다.
+- 주별 명부는 2026년 12월 6일, 13일, 20일 주를 견줍니다. 달라진 것은 각주이고 robots.txt는 한 번 읽었습니다. 새 주는 사람이 스크립트를 실행해 커밋해야 올라옵니다.
+- 수집은 `scripts/footnotes.mjs`(남의 사이트에서는 robots.txt만 읽음), 판정은 `src/lib/footnotes/`, 결과는 `data/derived/footnotes.json`과 `door-weeks.json`입니다.
 
 ## 점검 결과에서 이어서 하는 일
 

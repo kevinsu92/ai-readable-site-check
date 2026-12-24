@@ -7,6 +7,8 @@ import FootnoteRoster from "@/components/FootnoteRoster";
 import { shortName } from "@/components/FootnoteMarks";
 import { Empty } from "@/components/ui";
 import { getFootnotes } from "@/lib/footnotes/data";
+import { getIssues } from "@/lib/footnotes/weeks-data";
+import { WEEK_NOTE, weekLabel } from "@/components/IssueView";
 import { cases } from "@/lib/footnotes/roster";
 import { ledger } from "@/lib/footnotes/ledger";
 import { marksOf, shutAnswers, summarize } from "@/lib/footnotes/summary";
@@ -24,6 +26,8 @@ export default function FootnotesPage() {
   const d = getFootnotes();
   if (!d.sheets.length) return <Empty h1 title="아직 명부가 없어요">각주를 robots.txt와 대조한 결과가 만들어지면 여기에 보여 드려요.</Empty>;
   const s = summarize(d.sheets);
+  const { list: issueList, robotsReadOn } = getIssues();
+  const last = issueList.at(-1);
   const rows = d.sheets
     .map((q) => ({ slug: q.slug, text: q.text, category: q.categoryName, marks: marksOf(q), shut: shutAnswers(q) }))
     .sort((a, b) => b.shut - a.shut);
@@ -31,6 +35,14 @@ export default function FootnotesPage() {
     <>
       <h1>AI 출입 명부</h1>
       <p className="door-num">&ldquo;들어오지 마세요&rdquo;라고 적힌 글이 AI의 각주에 <b>{s.shutPages}쪽</b> 있었어요. {d.weekStart} 주 답변이고 robots.txt는 {d.robotsReadOn}에 읽었어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
+      {last?.diff && (
+        <section aria-labelledby="week-h" data-testid="week-strip">
+          <h2 id="week-h">이번 주 명부</h2>
+          <p>{weekLabel(last.week.week)}. 새로 실림 <b>{last.diff.fresh.length}</b>, 이어짐 {last.diff.kept.length}, 빠짐 {last.diff.gone.length}</p>
+          <p>{[...issueList].reverse().map((i) => <Link key={i.week.week} href={`/footnotes/week/${i.week.week}`} style={{ marginRight: 16 }}>{weekLabel(i.week.week)} 호</Link>)}</p>
+          <p className="hint">{WEEK_NOTE(robotsReadOn)}</p>
+        </section>
+      )}
       <FootnoteRoster rows={ledger(d)} />
       <div className="fn-split">
         <div className="fn-side">

@@ -10,10 +10,13 @@ const DIR = "data/raw/footnotes";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(DIR, { recursive: true });
 
-async function collect() {
+// 키는 여기서만 읽는다. 호출 여유가 150 아래로 내려가면 멈춘다.
+let api;
+function client() {
+  if (api) return api;
   const key = process.env.GENRANK_API_KEY || fs.readFileSync(".env", "utf8").match(/^GENRANK_API_KEY=["']?([^"'\r\n]+)/m)?.[1];
   if (!key) throw new Error("GENRANK_API_KEY 가 없습니다");
-  const api = async (p, tries = 3) => {
+  api = async (p, tries = 3) => {
     const r = await fetch(`https://www.genrank.com/api/v2${p}`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20000) });
     if (r.status === 429 && tries > 0) {
       const wait = Number(r.headers.get("retry-after") ?? 60);
@@ -27,6 +30,24 @@ async function collect() {
     await sleep(3500);
     return r.json();
   };
+  return api;
+}
+
+// 지난 주의 답변과 각주. 한 번 받은 주는 저장해 두고 다시 부르지 않는다.
+async function collectWeek(week, current) {
+  const file = `${DIR}/week-${week}.json`;
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8"));
+  const out = [];
+  for (const q of current) {
+    const res = await client()(`/questions/${q.slug}/results?language=ko&week=${week}`);
+    if (res.responses && res.week_start === week) out.push({ category: q.category, slug: q.slug, data: res });
+  }
+  fs.writeFileSync(file, JSON.stringify(out));
+  return out;
+}
+
+async function collect() {
+  const api = client();
   const cats = ["products-fashion-bags", "products-fashion-accessories", "products-baby-nursery", "products-sports-camping", "services-professional-it"];
   const raw = JSON.parse(fs.readFileSync("data/raw/categories.json", "utf8"));
   const extra = (Array.isArray(raw) ? raw : raw.categories).filter((c) => c.level === 3 && !cats.includes(c.key));
@@ -47,8 +68,13 @@ const saved = `${DIR}/questions.json`;
 const questions = fs.existsSync(saved) ? JSON.parse(fs.readFileSync(saved, "utf8")) : await collect();
 const citeUrls = (r) => [...new Set((r.citations ?? []).map((c) => c.url))].filter((u) => URL.canParse(u) && /^https?:$/.test(new URL(u).protocol));
 
+// 비교할 지난 주. 11-29 는 측정 방법과 AI 구성이 달라 넣지 않는다.
+const PAST = ["2026-12-06", "2026-12-13"];
+const past = [];
+for (const week of PAST) past.push(await collectWeek(week, questions));
+
 // 사이트(origin)마다 robots.txt 한 번. 4xx 와 HTML 응답은 규칙 없음(""), 5xx, 429, 연결 실패는 확인 못 함(null).
-const origins = [...new Set(questions.flatMap((q) => q.data.responses.flatMap(citeUrls)).map((u) => new URL(u).origin))];
+const origins = [...new Set([questions, ...past].flat().flatMap((q) => q.data.responses.flatMap(citeUrls)).map((u) => new URL(u).origin))];
 const ROBOTS = `${DIR}/robots.json`;
 const robots = !process.argv.includes("--refresh") && fs.existsSync(ROBOTS) ? JSON.parse(fs.readFileSync(ROBOTS, "utf8")) : {};
 const missing = origins.filter((o) => !robots[o]);
@@ -67,9 +93,10 @@ fs.writeFileSync(ROBOTS, JSON.stringify(robots));
 const catList = JSON.parse(fs.readFileSync("data/raw/categories.json", "utf8"));
 const catName = new Map((Array.isArray(catList) ? catList : catList.categories).map((c) => [c.key, c.name_ko]));
 const bare = (h) => h.replace(/^www\./, "");
-const models = {};
-const hosts = {};
-const sheets = questions.map((q) => {
+function judge(list) {
+  const models = {};
+  const hosts = {};
+  const sheets = list.map((q) => {
   for (const m of q.data.models) models[m.model_id] = m.name;
   return {
     slug: q.slug, text: q.data.question.text, categoryKey: q.category, categoryName: catName.get(q.category) ?? q.category,
@@ -98,11 +125,27 @@ const sheets = questions.map((q) => {
     })),
   };
 });
+  return { models, hosts, sheets };
+}
+const { models, hosts, sheets } = judge(questions);
 fs.writeFileSync("data/derived/footnotes.json", JSON.stringify({
   weekStart: questions[0].data.week_start,
   robotsReadOn: new Date(Math.max(...origins.map((o) => Date.parse(robots[o].readAt)))).toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" }),
   models, hosts, sheets,
 }));
+
+// 주별 비교에는 막았는데 실린 사례만 남긴다.
+const weeks = [...past, questions].map((list) => {
+  const j = judge(list);
+  const answers = j.sheets.flatMap((q) => q.answers.map((a) => ({ q, a })));
+  const cases = answers.flatMap(({ q, a }) => a.footnotes.filter((f) => f.door === "shut_but_cited").map((f) => ({ slug: q.slug, text: q.text, modelId: a.modelId, url: f.url, domain: f.domain, doors: f.doors, rule: f.rule })));
+  return {
+    week: list[0].data.week_start, methodology: String(list[0].data.methodology_version), questions: list.length, answers: answers.length,
+    answersWithShut: answers.filter(({ a }) => a.footnotes.some((f) => f.door === "shut_but_cited")).length, cases,
+  };
+});
+fs.writeFileSync("data/derived/door-weeks.json", JSON.stringify({ robotsReadOn: JSON.parse(fs.readFileSync("data/derived/footnotes.json", "utf8")).robotsReadOn, weeks }));
+console.log(weeks.map((w) => `${w.week} v${w.methodology} 답 ${w.answersWithShut}/${w.answers}, 쪽 ${new Set(w.cases.map((c) => c.url)).size}, 질문 ${w.questions}`).join("\n"));
 
 const answers = sheets.flatMap((s) => s.answers.map((a) => ({ ...a, slug: s.slug })));
 const uniq = (f) => new Set(answers.flatMap((a) => a.footnotes.filter(f).map((x) => x.url))).size;
