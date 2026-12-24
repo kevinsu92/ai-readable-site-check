@@ -3,6 +3,7 @@ import { useState } from "react";
 import DoorIcon from "./DoorIcon";
 import { CELL_TEXT, FAMILY_IDS, type CellState, type LedgerRow } from "@/lib/footnotes/ledger";
 
+const FIRST = 6; // 휴대폰에서 명부가 너무 길어지지 않게 처음에는 몇 줄만 편다
 const PAGE = 40;
 const HEADS = { claude: "Claude", gpt: "GPT", google: "구글", naver: "네이버" } as const;
 const LEGEND: CellState[] = ["shut_cited", "open_cited", "shut", "open", "unknown"];
@@ -10,9 +11,9 @@ const LEGEND: CellState[] = ["shut_cited", "open_cited", "shut", "open", "unknow
 /** 명부 장부. 휴대폰에서도 네 칸을 유지하고 사이트 이름은 칸 위 줄에 쓴다. */
 export default function FootnoteRoster({ rows }: { rows: LedgerRow[] }) {
   const [onlyShut, setOnlyShut] = useState(true);
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useState(FIRST);
   const shown = onlyShut ? rows.filter((r) => r.rule) : rows;
-  const pick = (v: boolean) => { setOnlyShut(v); setLimit(PAGE); };
+  const pick = (v: boolean) => { setOnlyShut(v); setLimit(FIRST); };
   return (
     <section aria-labelledby="roster-h">
       <h2 id="roster-h">출입 장부</h2>
@@ -50,7 +51,7 @@ export default function FootnoteRoster({ rows }: { rows: LedgerRow[] }) {
           </tbody>
         ))}
       </table>
-      {shown.length > limit && <button type="button" className="ghost" onClick={() => setLimit(limit + PAGE)}>더 보기</button>}
+      {shown.length > limit && <button type="button" className="ghost" onClick={() => setLimit(limit + PAGE)}>나머지 {shown.length - limit}{onlyShut ? "쪽" : "줄"} 더 보기</button>}
     </section>
   );
 }

@@ -6,8 +6,11 @@ import { genrankQuestionUrl } from "@/lib/genrank";
 
 export interface Row { slug: string; text: string; category: string; marks: Mark[]; shut: number }
 
+const FIRST = 5;
+
 export default function FootnoteList({ rows }: { rows: Row[] }) {
   const [q, setQ] = useState("");
+  const [all, setAll] = useState(false);
   const shown = rows.filter((r) => `${r.text} ${r.category}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <>
@@ -15,14 +18,15 @@ export default function FootnoteList({ rows }: { rows: Row[] }) {
       <input id="fnq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="예: 캠핑" />
       {shown.length === 0 && <p role="status">맞는 질문이 없어요. 다른 낱말로 검색해 보세요.</p>}
       <ol className="fn-rows">
-        {shown.map((r) => (
-          <li key={r.slug}>
+        {shown.map((r, i) => (
+          <li key={r.slug} hidden={!all && !q.trim() && i >= FIRST}>
             <Link href={`/footnotes/${r.slug}`}><b>{r.text}</b></Link>
             <p>{r.category}, AI {r.marks.length}곳 중 {r.shut}곳의 답에 막았는데 실린 글. <a href={genrankQuestionUrl(r.slug)} rel="noopener">GenRank.com 원문</a></p>
             <Marks marks={r.marks} />
           </li>
         ))}
       </ol>
+      {!all && !q.trim() && shown.length > FIRST && <button type="button" className="ghost" onClick={() => setAll(true)}>질문 {shown.length}개 모두 보기</button>}
     </>
   );
 }

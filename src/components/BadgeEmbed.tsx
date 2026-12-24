@@ -16,8 +16,8 @@ export default function BadgeEmbed({ host }: { host: string }) {
     setTimeout(() => setMsg(""), 4000);
   }
   return (
-    <section className="card" aria-label="배지 붙이기" data-testid="badge-embed">
-      <h3>배지 붙이기</h3>
+    <details data-testid="badge-embed">
+      <summary>블로그나 README에 배지 붙이기</summary>
       <p>블로그나 README 에 붙이면 지금 상태가 보이고, 누르면 이 점검 결과로 와요.</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <p><img src={`/api/badge?domain=${encodeURIComponent(host)}`} alt={`${host} AI 열람 허가 배지 미리보기`} height={24} loading="lazy" /></p>
@@ -28,6 +28,6 @@ export default function BadgeEmbed({ host }: { host: string }) {
       <pre tabIndex={0} aria-label="배지 HTML 코드" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{html}</pre>
       {msg && <p className="hint" role="status">{msg}</p>}
       <p className="hint">배지는 robots.txt와 llms.txt 그리고 sitemap만 보고 그려요. AI 봇 흉내 요청은 하지 않기 때문에 서버가 봇을 거절하는지는 반영되지 않고, 최대 6시간 동안 같은 그림이 보일 수 있어요.</p>
-    </section>
+    </details>
   );
 }
