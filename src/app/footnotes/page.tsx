@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import DoorBench from "@/components/DoorBench";
 import FootnoteList from "@/components/FootnoteList";
 import FourDoors, { DOORS_NOTE } from "@/components/FourDoors";
 import { familyOf } from "@/lib/footnotes/doors";
@@ -79,6 +80,7 @@ export default function FootnotesPage() {
           <p><Link href="/check">내 사이트의 문은 누구에게 열려 있는지 확인하기</Link></p>
           <h2>질문별로 보기</h2>
           <FootnoteList rows={rows} />
+          <DoorBench />
           <Limits readOn={d.robotsReadOn} questions={s.questions} />
         </div>
       </div>

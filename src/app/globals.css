@@ -479,3 +479,10 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .dicon-hit{width:40px;height:40px;border:3px double var(--stamp);border-radius:50%;color:var(--stamp);transform:rotate(-11deg)}
 .llegend .dicon-hit{width:30px;height:30px}.llegend .dicon-hit svg{width:15px;height:15px}
 .door-cell .dicon{color:inherit;margin:2px 0}
+
+/* ---- 15. 문패 시험대 ---------------------------------------------------- */
+.bench textarea,.bench input{display:block;width:100%;max-width:520px;box-sizing:border-box;margin:4px 0 var(--s3);font:500 14px/1.5 var(--mono);background:var(--card);color:var(--ink);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:var(--s2)}
+.bench input{min-height:var(--hit)}
+.bench label{font-weight:700;font-size:15px}
+.bench-presets{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}.bench-presets button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bench .doors{margin:0 0 var(--s2)}
