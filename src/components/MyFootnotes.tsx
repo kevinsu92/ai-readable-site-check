@@ -32,7 +32,7 @@ export default function MyFootnotes({ m, fresh }: { m: Mine; fresh: string[] }) 
       {m.instead && m.instead.top.length > 0 && (
         <>
           <p className="hint">{m.instead.category ? <><a href={genrankCategoryUrl(m.instead.category.key)} rel="noopener">GenRank.com {m.instead.category.name}</a> 질문에서는 이곳들이 실렸어요.</> : <>이 분야의 질문은 표본에 없어요. 전체 질문에서 많이 실린 곳은 이렇습니다.</>}</p>
-          <ul>{m.instead.top.map((t) => <li key={t.domain}>{t.domain} <small>답 {t.answers}개의 각주, {m.week} 주</small></li>)}</ul>
+          <p className="mine-top">{m.instead.top.map((t) => <span key={t.domain}><b>{t.domain}</b> 답 {t.answers}개</span>)}</p>
         </>
       )}
       <p className="hint">질문 {m.questions}개만 뽑아 본 표본이에요.{m.hits.length === 0 && " AI가 이 사이트를 한 번도 안 썼다는 뜻은 아니에요."} <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>

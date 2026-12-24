@@ -524,3 +524,5 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .weekline small{display:block;color:var(--mute)}
 .fn-rows>li[hidden]{display:none}
 .ledger .who a{display:inline-block;min-height:28px}
+.mine-top{display:flex;flex-wrap:wrap;gap:6px;margin:0;font-size:14px}
+.mine-top span{padding:4px 8px;border:1px solid var(--ctl);border-radius:var(--r);min-width:0;overflow-wrap:anywhere}

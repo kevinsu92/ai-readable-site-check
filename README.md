@@ -6,11 +6,36 @@
 - 배포본 [자체 점검](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app)은 100점입니다(2026-12-22 확인).
 - 2026-12-20 주 AI 답 252개 중 14개가, 그 AI의 검색용 봇에게 robots.txt가 막혀 있다고 적은 글을 각주로 달았습니다(2026-12-24에 robots.txt 확인, [출입 명부](https://ai-readable-site-check.vercel.app/footnotes), 출처 [GenRank.com](https://www.genrank.com)).
 
+## 휴대폰 화면 (390px)
+
 <p>
-<img src="public/screenshots/home-390.png" width="260" alt="휴대폰 첫 화면. 어두운 아치문 아래에 주소 입력창과 예시 단추가 있다">
-<img src="public/screenshots/result-390.png" width="260" alt="점검 결과 맨 위에 Claude, GPT, 구글, 네이버의 네 문이 열림과 닫힘으로 보인다">
-<img src="public/screenshots/footnotes-390.png" width="260" alt="AI 출입 명부. 막아 둔 글이 AI 각주에 실린 곳을 장부로 보여 준다">
+<img src="public/screenshots/home-390.png" width="200" alt="휴대폰 첫 화면. 어두운 아치문 아래에 주소 입력창과 예시 단추가 있다">
+<img src="public/screenshots/result-390.png" width="200" alt="점검 결과 맨 위에 이번 주 각주에 실린 횟수가 있고 그 아래에 Claude, GPT, 구글, 네이버의 네 문이 있다">
+<img src="public/screenshots/footnotes-390.png" width="200" alt="AI 출입 명부. 이번 주에 달라진 수와 네 칸 장부가 보인다">
+<img src="public/screenshots/preview-390.png" width="200" alt="robots.txt 한 줄을 켜자 각주에 막았는데 실림 도장이 찍혔다">
 </p>
+
+- 첫 화면에서 스크롤 없이 주소를 넣을 수 있게 문 그림을 낮게 그렸습니다.
+- 다시 온 사람에게는 지난번에 확인한 주소가 맨 위에 보입니다. 한 번 누르면 다시 점검해 문 네 개와 새로 실린 각주를 지난번과 견줍니다. 기록은 이 브라우저에만 있습니다.
+- 결과 맨 위에는 이번 주 AI 답의 각주에 이 사이트가 몇 번 실렸는지를 두 칸으로 크게 둡니다.
+- 네 문은 세로로 쌓지 않고 좁은 화면에서도 네 칸을 유지해 한눈에 견줄 수 있습니다.
+- 명부 장부는 처음 6쪽, 질문 목록은 처음 5개만 펴고 나머지는 단추로 엽니다.
+- 390px에서 홈과 결과, 명부, 미리보기의 가로 넘침이 0인 것을 확인했습니다(2026-12-25).
+
+## 어느 수치가 어느 GenRank 주소로 가나
+
+| 화면 | 수치 | 가는 GenRank 주소 |
+|---|---|---|
+| 홈 | 각주 쪽지와 '이런 글을 단 답' 수 | `/ko-kr/q/{질문}`, `/ko-kr/c/{분야}`, 첫 화면 |
+| 홈 '숫자의 원문' | 분야 순위와 인용 출처 | `/ko-kr/c/{분야}`, `/ko-kr/sources` |
+| 점검 결과 | 각주에 실린 횟수 | `/ko-kr/q/{질문}`, `/ko-kr/c/{분야}` |
+| 점검 결과 | 브랜드 순위와 인용 수, 분야 비교 | `/ko-kr/e/{브랜드}`, `/ko-kr/c/{분야}` |
+| 출입 명부, 질문별, 주별 | 막았는데 실린 답 수 | `/ko-kr/q/{질문}`, `/ko-kr/c/{분야}` |
+| 미리보기 | 도장이 찍히는 각주 | `/ko-kr/q/{질문}`, `/ko-kr/c/{분야}` |
+| 카테고리, 브랜드 | 순위와 사이트 읽기 | `/ko-kr/c/{분야}`, `/ko-kr/e/{브랜드}` |
+| 크롤러별 현황 | 인용 상위 도메인 | `/ko-kr/sources` |
+
+주소를 만드는 코드는 `src/lib/genrank.ts` 한 곳입니다. 열림 점수는 이 앱이 계산한 값이라 GenRank에 같은 수치가 없습니다.
 
 [이 줄을 올리면](https://ai-readable-site-check.vercel.app/preview)에서는 robots.txt 한 줄을 켜고 끄며 이번 주 각주의 어디에 도장이 찍히는지 볼 수 있습니다. AI가 그 파일을 읽고 각주에서 뺀다는 뜻은 아닙니다.
 
@@ -78,6 +103,7 @@ GenRank의 AI 답변이 단 각주마다 그 사이트의 robots.txt를 대조�
 
 | 상황 | 화면 | 코드 |
 |---|---|---|
+| 이번 주 각주에 한 번도 안 실린 도메인 | 0번이라고 알리고 그 분야에서 실린 곳을 보여 줌 | `src/components/MyFootnotes.tsx` |
 | 순위에 없는 도메인 | 순위가 없다고 알리고 점검 결과는 보여 줌 | `src/components/CheckClient.tsx` |
 | 인용 0건과 조회 실패 | "기록이 없어요"와 "확인하지 못했어요"를 구분 | `src/lib/headline.ts` |
 | 순위 표본 0곳 | 이유와 원문 링크, 다른 카테고리 안내 | `src/app/category/[key]/page.tsx` |
