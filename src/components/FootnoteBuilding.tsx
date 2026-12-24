@@ -76,7 +76,7 @@ export default function FootnoteBuilding({ v, shut }: { v: View; shut: Record<Fa
             <pre>{d.rules[who]}</pre>
             <p>&ldquo;{d.question}&rdquo; 답의 각주예요. <a href={genrankQuestionUrl(d.slug)} rel="noopener">GenRank.com 이 질문</a></p>
             <table>
-              <caption>대출 카드: 이 글이 각주에 꽂힌 주</caption>
+              <caption>대출 카드: 이 글이 각주에 꽂힌 주. 도장은 글을 실은 AI예요</caption>
               <tbody>{d.weeks.map((w) => <tr key={w.week}><th scope="row">{day(w.week)} 주</th><td>{w.who.length ? w.who.map((f) => <span key={f} className="bld-stamp">{NAME[f]}</span>) : "없음"}</td></tr>)}</tbody>
             </table>
             <p className="hint">robots.txt는 {v.readOn}에 한 번 읽었어요. 지난 주에도 같았는지는 몰라요. <Link href={`/footnotes/${d.slug}`}>사이트 이름은 명부에서</Link></p>
