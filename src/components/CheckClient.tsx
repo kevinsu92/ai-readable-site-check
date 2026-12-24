@@ -143,7 +143,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     if (state.kind !== "done") return;
     const r = state.r;
     const h = loadHist();
-    const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, score: r.score, llms: r.llms.found, botChars: r.botView?.state === "done" ? r.botView.view.textChars : null, sitemap: r.sitemap.found || r.sitemap.listedInRobots, crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
+    const genrank = r.verdict?.state === "found" && r.verdict.url ? { url: r.verdict.url, name: r.verdict.name ?? r.host, week: r.genrankLive?.week ?? r.compare?.week ?? null } : null;
+    const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, genrank, score: r.score, llms: r.llms.found, botChars: r.botView?.state === "done" ? r.botView.view.textChars : null, sitemap: r.sitemap.found || r.sitemap.listedInRobots, crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
     setDiff(merged.previous ? { at: merged.previous.at, lines: diffText(merged.previous, r) } : null);
     const list = merged.list;
     delete h[r.host];
@@ -229,7 +230,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
 
   const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
-        <label htmlFor="dom">{embedded ? "내 사이트의 문은 누구에게 열려 있나요" : "내 사이트 도메인"}</label>
+        <label htmlFor="dom">{embedded ? "주소를 넣으면 AI가 들어올 수 있는지 알려 줘요" : "내 사이트 도메인"}</label>
         <div className="row">
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
@@ -249,7 +250,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     <>
       {r ? null : formEl}
 
-      {recent.length > 0 && state.kind === "idle" && (
+      {!embedded && recent.length > 0 && state.kind === "idle" && (
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
       )}
       {state.kind === "idle" && (

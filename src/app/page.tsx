@@ -6,7 +6,7 @@ import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
 import Revisit from "@/components/Revisit";
 import ExamplePermit from "@/components/ExamplePermit";
-import DoorHero from "@/components/DoorHero";
+import DoorHero, { DoorFinding } from "@/components/DoorHero";
 import { genrankCategoryUrl } from "@/lib/genrank";
 import { liveLatestWeek } from "@/lib/live";
 import { selfHost } from "@/lib/self-host";
@@ -35,13 +35,15 @@ export default async function Home() {
         url: SITE_URL, creator: { "@type": "Organization", name: "GenRank.com", url: GENRANK_ORIGIN }, isBasedOn: GENRANK_ORIGIN,
         temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <section className="hero">
+        <Revisit latest={latest} slot="top" />
         <DoorHero />
         <div id="check" className="homecheck home">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
           <CheckClient embedded selfHost={selfHost()} />
-          <Revisit latest={latest} />
+          <Revisit slot="bottom" />
         </div>
+        <DoorFinding />
         <ExamplePermit />
         <nav className="srclist" data-testid="origins" aria-label="숫자의 원문(GenRank.com)">
           <h2>숫자의 원문</h2>
