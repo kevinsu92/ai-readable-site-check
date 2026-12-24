@@ -43,6 +43,8 @@ const top = await page.evaluate(() => Math.round(document.querySelector("[data-t
 console.log(`${top <= 80 ? "ok " : "NG "} 결과 도장 위쪽 위치 ${top}px (첫 화면 844px 안)`);
 if (top > 80) rows.push({ name: "결과가 첫 화면 맨 위에 오지 않음", over: top });
 await page.screenshot({ path: `${OUT}/result-firstscreen-390.png` });
+// 배지 그림은 늦게 불러와서, 다 뜬 뒤에 찍는다
+await page.evaluate(async () => { for (const i of document.images) { i.loading = "eager"; await i.decode().catch(() => {}); } });
 await page.locator("section.verdict").screenshot({ path: `${OUT}/result-390.png` });
 
 await page.evaluate(() => document.querySelectorAll("details.more").forEach((d) => (d.open = true)));

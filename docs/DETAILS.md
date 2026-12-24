@@ -57,7 +57,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 |:---:|:---:|
 | <img src="../public/screenshots/generate-390.png" width="250" alt="사이트 정보를 적고 허용할 AI 크롤러를 고르는 파일 만들기 화면"> | <img src="../public/screenshots/category-390.png" width="250" alt="핸드백 및 지갑 카테고리에서 AI 추천 순위와 열림 표시 수를 점으로 그린 그림"> |
 
-위 그림은 2026-12-24에 빌드한 앱을 로컬에서 휴대폰 폭 390px로 열어 Playwright로 찍었습니다.
+위 그림은 2026-12-24에 배포 주소(https://ai-readable-site-check.vercel.app)를 휴대폰 폭 390px로 열어 Playwright로 찍었습니다.
 
 <img src="../public/screenshots/footnotes-390.png" width="250" alt="AI 출입 명부. 이번 주 새로 실림과 이어짐, 빠짐 수와 네 칸 출입 장부">
 
