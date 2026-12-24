@@ -27,7 +27,7 @@ export default async function WeekPage({ params }: { params: Promise<{ week: str
       <p>AI 답 {issue.week.answers}개 중 <b>{issue.week.answersWithShut}개</b>가 막혀 있다고 적힌 글을 각주로 달았어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
       <IssueView issue={issue} />
       <p className="hint">{WEEK_NOTE(robotsReadOn)}</p>
-      <p>{list.filter((i) => i.week.week !== week).reverse().map((i) => <Link key={i.week.week} href={`/footnotes/week/${i.week.week}`} style={{ marginRight: 16 }}>{weekLabel(i.week.week)}</Link>)}</p>
+      <p>{list.filter((i) => i.week.week !== week).reverse().map((i) => <Link key={i.week.week} href={`/footnotes/week/${i.week.week}`} style={{ marginRight: 16, display: "inline-block", whiteSpace: "nowrap" }}>{weekLabel(i.week.week)}</Link>)}</p>
     </>
   );
 }

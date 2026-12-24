@@ -29,7 +29,7 @@ export default function DoorHero() {
             <pre>{c.rule}</pre>
           </div>
           <p className="slip-note">robots.txt 원문이에요. AI가 규칙을 어겼다는 뜻은 아니에요.</p>
-          <p className="door-num">AI 답 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 이런 글을 달았어요. <Link href="/footnotes">AI 출입 명부</Link></p>
+          <p className="door-num">AI 답 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 이런 글을 달았어요. <Link href="/footnotes" style={{ whiteSpace: "nowrap" }}>AI 출입 명부</Link></p>
         </>
       )}
     </>

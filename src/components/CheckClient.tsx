@@ -226,9 +226,9 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
         </div>
         <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap을 읽고 결과는 서버에 저장하지 않아요.</p>
         <details className="simnote">
-          <summary>AI 봇 흉내 요청을 5번 보내고 응답 코드만 봐요 (끌 수 있어요)</summary>
+          <summary>AI 봇 흉내는 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
           <p className="hint probe-notice" data-testid="probe-notice">
-            홈페이지를 AI 봇처럼 5번 요청해 응답 코드만 봐요. <a href="/about#ua-simulation">방식 설명</a>{" "}
+            브라우저와 AI 봇 이름으로 최대 5번 요청해요. <a href="/about#ua-simulation">방식 설명</a>{" "}
             <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>시뮬레이션 끄기</span></label>
           </p>
         </details>

@@ -40,7 +40,7 @@ export default function FootnotesPage() {
         <section aria-labelledby="week-h" data-testid="week-strip">
           <h2 id="week-h">이번 주 명부</h2>
           <p>{weekLabel(last.week.week)}. 새로 실림 <b>{last.diff.fresh.length}</b>, 이어짐 {last.diff.kept.length}, 빠짐 {last.diff.gone.length}</p>
-          <p>{[...issueList].reverse().map((i) => <Link key={i.week.week} href={`/footnotes/week/${i.week.week}`} style={{ marginRight: 16 }}>{weekLabel(i.week.week)} 호</Link>)}</p>
+          <p>{[...issueList].reverse().map((i) => <Link key={i.week.week} href={`/footnotes/week/${i.week.week}`} style={{ marginRight: 16, display: "inline-block", whiteSpace: "nowrap" }}>{weekLabel(i.week.week)} 호</Link>)}</p>
           <p className="hint">{WEEK_NOTE(robotsReadOn)}</p>
         </section>
       )}
