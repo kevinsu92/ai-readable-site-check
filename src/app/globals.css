@@ -515,7 +515,9 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .ticket{margin:var(--s3) 0 0;padding:var(--s3) 0 0;border-top:2px dashed var(--ink)}
 .ticket h3{margin:2px 0 var(--s2);font-size:19px;line-height:1.45;letter-spacing:-.02em}
 .tk-kicker{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
-.tk-go{width:100%;background:var(--stamp);border-color:var(--stamp);color:var(--card);font-size:16px}
+.tk-go{width:100%;font-size:15px}
+.tk-ask{margin:0;font-size:15px;line-height:1.5;font-weight:600}
+.tk-verdict{margin:var(--s2) 0;font-weight:700;line-height:1.5}.tk-verdict:empty{margin:0}
 .tk-stubs{list-style:none;margin:var(--s2) 0;padding:0;border:1.5px solid var(--ink);background:var(--card)}
 .tk-stubs li+li{border-top:1.5px dashed var(--ctl)}
 .tk-stubs details{margin:0;border:0}

@@ -11,16 +11,20 @@ const stampText = (shut: boolean) => (shut ? "막았는데 실림" : "열려 있
 /** 홈의 검표. 질문 하나의 각주에 도장을 차례로 찍고, 도장을 누르면 근거가 펴진다. JS 가 없으면 도장이 찍힌 채로 보인다. */
 export default function Ticket({ t, counts, total, withShut }: { t: T; counts: FamilyCount[]; total: number; withShut: number }) {
   const [round, setRound] = useState(0);
+  const [pick, setPick] = useState<number | null>(null);
+  const answer = t.stubs.find((s) => s.shut)!.n;
+  const reveal = (n: number | null) => { setPick(n); setRound(round + 1); };
   return (
     <section className="ticket" data-testid="ticket" data-stamped={round ? "" : undefined} aria-labelledby="tk-q">
-      <p className="tk-kicker">{TOPIC[t.who]} 이렇게 물었어요</p>
+      <p className="tk-kicker">{TOPIC[t.who]} 물었어요</p>
       <h3 id="tk-q">&ldquo;{t.question}&rdquo;</h3>
-      <button type="button" className="tk-go needs-js" data-testid="stamp-go" onClick={() => setRound(round + 1)}>{round ? "다시 찍기" : "각주 검표하기"}</button>
+      <p className="tk-ask">{t.who}에게 막아 둔 곳의 글은 몇 번일까요?<span className="needs-js"> 눌러 보세요.</span></p>
       <ol className="tk-stubs" key={round}>
         {t.stubs.map((s, i) => (
           <li key={s.n}>
             <details>
-              <summary>
+              {/* 고르기 전에 각주를 누르면 펴지 않고 답으로 받는다 */}
+              <summary onClick={(e) => { if (!round) { e.preventDefault(); reveal(s.n); } }}>
                 <span className="tk-n">각주 {s.n}</span>
                 <span className="tk-label">{s.label}</span>
                 <span className={`tk-stamp ${s.shut ? "tk-shut" : "tk-open"}`} style={{ animationDelay: `${i * 0.45}s` }}>{stampText(s.shut)}</span>
@@ -33,6 +37,8 @@ export default function Ticket({ t, counts, total, withShut }: { t: T; counts: F
           </li>
         ))}
       </ol>
+      <p className="tk-verdict" role="status">{round && pick !== null ? (pick === answer ? `맞혔어요. 각주 ${answer}번이에요.` : `아니에요. 각주 ${answer}번이었어요.`) : ""}{round ? " 도장을 누르면 robots.txt의 그 줄이 보여요." : ""}</p>
+      <button type="button" className="ghost tk-go needs-js" data-testid="stamp-go" onClick={() => { if (round) { setPick(null); setRound(0); } else reveal(null); }}>{round ? "다시 맞혀 보기" : "바로 검표하기"}</button>
       <p className="tk-share">
         <ShareImage name="footnote-check" card={{
           kicker: `AI 각주 검표, ${t.who} 답`, title: `“${t.question}”`,

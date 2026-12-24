@@ -6,11 +6,12 @@ import { summarize, type Footnotes } from "../footnotes/summary.ts";
 
 const d = JSON.parse(fs.readFileSync(new URL("../../../data/derived/footnotes.json", import.meta.url), "utf8")) as Footnotes;
 
-test("검표는 막았는데 실린 각주가 있는 답 하나를 보여 주고 사이트 이름을 싣지 않는다", () => {
+test("검표 문제는 각주마다 출처 종류가 달라 답이 하나로 갈리고 사이트 이름을 싣지 않는다", () => {
   const t = ticket(d)!;
-  assert.ok(t.stubs.some((s) => s.shut && s.rule));
-  assert.ok(t.stubs.some((s) => !s.shut));
-  for (const s of t.stubs) assert.doesNotMatch(s.label, /\.(com|kr|net|org)\b/);
+  assert.equal(t.stubs.filter((s) => s.shut && s.rule).length, 1);
+  assert.equal(new Set(t.stubs.map((s) => s.label)).size, t.stubs.length);
+  assert.ok(t.stubs.length >= 3);
+  for (const s of t.stubs) assert.doesNotMatch(s.label, /\.(com|kr|net|org|me)\b/);
 });
 
 test("AI별 집계를 더하면 전체 집계와 같다", () => {

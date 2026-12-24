@@ -242,12 +242,12 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
 
   const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
-        <label htmlFor="dom">{embedded ? "주소를 넣으면 AI가 들어올 수 있는지 알려 줘요" : "내 사이트 도메인"}</label>
+        <label htmlFor="dom">{embedded ? "주소를 넣으면 AI 출입을 확인해요" : "내 사이트 도메인"}</label>
         <div className="row">
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
         </div>
-        <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap을 읽고 결과는 서버에 저장하지 않아요.</p>
+        <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap만 읽고 저장하지 않아요.</p>
         <details className="simnote">
           <summary>AI 봇 흉내는 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
           <p className="hint probe-notice" data-testid="probe-notice">
@@ -270,11 +270,11 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
         <p className="examples">
           {embedded ? "예시:" : "내 사이트 전에 결과부터 보려면:"}{" "}
           {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["daangn.com", "당근"], ["patagonia.co.kr", "파타고니아"]] as const).map(([d, n]) => (
-            <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}><span>{n} 점검 결과 보기</span><small>{d}</small></a>
+            <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}><span>{embedded ? n : `${n} 점검 결과 보기`}</span><small>{d}</small></a>
           ))}
         </p>
       )}
-      {embedded && state.kind === "idle" && <p className="lp-entry"><Link href="/preview">robots.txt 한 줄을 켜 보면 각주가 어떻게 되는지 보기</Link></p>}
+      {embedded && state.kind === "idle" && <p className="lp-entry"><Link href="/preview">robots.txt 한 줄 켜 보기</Link></p>}
       <div aria-live="polite">
         {state.kind === "loading" && <p className="hint" aria-busy="true">3가지 파일과 AI 봇 응답을 읽는 중이에요(보통 5~10초).</p>}
         {state.kind === "error" && (

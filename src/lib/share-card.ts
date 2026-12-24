@@ -3,6 +3,9 @@ export interface ShareCard {
   kicker: string;
   title: string;
   rows: { label: string; mark: string; alert?: boolean }[];
+  /** 있으면 네 문을 나란히 그리고 아래에 한 문장을 크게 적는다 */
+  doors?: { label: string; mark: string; shut: boolean }[];
+  sentence?: string;
   foot: string[];
 }
 
@@ -60,6 +63,21 @@ export function drawCard(canvas: HTMLCanvasElement, card: ShareCard, family: str
     c.restore();
     y += 128;
   }
+  if (card.doors) {
+    const gap = 24, dw = (W - 208 - gap * 3) / 4, dh = 420;
+    card.doors.forEach((d, i) => {
+      const x = 104 + i * (dw + gap);
+      c.beginPath(); c.moveTo(x, y + dh); c.lineTo(x, y + dw / 2); c.arc(x + dw / 2, y + dw / 2, dw / 2, Math.PI, 0); c.lineTo(x + dw, y + dh); c.closePath();
+      c.fillStyle = d.shut ? INK : CARD; c.fill();
+      c.strokeStyle = INK; c.lineWidth = 4; c.stroke();
+      c.fillStyle = d.shut ? PAPER : INK; c.textAlign = "center";
+      font(34); c.fillText(d.label, x + dw / 2, y + 100);
+      font(46, 800); c.fillText(d.mark, x + dw / 2, y + dh - 100);
+      c.textAlign = "left";
+    });
+    y += dh + 56;
+  }
+  if (card.sentence) y = block(card.sentence, 104, y, 46, W - 208);
   let fy = H - 110 - card.foot.length * 44;
   for (const f of card.foot) fy = block(f, 104, fy, 30, W - 208, MUTE, 500);
 }

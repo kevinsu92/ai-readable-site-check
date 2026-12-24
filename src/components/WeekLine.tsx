@@ -6,7 +6,7 @@ import { GENRANK_ORIGIN } from "@/lib/genrank";
 export default function WeekLine() {
   const last = getIssues().list.at(-1);
   // 다시 올 이유는 서버 HTML 에 둔다(지난 기록 카드는 브라우저에서만 그려진다).
-  const back = <p className="weekline" data-testid="come-back">다시 오면 지난번과 비교해 드리고 달력 알림(.ics)도 있어요.</p>;
+  const back = <p className="weekline" data-testid="come-back">다시 오면 지난번과 비교해 드려요. 달력 알림도 있어요.</p>;
   if (!last?.diff) return back;
   const { week, diff } = last;
   return (

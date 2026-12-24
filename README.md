@@ -3,7 +3,7 @@
 AI의 답에 달린 각주를 robots.txt와 대조해 "들어오지 마세요"라고 적힌 글이 실린 곳을 보여 주고, 내 사이트의 문이 어느 AI에게 열려 있는지 확인해 고칠 파일을 내주는 도구입니다. 데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
 
 - 배포: https://ai-readable-site-check.vercel.app
-- [첫 화면](https://ai-readable-site-check.vercel.app)에서 실제 질문 하나의 각주를 눌러 검표합니다. 도장을 누르면 robots.txt의 그 줄과 GenRank 질문 링크가 펴지고, 결과는 그림 한 장으로 나눌 수 있습니다.
+- [첫 화면](https://ai-readable-site-check.vercel.app)에서 실제 질문 하나의 각주 가운데 AI에게 막아 둔 곳의 글이 어느 것인지 먼저 맞혀 봅니다. 고르면 도장이 차례로 찍히고, 도장을 누르면 robots.txt의 그 줄과 GenRank 질문 링크가 펴지고, 결과는 그림 한 장으로 나눌 수 있습니다.
 - 내 도메인을 넣으면 이번 주 AI 답의 각주에 몇 번 실렸고 그중 그 AI에게 막아 둔 글이 몇 번인지 알려 줍니다.
 
 ## 이 서비스에서만 보이는 값
@@ -19,15 +19,16 @@ AI의 답에 달린 각주를 robots.txt와 대조해 "들어오지 마세요"�
 ## 휴대폰 화면 (390px)
 
 <p>
-<img src="public/screenshots/home-390.png" width="200" alt="휴대폰 첫 화면. 주소 입력창 아래에 질문 하나와 각주 세 개, 검표 단추가 있다">
-<img src="public/screenshots/result-390.png" width="200" alt="점검 결과 맨 위에 이번 주 각주에 실린 횟수와 네 문이 보인다">
+<img src="public/screenshots/home-390.png" width="200" alt="휴대폰 첫 화면. 주소 입력창 아래에 질문 하나와 고를 수 있는 각주가 있다">
+<img src="public/screenshots/result-390.png" width="200" alt="점검 결과에 판정 도장, 지금 할 일, 네 문 순서로 보인다">
 <img src="public/screenshots/footnotes-390.png" width="200" alt="AI 출입 명부. 이번 주에 달라진 수와 네 칸 장부가 보인다">
 <img src="public/screenshots/preview-390.png" width="200" alt="robots.txt 한 줄을 켜자 각주에 막았는데 실림 도장이 찍혔다">
 </p>
 
 **검사 결과**: 13개 화면을 320px과 390px에서 열어 가로 넘침 0, 누르는 곳 44px 미만 0입니다(2026-12-25). 검사는 `src/lib/__tests__/mobile.check.mjs`이고 push마다 CI에서 돕니다. 문장 속에 섞인 링크는 WCAG의 예외에 따라 뺍니다.
 
-- 첫 화면에서 스크롤 없이 주소를 넣고 바로 아래에서 검표를 시작합니다.
+- 첫 화면에서 스크롤 없이 주소를 넣고 바로 아래에서 각주 맞히기를 시작합니다.
+- 점검 결과는 도메인, 판정 도장, 지금 할 일, 네 문, 근거 순서이고 나머지는 접혀 있습니다.
 - 다시 온 사람에게는 지난번 주소가 맨 위에 보입니다. 누르면 다시 점검해 문 네 개와 새 각주를 견줍니다. 기록은 이 브라우저에만 있습니다.
 - 네 문과 AI별 값은 좁은 화면에서도 나란히 두어 견줄 수 있게 했습니다.
 - 도장은 자바스크립트가 없으면 처음부터 찍혀 있고, 움직임 줄이기 설정에서는 애니메이션 없이 찍힙니다.

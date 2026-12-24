@@ -60,8 +60,8 @@ export default async function Home() {
         <ul>
           <li><Link href="/crawlers">크롤러별 차단 현황</Link></li>
           <li><Link href="/categories">카테고리 {cats.length}개 열림 점수</Link></li>
-          <li><Link href="/generate">robots.txt와 llms.txt 직접 만들기</Link></li>
-          <li><Link href="/about">방법과 한계, 자주 묻는 질문</Link></li>
+          <li><Link href="/generate">파일 만들기</Link></li>
+          <li><Link href="/about">방법과 한계</Link></li>
         </ul>
       </nav>
     </>

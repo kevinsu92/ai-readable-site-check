@@ -1,6 +1,5 @@
 // 홈의 '검표'에 쓰는 값. 실제 질문 하나와 한 AI 의 답에 달린 각주, 그리고 AI 별 '막았는데 실림' 집계다.
 import { familyOf, FAMILIES, type Family } from "./doors.ts";
-import { homeCase } from "./ledger.ts";
 import type { Footnote, Footnotes } from "./summary.ts";
 
 export interface Stub {
@@ -13,16 +12,29 @@ export interface Stub {
 }
 export interface Ticket { slug: string; question: string; family: Family; who: string; categoryKey: string; categoryName: string; week: string; readOn: string; stubs: Stub[] }
 
-/** 홈 쪽지 사례가 들어 있는 답 하나를 그대로 가져온다. 회사 자신의 글처럼 명부에서 뺀 각주와 읽지 못한 곳은 싣지 않는다. */
+// 먼저 맞히는 문제로 낼 답 하나. 각주마다 출처 종류가 달라야 고를 수 있어서 손으로 골랐고, 종류는 각 주소를 보고 적었다.
+export const CASE = {
+  slug: "beauty-moisturizer-best-general-4",
+  family: "claude" as Family,
+  labels: {
+    "unpa.me": "커뮤니티 글",
+    "glowpick.com": "화장품 순위 페이지",
+    "kr.poizon.com": "쇼핑 앱의 안내 글",
+    "thehyundaiblog.com": "회사 블로그 글",
+  } as Record<string, string>,
+};
+
+/** 정해 둔 답의 각주를 그대로 가져온다. 자료가 바뀌어 종류를 모르는 각주가 있거나 막힌 것이 하나가 아니면 문제를 내지 않는다. */
 export function ticket(d: Footnotes): Ticket | null {
-  const c = homeCase(d);
-  if (!c) return null;
-  const sheet = d.sheets.find((s) => s.slug === c.slug)!;
-  const answer = sheet.answers.find((a) => FAMILIES[familyOf(a.modelId)!]?.label === c.who && a.footnotes.some((f) => f.rule === c.rule && f.door === "shut_but_cited"))!;
+  const sheet = d.sheets.find((s) => s.slug === CASE.slug);
+  const answer = sheet?.answers.find((a) => familyOf(a.modelId) === CASE.family);
+  if (!sheet || !answer) return null;
   const judged = answer.footnotes.filter((f: Footnote) => f.door === "open_cited" || f.door === "shut_but_cited");
+  const shut = judged.filter((f) => f.door === "shut_but_cited");
+  if (shut.length !== 1 || !shut[0].rule || judged.some((f) => !CASE.labels[f.domain])) return null;
   return {
-    slug: sheet.slug, question: sheet.text, family: familyOf(answer.modelId)!, who: c.who, categoryKey: sheet.categoryKey, categoryName: sheet.categoryName, week: d.weekStart, readOn: d.robotsReadOn,
-    stubs: judged.map((f, i) => ({ n: i + 1, shut: f.door === "shut_but_cited", ...(f.door === "shut_but_cited" ? { rule: f.rule, label: c.label } : { label: "다른 사이트의 글" }) })),
+    slug: sheet.slug, question: sheet.text, family: CASE.family, who: FAMILIES[CASE.family].label, categoryKey: sheet.categoryKey, categoryName: sheet.categoryName, week: d.weekStart, readOn: d.robotsReadOn,
+    stubs: judged.map((f, i) => ({ n: i + 1, shut: f.door === "shut_but_cited", ...(f.door === "shut_but_cited" ? { rule: f.rule } : {}), label: CASE.labels[f.domain] })),
   };
 }
 
