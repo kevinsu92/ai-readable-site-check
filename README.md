@@ -56,6 +56,36 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 키가 없거나 호출이 실패한 화면에는 각 표 아래에 `GenRank.com에서 읽음`과 측정 주, 또는 `저장해 둔 값`과 이유가 표시됩니다. 로컬에서 모의 서버로 시험할 때는 `GENRANK_API_BASE=http://127.0.0.1:포트/api/v2`를 쓸 수 있는데, 공식 주소와 로컬 주소만 받습니다. 빌드할 때는 쿼터를 아끼려고 순위와 runs만 약 20번 읽고, 브랜드 overview와 도메인 검색은 첫 방문 때 읽습니다.
 
+## GenRank 원문 링크는 어디에 있나
+
+숫자나 행 바로 옆에 해당 GenRank 페이지 링크를 서버가 만든 HTML에 직접 넣었습니다. 링크 글자는 "원문: GenRank.com 쇼핑 앱 순위" 같은 모양입니다.
+
+| 화면 | 링크 위치 | 대상 |
+|---|---|---|
+| 홈 | 근거 한 줄 아래의 "원문 보기" 5개 | `/ko-kr/c/{key}` 4곳과 `/ko-kr/sources` |
+| `/check` | 요약의 GenRank 순위와 인용 줄, 비교표 아래, GenRank 정보 블록 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
+| `/categories` | 카테고리 타일마다 | `/ko-kr/c/{key}` |
+| `/category/[key]` | 브랜드 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
+| `/brand/[slug]` | 읽기 결과와 카테고리 순위 블록 아래 | `/ko-kr/e/{slug}` |
+| `/crawlers` | 인용 출처 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/sources` |
+
+화면에서 실제로 열리는 주소의 예입니다. 홈을 열면 첫 HTML에 이 링크들이 그대로 들어 있습니다.
+
+- https://www.genrank.com/ko-kr/c/products-fashion-accessories
+- https://www.genrank.com/ko-kr/c/products-fashion-bags
+- https://www.genrank.com/ko-kr/c/services-professional-it
+- https://www.genrank.com/ko-kr/sources
+
+## 흔한 AI 디자인을 피한 점
+
+| 피한 것 | 이 앱의 선택 | 확인할 곳 |
+|---|---|---|
+| 보라와 파랑 그라데이션 배경 | 종이색 바탕에 검정 잉크와 붉은 도장색 하나만 썼습니다. 그라데이션은 로딩 자리표시와 선택 상자 화살표에만 있습니다. | `docs/screens/home-390.png` |
+| 이모지 아이콘 | 그림 이모지를 하나도 쓰지 않았습니다. 상태는 열림, 주의, 막힘이라는 글자와 ○ ✕ 도장 모양으로 보여 줍니다. | `docs/screens/result-390.png` |
+| 왼쪽에 색 띠가 붙은 카드 | 결과는 카드 대신 가는 실선으로 나눈 목록이고 "지금 할 일" 한 칸만 강조합니다. | 같은 화면 |
+| 똑같은 카드 격자 | 순위는 번호가 붙은 목록으로, 비교는 표로 만들었습니다. 타일은 카테고리 목록에만 씁니다. | `docs/screens/compare-390.png` |
+| 유리 효과와 큰 그림자 | `backdrop-filter`가 없고 그림자는 입력 포커스 링에만 있습니다. | `src/app/globals.css` |
+
 ## 핵심 발견과 화면
 
 > AI가 가장 많이 인용하는 국내 사이트 100곳 가운데 robots.txt를 확인한 곳은 92곳입니다. 그중 34곳(37%, 95% 신뢰구간 28~47%)이 GPTBot, ClaudeBot, Google-Extended, PerplexityBot 중 하나 이상을 robots.txt로 막았습니다. 인용 횟수로 가중하면 56%이고, 네이버 계열을 빼면 32%입니다. 순위는 2026-12-20 주 집계이고 2026-12-22에 직접 확인했습니다. 출처는 [GenRank.com](https://www.genrank.com)입니다.
@@ -112,16 +142,6 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 
 기준 폭이나 44px 터치 영역, 화면 순서 같은 반응형 규칙은 [DESIGN.md §8](DESIGN.md)에 있습니다.
 
-## 흔한 AI 디자인을 피한 점
-
-| 피한 것 | 이 앱의 선택 | 확인할 곳 |
-|---|---|---|
-| 보라와 파랑 그라데이션 배경 | 종이색 바탕에 검정 잉크와 붉은 도장색 하나만 썼습니다. 그라데이션은 로딩 자리표시와 선택 상자 화살표에만 있습니다. | `docs/screens/home-390.png` |
-| 이모지 아이콘 | 그림 이모지를 하나도 쓰지 않았습니다. 상태는 열림, 주의, 막힘이라는 글자와 ○ ✕ 도장 모양으로 보여 줍니다. | `docs/screens/result-390.png` |
-| 왼쪽에 색 띠가 붙은 카드 | 결과는 카드 대신 가는 실선으로 나눈 목록이고 "지금 할 일" 한 칸만 강조합니다. | 같은 화면 |
-| 똑같은 카드 격자 | 순위는 번호가 붙은 목록으로, 비교는 표로 만들었습니다. 타일은 카테고리 목록에만 씁니다. | `docs/screens/compare-390.png` |
-| 유리 효과와 큰 그림자 | `backdrop-filter`가 없고 그림자는 입력 포커스 링에만 있습니다. | `src/app/globals.css` |
-
 ## 페이지별 title, description, og:image
 
 배포본과 같은 빌드에서 읽은 값입니다. 모든 페이지에 canonical이 있고, `npm run test:meta`가 title과 description, og:image가 겹치지 않는지 검사합니다.
@@ -136,19 +156,6 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 | `/about` | 방법과 표본, 한계 | 62자 | `opengraph-image` |
 | `/category/[key]` | `{카테고리} AI 추천 상위 N곳, AI 크롤러에 열려 있을까` | 약 110자 | 페이지별 `opengraph-image` |
 | `/brand/[slug]` | `{브랜드} AI 추천 {카테고리} {순위}위, 사이트는 AI에 열려 있을까` | 약 90자 | 페이지별 `opengraph-image` |
-
-## GenRank 원문 링크는 어디에 있나
-
-숫자나 행 바로 옆에 해당 GenRank 페이지 링크를 서버가 만든 HTML에 직접 넣었습니다. 링크 글자는 "원문: GenRank.com 쇼핑 앱 순위" 같은 모양입니다.
-
-| 화면 | 링크 위치 | 대상 |
-|---|---|---|
-| 홈 | 근거 한 줄 아래의 "원문 보기" 5개 | `/ko-kr/c/{key}` 4곳과 `/ko-kr/sources` |
-| `/check` | 요약의 GenRank 순위와 인용 줄, 비교표 아래, GenRank 정보 블록 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
-| `/categories` | 카테고리 타일마다 | `/ko-kr/c/{key}` |
-| `/category/[key]` | 브랜드 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
-| `/brand/[slug]` | 읽기 결과와 카테고리 순위 블록 아래 | `/ko-kr/e/{slug}` |
-| `/crawlers` | 인용 출처 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/sources` |
 
 ## AI 봇이 보는 내 페이지
 
