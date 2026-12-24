@@ -434,3 +434,10 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
   .fn-side{position:sticky;top:var(--s3)}
 }
 @media (max-width:359px){.fn-marks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---- 12. 네 문: 각주 하나에 검색용 봇 네 계열의 문 ---------------------- */
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;list-style:none;margin:var(--s2) 0 0;padding:0;max-width:360px}
+.door-cell{display:flex;flex-direction:column;align-items:center;border:1px solid var(--ctl);border-radius:3px;padding:3px 2px;font-size:12px;line-height:1.35}
+.door-shut{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.door-unknown{border-style:dashed}
+.door-cell[data-by]{outline:2px solid var(--stamp);outline-offset:1px}

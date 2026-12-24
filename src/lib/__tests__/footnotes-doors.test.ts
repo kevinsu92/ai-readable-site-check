@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { excludedReason, familyOf, findRule, judgeDoor } from "../footnotes/doors.ts";
+import { excludedReason, familyOf, findRule, judgeAll, judgeDoor } from "../footnotes/doors.ts";
 
 test("모든 봇 금지는 Claude 와 GPT 에게 막힘", () => {
   const r = "User-agent: *\nDisallow: /";
@@ -36,4 +36,10 @@ test("회사 자신의 글과 레딧은 명부에서 빠진다", () => {
   assert.equal(excludedReason("www.reddit.com", "claude"), "reddit");
   assert.equal(familyOf("serpapi/google-ai-overview"), "google");
   assert.equal(familyOf("serpapi/naver-ai-mode"), "naver");
+});
+
+test("네 문: 구글만 들이는 robots.txt 는 Claude 와 GPT 가 닫힘", () => {
+  const txt = "User-agent: Googlebot\nDisallow:\n\nUser-agent: *\nDisallow: /";
+  assert.deepEqual(judgeAll(txt, "/a"), { claude: "shut", gpt: "shut", google: "open", naver: "shut" });
+  assert.deepEqual(judgeAll(null, "/a"), { claude: "unknown", gpt: "unknown", google: "unknown", naver: "unknown" });
 });

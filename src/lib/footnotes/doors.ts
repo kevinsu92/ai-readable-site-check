@@ -75,3 +75,8 @@ export function judgeDoor(robots: string | null, family: Family, path: string): 
   const trainingBlocked = !!training && !pathAllowed(groups, training, path);
   return { door: shut ? "shut" : "open", blockedBots, trainingBlocked, ...(shut && { rule: findRule(robots, blockedBots[0], path) ?? undefined, ruleBot: blockedBots[0] }) };
 }
+
+export type Doors = Record<Family, Door>;
+/** 답한 AI 와 상관없이 같은 경로를 네 계열 모두에 판정한다. */
+export const judgeAll = (robots: string | null, path: string): Doors =>
+  Object.fromEntries((Object.keys(FAMILIES) as Family[]).map((f) => [f, judgeDoor(robots, f, path).door])) as Doors;

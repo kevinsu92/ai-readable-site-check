@@ -1,17 +1,20 @@
 import type { Footnote, QuestionSheet } from "@/lib/footnotes/summary";
 import { hasShut } from "@/lib/footnotes/summary";
 import { kstDateTime } from "@/lib/date";
+import FourDoors from "./FourDoors";
+import { familyOf, type Family } from "@/lib/footnotes/doors";
 
 const LABEL = { shut_but_cited: "막았는데 실림", open_cited: "열려 있고 실림", unknown: "확인 못 함", excluded: "명부에서 뺌" } as const;
 const TAG = { shut_but_cited: "paid", open_cited: "none_found", unknown: "unreadable", excluded: "unreadable" } as const;
 const WHY = { platform: "AI를 만든 회사 자신의 글", reddit: "레딧은 제휴가 발표된 곳" } as const;
 
-function Item({ f }: { f: Footnote }) {
+function Item({ f, by }: { f: Footnote; by: Family | null }) {
   return (
     <li>
       <span className={`fn-tag fn-tag-${TAG[f.door]}`}>{LABEL[f.door]}</span>
       <a href={f.url} rel="nofollow noopener">{f.domain}</a>
       {f.excluded && <span className="fn-why"> {WHY[f.excluded]}</span>}
+      {f.doors && <FourDoors doors={f.doors} by={by} />}
       {f.trainingBlocked && f.door !== "shut_but_cited" && <span className="fn-why"> 학습은 거절</span>}
       {f.door === "shut_but_cited" && f.robotsUrl && (
         <details>
@@ -40,11 +43,11 @@ export default function FootnoteSheet({ sheet, models }: { sheet: QuestionSheet;
               <h2>{models[a.modelId] ?? a.modelId}</h2>
               <span>{a.footnotes.length === 0 ? "각주 없음" : hasShut(a) ? `각주 ${a.footnotes.length}개 중 막았는데 실림 ${shut.length}개` : `각주 ${a.footnotes.length}개`}</span>
             </div>
-            {shut.length > 0 && <ul className="fn-items">{shut.map((f) => <Item key={f.url} f={f} />)}</ul>}
+            {shut.length > 0 && <ul className="fn-items">{shut.map((f) => <Item key={f.url} f={f} by={familyOf(a.modelId)} />)}</ul>}
             {rest.length > 0 && (
               <details>
                 <summary>{shut.length ? "나머지 각주" : "각주"} {rest.length}개</summary>
-                <ul className="fn-items">{rest.map((f) => <Item key={f.url} f={f} />)}</ul>
+                <ul className="fn-items">{rest.map((f) => <Item key={f.url} f={f} by={familyOf(a.modelId)} />)}</ul>
               </details>
             )}
           </section>

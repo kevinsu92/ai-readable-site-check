@@ -1,9 +1,9 @@
-import type { Door, Excluded, Family } from "./doors.ts";
+import type { Door, Doors, Excluded, Family } from "./doors.ts";
 import type { Mark, MarkState } from "./marks.ts";
 
 export type FootnoteDoor = "shut_but_cited" | "open_cited" | "unknown" | "excluded";
 export interface Footnote {
-  url: string; domain: string; door: FootnoteDoor; excluded?: Excluded; trainingBlocked?: boolean;
+  url: string; domain: string; door: FootnoteDoor; doors?: Doors; excluded?: Excluded; trainingBlocked?: boolean;
   blockedBots?: string[]; rule?: string; ruleBot?: string; robotsUrl?: string; robotsReadAt?: string;
 }
 export interface Answer { modelId: string; footnotes: Footnote[] }
@@ -28,7 +28,11 @@ export const marksOf = (s: QuestionSheet): Mark[] => s.answers.map((a) => ({ id:
 export function summarize(sheets: QuestionSheet[]) {
   const answers = sheets.flatMap((s) => s.answers);
   const uniq = (f: (x: Footnote) => boolean) => new Set(answers.flatMap((a) => a.footnotes.filter(f).map((x) => x.url))).size;
+  const shutBy = (ok: (d: Doors) => boolean) => uniq((f) => isShut(f) && !!f.doors && ok(f.doors));
   return {
+    // 막았는데 실린 쪽 가운데 네 계열 모두에게 닫힌 곳과, 구글에게는 열려 있는 곳
+    shutForAll: shutBy((d) => Object.values(d).every((x) => x === "shut")),
+    shutButGoogleOpen: shutBy((d) => d.google === "open"),
     questions: sheets.length,
     answers: answers.length,
     answersWithShut: answers.filter(hasShut).length,

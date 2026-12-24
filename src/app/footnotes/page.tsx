@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FootnoteList from "@/components/FootnoteList";
+import FourDoors, { DOORS_NOTE } from "@/components/FourDoors";
+import { familyOf } from "@/lib/footnotes/doors";
 import FootnoteRoster from "@/components/FootnoteRoster";
 import { Legend, shortName } from "@/components/FootnoteMarks";
 import { Empty } from "@/components/ui";
@@ -48,12 +50,15 @@ export default function FootnotesPage() {
         </div>
         <div className="fn-main">
           <h2>이런 곳이었어요</h2>
+          <p data-testid="door-split">막았는데 실린 {s.shutPages}쪽 가운데 {s.shutButGoogleOpen}쪽은 구글의 검색용 봇에게는 열려 있었어요. 네 곳 모두에게 닫힌 글은 {s.shutForAll}쪽이에요.</p>
+          <p className="hint">{DOORS_NOTE}</p>
           <ol className="fn-rows" data-testid="door-cases">
             {cases(d).map((c) => (
               <li key={c.footnote.url}>
                 <a href={c.footnote.url} rel="nofollow noopener"><b>{c.footnote.domain}</b></a>
                 <p>{shortName(c.modelId).replace("\n", " ")}의 &lsquo;<Link href={`/footnotes/${c.slug}`}>{c.question}</Link>&rsquo; 답에 실렸어요. 이 사이트의 robots.txt에는 이렇게 적혀 있어요.</p>
                 <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "var(--s1) 0 0", fontSize: 13 }}>{c.footnote.rule}</pre>
+                {c.footnote.doors && <FourDoors doors={c.footnote.doors} by={familyOf(c.modelId)} />}
               </li>
             ))}
           </ol>
