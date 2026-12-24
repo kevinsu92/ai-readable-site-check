@@ -10,9 +10,10 @@ interface Props {
   note?: string; // robots.txt 를 어떻게 올려야 하는지
   fileName?: string;
   needsInput?: boolean; // llms.txt 소개 문장을 직접 채워야 하는 경우
+  changes?: { added: string; removed: string[] }; // 지금 robots.txt 에서 달라지는 줄. 있으면 전문은 접는다.
 }
 
-export default function TodoActions({ text, file, fileText, prompt, needsInput = false, note, fileName }: Props) {
+export default function TodoActions({ text, file, fileText, prompt, needsInput = false, note, fileName, changes }: Props) {
   const [msg, setMsg] = useState("");
   const name = fileName ?? (file === "llms" ? "llms.txt" : "robots.txt");
 
@@ -36,7 +37,18 @@ export default function TodoActions({ text, file, fileText, prompt, needsInput =
       {file && (
         <>
           <p className="hint" style={{ margin: "0 0 var(--s1)" }}>{note ?? `고친 ${name}이에요. 사이트 최상위에 올리면 돼요.`}</p>
-          <pre data-testid="todo-file" tabIndex={0} aria-label={`고친 ${name}`} style={{ maxHeight: 200, overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "var(--code-bg)", color: "var(--code-fg)", font: "13px/1.6 var(--mono)", padding: "var(--s3)", borderRadius: "var(--r-ctl)", margin: "0 0 var(--s2)" }}>{fileText}</pre>
+          {changes && (changes.added || changes.removed.length > 0) ? (
+            <div data-testid="todo-changes">
+              {changes.removed.length > 0 && <><p className="hint" style={{ margin: 0 }}>지우는 줄 {changes.removed.length}개</p><pre className="chg chg-out">{changes.removed.join("\n")}</pre></>}
+              {changes.added && <><p className="hint" style={{ margin: 0 }}>넣는 줄</p><pre className="chg">{changes.added}</pre></>}
+              <details className="fullfile">
+                <summary>고친 파일 전체 보기</summary>
+            <pre data-testid="todo-file" tabIndex={0} aria-label={`고친 ${name}`} style={{ maxHeight: 200, overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "var(--code-bg)", color: "var(--code-fg)", font: "13px/1.6 var(--mono)", padding: "var(--s3)", borderRadius: "var(--r-ctl)", margin: "0 0 var(--s2)" }}>{fileText}</pre>
+              </details>
+            </div>
+          ) : (
+            <pre data-testid="todo-file" tabIndex={0} aria-label={`고친 ${name}`} style={{ maxHeight: 200, overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "var(--code-bg)", color: "var(--code-fg)", font: "13px/1.6 var(--mono)", padding: "var(--s3)", borderRadius: "var(--r-ctl)", margin: "0 0 var(--s2)" }}>{fileText}</pre>
+          )}
           <div className="actions">
             <button type="button" data-testid="todo-copy" onClick={() => copy(fileText, "복사했어요.")}>{name} 복사</button>{" "}
             <button type="button" className="ghost" onClick={save}>다운로드</button>

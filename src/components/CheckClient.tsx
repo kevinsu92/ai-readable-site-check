@@ -288,6 +288,15 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <span className="cert-when">{certWeek && <span>GenRank 측정 주 {certWeek}</span>}<span>점검 {kstDateTime(r.checkedAt)}</span></span>
             </div>
             <h2 className="vhost" id="res">{r.host}</h2>
+            {r.doors && (
+              <div data-testid="check-doors">
+                <FourDoors doors={r.doors.doors} big />
+                <p className="hint" style={{ margin: "var(--s2) 0 0" }}>첫 화면(/) 기준이에요. {DOORS_NOTE}</p>
+                <p className="hint">
+                  {r.doors.cited.length === 0 ? `출입 명부는 질문 ${r.doors.sample}개만 살펴요. 그 답의 각주에는 이 사이트의 글이 없었어요.` : <>이 사이트의 글은 이번 표본의 AI 답에 실렸어요. <Link href={`/footnotes/${r.doors.cited[0].slug}`}>{r.doors.cited[0].text}</Link>{r.doors.cited.length > 1 ? ` 밖에 ${r.doors.cited.length - 1}개 질문` : ""}</>}
+                </p>
+              </div>
+            )}
             {(() => {
               const v = r.verdict;
               const h = buildHeadline({
@@ -316,15 +325,6 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && r.genrankReading.score !== r.score && (
               <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
             )}
-            {r.doors && (
-              <div data-testid="check-doors">
-                <p className="hint" style={{ margin: 0 }}>첫 화면(/) 기준이에요. {DOORS_NOTE}</p>
-                <FourDoors doors={r.doors.doors} />
-                <p className="hint">
-                  {r.doors.cited.length === 0 ? `출입 명부의 표본 질문 ${r.doors.sample}개에는 이 사이트의 글이 실리지 않았어요.` : <>이 사이트의 글은 이번 표본의 AI 답에 실렸어요. <Link href={`/footnotes/${r.doors.cited[0].slug}`}>{r.doors.cited[0].text}</Link>{r.doors.cited.length > 1 ? ` 밖에 ${r.doors.cited.length - 1}개 질문` : ""}</>}
-                </p>
-              </div>
-            )}
             <p className="cert-todo"><a href="#todo">지금 할 일 ↓</a> {rep!.todo.text}</p>
           </div>
           <ul className="sumlines" data-testid="summary-lines">
@@ -339,7 +339,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <li key={i.key} className={i.tone}><span className="txt">{i.text}<FindingDetail k={i.key} raw={r.raw} serverRows={i.key === "server" && r.probe?.state === "done" ? [r.probe.baseline ? `일반 브라우저 ${r.probe.baseline.status ?? "응답 없음"}` : "", ...r.probe.rows.map((x) => `${x.label} ${x.actual.status ?? "응답 없음"}`)].filter(Boolean) : undefined} /></span> <b className="st">{i.state}</b></li>
             ))}
           </ul>
-          <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
+          <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} changes={rep!.todo.file === "robots" && fix?.mode === "merged" ? { added: fix.added ?? "", removed: fix.removed ?? [] } : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
             prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, robotsMode: fix?.mode, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
           {r.preview && (
             <section className="card" aria-labelledby="lp-h" id="preview">

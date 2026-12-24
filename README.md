@@ -6,7 +6,13 @@
 - 배포본 [자체 점검](https://ai-readable-site-check.vercel.app/check?domain=ai-readable-site-check.vercel.app)은 100점입니다(2026-12-22 확인).
 - 2026-12-20 주 AI 답 252개 중 14개가, 그 AI의 검색용 봇에게 robots.txt가 막혀 있다고 적은 글을 각주로 달았습니다(2026-12-24에 robots.txt 확인, [출입 명부](https://ai-readable-site-check.vercel.app/footnotes), 출처 [GenRank.com](https://www.genrank.com)).
 
-<img src="public/screenshots/home-390.png" width="260" alt="휴대폰 홈 화면. 어두운 아치문에 들어오지 마세요라고 적힌 글이 AI의 각주에 있었다는 문장이 있고 아래에 각주 쪽지와 주소 입력창이 있다">
+<p>
+<img src="public/screenshots/home-390.png" width="260" alt="휴대폰 첫 화면. 어두운 아치문 아래에 주소 입력창과 예시 단추가 있다">
+<img src="public/screenshots/result-390.png" width="260" alt="점검 결과 맨 위에 Claude, GPT, 구글, 네이버의 네 문이 열림과 닫힘으로 보인다">
+<img src="public/screenshots/footnotes-390.png" width="260" alt="AI 출입 명부. 막아 둔 글이 AI 각주에 실린 곳을 장부로 보여 준다">
+</p>
+
+[이 줄을 올리면](https://ai-readable-site-check.vercel.app/preview)에서는 robots.txt 한 줄을 켜고 끄며 이번 주 각주의 어디에 도장이 찍히는지 볼 수 있습니다. AI가 그 파일을 읽고 각주에서 뺀다는 뜻은 아닙니다.
 
 ## 실행
 

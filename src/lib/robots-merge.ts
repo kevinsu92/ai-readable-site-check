@@ -4,7 +4,7 @@ import { matches, parseRobots, pathAllowed } from "./robots-parse.ts";
 import { AI_CRAWLERS } from "./readiness.ts";
 
 export type MergeMode = "merged" | "new" | "append";
-export interface Merged { text: string; mode: MergeMode; changed: string[] }
+export interface Merged { text: string; mode: MergeMode; changed: string[]; added?: string; removed?: string[] }
 export interface MergeOptions { sitemap?: string; contentSignal?: string }
 
 interface Group { agents: { name: string; line: number }[]; rules: { line: number; allow: boolean; path: string }[]; delays: number[] }
@@ -90,5 +90,8 @@ export function mergeRobots(original: string | null, desired: Record<string, boo
   if (opts.sitemap && !/^\s*sitemap\s*:/im.test(original)) blocks.push(`Sitemap: ${opts.sitemap}`);
 
   const text = [kept.join("\n").trim(), ...blocks].filter(Boolean).join("\n\n") + "\n";
-  return { text, mode: original.trim() ? "merged" : "new", changed: change.map((c) => c.ua) };
+  if (!original.trim()) return { text, mode: "new", changed: change.map((c) => c.ua) };
+  const removed = lines.filter((l, i) => drop.has(i) && l.trim()).map((l) => l.trim());
+  const added = [...insert.values(), ...blocks].join("\n\n");
+  return { text, mode: "merged", changed: change.map((c) => c.ua), ...(added || removed.length ? { added, removed } : {}) };
 }

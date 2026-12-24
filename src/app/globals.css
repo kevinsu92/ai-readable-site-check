@@ -383,7 +383,7 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 /* 점검 항목 안의 '왜 중요하고…' 접힘: 홈의 .finding(굵은 위 괘선) 스타일이 새어 들어오지 않게 한다 */
 .checklist .finding{border-top:0;padding-top:0;font-size:14px;font-weight:400;max-width:none;line-height:1.5}
 
-/* ---- 11. 각주 검표지: 열람 허가증과 같은 언어(ink 테두리, 인덱스 탭, 괘선) -------- */
+/* ---- 11. AI 출입 명부: 열람 허가증과 같은 언어(ink 테두리, 인덱스 탭, 괘선) -------- */
 .fn-split{display:grid;gap:var(--s4);margin-top:var(--s2);min-width:0}
 .fn-side,.fn-main{min-width:0}
 .fn-slip{position:relative;margin-top:var(--s4);padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);border-bottom:2px dashed var(--ink);border-radius:var(--r) var(--r) 0 0}
@@ -435,6 +435,9 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .door-shut{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .door-unknown{border-style:dashed}
 .door-cell[data-by]{outline:2px solid var(--stamp);outline-offset:1px}
+.doors-big{max-width:480px;gap:8px;margin-top:var(--s3)}
+.doors-big .door-cell{border-width:2px;border-radius:44px 44px 3px 3px;padding:14px 2px 10px;gap:4px;font-size:14px}
+.doors-big .door-cell b{font-size:17px}.doors-big .door-cell svg{width:34px;height:auto}
 
 /* ---- 13. 홈의 문과 쪽지 (design-v4) ------------------------------------ */
 :root{--door:#1B1A17;--door-fg:#F6F2EA;--door-line:#4A463C;--door-knob:#C9C2B1;--door-stamp:#FF8F7A;--plate:#F6F2EA}
@@ -500,3 +503,6 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .lp-chips span{border:1.5px solid var(--ctl);border-radius:4px;padding:1px 7px;font-size:12px;color:var(--mute)}
 .lp-chips .lp-hit{border:3px double var(--stamp);color:var(--stamp);font-weight:800;transform:rotate(-2deg)}
 .lp-lines label small{margin-left:6px;font-weight:400;color:var(--mute)}
+.chg{margin:4px 0 var(--s2);padding:var(--s2) var(--s3);max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code-bg);color:var(--code-fg);font:13px/1.6 var(--mono)}
+.chg-out{text-decoration:line-through;opacity:.75}
+.fullfile{margin:0 0 var(--s2)}

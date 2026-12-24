@@ -49,3 +49,10 @@ test("의도대로 막기, 규칙 없이 끝난 묶음, Content-Signal", () => {
   assert.equal(can(r.text, "Foo", "/"), true);
   assert.match(r.text, /Content-Signal: search=yes, ai-train=no/);
 });
+
+test("달라지는 줄만 따로 돌려준다", () => {
+  const m = mergeRobots("User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin\n", { gptbot: true });
+  assert.deepEqual(m.removed, ["User-agent: GPTBot", "Disallow: /"]);
+  assert.match(m.added!, /User-agent: GPTBot\nAllow: \//);
+  assert.ok(!m.added!.includes("/admin"));
+});

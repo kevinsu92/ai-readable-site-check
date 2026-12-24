@@ -51,13 +51,13 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 | 홈에서 주소를 넣는 화면 | 이 사이트를 점검한 열람 허가증 | 크롤러마다 허용하고 막는 비율 |
 |:---:|:---:|:---:|
-| <img src="../public/screenshots/home-390.png" width="250" alt="휴대폰 홈 화면. 어두운 아치문에 들어오지 마세요라고 적힌 글이 AI의 각주에 있었다는 문장이 있고 아래에 각주 쪽지와 주소 입력창이 있다"> | <img src="../public/screenshots/check-390.png" width="250" alt="이 사이트를 점검한 결과. 열람 허가 100점 허가증 안에 네 문이 열려 있다"> | <img src="../public/screenshots/crawlers-390.png" width="250" alt="GPTBot과 ClaudeBot 같은 AI 크롤러별로 허용한 곳과 막은 곳을 센 목록"> |
+| <img src="../public/screenshots/home-390.png" width="250" alt="휴대폰 홈 화면. 어두운 아치문 아래에 주소 입력창과 예시 단추가 있다"> | <img src="../public/screenshots/check-390.png" width="250" alt="이 사이트를 점검한 결과. 열람 허가 100점 허가증 안에 네 문이 열려 있다"> | <img src="../public/screenshots/crawlers-390.png" width="250" alt="GPTBot과 ClaudeBot 같은 AI 크롤러별로 허용한 곳과 막은 곳을 센 목록"> |
 
 | robots.txt와 llms.txt 만들기 | 카테고리별 AI 추천 순위와 사이트 준비도 |
 |:---:|:---:|
 | <img src="../public/screenshots/generate-390.png" width="250" alt="사이트 정보를 적고 허용할 AI 크롤러를 고르는 파일 만들기 화면"> | <img src="../public/screenshots/category-390.png" width="250" alt="핸드백 및 지갑 카테고리에서 AI 추천 순위와 열림 표시 수를 점으로 그린 그림"> |
 
-위 그림은 2026-12-24에 배포 주소(https://ai-readable-site-check.vercel.app)를 휴대폰 폭 390px로 열어 Playwright로 찍었습니다.
+위 그림은 2026-12-24에 휴대폰 폭 390px에서 Playwright로 찍었습니다. 홈과 명부 그림은 같은 코드를 프로덕션 빌드해 찍었고 나머지는 배포 주소에서 찍었습니다.
 
 <img src="../public/screenshots/footnotes-390.png" width="250" alt="AI 출입 명부. 이번 주 새로 실림과 이어짐, 빠짐 수와 네 칸 출입 장부">
 
