@@ -618,3 +618,9 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .verdict{max-width:var(--read)}
 .actions+.actions{margin-top:var(--s2)}
 .actions>p{flex-basis:100%}
+.ledger+button{display:block;margin:var(--s3) 0 var(--s5)}
+.bench>button{margin-top:var(--s3)}
+.checkform select{margin-bottom:var(--s2)}.checkform .row+label{margin-top:var(--s3)}
+.recheck{max-width:var(--read)}
+h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
+.hero .weekline{max-width:none}
