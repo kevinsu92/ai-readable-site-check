@@ -7,14 +7,16 @@ import type { Door, Family } from "@/lib/footnotes/doors";
 
 const VISIT: [Family, string][] = [["google", "구글"], ["naver", "네이버"], ["gpt", "GPT"], ["claude", "Claude"]];
 const NAME = Object.fromEntries(VISIT) as Record<Family, string>;
+type Who = Family | "any";
+const ANY = (1 << VISIT.length) - 1;
 const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일`;
 const shutClass = (bits: number) => (bits & UNKNOWN_BIT ? "win wu" : `win${VISIT.map((_, i) => (bits & (1 << i) ? ` w${i}` : "")).join("")}`);
 
 interface Mine { host: string; doors: Record<Family, Door> }
 
 /** 각주 건물. 방문객 전환은 라디오와 CSS 만으로 되고, 창의 근거는 눌렀을 때 편다. */
-export default function FootnoteBuilding({ v, shut }: { v: View; shut: Record<Family, number> }) {
-  const [who, setWho] = useState<Family>("google");
+export default function FootnoteBuilding({ v, shut, anyShut }: { v: View; shut: Record<Family, number>; anyShut: number }) {
+  const [who, setWho] = useState<Who>("any");
   const [open, setOpen] = useState<number | null>(null);
   const [mine, setMine] = useState<Mine | null>(null);
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function FootnoteBuilding({ v, shut }: { v: View; shut: Record<Fa
   }, []);
 
   const g = layout(v);
-  const bit = 1 << VISIT.findIndex(([f]) => f === who);
+  const bit = who === "any" ? ANY : 1 << VISIT.findIndex(([f]) => f === who);
   const host = mine?.host.replace(/^www\./, "");
   const closed = v.floors.flatMap((f) => f.windows).filter((w) => w[2] >= 0 && w[1] & bit).map((w) => w[2]);
   const myWindows = host ? v.floors.flatMap((f) => f.windows).filter((w) => w[0] === host).length : 0;
@@ -41,12 +43,12 @@ export default function FootnoteBuilding({ v, shut }: { v: View; shut: Record<Fa
     <div className="bld" data-testid="building">
       <fieldset className="bld-who">
         <legend>방문객을 골라 보세요</legend>
-        {VISIT.map(([f, name]) => (
-          <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{shut[f]}</b></span></label>
+        {([["any", "하나라도"], ...VISIT] as [Who, string][]).map(([f, name]) => (
+          <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
         ))}
       </fieldset>
       <p className="bld-key">창 하나가 글 한 쪽이에요. <i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함</p>
-      <svg viewBox={`0 0 360 ${g.height}`} role="img" aria-label={`${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
+      <svg viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
         <defs>
           <pattern id="slat" width="3" height="2.6" patternUnits="userSpaceOnUse"><rect width="3" height="2.6" className="slat-bg" /><rect width="3" height="0.9" className="slat-line" /></pattern>
         </defs>
@@ -74,7 +76,7 @@ export default function FootnoteBuilding({ v, shut }: { v: View; shut: Record<Fa
         {d && (
           <article className="bld-card" data-testid="window-card">
             <h3>{d.floor} 층, 어느 사이트의 글</h3>
-            <pre>{d.rules[who]}</pre>
+            <pre>{who === "any" ? Object.values(d.rules)[0] : d.rules[who]}</pre>
             <p>&ldquo;{d.question}&rdquo; 답의 각주예요. <a href={genrankQuestionUrl(d.slug)} rel="noopener">GenRank.com 이 질문</a></p>
             <table>
               <caption>대출 카드: 이 글이 각주에 꽂힌 주. 도장은 글을 실은 AI예요</caption>
