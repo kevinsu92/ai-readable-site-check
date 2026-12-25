@@ -5,10 +5,12 @@ import { building, retention } from "../src/lib/footnotes/building.ts";
 
 const read = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const RAW = "data/raw/footnotes";
-const weeks = [read(`${RAW}/week-2026-12-06.json`), read(`${RAW}/week-2026-12-13.json`), read(`${RAW}/questions.json`)];
-const cats = read("data/raw/categories.json");
-const names = new Map((Array.isArray(cats) ? cats : cats.categories).map((c) => [c.key, c.name_ko]));
+const current = read(`${RAW}/questions.json`);
+// 지난 2주의 원문 파일을 오래된 순서로 읽는다.
+const past = fs.readdirSync(RAW).filter((f) => /^week-\d{4}-\d{2}-\d{2}\.json$/.test(f) && f < `week-${current[0].data.week_start}`).sort().slice(-2);
+const weeks = [...past.map((f) => read(`${RAW}/${f}`)), current];
+const names = new Map(read("data/derived/building.json").floors.map((f) => [f.key, f.name]));
 const out = building(weeks, read(`${RAW}/robots.json`), names, read("data/derived/footnotes.json").robotsReadOn);
-const kept = retention(weeks[1], weeks[2]);
+const kept = retention(weeks.at(-2), weeks.at(-1));
 fs.writeFileSync("data/derived/building.json", JSON.stringify({ ...out, retention: kept }));
 console.log({ week: out.week, total: out.total, shut: out.shut, openAll: out.openAll, shutAll: out.shutAll, unknown: out.unknown, anyShut: out.anyShut, topThree: out.topThree, floors: out.floors.length, kept });

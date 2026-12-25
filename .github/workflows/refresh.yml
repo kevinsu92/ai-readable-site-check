@@ -1,34 +1,47 @@
-name: Refresh data (manual / weekly)
-# 주 1회 수집→분석을 돌려 결과를 아티팩트로만 올린다. 데이터를 저장소에 자동 커밋하지 않는다
-# (검토 후 직접 data/derived 를 갱신해 커밋). GenRank 키는 저장소 secrets 의 GENRANK_API_KEY.
+name: Weekly footnotes
+# GenRank 새 측정 주가 나오면 각주와 robots.txt 를 다시 읽어 건물과 출입 명부를 갱신한다.
+# 시험과 빌드를 통과할 때만 main 에 커밋하고, main 은 Vercel 이 자동으로 배포한다.
+# 저장소 secrets 에 GENRANK_API_KEY 가 없으면 아무것도 하지 않는다.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 3 * * 1" # 월요일 03:00 UTC = 12:00 KST (GenRank 주간 갱신 이후)
+    - cron: "0 3 * * 1" # 월요일 12:00 KST, 다시 확인은 화요일
+    - cron: "0 3 * * 2"
 permissions:
-  contents: read
+  contents: write
+concurrency: weekly-footnotes
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
+    env:
+      GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+      NEXT_PUBLIC_SITE_URL: https://ai-readable-site-check.vercel.app
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Collect (GenRank API, 호출 상한 준수)
-        env:
-          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          cache: npm
+      - name: Collect new week
+        id: collect
         run: |
-          test -n "$GENRANK_API_KEY" || { echo "secrets.GENRANK_API_KEY 가 없습니다"; exit 1; }
-          node scripts/collect.mjs
-          node scripts/sources.mjs
-      - name: Probe public sites
-        run: node scripts/probe.mjs
-      - name: Analyze
-        run: node scripts/analyze.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: derived-data
-          path: data/derived/
-          retention-days: 14
+          if [ -z "$GENRANK_API_KEY" ]; then echo "::notice::GENRANK_API_KEY secret 이 없어 건너뜁니다"; exit 0; fi
+          npm ci
+          node scripts/footnotes.mjs --weekly
+          if git diff --quiet -- data/derived; then exit 0; fi
+          node scripts/building.mjs
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: Verify and publish
+        if: steps.collect.outputs.changed == '1'
+        run: |
+          npm run typecheck
+          npm test
+          GENRANK_API_KEY= npm run build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/derived
+          git commit -m "새 측정 주의 각주와 robots.txt 판정으로 갱신"
+          git push origin main

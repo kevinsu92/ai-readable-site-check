@@ -28,7 +28,7 @@ npm run typecheck && npm test
 | `/categories/{key}/questions`, `/questions/{slug}/results` | 각주 건물과 출입 명부의 AI 답과 각주 | `scripts/footnotes.mjs` |
 | `/sources`, `/categories/{key}/citations` | 인용 출처 집계 | `scripts/sources.mjs` |
 
-순위와 runs는 6시간, overview와 도메인 검색은 24시간마다 서버가 다시 읽고 점검 화면에 측정 주를 적습니다. 호출에 실패하면 `data/derived` 저장본을 쓰고 그렇다고 알립니다. 각주 자료는 새 주가 나오면 `scripts/footnotes.mjs`를 다시 돌려 갱신합니다.
+순위와 runs는 6시간, overview와 도메인 검색은 24시간마다 서버가 다시 읽고 점검 화면에 측정 주를 적습니다. 호출에 실패하면 `data/derived` 저장본을 쓰고 그렇다고 알립니다. 각주 자료는 `.github/workflows/refresh.yml`이 월요일과 화요일에 새 측정 주를 확인해 다시 읽고, 시험과 빌드를 통과하면 `main`에 올려 배포합니다(저장소 secret `GENRANK_API_KEY`가 있을 때).
 
 ## 빈 결과와 주소별 메타
 
@@ -111,7 +111,7 @@ GenRank의 AI 답변이 단 각주마다 그 사이트의 robots.txt를 대조�
 
 - 네 문은 Claude, GPT, 구글, 네이버의 검색용 봇에게 robots.txt가 어떻게 말하는지를 보인 것입니다.
 - `/check`와 `/footnotes` 아래의 "robots.txt 붙여 넣어 보기"는 붙여 넣은 파일의 네 문을 브라우저 안에서 판정합니다. 외부 요청은 없습니다.
-- 주별 명부는 2026년 12월 6일, 13일, 20일 주를 견줍니다. 달라진 것은 각주이고 robots.txt는 한 번 읽었습니다. 새 주는 사람이 스크립트를 실행해 커밋해야 올라옵니다.
+- 주별 명부는 2026년 12월 6일, 13일, 20일 주를 견줍니다. robots.txt는 마지막으로 갱신한 날 한 번 읽은 것을 모든 주에 댑니다. 새 주는 주간 작업(`node scripts/footnotes.mjs --weekly`)이 올립니다.
 - 수집은 `scripts/footnotes.mjs`(남의 사이트에서는 robots.txt만 읽음), 판정은 `src/lib/footnotes/`, 결과는 `data/derived/footnotes.json`과 `door-weeks.json`입니다.
 
 ## 더 읽기

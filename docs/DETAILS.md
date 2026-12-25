@@ -175,7 +175,7 @@ Vercel은 2024-12-17 글에서 당시 GPTBot, ClaudeBot, PerplexityBot 등은 Ja
 
 화면 수치는 자동으로 바뀝니다. 배포된 서버가 ISR 주기마다 GenRank API를 다시 읽는데, 순위와 runs는 6시간이고 브랜드 overview는 24시간입니다(`src/lib/genrank-api.ts`의 `REVALIDATE`). 그래서 새 주 측정이 나오면 늦어도 6시간 안에 카테고리 순위와 측정 주가 바뀝니다. `vercel.json`은 필요 없지만 Vercel 환경변수에 `GENRANK_API_KEY`를 넣어야 활성화되며, 없으면 저장본으로 동작합니다.
 
-인용 출처의 차단 비율 같은 분석 통계는 수집하고 직접 확인해야 합니다. `.github/workflows/refresh.yml`이 매주 월요일 12:00 KST에, 또는 수동으로 수집과 분석을 돌려 아티팩트로 올립니다. 검토한 뒤 `data/derived`를 갱신해 커밋하세요.
+인용 출처의 차단 비율 같은 분석 통계는 `scripts/sources.mjs`, `scripts/probe.mjs`, `scripts/analyze.mjs`로 손으로 수집하고 확인합니다. 각주 자료의 주간 갱신은 아래 작업이 맡습니다.
 
 키가 있으면 손으로도 할 수 있습니다.
 
@@ -265,7 +265,7 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 
 `npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 145건을 실행합니다. 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌립니다.
 
-`.github/workflows/refresh.yml`은 매주 월요일 12:00 KST에, 또는 수동으로 수집과 분석을 돌려 `data/derived`를 아티팩트로만 올립니다. API 키는 저장소 secrets의 `GENRANK_API_KEY`를 쓰고 데이터는 자동으로 커밋하지 않습니다. 손으로 갱신할 때는 위의 “데이터 갱신” 절차를 따르면 되며, GenRank 갱신이 일요일 KST에 시작하니 주 1회면 충분합니다. 이 사이트도 빌드할 때 같은 점검 로직으로 자신을 점검해 푸터와 `/about#self`에 결과를 보여 줍니다.
+`.github/workflows/refresh.yml`은 월요일과 화요일 12:00 KST에, 또는 수동으로 새 측정 주를 확인합니다. 새 주가 있으면 각주와 robots.txt를 다시 읽고 시험과 빌드를 통과할 때만 `data/derived`를 `main`에 커밋합니다. API 키는 저장소 secrets의 `GENRANK_API_KEY`를 쓰고 없으면 건너뜁니다.
 
 ## 재방문과 공유
 

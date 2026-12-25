@@ -4,7 +4,7 @@ import doorWeeks from "../../data/derived/door-weeks.json";
 import FootnoteBuilding from "./FootnoteBuilding";
 import { view } from "@/lib/footnotes/building-view";
 import type { Building } from "@/lib/footnotes/building";
-import { GENRANK_ORIGIN } from "@/lib/genrank";
+import { GENRANK_ORIGIN, genrankQuestionUrl } from "@/lib/genrank";
 
 const b = raw as unknown as Building;
 const last = doorWeeks.weeks[doorWeeks.weeks.length - 1];
@@ -20,7 +20,7 @@ export function BuildingTitle() {
     <>
       <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>
       <p className="bld-lead" data-testid="findline"><b>{last.answersWithShut}개</b><span>{day(last.week)} 주 AI 답 {last.answers}개 중 그 AI에게 막아 둔 글을 <Link href="/footnotes">각주로 단 답</Link>. <a href="#week-guess">다음 주는?</a></span></p>
-      {example && <p className="bld-case" data-testid="example-case">&ldquo;{example.text}&rdquo;라고 물었더니 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요. <Link href="/footnotes">그 줄 보기</Link></p>}
+      {example && <p className="bld-case" data-testid="example-case"><a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>라고 물었더니 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요. <Link href="/footnotes">그 줄 보기</Link></p>}
     </>
   );
 }

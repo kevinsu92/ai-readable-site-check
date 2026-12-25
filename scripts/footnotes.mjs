@@ -7,6 +7,7 @@ import { safeGet } from "../src/lib/safe-fetch.ts";
 import { excludedReason, familyOf, FAMILIES, judgeAll, judgeDoor, namedAllowed } from "../src/lib/footnotes/doors.ts";
 
 const DIR = "data/raw/footnotes";
+const lastBuilding = JSON.parse(fs.readFileSync("data/derived/building.json", "utf8"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(DIR, { recursive: true });
 
@@ -48,12 +49,9 @@ async function collectWeek(week, current) {
 
 async function collect() {
   const api = client();
-  const cats = ["products-fashion-bags", "products-fashion-accessories", "products-baby-nursery", "products-sports-camping", "services-professional-it"];
-  const raw = JSON.parse(fs.readFileSync("data/raw/categories.json", "utf8"));
-  const extra = (Array.isArray(raw) ? raw : raw.categories).filter((c) => c.level === 3 && !cats.includes(c.key));
-  for (let i = 7; cats.length < 14 && i < extra.length; i += Math.floor(extra.length / 10)) cats.push(extra[i].key);
+  // 분야는 지난 건물의 층을 그대로 쓴다. 원문이 없는 새 환경(GitHub Actions)에서도 같은 14개를 고른다.
   const out = [];
-  for (const k of cats) {
+  for (const k of lastBuilding.floors.map((f) => f.key)) {
     const list = await api(`/categories/${k}/questions?language=ko`);
     for (const q of (list.questions ?? []).filter((x) => x.status === "active").slice(0, 3)) {
       const res = await api(`/questions/${q.slug}/results?language=ko`);
@@ -65,11 +63,29 @@ async function collect() {
 }
 
 const saved = `${DIR}/questions.json`;
+// --weekly: 새 측정 주가 나왔을 때만 다시 받는다. 질문 하나를 물어 주가 그대로면 아무것도 바꾸지 않고 끝낸다.
+if (process.argv.includes("--weekly")) {
+  const probe = JSON.parse(fs.readFileSync("data/derived/footnotes.json", "utf8")).sheets[0].slug;
+  const now = (await client()(`/questions/${probe}/results?language=ko`)).week_start;
+  if (!now || now <= lastBuilding.week) {
+    console.log(`새 측정 주가 없습니다(최근 ${lastBuilding.week}).`);
+    process.exit(0);
+  }
+  if (fs.existsSync(saved)) {
+    const old = JSON.parse(fs.readFileSync(saved, "utf8"));
+    const week = old[0]?.data.week_start;
+    if (week && week < now) fs.renameSync(saved, `${DIR}/week-${week}.json`);
+  }
+  if (!process.argv.includes("--refresh")) process.argv.push("--refresh");
+}
 const questions = fs.existsSync(saved) ? JSON.parse(fs.readFileSync(saved, "utf8")) : await collect();
 const citeUrls = (r) => [...new Set((r.citations ?? []).map((c) => c.url))].filter((u) => URL.canParse(u) && /^https?:$/.test(new URL(u).protocol));
 
 // 비교할 지난 주. 11-29 는 측정 방법과 AI 구성이 달라 넣지 않는다.
-const PAST = ["2026-12-06", "2026-12-13"];
+const FIRST_WEEK = "2026-12-06";
+const current = questions[0].data.week_start;
+const weekBefore = (n) => new Date(Date.parse(current) - n * 7 * 86_400_000).toISOString().slice(0, 10);
+const PAST = [2, 1].map(weekBefore).filter((w) => w >= FIRST_WEEK);
 const past = [];
 for (const week of PAST) past.push(await collectWeek(week, questions));
 
@@ -90,8 +106,7 @@ await Promise.all(Array.from({ length: 8 }, async () => {
 }));
 fs.writeFileSync(ROBOTS, JSON.stringify(robots));
 
-const catList = JSON.parse(fs.readFileSync("data/raw/categories.json", "utf8"));
-const catName = new Map((Array.isArray(catList) ? catList : catList.categories).map((c) => [c.key, c.name_ko]));
+const catName = new Map(lastBuilding.floors.map((f) => [f.key, f.name]));
 const bare = (h) => h.replace(/^www\./, "");
 function judge(list) {
   const models = {};
@@ -144,7 +159,9 @@ const weeks = [...past, questions].map((list) => {
     answersWithShut: answers.filter(({ a }) => a.footnotes.some((f) => f.door === "shut_but_cited")).length, cases,
   };
 });
-fs.writeFileSync("data/derived/door-weeks.json", JSON.stringify({ robotsReadOn: JSON.parse(fs.readFileSync("data/derived/footnotes.json", "utf8")).robotsReadOn, weeks }));
+// 다시 받지 않은 더 오래된 주는 앞서 저장한 값을 그대로 둔다.
+const older = JSON.parse(fs.readFileSync("data/derived/door-weeks.json", "utf8")).weeks.filter((w) => w.week < weeks[0].week);
+fs.writeFileSync("data/derived/door-weeks.json", JSON.stringify({ robotsReadOn: JSON.parse(fs.readFileSync("data/derived/footnotes.json", "utf8")).robotsReadOn, weeks: [...older, ...weeks] }));
 console.log(weeks.map((w) => `${w.week} v${w.methodology} 답 ${w.answersWithShut}/${w.answers}, 쪽 ${new Set(w.cases.map((c) => c.url)).size}, 질문 ${w.questions}`).join("\n"));
 
 const answers = sheets.flatMap((s) => s.answers.map((a) => ({ ...a, slug: s.slug })));
