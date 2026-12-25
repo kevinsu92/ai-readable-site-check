@@ -634,3 +634,8 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 #week-guess{scroll-margin-top:var(--s4)}
 .bld svg.bld-kept [data-testid=my-window] .win{opacity:1}
 .win-pick{fill:none;stroke:#fff;stroke-width:2;pointer-events:none}
+
+/* 첫 화면의 실제 사례와 이번 주 새 창 */
+.bld-case{max-width:none;margin:0 0 16px;font-size:16px;line-height:1.6}
+.bld-fresh{margin:8px 0 0;font-size:16px}
+.bld-case a{white-space:nowrap}

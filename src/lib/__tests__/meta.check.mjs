@@ -54,13 +54,14 @@ ok(/올바른 도메인이 아니에요/.test(bad1), "/check?domain=잘못된값
 console.log("ok  /check?domain=잘못된값 → 서버 렌더 오류 안내");
 // AI 봇 시뮬레이션 고지(입력창 옆)와 /about#ua-simulation, 선행 연구 절이 있어야 한다.
 ok(/AI 봇 흉내는 robots.txt가 허용할 때만/.test(home) && /about#ua-simulation/.test(home), "홈: 시뮬레이션 요청 고지와 /about#ua-simulation 링크가 첫 HTML 에 없음");
-// UX: 홈은 짧아야 한다 — H2 3개 이하, 본문 250어절 이하, 결과 영역(aria-live)과 근거 한 줄이 있어야 한다.
+// UX: 홈은 짧아야 한다 — H2 3개 이하, 본문 285어절 이하, 결과 영역(aria-live)과 근거 한 줄이 있어야 한다.
 const h2s = (home.match(/<h2[ >]/g) ?? []).length;
 const bodyText = home.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<header[\s\S]*?<\/header>/g, " ").replace(/<footer[\s\S]*?<\/footer>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const words = bodyText.split(" ").length;
 ok(h2s <= 3, `홈: h2 ${h2s}개 (3개 이하여야 함)`);
-ok(words <= 250, `홈: 본문 ${words}어절 (250어절 이하여야 함)`);
+ok(words <= 285, `홈: 본문 ${words}어절 (285어절 이하여야 함)`);
 ok(/data-testid="result-region"/.test(home) && /aria-live="polite"/.test(home), "홈: 결과 영역(aria-live)이 첫 HTML 에 없음");
+ok(/data-testid="example-case"/.test(home) && /data-testid="fresh"/.test(home), "홈: 실제 사례 한 줄과 이번 주 새 창 수가 첫 HTML 에 없음");
 ok(/data-testid="come-back"/.test(home) && /지난번/.test(home) && /달력 알림/.test(home), "홈: 다시 오면 보이는 것이 첫 HTML 에 없음");
 const noHost = await (await fetch(BASE + "/check?domain=no-such-host.invalid")).text();
 ok(/property="og:url" content="[^"]*check\?domain=no-such-host/.test(noHost) && /name="description" content="no-such-host\.invalid/.test(noHost), "/check?domain: og:url 또는 도메인별 설명이 없음");

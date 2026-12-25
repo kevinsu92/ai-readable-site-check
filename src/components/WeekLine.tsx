@@ -20,8 +20,8 @@ export default function WeekLine() {
     <>
     {back}
     <p className="weekline" data-testid="week-line">
-      새로 {diff.fresh.length}쪽, 빠진 {diff.gone.length}쪽.{" "}
-      <Link href={`/footnotes/week/${week.week}`}>명부</Link>, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 인용 출처</a>
+      명부는 새로 {diff.fresh.length}쪽, 빠진 {diff.gone.length}쪽.{" "}
+      <Link href={`/footnotes/week/${week.week}`}>주별 비교</Link>, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 인용 출처</a>
     </p>
     </>
   );
