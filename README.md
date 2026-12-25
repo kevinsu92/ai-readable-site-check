@@ -7,6 +7,41 @@ AI의 답에 달린 각주를 robots.txt와 대조해 "들어오지 마세요"�
 쓰는 사람은 쇼핑몰과 블로그 운영자입니다. 새 사이트를 배포하기 전날이나 AI 검색에 우리 글이 안 보인다고 느낀 날에 열어 주소를 넣고, 고칠 robots.txt를 받아 올린 뒤 같은 화면에서 다시 점검합니다.
 
 - 배포: https://ai-readable-site-check.vercel.app
+
+## 실행
+
+```bash
+npm ci && npm run dev        # http://localhost:3000, 키가 없으면 저장본으로 동작
+npm run typecheck && npm test
+```
+
+## 쓴 GenRank API 경로
+
+기준 주소는 `https://www.genrank.com/api/v2`입니다. 화면을 그리는 호출은 서버 코드 `src/lib/genrank-api.ts`에만 있고 키 `GENRANK_API_KEY`는 브라우저, 로그, 응답에 넣지 않습니다.
+
+| 경로 | 화면에 쓰는 곳 | 부르는 코드 |
+|---|---|---|
+| `/runs` | 홈에서 새 측정 주 확인 | `src/app/page.tsx` |
+| `/entities/search?domain=` | 입력한 도메인의 브랜드 찾기 | `src/lib/live.ts` (`/check`, `/api/check`) |
+| `/entities/{id}/overview` | 순위, 사이트 읽기, 인용 출처 | `src/lib/live.ts`, `src/lib/compare.ts` (점검 결과, 브랜드) |
+| `/categories/{key}/rankings` | 분야 순위와 비교 | `src/lib/live.ts`, `src/lib/compare.ts` |
+| `/categories/{key}/questions`, `/questions/{slug}/results` | 각주 건물과 출입 명부의 AI 답과 각주 | `scripts/footnotes.mjs` |
+| `/sources`, `/categories/{key}/citations` | 인용 출처 집계 | `scripts/sources.mjs` |
+
+순위와 runs는 6시간, overview와 도메인 검색은 24시간마다 서버가 다시 읽고 점검 화면에 측정 주를 적습니다. 호출에 실패하면 `data/derived` 저장본을 쓰고 그렇다고 알립니다. 각주 자료는 새 주가 나오면 `scripts/footnotes.mjs`를 다시 돌려 갱신합니다.
+
+## 빈 결과와 주소별 메타
+
+결과가 없으면 빈칸 대신 이유와 다음 할 일을 적습니다. 예를 들어 각주에 실린 적이 없는 사이트에는 0번이라고 쓰고 할 일을 이어서 보여 줍니다.
+
+| 무엇 | 코드 | 시험 |
+|---|---|---|
+| 보여 줄 것이 없을 때의 말 16가지 | `src/lib/empty-states.ts`, `<EmptyState>` | `empty-states.test.ts` |
+| 주소별 title, description, og:image | `src/lib/page-meta.ts`의 `PAGES` 표 | `page-meta.test.ts`, `meta.check.mjs` |
+| 320px, 390px 넘침과 44px | `src/app/globals.css` | `mobile.check.mjs` |
+
+## 화면에서 할 수 있는 일
+
 - [첫 화면](https://ai-readable-site-check.vercel.app)은 건물 한 채입니다. 창 하나가 2026-12-20 주 AI 답에 각주로 달린 글 하나이고 층은 질문 분야 14개입니다. 어두운 벽에 열린 창은 노랗게 켜져 있고, 처음에는 어느 검색 봇 하나에게라도 닫힌 89개의 붉은 덧문이 보입니다. 방문객을 구글로 바꾸면 덧문이 5개로 줄고 Claude로 바꾸면 86개가 됩니다. 닫힌 창을 누르면 robots.txt의 그 줄과 GenRank 질문 링크, 그 글이 어느 주에 어느 AI의 각주에 꽂혔는지 적은 대출 카드가 펴집니다.
 - 건물 위의 "지난주에도 있던 창만 남기기"를 누르면 812쪽 가운데 2026-12-13 주에도 각주였던 255쪽만 켜지고 나머지는 꺼집니다. 어느 AI가 달았는지와 질문은 가리지 않고 주소만 견줍니다. 표시는 `src/lib/footnotes/building.ts`의 `prev`이고 `footnotes-building.test.ts`가 확인합니다.
 - 첫 화면 아래에서는 지난 3주의 실제 값(15, 12, 14개)을 보고 다음 주에 막힌 글을 각주로 든 답이 몇 개일지 맞힙니다. 고른 값은 브라우저에만 남고, 그 주 자료를 반영하면 맞았는지 알려 줍니다(`src/components/WeekGuess.tsx`).
@@ -62,21 +97,6 @@ AI의 답에 달린 각주를 robots.txt와 대조해 "들어오지 마세요"�
 | 홈 '층별 GenRank.com 원문', 크롤러별 현황 | 인용 출처 | `/ko-kr/sources` |
 
 주소를 만드는 코드는 `src/lib/genrank.ts` 한 곳입니다. 열림 점수는 이 앱이 robots.txt와 llms.txt, sitemap으로 계산한 값이라 GenRank에 같은 수치가 없습니다. 점검 결과의 각주 횟수는 호출할 때마다 새로 묻지 않고 수집 때 저장한 API 응답(`data/derived/footnotes.json`)에서 셉니다. API는 서버에서만 부르고 키는 브라우저나 로그에 넣지 않습니다. 호출에 실패하면 저장본을 쓰고 화면에 그렇게 적습니다.
-
-## 빈 결과와 주소별 메타
-
-| 무엇 | 코드 | 시험 |
-|---|---|---|
-| 보여 줄 것이 없을 때의 말 16가지 | `src/lib/empty-states.ts`, `<EmptyState>` | `empty-states.test.ts` |
-| 주소별 title, description, og:image | `src/lib/page-meta.ts`의 `PAGES` 표 | `page-meta.test.ts`, `meta.check.mjs` |
-| 320px, 390px 넘침과 44px | `src/app/globals.css` | `mobile.check.mjs` |
-
-## 실행
-
-```bash
-npm ci && npm run dev        # http://localhost:3000, 키가 없으면 저장본으로 동작
-npm run typecheck && npm test
-```
 
 ## 수집 방법과 robots.txt
 

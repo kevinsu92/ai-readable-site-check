@@ -289,7 +289,6 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 
 | 경로 | 용도 | 호출하는 곳 |
 |---|---|---|
-| `/sources` | 홈의 인용 상위 도메인 다시 세기 | `src/app/page.tsx` |
 | `/runs` | 새 측정 주 확인과 다시 점검 알림 | `src/app/page.tsx` |
 | `/entities/search?domain=` | 입력한 도메인의 브랜드와 인용 수 | `src/lib/check.ts`(`/check`, `/api/check`) |
 | `/entities/{id}/overview` | 순위, 사이트 읽기, 인용 출처, 추세 | `src/app/brand/[slug]/page.tsx`, `src/lib/check.ts` |
@@ -297,7 +296,7 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 | `/categories/{key}/questions`, `/questions/{slug}/results` | 출입 명부용 수집 | `scripts/footnotes.mjs` |
 | `/categories/{key}/citations` | 분석용 수집(주 1회) | `scripts/sources.mjs` |
 
-순위와 runs, 인용 출처는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. GenRank 수치에는 출처 링크가 첫 HTML에 있습니다.
+순위와 runs는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. GenRank 수치에는 출처 링크가 첫 HTML에 있습니다.
 
 ### 점검 결과에서 API 응답이 판정을 바꾸는 곳
 
