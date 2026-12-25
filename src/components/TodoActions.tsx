@@ -11,9 +11,10 @@ interface Props {
   fileName?: string;
   needsInput?: boolean; // llms.txt 소개 문장을 직접 채워야 하는 경우
   changes?: { added: string; removed: string[] }; // 지금 robots.txt 에서 달라지는 줄. 있으면 전문은 접는다.
+  onRecheck?: () => void; // 파일을 올린 뒤 같은 주소를 다시 점검한다
 }
 
-export default function TodoActions({ text, file, fileText, prompt, needsInput = false, note, fileName, changes }: Props) {
+export default function TodoActions({ text, file, fileText, prompt, needsInput = false, note, fileName, changes, onRecheck }: Props) {
   const [msg, setMsg] = useState("");
   const name = fileName ?? (file === "llms" ? "llms.txt" : "robots.txt");
 
@@ -53,6 +54,12 @@ export default function TodoActions({ text, file, fileText, prompt, needsInput =
             <button type="button" data-testid="todo-copy" onClick={() => copy(fileText, "복사했어요.")}>{name} 복사</button>{" "}
             <button type="button" className="ghost" onClick={save}>다운로드</button>
           </div>
+          {onRecheck && (
+            <div className="actions" data-testid="recheck">
+              <p className="hint" style={{ margin: "var(--s2) 0 var(--s1)" }}>사이트에 올렸다면 바로 확인해 보세요.</p>
+              <button type="button" className="ghost" onClick={onRecheck}>올렸어요, 다시 점검</button>
+            </div>
+          )}
         </>
       )}
       {prompt && (

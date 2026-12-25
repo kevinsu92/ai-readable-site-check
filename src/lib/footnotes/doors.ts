@@ -72,13 +72,13 @@ export function namedAllowed(robots: string, path: string): string[] {
 export type Door = "shut" | "open" | "unknown";
 export interface Judgement { door: Door; blockedBots: string[]; trainingBlocked: boolean; rule?: string; ruleBot?: string }
 
-/** robots: 읽은 원문, 규칙 없음(4xx)이면 "", 읽지 못했으면 null. 검색용 봇이 모두 금지일 때만 shut. */
+/** robots: 읽은 원문, 규칙 없음(4xx)이면 "", 읽지 못했으면 null. 검색 봇(search 의 첫 이름)이 금지면 shut. 사용자 요청 봇만 열려 있어도 검색에는 닫힌 것으로 본다. */
 export function judgeDoor(robots: string | null, family: Family, path: string): Judgement {
   if (robots === null) return { door: "unknown", blockedBots: [], trainingBlocked: false };
   const { groups } = parseRobots(robots);
   const { search, training } = FAMILIES[family];
   const blockedBots = search.filter((b) => !pathAllowed(groups, b, path));
-  const shut = blockedBots.length === search.length;
+  const shut = blockedBots.includes(search[0]);
   const trainingBlocked = !!training && !pathAllowed(groups, training, path);
   return { door: shut ? "shut" : "open", blockedBots, trainingBlocked, ...(shut && { rule: findRule(robots, blockedBots[0], path) ?? undefined, ruleBot: blockedBots[0] }) };
 }

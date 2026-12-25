@@ -105,7 +105,7 @@ function Limits({ readOn, questions }: { readOn: string; questions: number }) {
       <p>질문 {questions}개만 살폈고 무작위 표본이 아니에요. 각주 본문은 열지 않았어요.</p>
       <p>GPT와 Claude, Gemini는 GenRank가 API로 물은 모델이라 앱 화면의 답과 다를 수 있어요.</p>
       <p>
-        검색용 봇은 Claude가 Claude-SearchBot과 Claude-User, GPT가 OAI-SearchBot과 ChatGPT-User, 구글이 Googlebot, 네이버가 Yeti로 보았어요. 네이버의 구분은 공식 문서를 확인하지 못했어요.
+        검색 봇은 Claude가 Claude-SearchBot, GPT가 OAI-SearchBot, 구글이 Googlebot, 네이버가 Yeti로 보았어요. 네이버의 구분은 공식 문서를 확인하지 못했어요.
       </p>
       <p>
         레딧은 <a href="https://openai.com/index/openai-and-reddit-partnership/" rel="noopener">OpenAI</a>와 <a href="https://blog.google/inside-google/company-announcements/expanded-reddit-partnership/" rel="noopener">Google</a>이 2024년에 데이터 이용 제휴를 발표해 공개 규칙만으로는 판단할 수 없어서 모든 AI에서 뺐어요.

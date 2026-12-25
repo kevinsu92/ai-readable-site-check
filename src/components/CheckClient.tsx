@@ -133,8 +133,10 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   const [skipProbe, setSkipProbe] = useState(false);
   const seq = useRef(0);
 
-  async function run(d: string) {
+  const [again, setAgain] = useState<{ score: number | null } | null>(null);
+  async function run(d: string, before: { score: number | null } | null = null) {
     const my = ++seq.current;
+    setAgain(before);
     setState({ kind: "loading" });
     try {
       const res = await fetch(`/api/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`);
@@ -300,6 +302,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <span className="cert-when">{certWeek && <span>GenRank 측정 주 {certWeek}</span>}<span>점검 {kstDateTime(r.checkedAt)}</span></span>
             </div>
             <h2 className="vhost" id="res">{r.host}</h2>
+            {again && <p className="since" role="status">방금 다시 읽었어요. 점수는 {again.score === r.score ? `${r.score ?? "—"}점 그대로예요.` : `${again.score ?? "—"}점에서 ${r.score ?? "—"}점이 됐어요.`}</p>}
             {diff && (
               <aside className="since" aria-label="지난번 점검과 비교" data-testid="since-last">
                 <h3>지난번({kstDate(diff.at)})과 달라진 것</h3>
@@ -314,7 +317,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             {r.doors && (
               <div data-testid="check-doors">
                 <FourDoors doors={r.doors.doors} big />
-                <p className="hint" style={{ margin: "var(--s2) 0 0" }}>첫 화면(/)을 검색용 봇 기준으로 본 것이에요. 위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p>
+                <details className="doors-why"><summary>첫 화면(/)을 검색 봇 기준으로 본 문이에요</summary><p className="hint">위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p></details>
               </div>
             )}
             {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
@@ -340,6 +343,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             )}
           </div>
           <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} changes={rep!.todo.file === "robots" && fix?.mode === "merged" ? { added: fix.added ?? "", removed: fix.removed ?? [] } : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
+            onRecheck={() => run(r.host, { score: r.score })}
             prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, robotsMode: fix?.mode, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
           <details className="evidence">
             <summary>이렇게 판정한 근거</summary>

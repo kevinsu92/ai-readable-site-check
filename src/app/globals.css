@@ -441,7 +441,7 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .knob{position:absolute;left:20px;bottom:12px;width:14px;height:14px;border-radius:50%;background:var(--door-knob)}
 .door-num small{display:block;color:var(--mute)}.door-num{margin:var(--s2) 0 0}.door-num b{color:var(--stamp)}
 .homecheck.home{background:none;border:0;padding:0;margin-top:var(--s3)}
-.revisit-top{margin-top:var(--s2);padding:10px 12px;border:1.5px solid var(--ink);background:var(--card);font-size:15px;line-height:1.5}
+.revisit-top{margin:var(--s2) 0 var(--s3);padding:10px 12px;border:1.5px solid var(--ink);background:var(--card);font-size:15px;line-height:1.5}
 .revisit-top p{margin:0 0 6px}.revisit-top small{display:block;color:var(--mute)}
 .revisit-top .btn{min-height:var(--hit);padding:6px 14px}
 .revisit-top details,.revisit-top summary{border:0;margin:0;font-size:var(--t-small)}
@@ -566,6 +566,11 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .hero h1{font-size:clamp(21px,5.6vw,30px);line-height:1.3}
 .bld-lead{margin:0 0 var(--s2);font-size:15px;line-height:1.5;font-weight:600}.bld-lead b{color:var(--stamp)}
 .bld{max-width:420px}
+.bld-key{margin:0 0 var(--s2);font-size:13px;line-height:1.6;color:var(--mute)}
+.bld-key i{display:inline-block;width:9px;height:11px;margin:0 4px 0 8px;vertical-align:-1px}
+.k-open{background:var(--pane)}.k-shut{background:repeating-linear-gradient(var(--ink) 0 1px,var(--stamp) 1px 3px)}.k-unknown{border:1px dashed var(--ink-2)}
+.doors-why summary{font-size:13px}
+.bld-quiz{margin:var(--s2) 0 0}.bld-quiz a{display:flex;align-items:center;min-height:var(--hit);padding:8px 12px;border:1.5px dashed var(--ink);font-size:15px;font-weight:700;line-height:1.45;color:var(--ink)}
 .bld-who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:0;margin:0 0 var(--s2);padding:0}
 .bld-who legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .bld-who label{position:relative;display:flex;margin:0}

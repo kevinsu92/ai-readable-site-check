@@ -11,8 +11,9 @@ test("ClaudeBot 만 금지면 열림이고 학습 거절만 표시", () => {
   const j = judgeDoor("User-agent: ClaudeBot\nDisallow: /", "claude", "/");
   assert.deepEqual([j.door, j.trainingBlocked, j.rule], ["open", true, undefined]);
 });
-test("검색용 봇 중 하나라도 열려 있으면 열림", () => {
-  assert.equal(judgeDoor("User-agent: Claude-SearchBot\nDisallow: /", "claude", "/").door, "open");
+test("검색 봇이 금지면 사용자 요청 봇이 열려 있어도 닫힘", () => {
+  assert.equal(judgeDoor("User-agent: Claude-SearchBot\nDisallow: /", "claude", "/").door, "shut");
+  assert.equal(judgeDoor("User-agent: Claude-User\nDisallow: /", "claude", "/").door, "open");
 });
 test("루트는 열려 있고 /pdf 만 금지면 /pdf 각주만 막힘", () => {
   const r = "User-agent: *\nDisallow: /pdf";

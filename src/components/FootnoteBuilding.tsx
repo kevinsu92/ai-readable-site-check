@@ -45,6 +45,7 @@ export default function FootnoteBuilding({ v, shut }: { v: View; shut: Record<Fa
           <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{shut[f]}</b></span></label>
         ))}
       </fieldset>
+      <p className="bld-key">창 하나가 글 한 쪽이에요. <i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함</p>
       <svg viewBox={`0 0 360 ${g.height}`} role="img" aria-label={`${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
         <defs>
           <pattern id="slat" width="3" height="2.6" patternUnits="userSpaceOnUse"><rect width="3" height="2.6" className="slat-bg" /><rect width="3" height="0.9" className="slat-line" /></pattern>

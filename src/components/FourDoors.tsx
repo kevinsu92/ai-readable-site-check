@@ -11,7 +11,7 @@ export default function FourDoors({ doors, by, big = false }: { doors: Doors; by
     <ul className={big ? "doors doors-big" : "doors"} aria-label="검색용 봇 기준 네 문">
       {NAMES.map(([f, name]) => (
         <li key={f} className={`door-cell door-${doors[f]}`} data-by={f === by || undefined}>
-          <span>{name}</span><DoorIcon state={doors[f]} /><b>{WORD[doors[f]]}</b>
+          <span>{name}</span><DoorIcon state={doors[f] === "open" ? "open_cited" : doors[f]} /><b>{WORD[doors[f]]}</b>
           {f === by && <span className="sr"> (이 답을 한 AI)</span>}
         </li>
       ))}
