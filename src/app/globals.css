@@ -632,3 +632,5 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 .bld svg .win{transition:opacity .5s}.bld svg.bld-kept .win:not(.kept){opacity:.08}
 @media (prefers-reduced-motion:reduce){.bld svg .win{transition:none}}
 #week-guess{scroll-margin-top:var(--s4)}
+.bld svg.bld-kept [data-testid=my-window] .win{opacity:1}
+.win-pick{fill:none;stroke:#fff;stroke-width:2;pointer-events:none}

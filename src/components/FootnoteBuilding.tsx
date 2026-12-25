@@ -35,7 +35,7 @@ export default function FootnoteBuilding({ v, shut, anyShut, total, before }: { 
   const g = layout(v);
   const bit = who === "any" ? ANY : 1 << VISIT.findIndex(([f]) => f === who);
   const host = mine?.host.replace(/^www\./, "");
-  const closed = v.floors.flatMap((f) => f.windows).filter((w) => w[2] >= 0 && w[1] & bit).map((w) => w[2]);
+  const closed = v.floors.flatMap((f) => f.windows).filter((w) => w[2] >= 0 && w[1] & bit && (!only || w[1] & PREV_BIT)).map((w) => w[2]);
   const myWindows = host ? v.floors.flatMap((f) => f.windows).filter((w) => w[0] === host).length : 0;
   const d = open === null ? null : v.details[open];
   const kept = v.floors.flatMap((f) => f.windows).filter((w) => w[1] & PREV_BIT).length;
@@ -50,8 +50,8 @@ export default function FootnoteBuilding({ v, shut, anyShut, total, before }: { 
         ))}
       </fieldset>
       <p className="bld-key">AI가 각주로 든 글 {total}쪽이 창 하나씩이에요.<br /><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함</p>
-      <button type="button" className="ghost needs-js bld-only" data-testid="only-kept" aria-pressed={only} onClick={() => setOnly(!only)}>{only ? "모든 창 다시 켜기" : "지난주에도 있던 창만 남기기"}</button>
-      {only && <p className="bld-kept-say" role="status"><b>{total}쪽 중 {kept}쪽</b>만 {day(before)} 주에도 각주였어요. 나머지는 그 주 각주에 없던 글이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}
+      <button type="button" className="ghost needs-js bld-only" data-testid="only-kept" aria-pressed={only} onClick={() => { setOnly(!only); setOpen(null); }}>{only ? "모든 창 다시 켜기" : "지난주에도 있던 창만 남기기"}</button>
+      {only && <p className="bld-kept-say" role="status"><b>{total}쪽 중 {kept}쪽</b>만 {day(before)} 주에도 각주였어요. 닫힌 창은 {closed.length}개 남았어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}
       <svg className={only ? "bld-kept" : undefined} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
         <defs>
           <pattern id="slat" width="3" height="2.6" patternUnits="userSpaceOnUse"><rect width="3" height="2.6" className="slat-bg" /><rect width="3" height="0.9" className="slat-line" /></pattern>
@@ -67,8 +67,9 @@ export default function FootnoteBuilding({ v, shut, anyShut, total, before }: { 
         {v.floors.map((f, n) => (
           <g key={f.name}>
             {f.windows.map((w, i) => (
-              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}`} onClick={w[2] >= 0 && w[1] & bit ? () => setOpen(w[2]) : undefined} />
+              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}`} onClick={w[2] >= 0 && w[1] & bit && (!only || w[1] & PREV_BIT) ? () => setOpen(w[2]) : undefined} />
             ))}
+            {f.windows.map((w, i) => open !== null && w[2] === open && <rect key={`sel${i}`} data-testid="picked" x={(g.floors[n].at[i][0] - 2).toFixed(1)} y={g.floors[n].at[i][1] - 2} width="11" height="12" className="win-pick" />)}
             <line x1="1" x2="359" y1={g.floors[n].line} y2={g.floors[n].line} className="bld-floor" />
           </g>
         ))}
