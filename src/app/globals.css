@@ -614,3 +614,5 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .bld-stamp{display:inline-block;margin:0 4px 2px 0;padding:1px 6px;border:2px solid var(--stamp);border-radius:4px;color:var(--stamp);font-size:12px;font-weight:800;transform:rotate(-3deg)}
 .bld-card a{display:inline-flex;align-items:center;min-height:var(--hit)}
 .bld-note{margin:var(--s2) 0 var(--s3);font-size:13px;line-height:1.6;color:var(--mute)}
+
+.verdict{max-width:var(--read)}
