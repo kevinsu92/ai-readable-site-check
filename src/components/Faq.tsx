@@ -33,7 +33,7 @@ export const FAQ_GPTBOT: FaqItem = {
 };
 export const FAQ_PRIVACY: FaqItem = {
   q: "점검한 결과가 서버에 저장되나요?",
-  a: "서버에는 저장하지 않습니다. 서버는 입력한 도메인의 robots.txt와 llms.txt, sitemap.xml을 한 번 읽고, 같은 도메인을 GenRank.com에서 조회해 판정과 함께 돌려줄 뿐입니다. 점검 이력(지난번 대비 비교용)은 이 브라우저의 localStorage 에만 저장되며 지우면 사라집니다.",
+  a: "서버에는 저장하지 않습니다. 서버는 입력한 도메인의 robots.txt와 llms.txt, sitemap.xml을 한 번 읽고, 같은 도메인을 GenRank.com에서 조회해 판정과 함께 돌려줍니다. robots.txt가 허용하는 경우에는 AI 봇 이름을 붙인 점검 요청도 몇 번 보냅니다(끌 수 있습니다). 점검 이력(지난번 대비 비교용)은 이 브라우저의 localStorage 에만 저장되며 지우면 사라집니다.",
 };
 export const FAQ_WHERE: FaqItem = {
   q: "만든 파일은 어디에 올리나요?",

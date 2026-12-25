@@ -20,7 +20,7 @@ export default function WeekLine() {
     {back}
     <p className="weekline" data-testid="week-line">
       새로 {diff.fresh.length}쪽, 빠진 {diff.gone.length}쪽.{" "}
-      <Link href={`/footnotes/week/${week.week}`}>이번 주 명부</Link>
+      <Link href={`/footnotes/week/${week.week}`}>명부</Link>
     </p>
     </>
   );

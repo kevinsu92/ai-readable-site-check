@@ -1,3 +1,4 @@
+import { fmtReadRange } from "@/lib/date";
 import Link from "next/link";
 import { SOURCE_LABEL, formatWeek } from "@/lib/genrank";
 import { getDataset } from "@/lib/data";
@@ -13,7 +14,7 @@ export function SourceNote({ href, label, what, linkText }: { href?: string; lab
         {linkText ?? SOURCE_LABEL}
       </a>
       {", "}
-      {what === "reading" ? `사이트 읽기 측정 ${m.reading_measured} (UTC)` : `순위 측정 ${formatWeek(m.week_start)}`}
+      {what === "reading" ? `사이트 읽기 측정 ${fmtReadRange(m.reading_measured)}` : `순위 측정 ${formatWeek(m.week_start)}`}
       {label ? `, ${label}` : ""}
       {m.sample ? ", 가상 샘플 데이터" : ""}
     </p>

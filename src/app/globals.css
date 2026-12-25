@@ -589,7 +589,7 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .bld-who input:focus-visible+span{outline:3px solid var(--info);outline-offset:1px}
 .bld svg{display:block;width:100%;height:auto}
 .bld-wall{fill:var(--night);stroke:var(--night);stroke-width:1.5}
-.bld-roof{fill:var(--ink);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.bld-roof{fill:var(--night);stroke:var(--night);stroke-width:1.5;stroke-linejoin:round}
 .bld-door{fill:var(--pane)}
 .bld-floor{stroke:#5A5448;stroke-width:1}
 .win{fill:var(--pane)}
@@ -616,3 +616,5 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .bld-note{margin:var(--s2) 0 var(--s3);font-size:13px;line-height:1.6;color:var(--mute)}
 
 .verdict{max-width:var(--read)}
+.actions+.actions{margin-top:var(--s2)}
+.actions>p{flex-basis:100%}

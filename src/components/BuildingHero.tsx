@@ -23,7 +23,7 @@ export default function BuildingHero() {
   return (
     <div className="bldwrap">
       <FootnoteBuilding v={view(b)} shut={b.shut} anyShut={b.anyShut} />
-      <p className="bld-note">모든 각주를 검색 봇 규칙에 대 본 값이에요. AI가 막힌 글을 읽었다는 뜻은 아니에요. <Link href="/footnotes">답한 AI 기준 검표</Link>도 있어요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 판정 못 했어요. {day(b.week)} 주, <a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a></p>
+      <p className="bld-note">각주를 검색 봇 규칙에 대 본 값이에요. AI가 막힌 글을 읽었다는 뜻은 아니에요. <Link href="/footnotes">답한 AI 기준 검표</Link>도 있어요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 판정 못 했어요. {day(b.week)} 주, <a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a></p>
     </div>
   );
 }
