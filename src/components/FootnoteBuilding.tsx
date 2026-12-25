@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { genrankQuestionUrl } from "@/lib/genrank";
+import { genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
 import { layout, UNKNOWN_BIT, type View } from "@/lib/footnotes/building-view";
 import type { Door, Family } from "@/lib/footnotes/doors";
 
@@ -77,7 +77,7 @@ export default function FootnoteBuilding({ v, shut, anyShut }: { v: View; shut: 
           <article className="bld-card" data-testid="window-card">
             <h3>{d.floor} 층, 어느 사이트의 글</h3>
             <pre>{who === "any" ? Object.values(d.rules)[0] : d.rules[who]}</pre>
-            <p>&ldquo;{d.question}&rdquo; 답의 각주예요. <a href={genrankQuestionUrl(d.slug)} rel="noopener">GenRank.com 이 질문</a></p>
+            <p>&ldquo;{d.question}&rdquo; 답의 각주예요. <a href={genrankQuestionUrl(d.slug)} rel="noopener">GenRank.com 이 질문</a> <a href={genrankCategoryUrl(d.floorKey)} rel="noopener">GenRank.com {d.floor} 순위</a></p>
             <table>
               <caption>대출 카드: 이 글이 각주에 꽂힌 주. 도장은 글을 실은 AI예요</caption>
               <tbody>{d.weeks.map((w) => <tr key={w.week}><th scope="row">{day(w.week)} 주</th><td>{w.who.length ? w.who.map((f) => <span key={f} className="bld-stamp">{NAME[f]}</span>) : "없음"}</td></tr>)}</tbody>

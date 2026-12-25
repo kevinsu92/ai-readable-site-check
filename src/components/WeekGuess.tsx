@@ -39,7 +39,7 @@ export default function WeekGuess({ weeks }: { weeks: WeekCount[] }) {
   const mine = BANDS.find((b) => b.id === saved[next]);
   return (
     <div className="guess" data-testid="week-guess">
-      <p>닫힌 글을 각주로 든 AI 답은 {weeks.map((w) => `${day(w.week)} 주 ${w.n}개`).join(", ")}였어요. <b>{day(next)} 주에는 몇 개일까요?</b></p>
+      <p>닫힌 글을 실은 AI 답은 {weeks.map((w, i) => `${i ? `${Number(w.week.slice(8, 10))}일` : day(w.week)} ${w.n}개`).join(", ")}였어요. <b>{Number(next.slice(8, 10))}일 주는 몇 개일까요?</b></p>
       {past && <p role="status">{day(past.week)} 주는 {past.n}개였어요. {BANDS.find((b) => b.id === saved[past.week])?.has(past.n) ? "맞혔어요." : "이번에는 빗나갔어요."}</p>}
       <div className="guess-row needs-js">
         {BANDS.map((b) => <button key={b.id} type="button" className="ghost" aria-pressed={saved[next] === b.id} onClick={() => pick(b.id)}>{b.label}</button>)}

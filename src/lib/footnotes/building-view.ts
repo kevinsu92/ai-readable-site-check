@@ -2,7 +2,7 @@
 import { VISITORS, type Building, type Shut } from "./building.ts";
 
 export const UNKNOWN_BIT = 16;
-export interface View { week: string; readOn: string; floors: { name: string; windows: [string, number, number][] }[]; details: (Shut & { floor: string })[] }
+export interface View { week: string; readOn: string; floors: { name: string; windows: [string, number, number][] }[]; details: (Shut & { floor: string; floorKey: string })[] }
 
 export function view(b: Building): View {
   const details: View["details"] = [];
@@ -11,7 +11,7 @@ export function view(b: Building): View {
     windows: f.windows.map((w): [string, number, number] => {
       let bits = VISITORS.reduce((n, v, i) => (w.doors[v] === "shut" ? n | (1 << i) : n), 0);
       if (VISITORS.some((v) => w.doors[v] === "unknown")) bits |= UNKNOWN_BIT;
-      return [w.domain, bits, w.shut ? details.push({ ...w.shut, floor: f.name }) - 1 : -1];
+      return [w.domain, bits, w.shut ? details.push({ ...w.shut, floor: f.name, floorKey: f.key }) - 1 : -1];
     }),
   }));
   return { week: b.week, readOn: b.readOn, floors, details };

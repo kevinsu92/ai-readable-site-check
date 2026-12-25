@@ -2,7 +2,6 @@ import Link from "next/link";
 import weeks from "../../data/derived/door-weeks.json";
 import WeekGuess from "./WeekGuess";
 import { getIssues } from "@/lib/footnotes/weeks-data";
-import { GENRANK_ORIGIN } from "@/lib/genrank";
 
 /** 처음 온 사람에게 다시 오면 보이는 것과, 이번 주 명부가 지난주와 무엇이 다른지 알려 준다. */
 export default function WeekLine() {
@@ -20,8 +19,8 @@ export default function WeekLine() {
     <>
     {back}
     <p className="weekline" data-testid="week-line">
-      지난주보다 새로 {diff.fresh.length}쪽, 빠진 곳 {diff.gone.length}쪽.{" "}
-      <Link href={`/footnotes/week/${week.week}`}>이번 주 명부</Link> <small><a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a> {week.week} 주</small>
+      새로 {diff.fresh.length}쪽, 빠진 {diff.gone.length}쪽.{" "}
+      <Link href={`/footnotes/week/${week.week}`}>이번 주 명부</Link>
     </p>
     </>
   );
