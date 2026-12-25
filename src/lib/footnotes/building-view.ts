@@ -1,7 +1,8 @@
-// 건물 화면에 넘기는 작은 모양. 창 하나는 [도메인, 비트, 근거 번호] 이고 비트 0~3 은 VISITORS 순서로 닫힘, 16 은 판정 못 함이다.
+// 건물 화면에 넘기는 작은 모양. 창 하나는 [도메인, 비트, 근거 번호] 이고 비트 0~3 은 VISITORS 순서로 닫힘, 16 은 판정 못 함, 32 는 앞 주에도 있던 주소다.
 import { VISITORS, type Building, type Shut } from "./building.ts";
 
 export const UNKNOWN_BIT = 16;
+export const PREV_BIT = 32;
 export interface View { week: string; readOn: string; floors: { name: string; windows: [string, number, number][] }[]; details: (Shut & { floor: string; floorKey: string })[] }
 
 export function view(b: Building): View {
@@ -11,6 +12,7 @@ export function view(b: Building): View {
     windows: f.windows.map((w): [string, number, number] => {
       let bits = VISITORS.reduce((n, v, i) => (w.doors[v] === "shut" ? n | (1 << i) : n), 0);
       if (VISITORS.some((v) => w.doors[v] === "unknown")) bits |= UNKNOWN_BIT;
+      if (w.prev) bits |= PREV_BIT;
       return [w.domain, bits, w.shut ? details.push({ ...w.shut, floor: f.name, floorKey: f.key }) - 1 : -1];
     }),
   }));

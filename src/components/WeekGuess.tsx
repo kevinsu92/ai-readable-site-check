@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { addOneDay } from "@/lib/date";
-import { GENRANK_ORIGIN } from "@/lib/genrank";
+import { genrankSourcesUrl } from "@/lib/genrank";
 
 // 다음 주 값 맞히기: 지난 주들의 실제 값을 보여 주고 다음 주 값을 고르게 한다. 고른 것은 이 브라우저에만 남는다.
 export interface WeekCount { week: string; n: number; answers: number }
@@ -39,8 +39,8 @@ export default function WeekGuess({ weeks }: { weeks: WeekCount[] }) {
   const past = [...weeks].reverse().find((w) => saved[w.week]);
   const mine = BANDS.find((b) => b.id === saved[next]);
   return (
-    <div className="guess" data-testid="week-guess">
-      <p>닫힌 글을 실은 <a href={GENRANK_ORIGIN} rel="noopener">AI 답</a>은 {weeks.map((w, i) => `${i ? `${Number(w.week.slice(8, 10))}일` : day(w.week)} ${w.n}개`).join(", ")}였어요. <b>{Number(next.slice(8, 10))}일 주는 몇 개일까요?</b></p>
+    <div className="guess" id="week-guess" data-testid="week-guess">
+      <p>닫힌 글을 실은 <a href={genrankSourcesUrl()} rel="noopener">AI 답</a>은 {weeks.map((w, i) => `${i ? `${Number(w.week.slice(8, 10))}일` : day(w.week)} ${w.n}개`).join(", ")}였어요. <b>{Number(next.slice(8, 10))}일 주는 몇 개일까요?</b></p>
       {past && <p role="status">{day(past.week)} 주는 {past.n}개였어요. {BANDS.find((b) => b.id === saved[past.week])?.has(past.n) ? "맞혔어요." : "이번에는 빗나갔어요."}</p>}
       <div className="guess-row needs-js">
         {BANDS.map((b) => <button key={b.id} type="button" className="ghost" aria-pressed={saved[next] === b.id} onClick={() => pick(b.id)}>{b.label}</button>)}

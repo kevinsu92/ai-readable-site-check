@@ -15,7 +15,7 @@ export const citeUrls = (r: { citations?: { url: string }[] }) => [...new Set((r
 
 export interface CardWeek { week: string; who: Family[] }
 export interface Shut { rules: Partial<Record<Family, string>>; slug: string; question: string; weeks: CardWeek[] }
-export interface Win { domain: string; doors: Record<Family, Door>; shut?: Shut }
+export interface Win { domain: string; doors: Record<Family, Door>; shut?: Shut; /** 앞 주에도 각주였던 주소 */ prev?: true }
 export interface Floor { key: string; name: string; windows: Win[] }
 export interface Building {
   week: string; readOn: string; total: number;
@@ -39,6 +39,7 @@ export function building(weeks: RawQuestion[][], robots: Robots, names: Map<stri
       (w.get(q.data.week_start) ?? w.set(q.data.week_start, new Set()).get(q.data.week_start)!).add(family);
     }
   }
+  const before = new Set((weeks.at(-2) ?? []).flatMap((q) => q.data.responses.flatMap((r) => citeUrls(r).map(sameUrl))));
   const floors = new Map<string, Floor>();
   const seen = new Set<string>();
   for (const q of last) {
@@ -57,6 +58,7 @@ export function building(weeks: RawQuestion[][], robots: Robots, names: Map<stri
         const rules = Object.fromEntries(closed.map((f) => [f, findRule(text, FAMILIES[f].search.find((b) => !pathAllowed(groups, b, path))!, path) ?? ""]));
         win.shut = { rules, slug: q.slug, question: q.data.question.text, weeks: weeks.map((list) => list[0].data.week_start).map((week) => ({ week, who: VISITORS.filter((f) => history.get(url)?.get(week)?.has(f)) })) };
       }
+      if (before.has(sameUrl(url))) win.prev = true;
       floor.windows.push(win);
     }
   }

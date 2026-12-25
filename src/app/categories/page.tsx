@@ -1,3 +1,4 @@
+import { fmtReadRange } from "@/lib/date";
 import { genrankCategoryUrl } from "@/lib/genrank";
 import { pageMeta } from "@/lib/page-meta";
 import EmptyState from "@/components/EmptyState";
@@ -35,7 +36,7 @@ export default function Categories() {
           <li><b>{llms ? pct(llms.rate) : "—"}</b><span>llms.txt 보유{llms ? ` (직접 확인 ${llms.n}곳 중 ${llms.k}곳)` : ""}</span></li>
         </ul>
         <details data-testid="total-sources">
-          <summary>합계에 든 카테고리의 GenRank.com 원문, {m.reading_measured} 읽기</summary>
+          <summary>합계에 든 카테고리의 GenRank.com 원문, {fmtReadRange(m.reading_measured)} 읽기</summary>
           <ul className="inline">{cats.filter((c) => categorySummary(c.key).measured > 0).map((c) => <li key={c.key}><a href={genrankCategoryUrl(c.key)} rel="noopener">{c.name}</a></li>)}</ul>
         </details>
       </section>

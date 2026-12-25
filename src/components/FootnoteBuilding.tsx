@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
-import { layout, UNKNOWN_BIT, type View } from "@/lib/footnotes/building-view";
+import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
+import { layout, PREV_BIT, UNKNOWN_BIT, type View } from "@/lib/footnotes/building-view";
 import type { Door, Family } from "@/lib/footnotes/doors";
 
 const VISIT: [Family, string][] = [["google", "구글"], ["naver", "네이버"], ["gpt", "GPT"], ["claude", "Claude"]];
@@ -15,7 +15,8 @@ const shutClass = (bits: number) => (bits & UNKNOWN_BIT ? "win wu" : `win${VISIT
 interface Mine { host: string; doors: Record<Family, Door> }
 
 /** 각주 건물. 방문객 전환은 라디오와 CSS 만으로 되고, 창의 근거는 눌렀을 때 편다. */
-export default function FootnoteBuilding({ v, shut, anyShut, total }: { v: View; shut: Record<Family, number>; anyShut: number; total: number }) {
+export default function FootnoteBuilding({ v, shut, anyShut, total, before }: { v: View; shut: Record<Family, number>; anyShut: number; total: number; before: string }) {
+  const [only, setOnly] = useState(false);
   const [who, setWho] = useState<Who>("any");
   const [open, setOpen] = useState<number | null>(null);
   const [mine, setMine] = useState<Mine | null>(null);
@@ -37,6 +38,7 @@ export default function FootnoteBuilding({ v, shut, anyShut, total }: { v: View;
   const closed = v.floors.flatMap((f) => f.windows).filter((w) => w[2] >= 0 && w[1] & bit).map((w) => w[2]);
   const myWindows = host ? v.floors.flatMap((f) => f.windows).filter((w) => w[0] === host).length : 0;
   const d = open === null ? null : v.details[open];
+  const kept = v.floors.flatMap((f) => f.windows).filter((w) => w[1] & PREV_BIT).length;
   const next = () => setOpen(closed[(closed.indexOf(open ?? -1) + 1) % closed.length]);
 
   return (
@@ -48,7 +50,9 @@ export default function FootnoteBuilding({ v, shut, anyShut, total }: { v: View;
         ))}
       </fieldset>
       <p className="bld-key">AI가 각주로 든 글 {total}쪽이 창 하나씩이에요.<br /><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함</p>
-      <svg viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
+      <button type="button" className="ghost needs-js bld-only" data-testid="only-kept" aria-pressed={only} onClick={() => setOnly(!only)}>{only ? "모든 창 다시 켜기" : "지난주에도 있던 창만 남기기"}</button>
+      {only && <p className="bld-kept-say" role="status"><b>{total}쪽 중 {kept}쪽</b>만 {day(before)} 주에도 각주였어요. 나머지는 그 주 각주에 없던 글이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}
+      <svg className={only ? "bld-kept" : undefined} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
         <defs>
           <pattern id="slat" width="3" height="2.6" patternUnits="userSpaceOnUse"><rect width="3" height="2.6" className="slat-bg" /><rect width="3" height="0.9" className="slat-line" /></pattern>
         </defs>
@@ -63,7 +67,7 @@ export default function FootnoteBuilding({ v, shut, anyShut, total }: { v: View;
         {v.floors.map((f, n) => (
           <g key={f.name}>
             {f.windows.map((w, i) => (
-              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${host && w[0] === host ? " mine" : ""}`} onClick={w[2] >= 0 && w[1] & bit ? () => setOpen(w[2]) : undefined} />
+              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}`} onClick={w[2] >= 0 && w[1] & bit ? () => setOpen(w[2]) : undefined} />
             ))}
             <line x1="1" x2="359" y1={g.floors[n].line} y2={g.floors[n].line} className="bld-floor" />
           </g>

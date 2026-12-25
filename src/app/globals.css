@@ -627,3 +627,8 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 .bld-lead{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3);font-size:var(--t-body,16px);line-height:1.45}.bld-lead b{font-size:40px;line-height:1.1;font-weight:800;white-space:nowrap}
 .cert-more{margin:var(--s4) 0}
 .mine-zero{margin:0 0 var(--s2);font-size:15px}.mine-zero b{font-weight:800}
+.bld-only{margin:0 0 var(--s2);width:100%;max-width:420px}
+.bld-kept-say{margin:0 0 var(--s2);font-size:14px;line-height:1.55}.bld-kept-say b{color:var(--stamp)}
+.bld svg .win{transition:opacity .5s}.bld svg.bld-kept .win:not(.kept){opacity:.08}
+@media (prefers-reduced-motion:reduce){.bld svg .win{transition:none}}
+#week-guess{scroll-margin-top:var(--s4)}

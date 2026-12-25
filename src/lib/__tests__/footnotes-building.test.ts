@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { building, leftOut, retention, sameUrl, VISITORS, type Building, type RawQuestion } from "../footnotes/building.ts";
-import { view, layout, UNKNOWN_BIT } from "../footnotes/building-view.ts";
+import { view, layout, PREV_BIT, UNKNOWN_BIT } from "../footnotes/building-view.ts";
 import { judgeAll } from "../footnotes/doors.ts";
 import type { Footnotes } from "../footnotes/summary.ts";
 
@@ -20,6 +20,12 @@ test("어느 AI가 실었든 네 검색 봇의 규칙에 대 보고 플랫폼 �
   assert.deepEqual(b.floors[0].windows[0].shut!.weeks, [{ week: "2026-12-20", who: ["claude"] }]);
   assert.equal(view(b).floors[0].windows[1][1], UNKNOWN_BIT);
   assert.ok(leftOut("m.blog.naver.com") && leftOut("old.reddit.com") && !leftOut("v.daum.net"));
+});
+
+test("앞 주에도 각주였던 주소만 표시해 화면에 비트로 넘긴다", () => {
+  const b = building([[q("2026-12-13", "openai/gpt-6-luna", ["https://www.a.kr/1/"])], [q("2026-12-20", "anthropic/claude-x", ["https://a.kr/1", "https://a.kr/2"])]], {}, new Map(), "2026-12-24");
+  assert.deepEqual(b.floors[0].windows.map((w) => !!w.prev), [true, false]);
+  assert.deepEqual(view(b).floors[0].windows.map((w) => !!(w[1] & PREV_BIT)), [true, false]);
 });
 
 test("유지율은 같은 질문, 같은 AI의 앞 주 각주와 견준다", () => {
