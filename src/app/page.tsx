@@ -2,14 +2,12 @@ import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCategories, getDataset } from "@/lib/data";
-import building from "../../data/derived/building.json";
 import { JsonLd } from "@/components/ui";
-import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
+import { SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
 import Revisit from "@/components/Revisit";
 import WeekLine from "@/components/WeekLine";
 import BuildingHero, { BuildingTitle } from "@/components/BuildingHero";
-import { genrankCategoryUrl } from "@/lib/genrank";
 import { liveLatestWeek } from "@/lib/live";
 import { selfHost } from "@/lib/self-host";
 
@@ -27,8 +25,6 @@ export default async function Home() {
   const cats = getCategories();
   const latestRun = await liveLatestWeek(m.week_start);
   const latest = latestRun.week ? { week: latestRun.week, since: latestRun.since ?? latestRun.week } : { week: m.week_start, since: m.week_start };
-  // 홈의 숫자 근거: 건물 층(분야)마다 GenRank 원문 페이지를 첫 HTML 에 직접 둔다
-  const origins = building.floors.map((f) => ({ href: genrankCategoryUrl(f.key), text: f.name }));
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "AI에게 읽히는 사이트인가", url: SITE_URL, inLanguage: "ko", isBasedOn: GENRANK_ORIGIN }} />
@@ -45,9 +41,6 @@ export default async function Home() {
           <CheckClient embedded selfHost={selfHost()} building={<BuildingHero />} />
           <WeekLine />
         </div>
-        <nav className="srclist tap" data-testid="origins" aria-label="건물 층별 원문(GenRank.com)">
-          층별 GenRank.com 원문 {origins.map((o) => <a key={o.href} href={o.href} rel="noopener">{o.text}</a>)}<a href={genrankSourcesUrl()} rel="noopener">인용 출처</a>
-        </nav>
       </section>
       <nav aria-labelledby="more" className="more-links">
         <h2 id="more">더 보기</h2>

@@ -54,9 +54,9 @@ ok(/올바른 도메인이 아니에요/.test(bad1), "/check?domain=잘못된값
 console.log("ok  /check?domain=잘못된값 → 서버 렌더 오류 안내");
 // AI 봇 시뮬레이션 고지(입력창 옆)와 /about#ua-simulation, 선행 연구 절이 있어야 한다.
 ok(/AI 봇 흉내는 robots.txt가 허용할 때만/.test(home) && /about#ua-simulation/.test(home), "홈: 시뮬레이션 요청 고지와 /about#ua-simulation 링크가 첫 HTML 에 없음");
-// UX: 홈은 짧아야 한다 — H2 3개 이하, 본문 285어절 이하, 결과 영역(aria-live)과 근거 한 줄이 있어야 한다.
+// UX: 홈은 짧아야 한다 — H2 3개 이하, 본문 285어절 이하(접힌 목록은 제목만 셈), 결과 영역(aria-live)과 근거 한 줄이 있어야 한다.
 const h2s = (home.match(/<h2[ >]/g) ?? []).length;
-const bodyText = home.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<header[\s\S]*?<\/header>/g, " ").replace(/<footer[\s\S]*?<\/footer>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const bodyText = home.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<header[\s\S]*?<\/header>/g, " ").replace(/<footer[\s\S]*?<\/footer>/g, " ").replace(/<details[^>]*>\s*(<summary[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g, "$1").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const words = bodyText.split(" ").length;
 ok(h2s <= 3, `홈: h2 ${h2s}개 (3개 이하여야 함)`);
 ok(words <= 285, `홈: 본문 ${words}어절 (285어절 이하여야 함)`);

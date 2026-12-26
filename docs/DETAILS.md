@@ -121,7 +121,7 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 
 | 화면 | 링크 위치 | 대상 |
 |---|---|---|
-| 홈 | 근거 한 줄 아래의 "원문 보기" 5개 | `/ko-kr/c/{key}` 4곳과 `/ko-kr/sources` |
+| 홈 | 큰 숫자 아래 질문 목록, 창 수 문장 옆, 건물 아래 분야 목록 | `/ko-kr/q/{slug}` 11곳, `/ko-kr/c/{key}` 14곳, `/ko-kr/sources` |
 | `/check` | 요약의 GenRank 순위와 인용 줄, 비교표 아래, GenRank 정보 블록 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
 | `/categories` | 카테고리 타일마다 | `/ko-kr/c/{key}` |
 | `/category/[key]` | 브랜드 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |

@@ -370,7 +370,6 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .simnote>summary{cursor:pointer;font-size:var(--t-small);color:var(--mute);min-height:var(--hit);display:flex;align-items:center}
 .simnote .probe-notice{margin:0 0 var(--s2)}
 /* 홈: 발견 한 문장이 H1 바로 아래 큰 리드 */
-.srclist{margin:var(--s4) 0 0;max-width:var(--read);font-size:var(--t-small);color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--s3)}
 /* 점검 항목 안의 '왜 중요하고…' 접힘: 홈의 .finding(굵은 위 괘선) 스타일이 새어 들어오지 않게 한다 */
 .checklist .finding{border-top:0;padding-top:0;font-size:14px;font-weight:400;max-width:none;line-height:1.5}
 
@@ -603,7 +602,9 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
   .bld:has(input[value=google]:checked) .w0,.bld:has(input[value=naver]:checked) .w1,.bld:has(input[value=gpt]:checked) .w2,.bld:has(input[value=claude]:checked) .w3,.bld:has(input[value=any]:checked) :is(.w0,.w1,.w2,.w3){animation:shutter .35s ease-out;transform-box:fill-box;transform-origin:top}
   @keyframes shutter{from{transform:scaleY(.1)}}
 }
-.bld>button{width:100%;margin:var(--s2) 0 0}
+.bld-btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin:var(--s2) 0 0}.bld-btns>button{width:100%;margin:0;padding-inline:4px;font-size:14px}
+.src-fold{margin:0 0 var(--s3);font-size:14px}.src-fold>summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;gap:6px;color:var(--info);font-weight:700}.src-fold>summary::after{content:"+";margin-left:auto}.src-fold[open]>summary::after{content:"−"}
+.src-fold ul{list-style:none;margin:0;padding:0}.src-fold li a{display:flex;align-items:center;min-height:var(--hit)}.src-fold .src-row{display:flex;flex-wrap:wrap;column-gap:var(--s3)}
 .bld-mine{margin:var(--s2) 0 0;font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .bld-card{margin:var(--s2) 0 0;padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r)}
 .bld-card h3{margin:0 0 var(--s2);font-size:16px}
@@ -627,8 +628,7 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 .bld-lead{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3);font-size:var(--t-body,16px);line-height:1.45}.bld-lead b{font-size:40px;line-height:1.1;font-weight:800;white-space:nowrap}
 .cert-more{margin:var(--s4) 0}
 .mine-zero{margin:0 0 var(--s2);font-size:15px}.mine-zero b{font-weight:800}
-.bld-only{margin:0 0 var(--s2);width:100%;max-width:420px}
-.bld-kept-say{margin:0 0 var(--s2);font-size:14px;line-height:1.55}.bld-kept-say b{color:var(--stamp)}
+.bld-kept-say{margin:var(--s2) 0 0;font-size:14px;line-height:1.55}.bld-kept-say b{color:var(--stamp)}
 .bld svg .win{transition:opacity .5s}.bld svg.bld-kept .win:not(.kept){opacity:.08}
 @media (prefers-reduced-motion:reduce){.bld svg .win{transition:none}}
 #week-guess{scroll-margin-top:var(--s4)}
