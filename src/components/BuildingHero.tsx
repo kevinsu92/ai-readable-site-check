@@ -2,6 +2,8 @@ import Link from "next/link";
 import raw from "../../data/derived/building.json";
 import doorWeeks from "../../data/derived/door-weeks.json";
 import FootnoteBuilding from "./FootnoteBuilding";
+import { blogFinding } from "@/lib/footnotes/blog-finding";
+import { getFootnotes } from "@/lib/footnotes/data";
 import { view } from "@/lib/footnotes/building-view";
 import type { Building } from "@/lib/footnotes/building";
 import { GENRANK_ORIGIN, genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
@@ -18,10 +20,24 @@ const asked = [...new Map(last.cases.filter((c) => Object.values(c.doors).includ
 
 /** 홈 첫 화면의 제목과 수치 문장. 서버 HTML 에 글로 적는다. */
 export function BuildingTitle() {
+  const blog = blogFinding(getFootnotes());
   return (
     <>
       <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>
-      <p className="bld-lead" data-testid="findline"><b>{last.answersWithShut}개</b><span>{day(last.week)} 주 AI 답 {last.answers}개 중 그 AI에게 막아 둔 글을 <Link href="/footnotes">각주로 단 답</Link>. <a href="#week-guess">다음 주는?</a></span></p>
+      {blog && (
+        <div data-testid="blog-find">
+          <p className="bld-lead"><b>0개</b><span>{day(blog.week)} 주 Claude, GPT, Gemini 답 {blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
+          <p className="bld-sub">구글과 네이버의 검색창 AI는 {blog.searchCites}개를 달았어요. 네이버 블로그는 Claude, GPT 검색 봇을 막아 뒀는데, 그 때문인지는 알 수 없어요.</p>
+          <details className="src-fold" data-testid="blog-sources">
+            <summary>AI별 수와 GenRank.com 원문</summary>
+            <table className="blog-t"><thead><tr><th scope="col">AI</th><th scope="col">네이버 블로그</th><th scope="col">전체 각주</th></tr></thead>
+              <tbody>{blog.models.map((m) => <tr key={m.name}><th scope="row">{m.name}</th><td>{m.blog}</td><td>{m.total}</td></tr>)}</tbody></table>
+            <p className="hint">블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 네이버 블로그 robots.txt에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
+            <ul>{blog.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">{q.text}</a></li>)}</ul>
+          </details>
+        </div>
+      )}
+      <p className="bld-second" data-testid="findline">{day(last.week)} 주 AI 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>는 그 AI에게 막아 둔 글을 <Link href="/footnotes">각주로 단 답</Link>이었어요. <a href="#week-guess">다음 주는?</a></p>
       <details className="src-fold" data-testid="lead-sources">
         <summary>{last.answersWithShut}개 답의 원문: GenRank.com 질문 {asked.length}개</summary>
         <ul>{asked.map(([slug, text]) => <li key={slug}><a href={genrankQuestionUrl(slug)} rel="noopener">{text}</a></li>)}</ul>

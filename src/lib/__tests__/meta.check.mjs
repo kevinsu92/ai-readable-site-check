@@ -62,7 +62,7 @@ ok(h2s <= 3, `홈: h2 ${h2s}개 (3개 이하여야 함)`);
 ok(words <= 285, `홈: 본문 ${words}어절 (285어절 이하여야 함)`);
 ok(/data-testid="result-region"/.test(home) && /aria-live="polite"/.test(home), "홈: 결과 영역(aria-live)이 첫 HTML 에 없음");
 ok(/data-testid="example-case"/.test(home) && /data-testid="fresh"/.test(home), "홈: 실제 사례 한 줄과 이번 주 새 창 수가 첫 HTML 에 없음");
-ok(/data-testid="come-back"/.test(home) && /지난번/.test(home) && /달력 알림/.test(home), "홈: 다시 오면 보이는 것이 첫 HTML 에 없음");
+ok(/data-testid="come-back"/.test(home) && /지난번/.test(home) && /달력을 구독/.test(home), "홈: 다시 오면 보이는 것이 첫 HTML 에 없음");
 const noHost = await (await fetch(BASE + "/check?domain=no-such-host.invalid")).text();
 ok(/property="og:url" content="[^"]*check\?domain=no-such-host/.test(noHost) && /name="description" content="no-such-host\.invalid/.test(noHost), "/check?domain: og:url 또는 도메인별 설명이 없음");
 ok(/data-testid="domain-input"|<input/.test(await (await fetch(BASE + "/generate")).text()), "/generate: 서버 HTML 에 입력칸이 없음");

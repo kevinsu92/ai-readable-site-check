@@ -493,7 +493,7 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 /* 결과 맨 위: 지난번과 달라진 것, 이번 주 각주 횟수 */
 .since{margin:0 0 var(--s3);padding:10px 12px;border:1.5px dashed var(--stamp);border-radius:var(--r);font-size:15px;line-height:1.55}
 .since h3,.since p,.since ul{margin:0}.since h3{font-size:15px}.since ul{padding-left:18px}
-.watch{margin:var(--s3) 0 0}.watch .btn{display:flex;justify-content:center;width:100%}.watch summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font-size:14px;color:var(--mute)}.watch a[href^="http"]{overflow-wrap:anywhere}
+.watch{margin:var(--s3) 0 0}.watch .btn,.watch button{display:flex;justify-content:center;width:100%}.watch button{margin-top:var(--s2)}.watch summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font-size:14px;color:var(--mute)}.watch a[href^="http"]{overflow-wrap:anywhere}
 .mine{margin:0 0 var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--rule)}
 .mine-h{margin:0 0 var(--s2);font-size:17px;font-weight:700;line-height:1.5}
 .mine-num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:0}
@@ -628,6 +628,8 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 .hero .weekline{max-width:none}
 .bld-lead{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3);font-size:var(--t-body,16px);line-height:1.45}.bld-lead b{font-size:40px;line-height:1.1;font-weight:800;white-space:nowrap}
 .cert-more{margin:var(--s4) 0}
+.bld-sub{margin:0 0 var(--s2);font-size:15px;line-height:1.55}.bld-second{margin:0 0 var(--s2);padding-top:var(--s2);border-top:1px solid var(--rule);font-size:15px;line-height:1.55}.bld-second b{color:var(--stamp)}
+.blog-t{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 var(--s2)}.blog-t th,.blog-t td{border-top:1px solid var(--rule);padding:6px 4px;text-align:right;font-weight:500}.blog-t th:first-child{text-align:left}
 .mine-zero{margin:0 0 var(--s2);font-size:15px}.mine-zero b{font-weight:800}
 .bld-kept-say{margin:var(--s2) 0 0;font-size:14px;line-height:1.55}.bld-kept-say b{color:var(--stamp)}
 .bld svg .win{transition:opacity .5s}.bld svg.bld-kept .win:not(.kept){opacity:.08}

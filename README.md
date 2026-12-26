@@ -2,6 +2,8 @@
 
 2026-12-20 주 AI 답 252개 중 14개가, 답한 AI의 검색용 봇에게 막혀 있다고 적힌 글을 각주로 달았습니다. [출입 명부](https://ai-readable-site-check.vercel.app/footnotes)에서 근거 줄을 볼 수 있습니다.
 
+같은 주 Claude, GPT, Gemini의 답 126개에는 네이버 블로그 각주가 0개였고 구글과 네이버의 검색창 AI는 258개를 달았습니다(`src/lib/footnotes/blog-finding.ts`).
+
 AI의 답에 달린 각주를 robots.txt와 대조해 "들어오지 마세요"라고 적힌 글이 실린 곳을 보여 주고, 내 사이트의 문이 어느 AI에게 열려 있는지 확인해 고칠 파일을 내주는 도구입니다. 데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
 
 쓰는 사람은 쇼핑몰과 블로그 운영자입니다. 새 사이트를 배포하기 전날이나 AI 검색에 우리 글이 안 보인다고 느낀 날에 열어 주소를 넣고, 고칠 robots.txt를 받아 올린 뒤 같은 화면에서 다시 점검합니다.

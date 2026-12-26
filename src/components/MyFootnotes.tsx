@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import EmptyState from "@/components/EmptyState";
 import Link from "next/link";
 import { genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
@@ -33,6 +33,7 @@ function Hit({ g, week }: { g: ReturnType<typeof group>[number]; week: string })
 export default function MyFootnotes({ m, fresh, host }: { m: Mine; fresh: string[]; host: string }) {
   // 배포 주소 환경변수는 서버에만 있다. 화면을 맞추는 동안은 서버와 브라우저가 같은 값(빈 글)을 쓰고, 그다음 지금 연 주소를 붙인다.
   const origin = useSyncExternalStore(() => () => {}, () => location.origin, () => "");
+  const [copied, setCopied] = useState(false);
   const feed = `${origin}/watch/${encodeURIComponent(host.replace(/^www\./, ""))}`;
   if (!m.answers) return <EmptyState id="my-footnotes" />;
   const rows = group(m.hits, fresh);
@@ -57,7 +58,8 @@ export default function MyFootnotes({ m, fresh, host }: { m: Mine; fresh: string
       )}
       <div className="watch" data-testid="watch">
         <a className="btn" href={feed.replace(/^https?:/, "webcal:")}>매주 결과를 내 달력에 받기</a>
-        <details><summary>구글 달력은 주소로 추가해요</summary><p className="hint">&lsquo;다른 캘린더&rsquo;의 &lsquo;URL로 추가&rsquo;에 이 주소를 붙여 넣으세요. <a href={feed}>{feed}</a></p></details>
+        <button type="button" className="ghost" onClick={() => { navigator.clipboard?.writeText(feed).then(() => setCopied(true), () => {}); }}>{copied ? "주소를 복사했어요" : "구독 주소 복사"}</button>
+        <details><summary>단추가 안 열리면 주소로 추가해요</summary><p className="hint">&lsquo;다른 캘린더&rsquo;의 &lsquo;URL로 추가&rsquo;에 이 주소를 붙여 넣으세요. <a href={feed}>{feed}</a></p></details>
       </div>
       <p className="hint">질문 {m.questions}개만 뽑아 본 표본이에요.{m.hits.length === 0 && " AI가 이 사이트를 한 번도 안 썼다는 뜻은 아니에요."} <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
     </div>
