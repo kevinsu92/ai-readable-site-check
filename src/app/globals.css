@@ -310,7 +310,7 @@ fieldset.intent legend{font-weight:700;font-size:15px}
 .bookcard .st .pill,.bookcard .st{white-space:normal}
 .bookcard .st{min-width:0}
 @media (max-width:359px){.bookcard .nm small,.bookcard .nm small a{white-space:normal}.bookcard .sc{font-size:16px}}
-@media (max-width:359px){.top nav{flex-wrap:wrap;overflow-x:visible}.top nav a{padding:0 6px;font-size:13.5px;min-height:36px}}
+@media (max-width:359px){.top nav{flex-wrap:nowrap;width:100%;margin-left:0;justify-content:space-between;overflow-x:auto}.top nav a{padding:0 2px;font-size:13px;min-height:var(--hit)}}
 @media (max-width:359px){.vscore{font-size:52px;padding:6px 12px}.vlabel{font-size:20px}}
 .examples .btn small{display:block;font-size:12px;font-weight:400;color:var(--mute);overflow-wrap:anywhere}
 .examples .btn span{display:block}
@@ -628,7 +628,8 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 .hero .weekline{max-width:none}
 .bld-lead{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3);font-size:var(--t-body,16px);line-height:1.45}.bld-lead b{font-size:40px;line-height:1.1;font-weight:800;white-space:nowrap}
 .cert-more{margin:var(--s4) 0}
-.bld-sub{margin:0 0 var(--s2);font-size:15px;line-height:1.55}.bld-second{margin:0 0 var(--s2);padding-top:var(--s2);border-top:1px solid var(--rule);font-size:15px;line-height:1.55}.bld-second b{color:var(--stamp)}
+.bld-try{margin:0 0 var(--s3);font-size:13px;line-height:1.55;color:var(--mute)}.todo pre.chg{max-height:132px;overflow:auto}.outputs pre{max-height:168px;overflow:auto}
+.bld-sub{margin:0;font-size:15px;line-height:1.55}.bld-second{margin:0 0 var(--s2);padding-top:var(--s2);border-top:1px solid var(--rule);font-size:15px;line-height:1.55}.bld-second b{color:var(--stamp)}
 .blog-t{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 var(--s2)}.blog-t th,.blog-t td{border-top:1px solid var(--rule);padding:6px 4px;text-align:right;font-weight:500}.blog-t th:first-child{text-align:left}
 .mine-zero{margin:0 0 var(--s2);font-size:15px}.mine-zero b{font-weight:800}
 .bld-kept-say{margin:var(--s2) 0 0;font-size:14px;line-height:1.55}.bld-kept-say b{color:var(--stamp)}

@@ -2,7 +2,8 @@ import Link from "next/link";
 import raw from "../../data/derived/building.json";
 import doorWeeks from "../../data/derived/door-weeks.json";
 import FootnoteBuilding from "./FootnoteBuilding";
-import { blogFinding } from "@/lib/footnotes/blog-finding";
+import { blogFinding, streak } from "@/lib/footnotes/blog-finding";
+import blogWeeks from "../../data/derived/blog-weeks.json";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { view } from "@/lib/footnotes/building-view";
 import type { Building } from "@/lib/footnotes/building";
@@ -21,27 +22,26 @@ const asked = [...new Map(last.cases.filter((c) => Object.values(c.doors).includ
 /** 홈 첫 화면의 제목과 수치 문장. 서버 HTML 에 글로 적는다. */
 export function BuildingTitle() {
   const blog = blogFinding(getFootnotes());
+  const run = blog ? streak(blogWeeks, blog.week) : [];
+  const sum = (k: "chatAnswers" | "search") => run.reduce((n, w) => n + w[k], 0);
   return (
     <>
       <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>
       {blog && (
         <div data-testid="blog-find">
-          <p className="bld-lead"><b>0개</b><span>{day(blog.week)} 주 Claude, GPT, Gemini 답 {blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
-          <p className="bld-sub">구글과 네이버의 검색창 AI는 {blog.searchCites}개를 달았어요. 네이버 블로그는 Claude, GPT 검색 봇을 막아 뒀는데, 그 때문인지는 알 수 없어요.</p>
+          <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${day(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
+          <p className="bld-sub">구글과 네이버의 검색창 AI는 {run.length > 1 ? sum("search") : blog.searchCites}개를 달았어요. 네이버 블로그는 Claude, GPT 검색 봇을 막아 뒀는데, 그 때문인지는 알 수 없어요.</p>
           <details className="src-fold" data-testid="blog-sources">
             <summary>AI별 수와 GenRank.com 원문</summary>
             <table className="blog-t"><thead><tr><th scope="col">AI</th><th scope="col">네이버 블로그</th><th scope="col">전체 각주</th></tr></thead>
               <tbody>{blog.models.map((m) => <tr key={m.name}><th scope="row">{m.name}</th><td>{m.blog}</td><td>{m.total}</td></tr>)}</tbody></table>
-            <p className="hint">블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 네이버 블로그 robots.txt에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
+            {run.length > 1 && <ul>{run.map((w) => <li key={w.week} className="hint">{day(w.week)} 주: 채팅형 AI 답 {w.chatAnswers}개에 {w.chat}개, 검색창 AI {w.search}개</li>)}</ul>}
+            <p className="hint">위 표는 {day(blog.week)} 주 값이에요. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 네이버 블로그 robots.txt에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
             <ul>{blog.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">{q.text}</a></li>)}</ul>
           </details>
+          <p className="bld-try">네이버 밖에도 글을 둔다면 그 주소를 점검해 보세요. 실린다는 보장은 없어요.</p>
         </div>
       )}
-      <p className="bld-second" data-testid="findline">{day(last.week)} 주 AI 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>는 그 AI에게 막아 둔 글을 <Link href="/footnotes">각주로 단 답</Link>이었어요. <a href="#week-guess">다음 주는?</a></p>
-      <details className="src-fold" data-testid="lead-sources">
-        <summary>{last.answersWithShut}개 답의 원문: GenRank.com 질문 {asked.length}개</summary>
-        <ul>{asked.map(([slug, text]) => <li key={slug}><a href={genrankQuestionUrl(slug)} rel="noopener">{text}</a></li>)}</ul>
-      </details>
     </>
   );
 }
@@ -53,6 +53,11 @@ export default function BuildingHero() {
       <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주에 없던 글이에요.</p>
       {example && <p className="bld-case" data-testid="example-case">GenRank.com 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요. <Link href="/footnotes">그 줄 보기</Link></p>}
       <p className="bld-note">각주를 검색 봇 규칙에 대 본 값이에요. AI가 막힌 글을 읽었다는 뜻은 아니에요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 판정 못 했어요. {day(b.week)} 주, <a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a></p>
+      <p className="bld-second" data-testid="findline">{day(last.week)} 주 AI 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>는 그 AI에게 막아 둔 글을 <Link href="/footnotes">각주로 단 답</Link>이었어요. <a href="#week-guess">다음 주는?</a></p>
+      <details className="src-fold" data-testid="lead-sources">
+        <summary>{last.answersWithShut}개 답의 원문: GenRank.com 질문 {asked.length}개</summary>
+        <ul>{asked.map(([slug, text]) => <li key={slug}><a href={genrankQuestionUrl(slug)} rel="noopener">{text}</a></li>)}</ul>
+      </details>
       <details className="src-fold" data-testid="origins">
         <summary>분야별 원문: GenRank.com 순위 {b.floors.length}곳</summary>
         <ul className="src-row">{b.floors.map((f) => <li key={f.key}><a href={genrankCategoryUrl(f.key)} rel="noopener">{f.name}</a></li>)}</ul>

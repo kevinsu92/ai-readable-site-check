@@ -87,8 +87,8 @@ export default function FootnotesPage() {
           <p className="tap"><Link href="/check">내 사이트의 문은 누구에게 열려 있는지 확인하기</Link></p>
           <h2>질문별로 보기</h2>
           <FootnoteList rows={rows} />
-          <DoorBench />
-          <Limits readOn={d.robotsReadOn} questions={s.questions} />
+          <details className="benchfold"><summary>내 robots.txt를 붙여 넣어 네 문 바꿔 보기</summary><DoorBench /></details>
+          <details className="benchfold"><summary>읽기 전에 알아 둘 한계</summary><Limits readOn={d.robotsReadOn} questions={s.questions} /></details>
         </div>
       </div>
     </>

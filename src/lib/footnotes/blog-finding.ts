@@ -2,6 +2,19 @@
 // 채팅형 AI(Claude, GPT, Gemini)에 하나라도 있으면 "0개"라고 말할 수 없으므로 null 을 돌려준다.
 import type { Footnotes } from "./summary.ts";
 
+export interface BlogWeek { week: string; chatAnswers: number; chat: number; search: number }
+
+/** 가장 최근 주부터 거꾸로, 채팅형 AI 가 블로그를 한 번도 달지 않은 주를 이어서 센다. */
+export function streak(weeks: BlogWeek[], latest: string): BlogWeek[] {
+  const out: BlogWeek[] = [];
+  for (const w of [...weeks].filter((w) => w.week <= latest).sort((a, b) => b.week.localeCompare(a.week))) {
+    const gap = out.length ? Date.parse(out[0].week) - Date.parse(w.week) : 0;
+    if (w.chat || (out.length ? gap !== 7 * 86_400_000 : w.week !== latest)) break;
+    out.unshift(w);
+  }
+  return out;
+}
+
 const BLOG = new Set(["blog.naver.com", "m.blog.naver.com"]);
 export interface BlogFinding {
   week: string;

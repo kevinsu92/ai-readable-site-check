@@ -42,15 +42,6 @@ export default async function Home() {
           <WeekLine />
         </div>
       </section>
-      <nav aria-labelledby="more" className="more-links">
-        <h2 id="more">더 보기</h2>
-        <ul>
-          <li><Link href="/crawlers">크롤러별 차단 현황</Link></li>
-          <li><Link href="/categories">카테고리 {cats.length}개 열림 점수</Link></li>
-          <li><Link href="/generate">파일 만들기</Link></li>
-          <li><Link href="/about">방법과 한계</Link></li>
-        </ul>
-      </nav>
     </>
   );
 }
