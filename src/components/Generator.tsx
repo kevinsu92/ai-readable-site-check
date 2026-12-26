@@ -15,13 +15,14 @@ export default function Generator() {
 export function GeneratorForm({ pre = null, block = null, fix = null }: { pre?: string | null; block?: string | null; fix?: string | null }) {
   const blocked = new Set((block ?? "").split(",").filter(Boolean));
   const [siteUrl, setSiteUrl] = useState(pre ? `https://${pre.replace(/^https?:\/\//, "")}` : "https://example.com");
-  const [siteName, setSiteName] = useState("우리 서비스");
+  const [siteName, setSiteName] = useState(pre ? pre.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : "우리 서비스");
   const [summary, setSummary] = useState("무엇을 하는 사이트인지 한두 문장으로 적어 주세요.");
   const [allow, setAllow] = useState<Record<string, boolean>>(Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, !blocked.has(c.token) || fix === "1"])));
   const [intent, setIntent] = useState<Intent | null>(null);
   const [signal, setSignal] = useState(true);
   const [disallow, setDisallow] = useState("/admin\n/private");
-  const [pages, setPages] = useState([
+  // 실제 주소를 받아 왔으면 없을지도 모르는 쪽을 지어 넣지 않는다.
+  const [pages, setPages] = useState(pre ? [] : [
     { title: "서비스 소개", url: "/about", note: "무엇을 하는 곳인지" },
     { title: "가격", url: "/pricing", note: "" },
   ]);

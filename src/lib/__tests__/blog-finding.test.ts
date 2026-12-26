@@ -1,3 +1,4 @@
+import { platformOf } from "../footnotes/platforms.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -27,4 +28,13 @@ test("네이버 블로그 발견: 이어진 주만 합치고 한 번이라도 �
   assert.equal(streak([w("2026-12-06", 0), w("2026-12-20", 0)], "2026-12-20").length, 1);
   const saved = JSON.parse(fs.readFileSync("data/derived/blog-weeks.json", "utf8"));
   assert.equal(saved.at(-1).search, blogFinding(d)?.searchCites ?? saved.at(-1).search);
+});
+
+test("빌려 쓰는 곳: 주소를 알아보고, 저장한 합계가 AI 별 값과 맞는다", () => {
+  assert.equal(platformOf("www.Blog.Naver.com"), "naverblog");
+  assert.equal(platformOf("someone.tistory.com"), "tistory");
+  assert.equal(platformOf("naver.com"), null);
+  assert.equal(platformOf("evil-tistory.com"), null);
+  const saved = JSON.parse(fs.readFileSync("data/derived/blog-weeks.json", "utf8"));
+  for (const w of saved) assert.equal(Object.values<number>(w.platforms.naverblog).reduce((a, b) => a + b, 0), w.chat + w.search);
 });

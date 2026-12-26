@@ -6,6 +6,8 @@ import CopyBlock from "./CopyBlock";
 import { addOneDay, addOneMonth, kstDate, kstDateTime } from "@/lib/date";
 import { doorChanges, mergeSnapshot, type Snap } from "@/lib/history";
 import MyFootnotes from "./MyFootnotes";
+import PlatformRecord from "./PlatformRecord";
+import { platformOf } from "@/lib/footnotes/platforms";
 import ShareImage from "./ShareImage";
 import { resultCard } from "@/lib/result-card";
 import type { Mine } from "@/lib/footnotes/mine";
@@ -320,12 +322,14 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               </div>
             )}
           </div>
-          <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} changes={rep!.todo.file === "robots" && fix?.mode === "merged" ? { added: fix.added ?? "", removed: fix.removed ?? [] } : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
+          {platformOf(r.host) ? <PlatformRecord platform={platformOf(r.host)!} /> : (
+            <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} changes={rep!.todo.file === "robots" && fix?.mode === "merged" ? { added: fix.added ?? "", removed: fix.removed ?? [] } : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
             onRecheck={() => run(r.host, { score: r.score })}
             prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, robotsMode: fix?.mode, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
+          )}
           <section className="cert-more" aria-label="GenRank 각주에서 본 이 사이트">
             {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
-            {r.mine && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} />}
+            {r.mine && !["naverblog", "youtube"].includes(platformOf(r.host) ?? "") && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} />}
             {(() => {
               const v = r.verdict;
               const h = buildHeadline({
@@ -362,13 +366,14 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             ))}
           </ul>
           </details>
-          {r.preview && (
+          {r.preview && !platformOf(r.host) && (
             <details className="evidence" id="preview">
               <summary>이 줄을 올리면 각주가 어떻게 되는지</summary>
               <LinePreview key={r.host} p={r.preview} />
             </details>
           )}
-          <BadgeEmbed host={r.host} />
+          {!platformOf(r.host) && <BadgeEmbed host={r.host} />}
+          {!platformOf(r.host) && (
           <details className="fixcode">
             <summary>고칠 파일(robots.txt, llms.txt) 모두 보기</summary>
             <IntentPicker intent={intent} onIntent={setIntent} signal={signal} onSignal={setSignal} />
@@ -378,6 +383,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <CopyBlock name="llms.txt" text={llmsFix} hint={r.llmsDraft.needsInput ? "소개 문장 한 줄을 채운 뒤 올리세요" : `${site}/llms.txt`} />
             </div>
           </details>
+          )}
           <p className="vmeta">점검 {kstDateTime(r.checkedAt)} <button type="button" className="linkbtn" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 복사</button> {shareMsg || "결과는 서버에 남기지 않고 점검 이력만 이 브라우저에 저장해요."}</p>
 
           <details className="more" ref={moreRef}>

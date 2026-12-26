@@ -39,7 +39,7 @@ export function BuildingTitle() {
             <p className="hint">위 표는 {day(blog.week)} 주 값이에요. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 네이버 블로그 robots.txt에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
             <ul>{blog.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">{q.text}</a></li>)}</ul>
           </details>
-          <p className="bld-try">네이버 밖에도 글을 둔다면 그 주소를 점검해 보세요. 실린다는 보장은 없어요.</p>
+          <p className="bld-try">AI별 기록: <a href="/check?domain=blog.naver.com">네이버 블로그</a> <a href="/check?domain=notice.tistory.com">티스토리</a> <a href="/check?domain=brunch.co.kr">브런치</a></p>
         </div>
       )}
     </>

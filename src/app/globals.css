@@ -643,3 +643,12 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 .bld-case{max-width:none;margin:0 0 16px;font-size:16px;line-height:1.6}
 .bld-fresh{margin:8px 0 0;font-size:16px}
 .bld-case a{white-space:nowrap}
+
+/* 빌려 쓰는 곳의 AI 별 각주 수 */
+.platform{margin:var(--s4) 0}
+.platform h3{margin:0 0 var(--s2)}
+.platform table{width:100%;border-collapse:collapse}
+.platform th,.platform td{padding:8px 0;border-bottom:1px solid var(--rule);text-align:left;font-size:15px}
+.platform td{text-align:right;font-weight:700}
+.platform tr.zero td{color:var(--seal,#b3231a)}
+.bld-try a{display:inline-flex;align-items:center;min-height:var(--hit);margin-right:var(--s3)}
