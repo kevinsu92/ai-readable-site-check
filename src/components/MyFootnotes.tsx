@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import EmptyState from "@/components/EmptyState";
 import Link from "next/link";
-import { genrankCategoryUrl, genrankQuestionUrl, SITE_URL } from "@/lib/genrank";
+import { genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
 import type { Mine, MineHit } from "@/lib/footnotes/mine";
 
 const SHOWN = 3;
@@ -31,8 +31,8 @@ function Hit({ g, week }: { g: ReturnType<typeof group>[number]; week: string })
 
 /** 결과 맨 위의 '이번 주 각주에 몇 번'. 0번이면 대신 실린 곳을 보여 준다. */
 export default function MyFootnotes({ m, fresh, host }: { m: Mine; fresh: string[]; host: string }) {
-  // SITE_URL 의 배포 주소는 서버에만 있다. 브라우저에서는 지금 연 주소를 쓰고, 화면을 맞추는 동안은 서버 값을 그대로 둔다.
-  const origin = useSyncExternalStore(() => () => {}, () => location.origin, () => SITE_URL);
+  // 배포 주소 환경변수는 서버에만 있다. 화면을 맞추는 동안은 서버와 브라우저가 같은 값(빈 글)을 쓰고, 그다음 지금 연 주소를 붙인다.
+  const origin = useSyncExternalStore(() => () => {}, () => location.origin, () => "");
   const feed = `${origin}/watch/${encodeURIComponent(host.replace(/^www\./, ""))}`;
   if (!m.answers) return <EmptyState id="my-footnotes" />;
   const rows = group(m.hits, fresh);
