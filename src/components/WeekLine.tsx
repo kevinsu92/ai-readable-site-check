@@ -11,7 +11,7 @@ export default function WeekLine() {
   const back = (
     <>
       <WeekGuess weeks={weeks.weeks.map((w) => ({ week: w.week, n: w.answersWithShut, answers: w.answers }))} />
-      <p className="weekline" data-testid="come-back">다시 오면 지난번과 비교해 드려요. 달력 알림도 있어요.</p>
+      <p className="weekline" data-testid="come-back">다시 오면 지난번과 비교해 드려요. 주소를 점검하면 매주 각주 결과가 들어오는 달력 알림을 구독할 수 있어요.</p>
     </>
   );
   if (!last?.diff) return back;

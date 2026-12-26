@@ -1,6 +1,6 @@
 import EmptyState from "@/components/EmptyState";
 import Link from "next/link";
-import { genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
+import { genrankCategoryUrl, genrankQuestionUrl, SITE_URL } from "@/lib/genrank";
 import type { Mine, MineHit } from "@/lib/footnotes/mine";
 
 const SHOWN = 3;
@@ -29,7 +29,8 @@ function Hit({ g, week }: { g: ReturnType<typeof group>[number]; week: string })
 }
 
 /** 결과 맨 위의 '이번 주 각주에 몇 번'. 0번이면 대신 실린 곳을 보여 준다. */
-export default function MyFootnotes({ m, fresh }: { m: Mine; fresh: string[] }) {
+export default function MyFootnotes({ m, fresh, host }: { m: Mine; fresh: string[]; host: string }) {
+  const feed = `${SITE_URL}/watch/${encodeURIComponent(host.replace(/^www\./, ""))}`;
   if (!m.answers) return <EmptyState id="my-footnotes" />;
   const rows = group(m.hits, fresh);
   const list = (items: typeof rows) => <ul>{items.map((g) => <Hit key={g.h.key} g={g} week={m.week} />)}</ul>;
@@ -51,6 +52,10 @@ export default function MyFootnotes({ m, fresh }: { m: Mine; fresh: string[] }) 
           <p className="mine-top">{m.instead.top.map((t) => <span key={t.domain}><b>{t.domain}</b> 답 {t.answers}개</span>)}</p>
         </>
       )}
+      <div className="watch" data-testid="watch">
+        <a className="btn" href={feed.replace(/^https?:/, "webcal:")}>매주 결과를 내 달력에 받기</a>
+        <details><summary>구글 달력은 주소로 추가해요</summary><p className="hint">&lsquo;다른 캘린더&rsquo;의 &lsquo;URL로 추가&rsquo;에 이 주소를 붙여 넣으세요. <a href={feed}>{feed}</a></p></details>
+      </div>
       <p className="hint">질문 {m.questions}개만 뽑아 본 표본이에요.{m.hits.length === 0 && " AI가 이 사이트를 한 번도 안 썼다는 뜻은 아니에요."} <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
     </div>
   );

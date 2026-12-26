@@ -325,7 +325,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, robotsMode: fix?.mode, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
           <section className="cert-more" aria-label="GenRank 각주에서 본 이 사이트">
             {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
-            {r.mine && <MyFootnotes m={r.mine} fresh={fresh} />}
+            {r.mine && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} />}
             {(() => {
               const v = r.verdict;
               const h = buildHeadline({
