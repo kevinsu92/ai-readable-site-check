@@ -42,7 +42,7 @@ npm run typecheck && npm test
 
 ## 검색에 열리는 주소
 
-질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-27 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 226개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 226개 주소 어디에도 noindex가 없고 질문, 분야, 브랜드 화면은 `generateStaticParams`로 빌드할 때 HTML을 만듭니다.
+질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-27 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 227개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 227개 주소 어디에도 noindex가 없고 질문, 분야, 브랜드 화면은 `generateStaticParams`로 빌드할 때 HTML을 만듭니다.
 
 | 주소 | 수 | 열어 보기 | title을 만드는 코드 |
 |---|---|---|---|
@@ -50,7 +50,7 @@ npm run typecheck && npm test
 | `/footnotes/week/{주}` | 3 | [12월 20일 주](https://ai-readable-site-check.vercel.app/footnotes/week/2026-12-20) | `src/app/footnotes/week/[week]/page.tsx` |
 | `/category/{분야}` | 8 | [패션 잡화](https://ai-readable-site-check.vercel.app/category/products-fashion-accessories) | `src/app/category/[key]/page.tsx` |
 | `/brand/{브랜드}` | 165 | [Patagonia](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | `src/app/brand/[slug]/page.tsx` |
-| 고정 화면 | 8 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate) | `src/lib/page-meta.ts` |
+| 고정 화면 | 9 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate) | `src/lib/page-meta.ts` |
 
 [robots.txt](https://ai-readable-site-check.vercel.app/robots.txt)는 GPTBot, ClaudeBot 같은 AI 크롤러를 이름으로 허용하고 [llms.txt](https://ai-readable-site-check.vercel.app/llms.txt)에 주요 주소를 적었습니다.
 
@@ -102,6 +102,12 @@ npm run typecheck && npm test
 네이버 블로그나 티스토리 주소를 점검하면 robots.txt 고치기 안내 대신 [AI별 각주 수](src/components/PlatformRecord.tsx)가 나옵니다. 글쓴이가 고칠 수 없는 파일이라서입니다. 3주 동안 티스토리는 Claude와 GPT 답에 0번, Gemini 답에 131번 실렸습니다. 각주가 적은 이유는 이 자료로 알 수 없습니다.
 
 점검은 보통 5~10초 걸리며 그동안 자리 표시를 보여 줍니다. 실패하면 이유와 다시 시도 단추를 보여 주고, GenRank 호출이 안 되면 [저장해 둔 값](data/derived)을 씁니다.
+
+## 올리기 전에 한 벌 더 (/write)
+
+Claude와 GPT가 12월 6일부터 3주 동안 단 각주 1,047개 가운데 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 글은 6개였습니다. 답 하나에서 같은 주소는 한 번만 셌고 왜 적은지는 이 자료로 알 수 없습니다(`scripts/write-titles.mjs`).
+
+블로그에 올리려던 글을 붙여 넣고 손님이 물을 만한 질문을 고르면, 그 질문에서 Claude와 GPT가 각주로 단 글 제목과 GenRank.com 질문 링크가 나옵니다. 제목을 적고 "한 벌 만들기"를 누르면 홈페이지에 올릴 HTML 파일, 검색용 봇에게 문을 여는 robots.txt 줄, sitemap 줄이 나옵니다. 파일은 휴대폰 공유로 담당자에게 보내거나 저장합니다. 모두 브라우저 안에서 만들고 글은 서버로 보내지 않습니다. 붙여 넣은 태그와 따옴표는 글자로만 남기며 `write.test.ts`가 확인합니다. 올린다고 AI 답에 실린다는 보장은 없습니다.
 
 ## 다시 여는 이유
 

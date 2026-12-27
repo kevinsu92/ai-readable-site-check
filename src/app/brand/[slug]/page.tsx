@@ -77,7 +77,7 @@ export default async function BrandPage({ params }: P) {
         <header>
           <p className="eyebrow">{topCat?.name ?? "브랜드"}{b.host ? `, ${b.host}` : ""}</p>
           <h1>{b.name}</h1>
-          {top && <p className="lead">AI 추천 {top.rank}위 / {top.total}곳{top.previous_rank ? ` (전주 ${top.previous_rank}위)` : ""}</p>}
+          {top && <p className="lead">AI 추천 {top.rank}위 / {top.total}곳{top.previous_rank ? ` (전주 ${top.previous_rank}위)` : ""} <span className="source"><a href={genrankBrandUrl(b.slug)} rel="noopener">GenRank.com 원문</a>, {lo.status.week ?? getDataset().meta.week_start} 주</span></p>}
         </header>
         <SampleBanner />
         {!reading ? (

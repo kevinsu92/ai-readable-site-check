@@ -1,6 +1,7 @@
 /** 주소마다 다른 공유 카드의 글. /card/{이름} 이 그린다. */
 export const CARDS: Record<string, { kicker: string; title: string; note: string }> = {
   check: { kicker: "내 사이트 점검", title: "AI가 들어올 수 있을까", note: "GPTBot과 ClaudeBot에게 열려 있는지 바로 확인" },
+  write: { kicker: "글을 올리기 전에", title: "한 벌 더 만들기", note: "블로그 글을 AI가 들어올 수 있는 내 홈페이지에도" },
   preview: { kicker: "미리보기", title: "이 줄을 올리면", note: "robots.txt 한 줄에 각주의 도장이 바뀌어요" },
   generate: { kicker: "생성기", title: "robots.txt 만들기", note: "허용할 AI 봇을 고르면 llms.txt까지" },
   crawlers: { kicker: "크롤러별 현황", title: "누가 더 막혀 있을까", note: "AI 크롤러별 허용과 차단 표본 집계" },

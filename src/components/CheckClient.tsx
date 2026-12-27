@@ -1,4 +1,5 @@
 "use client";
+import { genrankSourcesUrl } from "@/lib/genrank";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -440,7 +441,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               ) : r.cited ? (
                 <p className="hint">{r.cited.listed === "closed-only" ? "AI 크롤러를 차단한 인용 상위 출처 목록에는 없습니다. 인용 여부 자체는 GenRank.com에서 확인하세요." : "GenRank 인용 상위 100개 도메인에는 없습니다."}</p>
               ) : null}
-              <p className="source"><a href={r.verdict?.state === "found" && r.verdict.url ? r.verdict.url : "https://www.genrank.com"} rel="noopener">{r.verdict?.state === "found" ? `원문: GenRank.com ${r.verdict.name}` : "Source: GenRank.com"}</a></p>
+              <p className="source"><a href={r.verdict?.state === "found" && r.verdict.url ? r.verdict.url : genrankSourcesUrl()} rel="noopener">{r.verdict?.state === "found" ? `원문: GenRank.com ${r.verdict.name}` : "Source: GenRank.com"}</a></p>
             </aside>
             <figure className="sharecard">
               {/* eslint-disable-next-line @next/next/no-img-element */}

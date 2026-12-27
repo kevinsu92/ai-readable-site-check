@@ -2,7 +2,7 @@ import blogWeeks from "../../data/derived/blog-weeks.json";
 import { PLATFORMS, type Platform } from "@/lib/footnotes/platforms";
 import PlatformCells from "./PlatformCells";
 import WatchLinks from "./WatchLinks";
-import { genrankQuestionUrl } from "@/lib/genrank";
+import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 
 const MODELS = [
   ["anthropic/claude-haiku-5.5", "Claude"],
@@ -28,7 +28,7 @@ export default function PlatformRecord({ platform }: { platform: Platform }) {
         <thead><tr><th scope="col">AI</th><th scope="col">각주 수</th></tr></thead>
         <tbody>{rows.map(([label, n]) => <tr key={label} className={n ? undefined : "zero"}><th scope="row">{label}</th><td>{n.toLocaleString("ko-KR")}개</td></tr>)}</tbody>
       </table>
-      <p className="hint">칸은 가장 최근 주, 표는 {day(weeks[0].week)} 주부터 {weeks.length}주 동안 같은 질문의 답에서 센 값이에요. {name}의 robots.txt는 서비스 회사가 정하기 때문에 글쓴이가 고칠 수 없어요. 어떤 AI에서 각주가 적거나 없는 까닭은 이 자료만으로는 알 수 없어요. <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
+      <p className="hint">칸은 가장 최근 주, 표는 {day(weeks[0].week)} 주부터 {weeks.length}주 동안 같은 질문의 답에서 센 값이에요. {name}의 robots.txt는 서비스 회사가 정하기 때문에 글쓴이가 고칠 수 없어요. 어떤 AI에서 각주가 적거나 없는 까닭은 이 자료만으로는 알 수 없어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
       <ul className="pf-q">{(weeks[weeks.length - 1].top?.[platform] ?? []).map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">GenRank.com 질문: {q.text}</a></li>)}</ul>
       <h3>지금 할 일</h3>
       <p>AI가 읽었으면 하는 글은 robots.txt를 직접 정할 수 있는 곳에도 올려 두고 그 주소를 점검해 보세요. 실린다는 보장은 없어요.</p>

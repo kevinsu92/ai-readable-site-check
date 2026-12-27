@@ -1,6 +1,6 @@
 import { fmtReadRange } from "@/lib/date";
 import Link from "next/link";
-import { SOURCE_LABEL, formatWeek } from "@/lib/genrank";
+import { SOURCE_LABEL, formatWeek, genrankSourcesUrl } from "@/lib/genrank";
 import { getDataset } from "@/lib/data";
 
 export { Badge } from "./Badge";
@@ -10,7 +10,7 @@ export function SourceNote({ href, label, what, linkText }: { href?: string; lab
   const m = getDataset().meta;
   return (
     <p className="source">
-      <a href={href ?? "https://www.genrank.com"} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>
+      <a href={href ?? genrankSourcesUrl()} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>
         {linkText ?? SOURCE_LABEL}
       </a>
       {", "}

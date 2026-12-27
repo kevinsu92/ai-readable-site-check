@@ -1,7 +1,7 @@
 import EmptyState from "@/components/EmptyState";
 import WatchLinks from "./WatchLinks";
 import Link from "next/link";
-import { genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
+import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import type { Mine, MineHit } from "@/lib/footnotes/mine";
 
 const SHOWN = 3;
@@ -53,7 +53,7 @@ export default function MyFootnotes({ m, fresh, host }: { m: Mine; fresh: string
         </>
       )}
       <WatchLinks host={host} />
-      <p className="hint">질문 {m.questions}개만 뽑아 본 표본이에요.{m.hits.length === 0 && " AI가 이 사이트를 한 번도 안 썼다는 뜻은 아니에요."} <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
+      <p className="hint">질문 {m.questions}개만 뽑아 본 표본이에요.{m.hits.length === 0 && " AI가 이 사이트를 한 번도 안 썼다는 뜻은 아니에요."} <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
     </div>
   );
 }

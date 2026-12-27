@@ -17,6 +17,7 @@ export function llmsTxt(): string {
 
 - [AI 크롤러 차단 확인](${SITE_URL}/check): 도메인을 넣으면 AI 크롤러 9종을 허용하는지 막는지 판정
 - [llms.txt와 robots.txt 생성기](${SITE_URL}/generate): 브라우저에서 만들어 복사
+- [올리기 전에 한 벌 더](${SITE_URL}/write): 블로그에 올릴 글을 내 홈페이지용 HTML 파일과 robots.txt, sitemap 줄로 만듦
 - [AI 크롤러별 현황](${SITE_URL}/crawlers): 표본에서 크롤러별로 허용한 곳과 막은 곳의 수
 - [방법과 표본, 한계](${SITE_URL}/about): 데이터 출처, 표본 크기, 점수 계산 방식
 

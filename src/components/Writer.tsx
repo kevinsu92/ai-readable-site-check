@@ -1,0 +1,135 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import CopyBlock from "./CopyBlock";
+import { buildPage, pageUrl, ROBOTS_LINES, sitemapLine } from "@/lib/write-page";
+import { genrankQuestionUrl } from "@/lib/genrank";
+import type { WriteData } from "@/lib/write";
+
+export default function Writer({ data }: { data: WriteData }) {
+  const [body, setBody] = useState("");
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState(data.questions[0]?.slug ?? "");
+  const [address, setAddress] = useState("");
+  const [original, setOriginal] = useState<"home" | "blog">("home");
+  const [blog, setBlog] = useState("");
+  const [made, setMade] = useState<{ html: string; url: URL | null; date: string; canShare: boolean } | null>(null);
+  const [msg, setMsg] = useState("");
+  // 담당자에게 보낸 뒤 며칠 뒤에 다시 열어도 쓰던 글이 남아 있게 이 브라우저에만 둔다.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem("aisite.write.v1") ?? "{}") as Record<string, string>;
+      if (d.body) { setBody(d.body); setTitle(d.title ?? ""); setAddress(d.address ?? ""); setSlug((s) => d.slug ?? s); setRestored(true); }
+    } catch { /* 저장소를 못 쓰면 빈 화면으로 시작한다 */ }
+  }, []);
+  useEffect(() => {
+    if (!body && !title && !address) return;
+    try { localStorage.setItem("aisite.write.v1", JSON.stringify({ body, title, address, slug })); } catch { /* 저장 못 해도 만들기는 된다 */ }
+  }, [body, title, address, slug]);
+  function clear() {
+    try { localStorage.removeItem("aisite.write.v1"); } catch { /* 지울 것이 없다 */ }
+    setBody(""); setTitle(""); setAddress(""); setMade(null); setRestored(false);
+  }
+  const q = data.questions.find((x) => x.slug === slug);
+  const url = pageUrl(address);
+  const blogUrl = pageUrl(blog);
+  const name = made ? `post-${made.date}.html` : "";
+  const file = () => new File([made!.html], name, { type: "text/html" });
+  // 입력을 고치면 앞에 만든 파일은 낡았으므로 지운다.
+  const edit = (set: (v: string) => void) => (e: { target: { value: string } }) => { set(e.target.value); setMade(null); };
+
+  function make() {
+    if (!title.trim() || !body.trim()) return setMsg("글과 제목을 먼저 적어 주세요.");
+    const date = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
+    const html = buildPage({ title, body, date, canonical: original === "blog" ? blogUrl : url });
+    const canShare = !!navigator.canShare?.({ files: [new File([html], "post.html", { type: "text/html" })] });
+    setMade({ html, url, date, canShare });
+    setMsg("");
+  }
+  function save() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file());
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(made!.html); setMsg("HTML을 복사했어요."); }
+    catch { setMsg("복사하지 못했어요. 아래 내용을 직접 선택해 복사하세요."); }
+  }
+  async function share() {
+    try {
+      await navigator.share({ files: [file()], title: title.trim() });
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setMsg("보내지 못했어요. 파일 저장을 눌러 첨부해 주세요.");
+    }
+  }
+
+  return (
+    <div className="gen">
+      <form className="card" onSubmit={(e) => { e.preventDefault(); make(); }}>
+        {restored && <p className="hint">지난번에 쓰던 글을 불러왔어요. <button type="button" className="ghost" onClick={clear}>지우고 새로 쓰기</button></p>}
+        <label>
+          1. 블로그에 올릴 글을 붙여 넣으세요
+          <textarea rows={6} value={body} onChange={edit(setBody)} placeholder="이번 주부터 새 메뉴를 냅니다." />
+        </label>
+        <label>
+          2. 손님이 AI에게 물을 법한 질문을 고르세요
+          <select value={slug} onChange={(e) => setSlug(e.target.value)}>
+            {data.questions.map((x) => <option key={x.slug} value={x.slug}>{x.text}</option>)}
+          </select>
+        </label>
+        {q && (
+          <div>
+            <h3>이 질문에 Claude와 GPT가 각주로 단 글</h3>
+            <ul>
+              {q.titles.map((t) => <li key={t.url}><a href={t.url} rel="noopener nofollow">{t.title}</a> <small className="mute">{t.host}</small></li>)}
+            </ul>
+            <p className="hint">추천 목록도 잘 쓰는 법도 아니에요. 그 답에 달렸던 글의 제목이에요.</p>
+            <p className="source"><a href={genrankQuestionUrl(q.slug)} rel="noopener">이 질문의 답과 각주, 출처: GenRank.com</a>, {data.from}부터 {data.week} 주까지</p>
+          </div>
+        )}
+        <label>
+          3. 내 글의 제목. 손님이 물은 것에 답하는 말로 적어 보세요
+          <input value={title} onChange={edit(setTitle)} />
+        </label>
+        <label>
+          4. 홈페이지에 올릴 주소 (몰라도 됩니다)
+          <input value={address} onChange={edit(setAddress)} inputMode="url" autoComplete="off" placeholder="myshop.co.kr/menu" />
+        </label>
+        <fieldset>
+          <legend>같은 글이 두 곳에 있을 때 검색에 먼저 알릴 원본</legend>
+          <label className="check"><input type="radio" checked={original === "home"} onChange={() => { setOriginal("home"); setMade(null); }} />홈페이지 글</label>
+          <label className="check"><input type="radio" checked={original === "blog"} onChange={() => { setOriginal("blog"); setMade(null); }} />블로그 글</label>
+          {original === "blog" && <input aria-label="블로그 글 주소" value={blog} onChange={edit(setBlog)} inputMode="url" placeholder="blog.naver.com/내아이디/글번호" />}
+        </fieldset>
+        <button type="submit" className={made ? "ghost" : undefined} data-testid="write-make">한 벌 만들기</button>
+        <p className="hint">쓴 글은 이 휴대폰 안에서만 처리하고 어디로도 보내지 않아요. 남의 글이나 손님 정보는 넣지 마세요. 문을 열어 두는 일이라 AI에 실릴지는 알 수 없어요.</p>
+        <p className="errmsg" role="status">{msg}</p>
+      </form>
+
+      {made && (
+        <div className="outputs" data-testid="write-out">
+          <section className="card">
+            <div className="outhead">
+              <h3>{name}</h3>
+              <div>
+                {made.canShare && <button type="button" onClick={share}>담당자에게 보내기</button>}{" "}
+                <button type="button" className="ghost" onClick={save}>파일 저장</button>{" "}
+                <button type="button" className="ghost" onClick={copy}>HTML 복사</button>
+              </div>
+            </div>
+            <pre tabIndex={0} aria-label={`${name} 내용`}>{made.html}</pre>
+          </section>
+          <CopyBlock name="robots.txt" text={ROBOTS_LINES} hint="점검에서 문이 닫혀 있을 때만 더하세요. * 묶음에 Disallow 줄이 있으면 이 묶음에도 옮겨 적어야 합니다." />
+          {made.url && <CopyBlock name="sitemap.xml" text={sitemapLine(made.url, made.date)} hint="urlset 안에 한 줄 더하세요." />}
+          <p>
+            5. 올린 뒤에는{" "}
+            <Link href={made.url ? `/check?domain=${encodeURIComponent(made.url.hostname)}` : "/check"}>AI가 들어올 수 있는지 점검하세요</Link>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

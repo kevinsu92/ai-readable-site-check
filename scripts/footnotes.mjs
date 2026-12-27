@@ -3,6 +3,7 @@
 // 실행: node scripts/footnotes.mjs (이미 읽은 robots.txt 는 다시 읽지 않는다. 새로 읽으려면 --refresh)
 // GenRank 응답(data/raw/footnotes/questions.json)이 없을 때만 API 를 부른다. 키는 .env 에서 메모리로만 읽고 출력하지 않는다.
 import { blogWeek } from "./blog-count.mjs";
+import { writeTitles } from "./write-titles.mjs";
 import fs from "node:fs";
 import { safeGet } from "../src/lib/safe-fetch.ts";
 import { excludedReason, familyOf, FAMILIES, judgeAll, judgeDoor, namedAllowed } from "../src/lib/footnotes/doors.ts";
@@ -169,6 +170,7 @@ const counted = [...past, questions].map(blogWeek);
 const BLOG_FILE = "data/derived/blog-weeks.json";
 const olderBlog = fs.existsSync(BLOG_FILE) ? JSON.parse(fs.readFileSync(BLOG_FILE, "utf8")).filter((w) => w.week < counted[0].week) : [];
 fs.writeFileSync(BLOG_FILE, JSON.stringify([...olderBlog, ...counted]));
+fs.writeFileSync("data/derived/write.json", JSON.stringify(writeTitles([...past, questions])));
 console.log(weeks.map((w) => `${w.week} v${w.methodology} 답 ${w.answersWithShut}/${w.answers}, 쪽 ${new Set(w.cases.map((c) => c.url)).size}, 질문 ${w.questions}`).join("\n"));
 
 const answers = sheets.flatMap((s) => s.answers.map((a) => ({ ...a, slug: s.slug })));

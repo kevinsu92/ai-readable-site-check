@@ -15,6 +15,11 @@ export const PAGES = {
     description: "도메인만 넣으면 GPTBot, ClaudeBot, Google-Extended 같은 AI 크롤러가 내 사이트를 읽을 수 있는지 robots.txt와 llms.txt, sitemap으로 점검하고, 바로 복사할 수정안을 드립니다.",
     image: "/card/check",
   },
+  "/write": {
+    title: "올리기 전에 한 벌 더: 블로그 글을 AI가 읽을 수 있는 내 홈페이지에도",
+    description: "블로그에 올리기 전의 글을 붙여 넣으면, 같은 질문에 Claude와 GPT가 각주로 단 글 제목을 보여 주고 홈페이지용 HTML과 robots.txt, sitemap 줄을 만들어요. 출처 GenRank.com.",
+    image: "/card/write",
+  },
   "/preview": {
     title: "robots.txt 이 줄을 올리면, AI 각주에 어떻게 보일까",
     description: "검색용 AI 봇을 막는 줄을 켜고 끄면 이번 주 AI 답의 어느 각주에 '막았는데 실림' 도장이 찍히는지 바로 보여 줘요. 출처 GenRank.com.",

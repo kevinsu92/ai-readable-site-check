@@ -59,6 +59,7 @@ export function BlogFind() {
           <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${day(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
           <p className="bld-sub">검색창 AI는 {run.length > 1 ? sum("search") : blog.searchCites}개를 달았어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}{noTistory ? "두 곳은" : "네이버 블로그는"} Claude와 GPT 봇을 막아 뒀는데, 그 때문인지는 알 수 없어요.</p>
           {blog.questions[0] && <p className="bld-src">{day(blog.week)} 주, <a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">GenRank.com 원문</a></p>}
+          <p className="tap"><Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
         </div>
       )}
     </>
@@ -68,7 +69,7 @@ export function BlogFind() {
 export default function BuildingHero() {
   return (
     <div className="bldwrap">
-      <FootnoteBuilding v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
+      <FootnoteBuilding week={day(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
       <BlogMore />
       <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요.</p>
       {example && <p className="bld-case" data-testid="example-case">GenRank.com 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}

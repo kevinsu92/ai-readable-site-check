@@ -20,7 +20,7 @@ import { byFamily, type Ticket as Case } from "@/lib/footnotes/ticket";
 import { overlap } from "@/lib/footnotes/overlap";
 // 검표 문제는 2026-12-20 주 답으로 고정한다. 새 주가 들어와도 문제가 사라지지 않는다.
 import frozen from "../../../data/derived/ticket.json";
-import { genrankCategoryUrl, genrankQuestionUrl, GENRANK_ORIGIN } from "@/lib/genrank";
+import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 
 export function generateMetadata(): Metadata {
   const s = summarize(getFootnotes().sheets);
@@ -49,9 +49,9 @@ export default function FootnotesPage() {
   return (
     <>
       <h1>AI 출입 명부</h1>
-      <p className="door-num">&ldquo;들어오지 마세요&rdquo;라고 적힌 글이 AI의 각주에 <b>{s.shutPages}쪽</b> 있었어요. {d.weekStart} 주 답변이고 robots.txt는 {d.robotsReadOn}에 읽었어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
+      <p className="door-num">&ldquo;들어오지 마세요&rdquo;라고 적힌 글이 AI의 각주에 <b>{s.shutPages}쪽</b> 있었어요. {d.weekStart} 주 답변이고 robots.txt는 {d.robotsReadOn}에 읽었어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
       {quiz && <Ticket t={quiz} names={quiz.week === d.weekStart} />}
-      {shared.pages > 0 && <p data-testid="overlap">{d.weekStart} 주에 GenRank가 AI 여섯 곳에 물은 질문 {d.sheets.length}개를 하나씩 세면 각주 {shared.pages.toLocaleString("ko-KR")}건 가운데 {shared.single.toLocaleString("ko-KR")}건은 한 AI만 단 주소였어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>}
+      {shared.pages > 0 && <p data-testid="overlap">{d.weekStart} 주에 GenRank가 AI 여섯 곳에 물은 질문 {d.sheets.length}개를 하나씩 세면 각주 {shared.pages.toLocaleString("ko-KR")}건 가운데 {shared.single.toLocaleString("ko-KR")}건은 한 AI만 단 주소였어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>}
       {last?.diff && (
         <section aria-labelledby="week-h" data-testid="week-strip">
           <h2 id="week-h">이번 주 명부</h2>
@@ -82,7 +82,7 @@ export default function FootnotesPage() {
             </dl>
             <p className="hint">위 숫자는 막아 둔 글을 각주로 단 답을 AI별로 센 거예요. 네이버 답에 실린 네이버 글과 구글 답에 실린 구글, 유튜브 글은 세지 않았어요. 질문이 적어서 어느 AI가 더하다고 순위를 매기기는 어려워요.</p>
             </details>
-            <p className="fn-src"><a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
+            <p className="fn-src"><a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
           </div>
         </div>
         <div className="fn-main">
