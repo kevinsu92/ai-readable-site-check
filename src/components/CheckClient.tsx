@@ -245,6 +245,17 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   const certWeek = r ? weekText(r.genrankLive?.week ?? r.compare?.week ?? r.cited?.week ?? null) : "";
   const serverBad = !!rep?.items.some((i) => i.key === "server" && i.tone === "bad");
 
+  const examples = (
+      state.kind === "idle" && (
+        <p className="examples">
+          {embedded ? "예시:" : "내 사이트 전에 결과부터 보려면:"}{" "}
+          {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["daangn.com", "당근"], ["patagonia.co.kr", "파타고니아"]] as const).map(([d, n]) => (
+            <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}><span>{embedded ? n : `${n} 점검 결과 보기`}</span><small>{d}</small></a>
+          ))}
+        </p>
+      )
+  );
+
   const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
         <label htmlFor="dom">{embedded ? "쇼핑몰, 블로그 배포 전날 확인" : "내 사이트 도메인"}</label>
@@ -252,7 +263,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
         </div>
-        {embedded && <p className="what">네 AI의 문과 고칠 파일, 새 주 알림까지.</p>}
+        {embedded && <p className="what">네 AI의 문과 고칠 파일을 받고, 다음에 열면 지난번과 견줘요.</p>}
+        {embedded && examples}
         <details className="simnote">
           <summary>AI 봇 흉내는 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
           <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap만 읽고 저장하지 않아요.</p>
@@ -273,14 +285,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       {!embedded && recent.length > 0 && state.kind === "idle" && (
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
       )}
-      {state.kind === "idle" && (
-        <p className="examples">
-          {embedded ? "예시:" : "내 사이트 전에 결과부터 보려면:"}{" "}
-          {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["daangn.com", "당근"], ["patagonia.co.kr", "파타고니아"]] as const).map(([d, n]) => (
-            <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}><span>{embedded ? n : `${n} 점검 결과 보기`}</span><small>{d}</small></a>
-          ))}
-        </p>
-      )}
+      {!embedded && examples}
       {embedded && state.kind === "idle" && <p className="lp-entry"><Link href="/preview">robots.txt 한 줄 켜 보기</Link></p>}
       <div aria-live="polite">
         {state.kind === "loading" && <p className="hint" aria-busy="true">3가지 파일과 AI 봇 응답을 읽는 중이에요(보통 5~10초).</p>}

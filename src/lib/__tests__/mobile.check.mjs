@@ -37,6 +37,11 @@ for (const width of [320, 390]) {
   for (const path of PATHS) {
     await page.goto(BASE + path, { waitUntil: "networkidle" });
     const problems = [...new Set(await page.evaluate(measure))];
+    // 홈은 밀지 않고도 제목, 주소 입력창, 확인 단추, 예시 주소가 보여야 한다
+    if (path === "/") for (const sel of ["h1", "#dom", "[data-testid=check-submit]", "[data-testid=example-domain]"]) {
+      const box = await page.locator(sel).first().boundingBox();
+      if (!box || box.y + box.height > 640) problems.push(`첫 화면(640px) 밖: ${sel}`);
+    }
     bad += problems.length;
     console.log(`${problems.length ? "FAIL" : "ok  "} ${width}px ${path}${problems.length ? `\n     ${problems.join("\n     ")}` : ""}`);
   }

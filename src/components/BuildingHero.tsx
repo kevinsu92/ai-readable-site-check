@@ -24,6 +24,26 @@ export function BuildingTitle() {
   return <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>;
 }
 
+/** 발견의 AI 별 값과 원문, 플랫폼 기록 링크. 건물이 첫 화면에 보이도록 건물 아래에 둔다. */
+function BlogMore() {
+  const blog = blogFinding(getFootnotes());
+  if (!blog) return null;
+  const run = streak(blogWeeks, blog.week);
+  return (
+    <div data-testid="blog-more">
+          <details className="src-fold" data-testid="blog-sources">
+            <summary>AI별 수와 GenRank.com 원문</summary>
+            <table className="blog-t"><thead><tr><th scope="col">AI</th><th scope="col">네이버 블로그</th><th scope="col">전체 각주</th></tr></thead>
+              <tbody>{blog.models.map((m) => <tr key={m.name}><th scope="row">{m.name}</th><td>{m.blog}</td><td>{m.total}</td></tr>)}</tbody></table>
+            {run.length > 1 && <ul>{run.map((w) => <li key={w.week} className="hint">{day(w.week)} 주: 채팅형 AI 답 {w.chatAnswers}개에 {w.chat}개, 검색창 AI {w.search}개</li>)}</ul>}
+            <p className="hint">위 표는 {day(blog.week)} 주 값이에요. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 네이버 블로그 robots.txt에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
+            <ul>{blog.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">{q.text}</a></li>)}</ul>
+          </details>
+          <p className="bld-try">AI별 기록: <a href="/check?domain=blog.naver.com">네이버 블로그</a> <a href="/check?domain=notice.tistory.com">티스토리</a> <a href="/check?domain=brunch.co.kr">브런치</a></p>
+    </div>
+  );
+}
+
 /** 입력창 바로 아래에 놓는 발견. */
 export function BlogFind() {
   const blog = blogFinding(getFootnotes());
@@ -39,15 +59,6 @@ export function BlogFind() {
           <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${day(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
           <p className="bld-sub">검색창 AI는 {run.length > 1 ? sum("search") : blog.searchCites}개를 달았어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}두 곳은 Claude와 GPT 봇을 막아 뒀는데, 그 탓인지는 몰라요.</p>
           {blog.questions[0] && <p className="bld-src">{day(blog.week)} 주, <a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">GenRank.com 원문</a></p>}
-          <details className="src-fold" data-testid="blog-sources">
-            <summary>AI별 수와 GenRank.com 원문</summary>
-            <table className="blog-t"><thead><tr><th scope="col">AI</th><th scope="col">네이버 블로그</th><th scope="col">전체 각주</th></tr></thead>
-              <tbody>{blog.models.map((m) => <tr key={m.name}><th scope="row">{m.name}</th><td>{m.blog}</td><td>{m.total}</td></tr>)}</tbody></table>
-            {run.length > 1 && <ul>{run.map((w) => <li key={w.week} className="hint">{day(w.week)} 주: 채팅형 AI 답 {w.chatAnswers}개에 {w.chat}개, 검색창 AI {w.search}개</li>)}</ul>}
-            <p className="hint">위 표는 {day(blog.week)} 주 값이에요. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 네이버 블로그 robots.txt에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
-            <ul>{blog.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">{q.text}</a></li>)}</ul>
-          </details>
-          <p className="bld-try">AI별 기록: <a href="/check?domain=blog.naver.com">네이버 블로그</a> <a href="/check?domain=notice.tistory.com">티스토리</a> <a href="/check?domain=brunch.co.kr">브런치</a></p>
         </div>
       )}
     </>
@@ -58,6 +69,7 @@ export default function BuildingHero() {
   return (
     <div className="bldwrap">
       <FootnoteBuilding v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
+      <BlogMore />
       <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주에 없던 글이에요.</p>
       {example && <p className="bld-case" data-testid="example-case">GenRank.com 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
       <p className="bld-note">각주를 검색 봇 규칙에 대 본 값이에요. AI가 읽었다는 뜻은 아니에요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 판정 못 했어요. {day(b.week)} 주, <a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a></p>

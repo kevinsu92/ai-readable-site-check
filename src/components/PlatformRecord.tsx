@@ -1,5 +1,6 @@
 import blogWeeks from "../../data/derived/blog-weeks.json";
 import { PLATFORMS, type Platform } from "@/lib/footnotes/platforms";
+import PlatformCells from "./PlatformCells";
 
 const MODELS = [
   ["anthropic/claude-haiku-5.5", "Claude"],
@@ -20,11 +21,12 @@ export default function PlatformRecord({ platform }: { platform: Platform }) {
   return (
     <section className="platform" data-testid="platform-record" aria-labelledby="pf-h">
       <h3 id="pf-h">{name}의 글은 어느 AI 답에 실렸나</h3>
+      <PlatformCells name={name} sample={PLATFORMS[platform].sample} week={day(weeks[weeks.length - 1].week)} cells={MODELS.map(([id, label]) => ({ label, on: !!weeks[weeks.length - 1].platforms[platform]?.[id] }))} />
       <table>
         <thead><tr><th scope="col">AI</th><th scope="col">각주 수</th></tr></thead>
         <tbody>{rows.map(([label, n]) => <tr key={label} className={n ? undefined : "zero"}><th scope="row">{label}</th><td>{n.toLocaleString("ko-KR")}개</td></tr>)}</tbody>
       </table>
-      <p className="hint">{day(weeks[0].week)} 주부터 {weeks.length}주 동안 같은 질문의 답에서 센 값이에요. 여기 robots.txt는 {name} 쪽이 정해서 글쓴이가 고칠 수 없어요. 적거나 없는 이유는 이 자료로 알 수 없어요. <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
+      <p className="hint">칸은 가장 최근 주, 표는 {day(weeks[0].week)} 주부터 {weeks.length}주 동안 같은 질문의 답에서 센 값이에요. 여기 robots.txt는 {name} 쪽이 정해서 글쓴이가 고칠 수 없어요. 적거나 없는 이유는 이 자료로 알 수 없어요. <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
     </section>
   );
 }
