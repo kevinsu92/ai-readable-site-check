@@ -260,7 +260,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
       state.kind === "idle" && (
         <p className="examples">
           {embedded ? "예시:" : "내 사이트 전에 결과부터 보려면:"}{" "}
-          {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["daangn.com", "당근"], ["patagonia.co.kr", "파타고니아"]] as const).map(([d, n]) => (
+          {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["daangn.com", "당근"], ["genrank.com", "GenRank"]] as const).map(([d, n]) => (
             <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}><span>{embedded ? n : `${n} 점검 결과 보기`}</span><small>{d}</small></a>
           ))}
         </p>
@@ -269,7 +269,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
 
   const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
-        <label htmlFor="dom">{embedded ? "배포 전날, 내 사이트가 AI에게 열렸는지 확인" : "내 사이트 도메인"}</label>
+        <label htmlFor="dom">{embedded ? "배포 전날, AI 각주에 내 글이 실렸는지 확인" : "내 사이트 도메인"}</label>
         <div className="row">
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
@@ -350,6 +350,8 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
               </div>
             )}
           </div>
+          {/* 이번 주 각주에 실린 사이트는 그 횟수를 할 일보다 먼저 보인다 */}
+          {!!r.mine?.hits.length && !platformOf(r.host) && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} />}
           {platformOf(r.host) ? <PlatformRecord platform={platformOf(r.host)!} /> : (
             <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} changes={rep!.todo.file === "robots" && fix?.mode === "merged" ? { added: fix.added ?? "", removed: fix.removed ?? [] } : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
             onRecheck={() => run(r.host, { score: r.score })}
@@ -357,7 +359,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
           )}
           <section className="cert-more" aria-label="GenRank 각주에서 본 이 사이트">
             {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
-            {r.mine && !["naverblog", "youtube"].includes(platformOf(r.host) ?? "") && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} />}
+            {r.mine && !(r.mine.hits.length && !platformOf(r.host)) && !["naverblog", "youtube"].includes(platformOf(r.host) ?? "") && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} />}
             {(() => {
               const v = r.verdict;
               const h = buildHeadline({

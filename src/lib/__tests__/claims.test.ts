@@ -27,3 +27,8 @@ test("손으로 쓴 말: 12월 6일부터 20일 주까지의 답 378개, 검색�
     tistoryGemini: tistory("google/gemini-3.5-flash-lite"),
   }, { weeks: 3, chatAnswers: 378, search: 776, tistoryClaudeGpt: 0, tistoryGemini: 131 }, "지난 세 주의 값이 손으로 쓴 수와 다르다");
 });
+
+test("손으로 쓴 말: 홈 제목 '자기 봇에게 오지 말라고 적은 글을 각주로 달았어요'", () => {
+  const w = read("door-weeks").weeks.at(-1);
+  assert.ok(w.answersWithShut > 0, `${w.week} 주에는 그런 답이 0개다. 홈 제목(src/lib/home-headline.ts)을 고친 뒤 배포한다`);
+});

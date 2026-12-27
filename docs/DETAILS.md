@@ -51,7 +51,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 | 홈에서 주소를 넣는 화면 | 이 사이트를 점검한 열람 허가증 | 크롤러마다 허용하고 막는 비율 |
 |:---:|:---:|:---:|
-| <img src="../public/screenshots/home-390.png" width="250" alt="휴대폰 홈 화면. 812쪽 중 89쪽이라는 제목 아래에 각주 건물과 주소 입력창이 있다"> | <img src="../public/screenshots/check-390.png" width="250" alt="이 사이트를 점검한 결과. 열람 허가 100점 허가증 안에 네 문이 열려 있다"> | <img src="../public/screenshots/crawlers-390.png" width="250" alt="GPTBot과 ClaudeBot 같은 AI 크롤러별로 허용한 곳과 막은 곳을 센 목록"> |
+| <img src="../public/screenshots/home-390.png" width="250" alt="휴대폰 홈 화면. AI가 자기 봇에게 닫힌 글을 각주로 달았다는 제목 아래에 주소 입력창과 각주 건물이 있다"> | <img src="../public/screenshots/check-390.png" width="250" alt="이 사이트를 점검한 결과. 열람 허가 100점 허가증 안에 네 문이 열려 있다"> | <img src="../public/screenshots/crawlers-390.png" width="250" alt="GPTBot과 ClaudeBot 같은 AI 크롤러별로 허용한 곳과 막은 곳을 센 목록"> |
 
 | robots.txt와 llms.txt 만들기 | 카테고리별 AI 추천 순위와 사이트 준비도 |
 |:---:|:---:|
@@ -61,7 +61,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 <img src="../public/screenshots/footnotes-390.png" width="250" alt="AI 출입 명부. 이번 주 새로 실림과 이어짐, 빠짐 수와 네 칸 출입 장부">
 
-써 보는 순서는 홈 한 곳에서 끝납니다. 도메인을 입력하거나 “당근 점검 결과 보기” 버튼을 누르면 점수와 AI 크롤러 9종 판정이 나옵니다. GenRank 브랜드라면 같은 카테고리의 AI 추천 상위 10곳과 준비도를 비교해 주고, 이어서 robots.txt와 llms.txt 수정안을 복사할 수 있습니다. 결과는 공유 카드가 붙은 링크로 보낼 수 있고, 지난번 대비 변화를 확인하거나 한 달 뒤 재점검 일정(`.ics`)을 받을 수도 있습니다.
+써 보는 순서는 홈 한 곳에서 끝납니다. 도메인을 입력하거나 예시의 “당근” 단추을 누르면 점수와 AI 크롤러 9종 판정이 나옵니다. GenRank 브랜드라면 같은 카테고리의 AI 추천 상위 10곳과 준비도를 비교해 주고, 이어서 robots.txt와 llms.txt 수정안을 복사할 수 있습니다. 결과는 공유 카드가 붙은 링크로 보낼 수 있고, 지난번 대비 변화를 확인하거나 한 달 뒤 재점검 일정(`.ics`)을 받을 수도 있습니다.
 
 주요 요소에는 `data-testid`를 붙였습니다(`domain-input`, `example-domain`, `check-submit`, `check-result`, `compare-card`, `copy-robots-txt`, `share-link`).
 
@@ -94,7 +94,7 @@ npm run build && npm run start -- -p 3000     # 다른 터미널
 BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 ```
 
-기준 폭이나 44px 터치 영역, 화면 순서 같은 반응형 규칙은 [DESIGN.md §8](../DESIGN.md)에 있습니다.
+44px 터치 영역과 화면 순서 같은 규칙은 [DESIGN.md](../DESIGN.md)에 있습니다.
 
 ## 페이지별 title, description, og:image
 
@@ -117,7 +117,7 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 
 | 화면 | 링크 위치 | 대상 |
 |---|---|---|
-| 홈 | 건물 아래 '답 252개 중' 문장 밑 질문 목록, 창 수 문장 옆, 건물 아래 분야 목록 | `/ko-kr/q/{slug}` 11곳, `/ko-kr/c/{key}` 14곳, `/ko-kr/sources` |
+| 홈 | 제목 아래 '답 252개 중' 문장, 건물 아래 질문 목록, 창 수 문장 옆, 건물 아래 분야 목록 | `/ko-kr/q/{slug}` 11곳, `/ko-kr/c/{key}` 14곳, `/ko-kr/sources` |
 | `/check` | 요약의 GenRank 순위와 인용 줄, 비교표 아래, GenRank 정보 블록 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
 | `/categories` | 카테고리 타일마다 | `/ko-kr/c/{key}` |
 | `/category/[key]` | 브랜드 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
