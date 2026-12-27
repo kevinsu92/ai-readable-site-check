@@ -9,11 +9,11 @@ import type { WriteData } from "@/lib/write";
 export default function Writer({ data }: { data: WriteData }) {
   const [body, setBody] = useState("");
   const [title, setTitle] = useState("");
-  const [slug, setSlug] = useState(data.questions[0]?.slug ?? "");
+  const [slug, setSlug] = useState(data.questions.find((x) => x.slug === "baby-nursery-best-kids-desk-chair")?.slug ?? data.questions[0]?.slug ?? "");
   const [address, setAddress] = useState("");
   const [original, setOriginal] = useState<"home" | "blog">("home");
   const [blog, setBlog] = useState("");
-  const [made, setMade] = useState<{ html: string; url: URL | null; date: string; canShare: boolean } | null>(null);
+  const [made, setMade] = useState<{ html: string; url: URL | null; site: string; date: string; canShare: boolean } | null>(null);
   const [msg, setMsg] = useState("");
   // 담당자에게 보낸 뒤 며칠 뒤에 다시 열어도 쓰던 글이 남아 있게 이 브라우저에만 둔다.
   const [restored, setRestored] = useState(false);
@@ -39,12 +39,18 @@ export default function Writer({ data }: { data: WriteData }) {
   // 입력을 고치면 앞에 만든 파일은 낡았으므로 지운다.
   const edit = (set: (v: string) => void) => (e: { target: { value: string } }) => { set(e.target.value); setMade(null); };
 
+  useEffect(() => { if (made) document.querySelector("[data-testid=write-out]")?.scrollIntoView({ block: "start" }); }, [made]);
+
   function make() {
-    if (!title.trim() || !body.trim()) return setMsg("글과 제목을 먼저 적어 주세요.");
+    if (!title.trim() || !body.trim()) {
+      document.getElementById(body.trim() ? "write-title" : "write-body")?.focus();
+      return setMsg("글과 제목을 먼저 적어 주세요.");
+    }
     const date = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
-    const html = buildPage({ title, body, date, canonical: original === "blog" ? blogUrl : url });
+    const own = url && (url.pathname !== "/" || url.search) ? url : null;
+    const html = buildPage({ title, body, date, canonical: original === "blog" ? blogUrl : own });
     const canShare = !!navigator.canShare?.({ files: [new File([html], "post.html", { type: "text/html" })] });
-    setMade({ html, url, date, canShare });
+    setMade({ html, url: original === "home" ? own : null, site: url?.hostname ?? "", date, canShare });
     setMsg("");
   }
   function save() {
@@ -60,7 +66,9 @@ export default function Writer({ data }: { data: WriteData }) {
   }
   async function share() {
     try {
-      await navigator.share({ files: [file()], title: title.trim() });
+      const note = ["이 파일을 홈페이지에 올려 주세요.", "robots.txt는 덮어쓰지 말고, 점검에서 닫혀 있을 때만 아래 줄을 더해 주세요.", ROBOTS_LINES,
+        made!.url ? `sitemap.xml에 한 줄:\n${sitemapLine(made!.url, made!.date)}` : ""].filter(Boolean).join("\n\n");
+      await navigator.share({ files: [file()], title: title.trim(), text: note });
     } catch (e) {
       if ((e as Error).name !== "AbortError") setMsg("보내지 못했어요. 파일 저장을 눌러 첨부해 주세요.");
     }
@@ -72,7 +80,7 @@ export default function Writer({ data }: { data: WriteData }) {
         {restored && <p className="hint">지난번에 쓰던 글을 불러왔어요. <button type="button" className="ghost" onClick={clear}>지우고 새로 쓰기</button></p>}
         <label>
           1. 블로그에 올릴 글을 붙여 넣으세요
-          <textarea rows={6} value={body} onChange={edit(setBody)} placeholder="이번 주부터 새 메뉴를 냅니다." />
+          <textarea id="write-body" rows={6} value={body} onChange={edit(setBody)} placeholder="아이 책상 의자를 고를 때 먼저 볼 것을 적어요." />
         </label>
         <label>
           2. 손님이 AI에게 물을 법한 질문을 고르세요
@@ -82,17 +90,17 @@ export default function Writer({ data }: { data: WriteData }) {
         </label>
         {q && (
           <div>
-            <h3>이 질문에 Claude와 GPT가 각주로 단 글</h3>
-            <ul>
-              {q.titles.map((t) => <li key={t.url}><a href={t.url} rel="noopener nofollow">{t.title}</a> <small className="mute">{t.host}</small></li>)}
-            </ul>
+            <h2 className="write-q">&ldquo;{q.text}&rdquo; 답에 Claude와 GPT가 각주로 단 글</h2>
+            <ul>{q.titles.slice(0, 3).map((t) => <li key={t.url}>{t.title}</li>)}</ul>
+            {q.titles.length > 3 && <details className="src-fold"><summary>제목 {q.titles.length - 3}개 더 보기</summary>
+              <ul>{q.titles.slice(3).map((t) => <li key={t.url}>{t.title}</li>)}</ul></details>}
             <p className="hint">추천 목록도 잘 쓰는 법도 아니에요. 그 답에 달렸던 글의 제목이에요.</p>
             <p className="source"><a href={genrankQuestionUrl(q.slug)} rel="noopener">이 질문의 답과 각주, 출처: GenRank.com</a>, {data.from}부터 {data.week} 주까지</p>
           </div>
         )}
         <label>
           3. 내 글의 제목. 손님이 물은 것에 답하는 말로 적어 보세요
-          <input value={title} onChange={edit(setTitle)} />
+          <input id="write-title" value={title} onChange={edit(setTitle)} />
         </label>
         <label>
           4. 홈페이지에 올릴 주소 (몰라도 됩니다)
@@ -102,10 +110,11 @@ export default function Writer({ data }: { data: WriteData }) {
           <legend>같은 글이 두 곳에 있을 때 검색에 먼저 알릴 원본</legend>
           <label className="check"><input type="radio" checked={original === "home"} onChange={() => { setOriginal("home"); setMade(null); }} />홈페이지 글</label>
           <label className="check"><input type="radio" checked={original === "blog"} onChange={() => { setOriginal("blog"); setMade(null); }} />블로그 글</label>
+          {original === "blog" && <p className="hint">블로그를 원본으로 하면 검색이 AI에게 닫혀 있을 수 있는 쪽을 대표로 고를 수 있어요. 블로그 글 주소를 적어 주세요.</p>}
           {original === "blog" && <input aria-label="블로그 글 주소" value={blog} onChange={edit(setBlog)} inputMode="url" placeholder="blog.naver.com/내아이디/글번호" />}
         </fieldset>
         <button type="submit" className={made ? "ghost" : undefined} data-testid="write-make">한 벌 만들기</button>
-        <p className="hint">쓴 글은 이 휴대폰 안에서만 처리하고 어디로도 보내지 않아요. 남의 글이나 손님 정보는 넣지 마세요. 문을 열어 두는 일이라 AI에 실릴지는 알 수 없어요.</p>
+        <p className="hint">쓴 글은 이 브라우저 안에서만 처리하고 어디로도 보내지 않아요. 남의 글이나 손님 정보는 넣지 마세요. 검색 봇에게 문이 열려도 AI에 실릴지는 알 수 없어요.</p>
         <p className="errmsg" role="status">{msg}</p>
       </form>
 
@@ -124,10 +133,8 @@ export default function Writer({ data }: { data: WriteData }) {
           </section>
           <CopyBlock name="robots.txt" text={ROBOTS_LINES} hint="점검에서 문이 닫혀 있을 때만 더하세요. * 묶음에 Disallow 줄이 있으면 이 묶음에도 옮겨 적어야 합니다." />
           {made.url && <CopyBlock name="sitemap.xml" text={sitemapLine(made.url, made.date)} hint="urlset 안에 한 줄 더하세요." />}
-          <p>
-            5. 올린 뒤에는{" "}
-            <Link href={made.url ? `/check?domain=${encodeURIComponent(made.url.hostname)}` : "/check"}>AI가 들어올 수 있는지 점검하세요</Link>
-          </p>
+          {!made.url && original === "home" && <p className="hint">글이 열릴 주소를 끝까지 적으면(예: myshop.co.kr/menu) 원본 표시와 sitemap 줄도 만들어요.</p>}
+          <p><Link className="btn ghost" href={made.site ? `/check?domain=${encodeURIComponent(made.site)}` : "/check"}>5. 올린 뒤 AI가 들어올 수 있는지 점검하기</Link></p>
         </div>
       )}
     </div>

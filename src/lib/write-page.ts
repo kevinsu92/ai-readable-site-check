@@ -27,6 +27,9 @@ export function buildPage(o: { title: string; body: string; date: string; canoni
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
 ${o.canonical ? `<link rel="canonical" href="${esc(o.canonical.href)}">\n` : ""}<style>body{max-width:40em;margin:0 auto;padding:16px;font:17px/1.7 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}</style>
 </head>
 <body>

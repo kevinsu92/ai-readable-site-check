@@ -7,7 +7,7 @@ import blogWeeks from "../../data/derived/blog-weeks.json";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { view } from "@/lib/footnotes/building-view";
 import type { Building } from "@/lib/footnotes/building";
-import { GENRANK_ORIGIN, genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
+import {genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 
 const b = raw as unknown as Building;
 const last = doorWeeks.weeks[doorWeeks.weeks.length - 1];
@@ -58,8 +58,7 @@ export function BlogFind() {
         <div data-testid="blog-find">
           <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${day(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
           <p className="bld-sub">검색창 AI는 {run.length > 1 ? sum("search") : blog.searchCites}개를 달았어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}{noTistory ? "두 곳은" : "네이버 블로그는"} Claude와 GPT 봇을 막아 뒀는데, 그 때문인지는 알 수 없어요.</p>
-          {blog.questions[0] && <p className="bld-src">{day(blog.week)} 주, <a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">GenRank.com 원문</a></p>}
-          <p className="tap"><Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
+          <p className="bld-src tap">{blog.questions[0] && <span>{day(blog.week)} 주, <a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">GenRank.com 원문</a></span>} <Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
         </div>
       )}
     </>
@@ -73,7 +72,7 @@ export default function BuildingHero() {
       <BlogMore />
       <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요.</p>
       {example && <p className="bld-case" data-testid="example-case">GenRank.com 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
-      <p className="bld-note">각주를 robots.txt와 맞춰 본 결과예요. AI가 읽었다는 뜻은 아니에요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 알 수 없었어요. {day(b.week)} 주, <a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a></p>
+      <p className="bld-note">각주를 robots.txt와 맞춰 본 결과예요. AI가 읽었다는 뜻은 아니에요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 알 수 없었어요. {day(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
       <p className="bld-second" data-testid="findline">AI 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>는 <Link href="/footnotes">그 AI에게 막은 글을 각주로</Link> 달았어요. <a href="#week-guess">다음 주는?</a></p>
       <details className="src-fold" data-testid="lead-sources">
         <summary>{last.answersWithShut}개 답의 원문: GenRank.com 질문 {asked.length}개</summary>

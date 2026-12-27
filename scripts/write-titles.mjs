@@ -3,6 +3,17 @@ import { platformOf } from "../src/lib/footnotes/platforms.ts";
 
 const RENTED = (host) => platformOf(host) !== null || /(^|\.)instagram\.com$/.test(host);
 
+// 같은 제목은 하나, 한 사이트는 두 개까지. 여덟 글자가 안 되는 제목("Pricing" 등)은 뺀다.
+function pick(list) {
+  const titles = new Set(), hosts = {};
+  return list.sort((a, b) => b.n - a.n || a.url.localeCompare(b.url)).filter((t) => {
+    const key = t.title.replace(/\s+/g, " ").trim().toLowerCase();
+    if (t.title.trim().length < 8 || titles.has(key) || (hosts[t.host] ?? 0) >= 2) return false;
+    titles.add(key); hosts[t.host] = (hosts[t.host] ?? 0) + 1;
+    return true;
+  }).slice(0, 6);
+}
+
 export function writeTitles(weeks) {
   const q = {};
   let footnotes = 0, rented = 0;
@@ -20,6 +31,6 @@ export function writeTitles(weeks) {
   return {
     from: weeks[0][0].data.week_start, week: weeks.at(-1)[0].data.week_start, footnotes, rented,
     // 여러 답에 거듭 달린 순서로 여섯 개. 같은 수면 주소 순서라 매번 같다.
-    questions: Object.values(q).map(({ slug, text, seen }) => ({ slug, text, titles: Object.values(seen).sort((a, b) => b.n - a.n || a.url.localeCompare(b.url)).slice(0, 6) })),
+    questions: Object.values(q).map(({ slug, text, seen }) => ({ slug, text, titles: pick(Object.values(seen)) })),
   };
 }

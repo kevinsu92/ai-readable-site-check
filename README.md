@@ -1,16 +1,16 @@
 # AI에게 읽히는 사이트인가
 
-2026-12-06부터 3주 동안 Claude, GPT, Gemini의 답 378개에는 네이버 블로그 각주가 0개였고 구글과 네이버의 검색창 AI는 776개를 달았습니다(`src/lib/footnotes/blog-finding.ts`).
+AI의 답에 달린 각주를 그 사이트의 robots.txt와 맞춰 보고, 내 사이트에 어느 AI가 들어올 수 있는지 확인해 고칠 파일을 내주는 도구입니다. 블로그에 올리려던 글은 내 홈페이지용 파일로 한 벌 더 만듭니다(`/write`).
 
-아래 숫자는 따로 적지 않았으면 2026-12-20 주의 것입니다. 배포한 화면은 새 측정 주가 나오면 숫자가 바뀝니다.
+2026-12-06부터 3주 동안 Claude, GPT, Gemini의 답 378개에 네이버 블로그 각주는 0개였고 검색창 AI는 776개를 달았습니다. 2026-12-20 주 AI 답 252개 중 14개는 답한 AI의 검색용 봇에게 막혀 있다고 적힌 글을 각주로 달았습니다([출입 명부](https://ai-readable-site-check.vercel.app/footnotes)). 데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
 
-2026-12-20 주 AI 답 252개 중 14개가, 답한 AI의 검색용 봇에게 막혀 있다고 적힌 글을 각주로 달았습니다. [출입 명부](https://ai-readable-site-check.vercel.app/footnotes)에서 근거 줄을 볼 수 있습니다.
+쓰는 사람은 쇼핑몰과 블로그 운영자입니다. 새 사이트를 배포하기 전날, 블로그에 새 글을 올리기 직전에 엽니다. 배포: https://ai-readable-site-check.vercel.app
 
-AI의 답에 달린 각주를 그 사이트의 robots.txt와 맞춰 보고, "들어오지 마세요"라고 적어 둔 글이 실렸는지 보여 주는 도구입니다. 내 사이트에 어느 AI가 들어올 수 있는지 확인하고 고칠 파일도 받을 수 있습니다. robots.txt만 읽는 다른 점검과 달리 AI가 답에 실제로 단 각주까지 가져와 맞춰 봅니다. 같은 질문을 AI 여섯 곳에 물었을 때 질문별로 센 각주 1,358건 가운데 1,305건은 한 AI만 단 주소였습니다. 데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
+## 첫 화면에서 바로, 그리고 다시
 
-쓰는 사람은 쇼핑몰과 블로그 운영자입니다. 새 사이트를 배포하기 전날이나 AI 검색에 우리 글이 안 보인다고 느낀 날에 열어 주소를 넣고, 고칠 robots.txt를 받아 올린 뒤 같은 화면에서 다시 점검합니다.
-
-- 배포: https://ai-readable-site-check.vercel.app
+- **점검**: 주소를 넣고 [확인]. 주소가 없으면 [당근] 예시를 누릅니다. 판정 도장, 네 문, 지금 할 일이 차례로 나옵니다.
+- **[한 벌 더](https://ai-readable-site-check.vercel.app/write)**: 12월 6일부터 3주 동안 Claude와 GPT가 단 각주 1,047건 가운데 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 각주는 6건이었습니다. 열면 고른 질문에서 Claude와 GPT가 각주로 단 글 제목이 보입니다. 내 글을 붙여 넣으면 HTML, robots.txt 줄, sitemap 줄이 나옵니다.
+- **다시 여는 때**: robots.txt를 올린 날은 맨 위의 지난번 주소를 누릅니다. 담당자에게 파일을 보낸 뒤에는 `/write`에 쓰던 글이 남아 있습니다. 새 측정 주는 받아 둔 달력 일정이나 맞혀 둔 다음 값으로 확인합니다.
 
 ## 실행
 
@@ -34,44 +34,24 @@ npm run typecheck && npm test
 
 서버는 순위와 측정 주 정보를 6시간마다, 브랜드 정보와 도메인 검색을 24시간마다 다시 읽고 점검 화면에 측정 주를 적습니다. 호출에 실패하면 `data/derived` 저장본을 쓰고 그렇다고 알립니다. 각주 자료는 `.github/workflows/refresh.yml`이 월요일과 화요일에 새 측정 주를 확인해 다시 읽고, 시험과 빌드를 통과하면 `main`에 올려 배포합니다(저장소 secret `GENRANK_API_KEY`가 있을 때).
 
-## 언제 다시 여나요
-
-- robots.txt를 고쳐 올린 날. 같은 주소를 점검해 네 문이 열렸는지 봅니다.
-- 달력에 새 일정이 뜬 날. 이번 주 각주에 내 주소가 몇 번 실렸는지 적혀 있습니다.
-- 지난번에 다음 값을 맞혀 둔 사람은 새 측정 주가 반영된 날 맞았는지 봅니다.
-
-## 검색에 열리는 주소
-
-질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-27 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 227개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 227개 주소 어디에도 noindex가 없고 질문, 분야, 브랜드 화면은 `generateStaticParams`로 빌드할 때 HTML을 만듭니다.
-
-| 주소 | 수 | 열어 보기 | title을 만드는 코드 |
-|---|---|---|---|
-| `/footnotes/{질문}` | 42 | [유아 책상 의자](https://ai-readable-site-check.vercel.app/footnotes/baby-nursery-best-kids-desk-chair) | `src/app/footnotes/[slug]/page.tsx` |
-| `/footnotes/week/{주}` | 3 | [12월 20일 주](https://ai-readable-site-check.vercel.app/footnotes/week/2026-12-20) | `src/app/footnotes/week/[week]/page.tsx` |
-| `/category/{분야}` | 8 | [패션 잡화](https://ai-readable-site-check.vercel.app/category/products-fashion-accessories) | `src/app/category/[key]/page.tsx` |
-| `/brand/{브랜드}` | 165 | [Patagonia](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | `src/app/brand/[slug]/page.tsx` |
-| 고정 화면 | 9 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate) | `src/lib/page-meta.ts` |
-
-[robots.txt](https://ai-readable-site-check.vercel.app/robots.txt)는 GPTBot, ClaudeBot 같은 AI 크롤러를 이름으로 허용하고 [llms.txt](https://ai-readable-site-check.vercel.app/llms.txt)에 주요 주소를 적었습니다.
-
 ## 휴대폰 화면 (390px)
 
-첫 화면은 주소 입력창에서 시작합니다. 주소를 넣으면 네 AI의 문과 고칠 파일이 그 자리에 나옵니다. 390px 화면의 순서는 이렇습니다.
+콘셉트는 창 하나가 각주로 달린 글 하나인 건물입니다. 열린 창은 켜져 있고 붉은 덧문은 닫힘에만 씁니다. 폭 320px과 390px, 높이 640px에서 제목, 주소 입력창, 확인 단추, 예시 주소가 스크롤 없이 보이는지 push마다 검사합니다(`src/lib/__tests__/mobile.check.mjs`).
 
 ```text
 내 사이트에 AI가 들어올 수 있을까요?
 [ 내 사이트 주소                ] [확인]
 예시: [당근] [파타고니아]
 0개   3주 답 378개의 네이버 블로그 각주
+블로그에 올리기 전에 한 벌 더
 [하나라도 89][구글 5][네이버 20][GPT 85][Claude 86]
 ▟ 창 812개짜리 건물. 켜진 창은 열림, 붉은 덧문은 닫힘 ▙
 ```
 
-처음 온 사람은 설명을 읽지 않아도 주소만 넣으면 됩니다. 넣을 주소가 없으면 예시 단추를 누릅니다. 블로그를 쓰면 건물 아래의 네이버 블로그, 티스토리 링크에서 AI 여섯 곳의 칸을 봅니다. 다시 온 사람은 맨 위의 지난번 주소를 누르거나 받아 둔 달력 일정에서 새 주 결과를 봅니다.
-
 <p>
 <img src="public/screenshots/home-390.png" width="200" alt="휴대폰 첫 화면. 주소 입력창과 예시 단추, 네이버 블로그 각주 0개, 창문으로 가득한 건물이 차례로 보인다">
 <img src="public/screenshots/result-390.png" width="200" alt="점검 결과에 판정 도장, 네 문, 지금 할 일이 차례로 보인다">
+<img src="public/screenshots/write-390.png" width="200" alt="올리기 전에 한 벌 더 화면. 1,047건 가운데 6건이라는 발견과 글 붙여 넣는 칸이 보인다">
 <img src="public/screenshots/blog-390.png" width="200" alt="티스토리 점검 결과. AI 여섯 곳의 칸과 AI별 각주 수가 보인다">
 <img src="public/screenshots/footnotes-390.png" width="200" alt="AI 출입 명부. 각주 가운데 막힌 곳의 글을 맞히는 문제가 보인다">
 <img src="public/screenshots/preview-390.png" width="200" alt="robots.txt 한 줄을 켜자 각주에 막았는데 실림 도장이 찍혔다">
@@ -89,13 +69,27 @@ npm run typecheck && npm test
 
 글꼴은 Pretendard이고 본문은 16px입니다.
 
-**검사 결과**: 폭 320px과 390px, 높이 640px 화면에서 홈의 제목과 입력창, 확인 단추, 예시 주소가 스크롤하지 않아도 보이는지 확인합니다. 13개 화면을 320px과 390px에서 열어 잰 값은 가로 넘침 0, 누르는 곳 44px 미만 0입니다(2026-12-27). 검사는 `src/lib/__tests__/mobile.check.mjs`이고 push마다 CI에서 돕니다. 문장 속에 섞인 링크는 WCAG의 예외에 따라 뺍니다.
+**검사 결과**: 폭 320px과 390px, 높이 640px 화면에서 홈의 제목과 입력창, 확인 단추, 예시 주소가 스크롤하지 않아도 보이는지 확인합니다. 14개 화면을 320px과 390px에서 열어 잰 값은 가로 넘침 0, 누르는 곳 44px 미만 0입니다(2026-12-27). 검사는 `src/lib/__tests__/mobile.check.mjs`이고 push마다 CI에서 돕니다. 문장 속에 섞인 링크는 WCAG의 예외에 따라 뺍니다.
 
 - 첫 화면에서 스크롤 없이 주소를 넣고 바로 아래에서 건물의 방문객을 바꿔 볼 수 있습니다.
 - 점검 결과는 도메인, 판정 도장, 네 문, 지금 할 일, GenRank 각주 순서이고 근거는 접혀 있습니다.
 - 다시 온 사람에게는 지난번 주소가 맨 위에 보입니다. 누르면 다시 점검해 문 네 개와 새 각주를 견줍니다. 기록은 이 브라우저에만 있습니다.
 - 네 문과 AI별 값은 좁은 화면에서도 나란히 두어 견줄 수 있게 했습니다.
 - 방문객을 바꾸는 기능은 라디오 단추와 CSS만으로 만들었습니다. 수치 문장은 서버 HTML에 있고 건물은 화면 낭독기에 한 문장으로 읽힙니다. 움직임 줄이기 설정에서는 덧문이 바로 바뀝니다.
+
+## 검색에 열리는 주소
+
+질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-27 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 227개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 227개 주소 어디에도 noindex가 없고 질문, 분야, 브랜드 화면은 `generateStaticParams`로 빌드할 때 HTML을 만듭니다.
+
+| 주소 | 수 | 열어 보기 | title을 만드는 코드 |
+|---|---|---|---|
+| `/footnotes/{질문}` | 42 | [유아 책상 의자](https://ai-readable-site-check.vercel.app/footnotes/baby-nursery-best-kids-desk-chair) | `src/app/footnotes/[slug]/page.tsx` |
+| `/footnotes/week/{주}` | 3 | [12월 20일 주](https://ai-readable-site-check.vercel.app/footnotes/week/2026-12-20) | `src/app/footnotes/week/[week]/page.tsx` |
+| `/category/{분야}` | 8 | [패션 잡화](https://ai-readable-site-check.vercel.app/category/products-fashion-accessories) | `src/app/category/[key]/page.tsx` |
+| `/brand/{브랜드}` | 165 | [Patagonia](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | `src/app/brand/[slug]/page.tsx` |
+| 고정 화면 | 9 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate) | `src/lib/page-meta.ts` |
+
+[robots.txt](https://ai-readable-site-check.vercel.app/robots.txt)는 GPTBot, ClaudeBot 같은 AI 크롤러를 이름으로 허용하고 [llms.txt](https://ai-readable-site-check.vercel.app/llms.txt)에 주요 주소를 적었습니다.
 
 ## 블로그를 쓰는 사람에게
 
@@ -105,7 +99,7 @@ npm run typecheck && npm test
 
 ## 올리기 전에 한 벌 더 (/write)
 
-Claude와 GPT가 12월 6일부터 3주 동안 단 각주 1,047개 가운데 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 글은 6개였습니다. 답 하나에서 같은 주소는 한 번만 셌고 왜 적은지는 이 자료로 알 수 없습니다(`scripts/write-titles.mjs`).
+Claude와 GPT가 12월 6일부터 3주 동안 단 각주 1,047건 가운데 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 각주는 6건이었습니다. 답 하나에서 같은 주소는 한 번만 셌고 왜 적은지는 이 자료로 알 수 없습니다(`scripts/write-titles.mjs`).
 
 블로그에 올리려던 글을 붙여 넣고 손님이 물을 만한 질문을 고르면, 그 질문에서 Claude와 GPT가 각주로 단 글 제목과 GenRank.com 질문 링크가 나옵니다. 제목을 적고 "한 벌 만들기"를 누르면 홈페이지에 올릴 HTML 파일, 검색용 봇에게 문을 여는 robots.txt 줄, sitemap 줄이 나옵니다. 파일은 휴대폰 공유로 담당자에게 보내거나 저장합니다. 모두 브라우저 안에서 만들고 글은 서버로 보내지 않습니다. 붙여 넣은 태그와 따옴표는 글자로만 남기며 `write.test.ts`가 확인합니다. 올린다고 AI 답에 실린다는 보장은 없습니다.
 
