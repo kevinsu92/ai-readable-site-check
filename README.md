@@ -49,7 +49,8 @@ npm run typecheck && npm test
 
 <p>
 <img src="public/screenshots/home-390.png" width="200" alt="휴대폰 첫 화면. 주소 입력창과 예시 단추, 네이버 블로그 각주 0개, 창문으로 가득한 건물이 차례로 보인다">
-<img src="public/screenshots/result-390.png" width="200" alt="점검 결과에 판정 도장, 지금 할 일, 네 문 순서로 보인다">
+<img src="public/screenshots/result-390.png" width="200" alt="점검 결과에 판정 도장, 네 문, 지금 할 일이 차례로 보인다">
+<img src="public/screenshots/blog-390.png" width="200" alt="티스토리 점검 결과. AI 여섯 곳의 칸과 AI별 각주 수가 보인다">
 <img src="public/screenshots/footnotes-390.png" width="200" alt="AI 출입 명부. 각주 가운데 막힌 곳의 글을 맞히는 문제가 보인다">
 <img src="public/screenshots/preview-390.png" width="200" alt="robots.txt 한 줄을 켜자 각주에 막았는데 실림 도장이 찍혔다">
 </p>
