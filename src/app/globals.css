@@ -679,3 +679,5 @@ fieldset.intent label small{display:block}
 .selfbadge .stamps{flex-wrap:wrap}.selfbadge .stamp small{white-space:nowrap}
 .chg{word-break:normal}
 @media (max-width:520px){.todo [data-testid=recheck] button,.todo [data-testid=prompt-row] button{width:100%}}
+.ledger .why details{margin:0}
+[data-testid=overlap]{margin-top:var(--s4)}

@@ -19,13 +19,13 @@ export default function FootnoteRoster({ rows, week }: { rows: LedgerRow[]; week
     <section aria-labelledby="roster-h">
       <h2 id="roster-h">출입 장부</h2>
       <div className="ltools" role="group" aria-label="명부 거르기">
-        <button type="button" aria-pressed={onlyShut} onClick={() => pick(true)}>막았는데 실림만</button>
+        <button type="button" aria-pressed={onlyShut} onClick={() => pick(true)}>막았는데 실린 글만</button>
         <button type="button" aria-pressed={!onlyShut} onClick={() => pick(false)}>전체</button>
       </div>
       <ul className="llegend" aria-label="도장 읽는 법">{LEGEND.map((s) => <li key={s}><DoorIcon state={s} />{CELL_TEXT[s]}</li>)}</ul>
       <p role="status" className="hint">{onlyShut ? `${shown.length}쪽` : `${shown.length}줄`}</p>
       <table className="ledger">
-        <caption className="sr">각주에 실린 사이트의 네 문 기록</caption>
+        <caption className="sr">각주에 실린 글마다 AI 네 곳이 들어올 수 있는지 적은 표</caption>
         <thead><tr>{FAMILY_IDS.map((f) => <th key={f} scope="col">{HEADS[f]}</th>)}</tr></thead>
         {shown.slice(0, limit).map((r, i) => (
           <tbody key={r.key}>

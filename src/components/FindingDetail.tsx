@@ -22,7 +22,7 @@ export default function FindingDetail({ k, raw, serverRows }: { k: string; raw?:
       <span style={{ display: "block", margin: "6px 0" }}><b>이렇게 고치세요.</b> {g.how}</span>
       {r && (
         <span className="hint" style={{ display: "block", margin: "6px 0", overflowWrap: "anywhere" }} data-testid={`raw-${k}`}>
-          <b>원 응답</b> {r.finalHost}{FILE[k]}의 상태 코드는 {r.status ?? "응답 없음"}{r.contentType ? `이고 콘텐츠 유형은 ${r.contentType}` : ""}이에요.
+          <b>서버가 보낸 내용</b> {r.finalHost}{FILE[k]}의 상태 코드는 {r.status ?? "응답 없음"}{r.contentType ? `이고 콘텐츠 유형은 ${r.contentType}` : ""}이에요.
           {r.snippet ? <><br />본문 앞부분: {r.snippet}</> : null}
         </span>
       )}

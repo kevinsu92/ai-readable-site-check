@@ -263,14 +263,14 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
         </div>
-        {embedded && <p className="what">네 AI의 문과 할 일을 보고, 다음에 열면 지난번과 견줘요.</p>}
+        {embedded && <p className="what">네 문과 할 일을 보고, 다음엔 지난번과 비교해요.</p>}
         {embedded && examples}
         <details className="simnote">
-          <summary>AI 봇 흉내는 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
+          <summary>AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
           <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap만 읽고 저장하지 않아요.</p>
           <p className="hint probe-notice" data-testid="probe-notice">
             브라우저와 AI 봇 이름으로 최대 5번 요청해요. <a href="/about#ua-simulation">방식 설명</a>{" "}
-            <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>시뮬레이션 끄기</span></label>
+            <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>AI 봇 접속 끄기</span></label>
           </p>
         </details>
       </form>
@@ -288,7 +288,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       {!embedded && examples}
       {embedded && state.kind === "idle" && <p className="lp-entry"><Link href="/preview">robots.txt 한 줄 켜 보기</Link></p>}
       <div aria-live="polite">
-        {state.kind === "loading" && <p className="hint" aria-busy="true">3가지 파일과 AI 봇 응답을 읽는 중이에요(보통 5~10초).</p>}
+        {state.kind === "loading" && <p className="hint" aria-busy="true">파일 세 개를 읽고 AI 봇에게 어떻게 답하는지 확인하고 있어요(보통 5~10초).</p>}
         {state.kind === "error" && (
           <div className="empty" role="alert">
             <h2>점검하지 못했어요</h2>
@@ -324,8 +324,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             {r.doors && (
               <div data-testid="check-doors">
                 <FourDoors doors={r.doors.doors} big />
-                {r.score !== null && r.score < 70 && Object.values(r.doors.doors).every((d) => d === "open") && <p className="hint">네 문은 검색 봇만 봐요. 도장은 학습용 봇까지 9종을 함께 봐서 낮게 나왔어요.</p>}
-                <details className="doors-why"><summary>첫 화면(/)을 검색 봇 기준으로 본 문이에요</summary><p className="hint">위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p></details>
+                {r.score !== null && r.score < 70 && Object.values(r.doors.doors).every((d) => d === "open") && <p className="hint">위의 네 문은 검색용 봇만 본 결과예요. 도장 점수는 학습용 봇까지 9종을 함께 봐서 더 낮게 나왔어요.</p>}
+                <details className="doors-why"><summary>이 네 문은 사이트 첫 화면(/)에 검색용 봇이 들어올 수 있는지를 보여 줘요</summary><p className="hint">위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p></details>
               </div>
             )}
           </div>
@@ -363,7 +363,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <ul className="sumlines" data-testid="summary-lines">
             <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>
             {r.botView?.state === "done" && r.botView.judge.level !== "ok" && (
-              <li data-testid="summary-botview"><b>{r.botView.judge.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요." : "JavaScript로만 그린 내용이 많을 수 있어요."}</b>{" "}<button type="button" className="linkbtn" onClick={() => openMore("botview-section")}>봇이 읽는 글자 보기</button></li>
+              <li data-testid="summary-botview"><b>{r.botView.judge.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요." : "JavaScript를 실행해야 보이는 내용이 많을 수 있어요."}</b>{" "}<button type="button" className="linkbtn" onClick={() => openMore("botview-section")}>봇이 읽는 글자 보기</button></li>
             )}
             <li data-testid="summary-probe"><ProbeLine p={r.probe} onOpen={() => openMore("probe-section")} /></li>
           </ul>
@@ -375,7 +375,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           </details>
           {r.preview && !platformOf(r.host) && (
             <details className="evidence" id="preview">
-              <summary>이 줄을 올리면 각주가 어떻게 되는지</summary>
+              <summary>이 줄을 robots.txt에 넣으면 각주 표시가 어떻게 바뀌는지</summary>
               <LinePreview key={r.host} p={r.preview} />
             </details>
           )}
@@ -384,7 +384,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <details className="fixcode">
             <summary>고칠 파일(robots.txt, llms.txt) 모두 보기</summary>
             <IntentPicker intent={intent} onIntent={setIntent} signal={signal} onSignal={setSignal} />
-            <p className="hint">{intent ? "고른 의도대로 만든 안입니다." : "의도를 고르지 않으면 막혀 있는 검색용 봇만 열고 학습용 봇은 그대로 둬요."} {robotsNote} 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
+            <p className="hint">{intent ? "고른 의도대로 만든 안입니다." : "따로 고르지 않으면 막혀 있는 검색용 봇만 열고 학습용 봇은 그대로 둬요."} {robotsNote} 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
             <div className="gen">
               <CopyBlock name={fix?.mode === "append" ? "robots-add.txt" : "robots.txt"} text={robotsFix} hint={fix?.mode === "append" ? "덮어쓰지 말고 기존 파일 끝에 덧붙이세요" : `${site}/robots.txt`} />
               <CopyBlock name="llms.txt" text={llmsFix} hint={r.llmsDraft.needsInput ? "소개 문장 한 줄을 채운 뒤 올리세요" : `${site}/llms.txt`} />
@@ -398,7 +398,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             <div className="tablewrap">
               <table>
                 <caption className="sr">AI 크롤러별 판정</caption>
-                <thead><tr><th scope="col">크롤러</th><th scope="col">운영</th><th scope="col">robots.txt 선언</th></tr></thead>
+                <thead><tr><th scope="col">크롤러</th><th scope="col">운영</th><th scope="col">robots.txt에 적힌 것</th></tr></thead>
                 <tbody>
                   {r.perCrawler.map((c) => (
                     <tr key={c.token}>
@@ -418,7 +418,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             )}
             <p className="hint" data-testid="check-basis">
               {kstDateTime(r.checkedAt)}에 이 서버가 직접 읽은 값입니다. sitemap은 /sitemap.xml이 열리고 페이지 주소 목록이 들어 있을 때 ‘있음’(직접 열리지 않아도 robots.txt가 안내하면 ‘안내됨’), llms.txt는 /llms.txt가 열리고 제목과 링크 목록 형식일 때 ‘있음’으로 봅니다.
-              {r.llms.note ? ` llms.txt: ${r.llms.note}.` : r.llms.found ? ` llms.txt: 형식 정상(링크 ${r.llms.links ?? 0}개).` : ""} 다만 AI 봇이 llms.txt 를 읽는다는 근거는 약합니다(Ahrefs 2026-06, 13.7만 도메인 분석: 파일의 97%가 한 번도 요청되지 않음).
+              {r.llms.note ? ` llms.txt: ${r.llms.note}.` : r.llms.found ? ` llms.txt: 형식 정상(링크 ${r.llms.links ?? 0}개).` : ""} 다만 AI 봇이 llms.txt를 읽는다는 근거는 약해요. Ahrefs가 2026년 6월에 도메인 13.7만 곳을 살펴보니 이 파일의 97%는 한 번도 요청된 적이 없었어요.
             </p>
             <CompareCard c={r.compare} score={r.score} verdict={r.verdict} />
             <aside className="card" aria-label="GenRank 연결" data-testid="genrank-card">
@@ -427,7 +427,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && (
                 <p className="hint" data-testid="score-basis">
                   지금 이 서버가 직접 읽은 점수는 {r.score}점이고, GenRank가 {r.genrankReading.readAt ? `${kstDate(r.genrankReading.readAt)}에 ` : ""}읽은 사이트 기준으로는 {r.genrankReading.score}점이에요.
-                  읽는 시점과 방식이 달라 robots.txt 응답이 다를 수 있습니다. 둘 다 같은 계산식(AI 크롤러 9종)입니다.
+                  두 점수는 같은 방식으로 AI 크롤러 9종을 계산했어요. 읽은 때와 방법이 달라서 robots.txt 응답은 서로 다를 수 있어요.
                 </p>
               )}
               {r.cited?.exact ? (
@@ -445,7 +445,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             <figure className="sharecard">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/api/og?domain=${encodeURIComponent(r.host)}${r.probe && r.probe.state !== "skipped" ? "&probe=1" : ""}`} alt={`${r.host} 점검 결과 공유 카드`} width={1200} height={630} loading="lazy" />
-              <figcaption>이 카드를 공유하면 {r.host}의 열림 점수와 표시 3칸이 보입니다.</figcaption>
+              <figcaption>이 카드를 공유하면 받는 사람에게 {r.host}의 열림 점수와 표시 세 칸이 보여요.</figcaption>
               <div className="actions">
                 <button type="button" className="ghost" onClick={() => downloadIcs(r.host)}>한 달 뒤({addOneMonth(kstDate(new Date()))}) 재점검 일정(.ics)</button>
                 <label className="check"><input type="checkbox" checked={monthly} onChange={(e) => setMonthly(e.target.checked)} /> 매달 반복</label>
@@ -531,13 +531,13 @@ function ProbeSection({ p }: { p?: ProbeSummary }) {
   return (
     <section id="probe-section" aria-label="선언 대 실제 응답" data-testid="probe-section">
       <h3>AI 봇 이름으로 홈페이지를 요청한 응답</h3>
-      <p className="hint">일반 브라우저 요청은 {p.baseline?.status ?? "응답 없음"}{p.baseline ? ` (${KIND_LABEL[p.baseline.kind]})` : ""}였어요. {p.at ? `${kstDateTime(p.at)}에 ` : ""}robots.txt가 허용한 봇 이름으로만 요청해 응답 코드를 확인했고, 결과는 24시간 동안 다시 씁니다. robots.txt가 막아 둔 봇으로는 요청하지 않아요.</p>
+      <p className="hint">일반 브라우저 요청은 {p.baseline?.status ?? "응답 없음"}{p.baseline ? ` (${KIND_LABEL[p.baseline.kind]})` : ""}였어요. {p.at ? `${kstDateTime(p.at)}에 ` : ""}robots.txt가 허용한 봇 이름으로만 접속해 서버가 뭐라고 답하는지 확인했어요. 이 결과는 24시간 동안 그대로 보여 드려요. robots.txt가 막아 둔 봇으로는 요청하지 않아요.</p>
       {mism.length > 0 ? (
         <div className="empty" role="status" style={{ textAlign: "left" }} data-testid="probe-mismatch">
           <b>robots.txt는 허용인데 서버가 거절했어요</b>
           <ul>{mism.map((m) => <li key={m.token}><b>{m.label}</b>: {m.mismatch}</li>)}</ul>
         </div>
-      ) : p.baseline?.kind === "allowed" ? <p>허용해 두고 서버가 거절한 봇은 없었습니다.</p> : null}
+      ) : p.baseline?.kind === "allowed" ? <p>robots.txt에서 허용한 봇을 서버가 거절한 경우는 없었어요.</p> : null}
       <div className="tablewrap">
         <table>
           <caption className="sr">AI 봇별 robots.txt 선언과 실제 응답</caption>
@@ -554,7 +554,7 @@ function ProbeSection({ p }: { p?: ProbeSummary }) {
         </table>
       </div>
       {p.note && <p className="hint">{p.note}</p>}
-      <p className="hint">‘차단 또는 확인 요구’는 서버가 접근을 거절한 응답이에요. ‘판정 불가’는 오류나 너무 잦은 요청, 시간 초과 때문이라서 허용이나 차단으로 보지 않아요.</p>
+      <p className="hint">‘차단 또는 확인 요구’는 서버가 접근을 거절한 응답이에요. ‘판정 불가’는 오류가 났거나 요청이 너무 잦았거나 시간이 넘은 경우예요. 그래서 허용으로도 차단으로도 세지 않아요.</p>
     </section>
   );
 }
@@ -603,7 +603,7 @@ function BotViewSection({ b }: { b?: Result["botView"] }) {
       {j.level !== "ok" && (
         <div className="empty" role="status" style={{ textAlign: "left" }} data-testid="botview-warn">
           <p><b>{j.level === "empty" ? "AI 봇에게 비어 보이는 사이트일 수 있어요." : "JavaScript 로만 그려지는 내용이 많을 수 있어요."}</b> {j.reason}</p>
-          <p className="hint">단정하는 것은 아니에요. 사람이 보는 화면에는 글이 가득해도, 이 점검처럼 JavaScript 를 실행하지 않고 HTML 만 읽으면 위 글자만 보여요. Vercel 의 2024년 12월 17일 글에 따르면 당시 GPTBot, ClaudeBot, PerplexityBot은 JavaScript를 실행하지 않았고 Gemini와 AppleBot은 실행했어요(지금은 다를 수 있어요). 중요한 소개 문장과 상품명, 가격은 HTML 안에 글자로 넣어 두면 어떤 봇이든 읽을 수 있어요.</p>
+          <p className="hint">꼭 그렇다는 뜻은 아니에요. 사람 눈에는 글이 가득해도 JavaScript를 실행하지 않고 HTML만 읽으면 위의 글자밖에 안 보여요. Vercel 의 2024년 12월 17일 글에 따르면 당시 GPTBot, ClaudeBot, PerplexityBot은 JavaScript를 실행하지 않았고 Gemini와 AppleBot은 실행했어요(지금은 다를 수 있어요). 중요한 소개 문장과 상품명, 가격은 HTML 안에 글자로 넣어 두면 어떤 봇이든 읽을 수 있어요.</p>
         </div>
       )}
       <dl className="botview">
@@ -614,7 +614,7 @@ function BotViewSection({ b }: { b?: Result["botView"] }) {
         <dt>noscript 안내</dt><dd>{v.noscriptChars ? `${v.noscriptChars.toLocaleString("ko-KR")}자` : "없음"}</dd>
         <dt>본문 앞부분</dt><dd>{v.preview || "읽히는 글자가 없어요"}</dd>
       </dl>
-      <p className="hint">GPTBot 을 흉내 낸 요청 1회로 받은 홈페이지 HTML(최대 200KB)에서 글자를 뽑았어요. JavaScript 는 실행하지 않았고 서버에는 저장하지 않아요. 시뮬레이션을 끄면 이 요청도 보내지 않아요. 요청 끝에는 ‘GenRankCheck-Simulation’ 표시가 붙어요.</p>
+      <p className="hint">GPTBot 이름으로 홈페이지를 한 번 요청해 받은 HTML(최대 200KB)에서 글자를 뽑았어요. JavaScript 는 실행하지 않았고 서버에는 저장하지 않아요. 시뮬레이션을 끄면 이 요청도 보내지 않아요. 요청 끝에는 ‘GenRankCheck-Simulation’ 표시가 붙어요.</p>
     </section>
   );
 }

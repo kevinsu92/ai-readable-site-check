@@ -89,6 +89,7 @@ const weekBefore = (n) => new Date(Date.parse(current) - n * 7 * 86_400_000).toI
 const PAST = [2, 1].map(weekBefore).filter((w) => w >= FIRST_WEEK);
 const past = [];
 for (const week of PAST) past.push(await collectWeek(week, questions));
+if (past.some((l) => !l.length)) { console.log("::warning::지난 주에 같은 질문의 답이 없어 갱신하지 않습니다"); process.exit(0); }
 
 // 사이트(origin)마다 robots.txt 한 번. 4xx 와 HTML 응답은 규칙 없음(""), 5xx, 429, 연결 실패는 확인 못 함(null).
 const origins = [...new Set([questions, ...past].flat().flatMap((q) => q.data.responses.flatMap(citeUrls)).map((u) => new URL(u).origin))];

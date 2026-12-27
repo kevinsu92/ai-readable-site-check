@@ -49,7 +49,7 @@ export default async function SheetPage({ params }: Props) {
             <p className="fn-share"><ShareLink anchor="sheet" label="이 명부" /></p>
           </div>
           <Legend states={["shut", "open", "excluded", "unknown"]} />
-          <p className="hint">막았는데 실렸다는 것은 규칙을 어겼다는 뜻이 아니에요. 검색 색인이나 제휴, 이전에 읽은 사본을 거쳤을 수 있어요. <Link href="/footnotes">한계 전체 보기</Link></p>
+          <p className="hint">막았는데 실렸다는 것은 규칙을 어겼다는 뜻이 아니에요. 검색 엔진에 저장된 내용이나 제휴 계약, 전에 읽어 둔 사본으로 알았을 수도 있어요. <Link href="/footnotes">한계 전체 보기</Link></p>
         </div>
         <div className="fn-main">
           <FootnoteSheet sheet={q} models={d.models} />

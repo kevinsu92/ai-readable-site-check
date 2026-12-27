@@ -1,4 +1,5 @@
 import { getBrands, getCategories, getDataset, categorySummary, isThinCategory } from "./data";
+import { getFootnotes } from "./footnotes/data";
 import { readiness } from "./readiness";
 import { SITE_URL, GENRANK_ORIGIN } from "./genrank";
 
@@ -18,6 +19,11 @@ export function llmsTxt(): string {
 - [llms.txt와 robots.txt 생성기](${SITE_URL}/generate): 브라우저에서 만들어 복사
 - [AI 크롤러별 현황](${SITE_URL}/crawlers): 표본에서 크롤러별로 허용한 곳과 막은 곳의 수
 - [방법과 표본, 한계](${SITE_URL}/about): 데이터 출처, 표본 크기, 점수 계산 방식
+
+## AI 각주 질문
+
+- [AI 출입 명부](${SITE_URL}/footnotes): AI 답의 각주를 robots.txt와 맞춰 본 결과
+${getFootnotes().sheets.map((q) => `- [${one(q.text)}](${SITE_URL}/footnotes/${q.slug})`).join("\n")}
 
 ## 카테고리
 

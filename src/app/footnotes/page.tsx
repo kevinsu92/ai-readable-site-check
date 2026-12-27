@@ -33,6 +33,14 @@ export default function FootnotesPage() {
   const s = summarize(d.sheets);
   const quiz = frozen as Case;
   const shared = overlap(d);
+  const caseItem = (c: ReturnType<typeof cases>[number]) => (
+              <li key={c.footnote.url}>
+                <a href={c.footnote.url} rel="nofollow noopener"><b>{c.footnote.domain}</b></a>
+                <p>{shortName(c.modelId).replace("\n", " ")}의 &lsquo;<Link href={`/footnotes/${c.slug}`}>{c.question}</Link>&rsquo; 답에 실렸어요(<a href={genrankQuestionUrl(c.slug)} rel="noopener">GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(c.categoryKey)} rel="noopener">{c.categoryName} 순위</a>, {d.weekStart} 주). 이 사이트의 robots.txt에는 이렇게 적혀 있어요.</p>
+                <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "var(--s1) 0 0", fontSize: 13 }}>{c.footnote.rule}</pre>
+                {c.footnote.doors && <FourDoors doors={c.footnote.doors} by={familyOf(c.modelId)} />}
+              </li>
+  );
   const { list: issueList, robotsReadOn } = getIssues();
   const last = issueList.at(-1);
   const rows = d.sheets
@@ -42,12 +50,12 @@ export default function FootnotesPage() {
     <>
       <h1>AI 출입 명부</h1>
       <p className="door-num">&ldquo;들어오지 마세요&rdquo;라고 적힌 글이 AI의 각주에 <b>{s.shutPages}쪽</b> 있었어요. {d.weekStart} 주 답변이고 robots.txt는 {d.robotsReadOn}에 읽었어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
-      {quiz && <Ticket t={quiz} />}
-      {shared.pages > 0 && <p data-testid="overlap">{d.weekStart} 주에 같은 질문 {d.sheets.length}개를 AI 여섯 곳에 물었더니, 각주로 달린 주소 {shared.pages.toLocaleString("ko-KR")}개 가운데 {shared.single.toLocaleString("ko-KR")}개는 한 AI만 달았어요.</p>}
+      {quiz && <Ticket t={quiz} names={quiz.week === d.weekStart} />}
+      {shared.pages > 0 && <p data-testid="overlap">{d.weekStart} 주에 GenRank가 AI 여섯 곳에 물은 질문 {d.sheets.length}개를 하나씩 세면 각주 {shared.pages.toLocaleString("ko-KR")}건 가운데 {shared.single.toLocaleString("ko-KR")}건은 한 AI만 단 주소였어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>}
       {last?.diff && (
         <section aria-labelledby="week-h" data-testid="week-strip">
           <h2 id="week-h">이번 주 명부</h2>
-          <p>{weekLabel(last.week.week)}. 새로 실림 <b>{last.diff.fresh.length}</b>, 이어짐 {last.diff.kept.length}, 빠짐 {last.diff.gone.length}</p>
+          <p>{weekLabel(last.week.week)}. 새로 실린 글 <b>{last.diff.fresh.length}</b>쪽, 계속 실린 글 {last.diff.kept.length}쪽, 빠진 글 {last.diff.gone.length}쪽</p>
           <p>{[...issueList].reverse().map((i) => <Link key={i.week.week} href={`/footnotes/week/${i.week.week}`} style={{ marginRight: 16, display: "inline-block", whiteSpace: "nowrap" }}>{weekLabel(i.week.week)} 호</Link>)}</p>
           <p className="hint">{WEEK_NOTE(robotsReadOn)}</p>
         </section>
@@ -57,7 +65,8 @@ export default function FootnotesPage() {
         <div className="fn-side">
           <div className="fn-slip">
             <span className="fn-tab">이번 집계</span>
-            <p className="fn-lead">AI 답변 {s.answers}개 중 <b>{s.answersWithShut}개</b>가, 그 AI의 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요.</p>
+            <p className="fn-lead">AI 답변 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 그 AI의 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요.</p>
+            <details className="benchfold"><summary>살핀 범위와 AI별 수 보기</summary>
             <dl className="fn-dl">
               <dt>살핀 질문</dt><dd>{s.questions}개 중 {s.questionsWithShut}개</dd>
               <dt>각주 주소</dt><dd>{s.pages.toLocaleString("ko-KR")}쪽</dd>
@@ -71,27 +80,25 @@ export default function FootnotesPage() {
             <dl className="fn-dl" data-testid="by-family">
               {byFamily(d).map((f) => <Fragment key={f.family}><dt>{f.label} 답</dt><dd>{f.answers}개 중 {f.withShut}개</dd></Fragment>)}
             </dl>
-            <p className="hint">AI별로 막았는데 실린 각주를 단 답의 수예요. 네이버의 네이버 글, 구글의 구글과 유튜브 글은 빼고 셌고 표본이 작아 AI끼리의 순위로 읽기는 어려워요.</p>
+            <p className="hint">위 숫자는 막아 둔 글을 각주로 단 답을 AI별로 센 거예요. 네이버 답에 실린 네이버 글과 구글 답에 실린 구글, 유튜브 글은 세지 않았어요. 질문이 적어서 어느 AI가 더하다고 순위를 매기기는 어려워요.</p>
+            </details>
             <p className="fn-src"><a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
           </div>
         </div>
         <div className="fn-main">
           <h2>이런 곳이었어요</h2>
-          <p data-testid="door-split">막았는데 실린 {s.shutPages}쪽 가운데 {s.shutButGoogleOpen}쪽은 구글의 검색용 봇에게는 열려 있었어요. 네 곳 모두에게 닫힌 글은 {s.shutForAll}쪽이에요.</p>
+          <p data-testid="door-split">막았는데 실린 {s.shutPages}쪽 가운데 {s.shutButGoogleOpen}쪽은 구글의 검색용 봇에게는 열려 있었어요. Claude, GPT, 구글, 네이버 모두에게 닫혀 있던 글은 {s.shutForAll}쪽이에요.</p>
           <p className="hint">{DOORS_NOTE}</p>
-          <ol className="fn-rows" data-testid="door-cases">
-            {cases(d).map((c) => (
-              <li key={c.footnote.url}>
-                <a href={c.footnote.url} rel="nofollow noopener"><b>{c.footnote.domain}</b></a>
-                <p>{shortName(c.modelId).replace("\n", " ")}의 &lsquo;<Link href={`/footnotes/${c.slug}`}>{c.question}</Link>&rsquo; 답에 실렸어요(<a href={genrankQuestionUrl(c.slug)} rel="noopener">GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(c.categoryKey)} rel="noopener">{c.categoryName} 순위</a>, {d.weekStart} 주). 이 사이트의 robots.txt에는 이렇게 적혀 있어요.</p>
-                <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "var(--s1) 0 0", fontSize: 13 }}>{c.footnote.rule}</pre>
-                {c.footnote.doors && <FourDoors doors={c.footnote.doors} by={familyOf(c.modelId)} />}
-              </li>
-            ))}
-          </ol>
+          <ol className="fn-rows" data-testid="door-cases">{cases(d).slice(0, 1).map(caseItem)}</ol>
+          {cases(d).length > 1 && (
+            <details className="benchfold">
+              <summary>나머지 {cases(d).length - 1}곳과 근거 줄 보기</summary>
+              <ol className="fn-rows" start={2}>{cases(d).slice(1).map(caseItem)}</ol>
+            </details>
+          )}
           <p className="tap"><Link href="/check">내 사이트의 문은 누구에게 열려 있는지 확인하기</Link></p>
-          <h2>질문별로 보기</h2>
-          <FootnoteList rows={rows} />
+          <h2 className="sr">질문별로 보기</h2>
+          <details className="benchfold"><summary>질문별로 보기</summary><FootnoteList rows={rows} /></details>
           <details className="benchfold"><summary>내 robots.txt를 붙여 넣어 네 문 바꿔 보기</summary><DoorBench /></details>
           <details className="benchfold"><summary>읽기 전에 알아 둘 한계</summary><Limits readOn={d.robotsReadOn} questions={s.questions} /></details>
         </div>
@@ -105,15 +112,15 @@ function Limits({ readOn, questions }: { readOn: string; questions: number }) {
     <section className="hint" data-testid="door-limits">
       <h2>읽기 전에 알아 둘 것</h2>
       <p>robots.txt는 {readOn}에 읽었어요. AI가 그 글을 읽은 때와 다를 수 있고, 왜 실렸는지는 알 수 없어요.</p>
-      <p>&lsquo;막았는데 실림&rsquo;은 규칙을 어겼다는 뜻이 아니에요. 검색 색인이나 제휴, 차단하기 전에 읽은 사본을 거쳤을 수 있고 저희는 그 경로를 알 수 없어요.</p>
-      <p>robots.txt는 부탁이지 잠금장치가 아니에요. 사용자가 시켜서 읽는 봇은 따르지 않을 수 있어요.</p>
-      <p>질문 {questions}개만 살폈고 무작위 표본이 아니에요. 각주 본문은 열지 않았어요.</p>
+      <p>&lsquo;막았는데 실림&rsquo;은 규칙을 어겼다는 뜻이 아니에요. 검색 엔진에 저장된 내용이나 제휴 계약, 막기 전에 읽어 둔 사본으로 알았을 수도 있는데 저희는 어느 쪽인지 알 수 없어요.</p>
+      <p>robots.txt는 들어오지 말라는 부탁일 뿐 자물쇠는 아니에요. 그래서 사용자가 시켜서 글을 읽으러 오는 봇은 따르지 않을 수 있어요.</p>
+      <p>살펴본 질문은 {questions}개뿐이고 무작위로 고른 것이 아니에요. 각주에 걸린 글은 열어 보지 않았어요.</p>
       <p>GPT와 Claude, Gemini는 GenRank가 API로 물은 모델이라 앱 화면의 답과 다를 수 있어요.</p>
       <p>
         검색 봇은 Claude가 Claude-SearchBot, GPT가 OAI-SearchBot, 구글이 Googlebot, 네이버가 Yeti로 보았어요. 네이버의 구분은 공식 문서를 확인하지 못했어요.
       </p>
       <p>
-        레딧은 <a href="https://openai.com/index/openai-and-reddit-partnership/" rel="noopener">OpenAI</a>와 <a href="https://blog.google/inside-google/company-announcements/expanded-reddit-partnership/" rel="noopener">Google</a>이 2024년에 데이터 이용 제휴를 발표해 공개 규칙만으로는 판단할 수 없어서 모든 AI에서 뺐어요.
+        레딧은 <a href="https://openai.com/index/openai-and-reddit-partnership/" rel="noopener">OpenAI</a>와 <a href="https://blog.google/inside-google/company-announcements/expanded-reddit-partnership/" rel="noopener">Google</a>이 2024년에 데이터 이용 제휴를 발표해 robots.txt만 보고는 판단할 수 없어서 모든 AI의 집계에서 뺐어요.
       </p>
       <p>정정이나 제외를 원하시면 아래 문의로 알려 주세요.</p>
     </section>

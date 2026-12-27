@@ -46,7 +46,7 @@ test("RFC 9309: robots.txt 5xx 는 막힘", () => {
 test("llms.txt 없음·형식 미흡·sitemap 없음의 할 일과 문구", () => {
   assert.equal(buildReport(base({ llms: { found: false, exists: false } })).todo.key, "llms");
   const w = buildReport(base({ llms: { found: false, exists: true } }));
-  assert.match(w.items.find((i) => i.key === "llms")!.text, /형식이 미흡/);
+  assert.match(w.items.find((i) => i.key === "llms")!.text, /형식이 덜 갖춰졌/);
   assert.equal(buildReport(base({ sitemap: { found: false, listedInRobots: false } })).todo.key, "sitemap");
 });
 test("시뮬레이션을 끄거나 기준 응답이 막혔으면 서버 항목은 해당 없음(판정하지 않음)", () => {

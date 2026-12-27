@@ -2,9 +2,10 @@
 // 사용: 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:mobile` (컴퓨터에 설치된 Chrome 을 쓴다)
 // 문장 속에 섞인 링크는 뺀다(WCAG 2.5.8 의 inline 예외).
 import { chromium } from "playwright-core";
+const fn = JSON.parse((await import("node:fs")).readFileSync(new URL("../../../data/derived/footnotes.json", import.meta.url), "utf8")).sheets[0].slug;
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const PATHS = ["/", "/check", "/check?domain=patagonia.co.kr&probe=0", "/preview", "/footnotes", "/footnotes/week/2026-12-20", "/footnotes/financial-banks-best-general-3", "/generate", "/crawlers", "/categories", "/category/products-fashion-bags", "/about"];
+const PATHS = ["/", "/check", "/check?domain=patagonia.co.kr&probe=0", "/preview", "/footnotes", "/footnotes/week/2026-12-20", `/footnotes/${fn}`, "/generate", "/crawlers", "/categories", "/category/products-fashion-bags", "/about"];
 const sitemap = await (await fetch(BASE + "/sitemap.xml")).text();
 const brand = sitemap.match(/\/brand\/([^<]+)</)?.[1];
 if (brand) PATHS.push(`/brand/${brand}`);

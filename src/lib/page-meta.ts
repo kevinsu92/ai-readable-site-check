@@ -6,7 +6,7 @@ export interface PageMeta { title: string; description: string; image: string }
 
 export const PAGES = {
   "/": {
-    title: "AI에게 읽히는 사이트인가: 막아 둔 글이 AI 각주에 있었어요",
+    title: "12월 20일까지 3주, Claude와 GPT 답에 네이버 블로그 각주 0개",
     description: "AI의 답에 달린 각주를 robots.txt와 대조했어요. 막혀 있다고 적힌 글이 실린 곳을 보고, 내 사이트의 문이 어느 AI에게 열려 있는지 점검해 고칠 파일을 받아 가세요. 데이터 GenRank.com.",
     image: "/opengraph-image",
   },

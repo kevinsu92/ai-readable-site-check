@@ -36,7 +36,7 @@ export default function MyFootnotes({ m, fresh, host }: { m: Mine; fresh: string
   const list = (items: typeof rows) => <ul>{items.map((g) => <Hit key={g.h.key} g={g} week={m.week} />)}</ul>;
   return (
     <div className="mine" data-testid="my-footnotes">
-      <p className="mine-h">이번 주 AI 답 {m.answers}개의 각주를 살펴보니</p>
+      <p className="mine-h">이번 주 AI 답 {m.answers}개의 각주를 살펴봤어요.</p>
       {m.hits.length === 0 ? <p className="mine-zero">이 사이트가 실린 횟수 <b data-testid="mine-hits">0번</b></p> : (
         <dl className="mine-num">
           <div><dt>이 사이트가 실린 횟수</dt><dd data-testid="mine-hits">{m.hits.length}번</dd></div>

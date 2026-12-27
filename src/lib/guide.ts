@@ -15,7 +15,7 @@ export const GUIDE: Record<string, { why: string; how: string }> = {
     how: "sitemap.xml 을 만들고, robots.txt 맨 아래에 Sitemap: https://내사이트.com/sitemap.xml 줄을 넣으세요.",
   },
   llms: {
-    why: "llms.txt 는 AI에게 사이트를 소개하는 안내 파일이에요. 지금까지 인용이 늘어난다는 증거는 없지만(SE Ranking 분석 등), 만들기 쉽고 해가 있다는 증거도 없어요.",
+    why: "llms.txt 는 AI에게 사이트를 소개하는 안내 파일이에요. 이 파일이 있다고 인용이 늘었다는 증거는 아직 없어요(SE Ranking 분석 등). 다만 만들기 쉽고 해가 된다는 증거도 없어요.",
     how: "제목, 소개 한 줄, 주요 페이지 링크 목록을 적어 내사이트.com/llms.txt 로 올리세요. 아래 초안을 고쳐 쓰면 돼요.",
   },
   server: {

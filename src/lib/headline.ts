@@ -16,7 +16,7 @@ export interface HeadlineInput {
 
 export interface Headline { text: string; note: string | null }
 
-export const HEADLINE_NOTE = "인용 기록과 접근 설정은 확인한 시점이 달라요.";
+export const HEADLINE_NOTE = "AI가 인용한 기록과 robots.txt는 확인한 시점이 달라요.";
 
 const n = (x: number) => x.toLocaleString("ko-KR");
 
