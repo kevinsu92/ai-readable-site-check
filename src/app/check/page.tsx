@@ -39,7 +39,7 @@ export default async function CheckPage({ searchParams }: { searchParams: Promis
       <h1 className={c.result ? "h1-compact" : undefined}>AI 크롤러 차단 확인: 내 사이트, AI가 읽을 수 있을까?</h1>
       {!c.result && <p className="moment">도메인을 넣으면 AI 크롤러가 읽을 수 있는지 알려 드려요.</p>}
       <h2 className="sr">도메인 점검</h2>
-      <CheckClient selfHost={selfHost()} initialDomain={c.domain} initialResult={(c.result as never) ?? null} initialError={c.error ?? null} />
+      <CheckClient selfHost={selfHost()} initialDomain={c.domain} initialQuery={typeof d === "string" ? d : ""} initialResult={(c.result as never) ?? null} initialError={c.error ?? null} />
       {/* 도메인 결과 아래의 예시 판정이 그 사이트 결과로 읽히지 않게 접어 둔다 */}
       {c.domain ? <details className="benchfold"><summary>robots.txt 붙여 넣어 보기 (위 점검 결과와 별개)</summary><DoorBench /></details> : <DoorBench />}
       <p className="lead">AI 크롤러 차단 확인은 사이트의 robots.txt 가 GPTBot이나 ClaudeBot 같은 AI 크롤러의 접근을 허용하는지 살펴보는 일입니다. 크롤러별 허용 여부와 서버의 실제 응답을 판정하고, 고칠 파일을 바로 복사할 수 있게 만들어 드립니다.</p>

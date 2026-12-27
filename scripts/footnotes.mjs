@@ -13,13 +13,17 @@ const lastBuilding = JSON.parse(fs.readFileSync("data/derived/building.json", "u
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(DIR, { recursive: true });
 
-// 키는 여기서만 읽는다. 호출 여유가 150 아래로 내려가면 멈춘다.
-let api;
+// 키는 여기서만 읽는다. 남은 호출이 기준(150, 일 한도가 작은 키는 15%) 아래면 더 부르지 않는다.
+// 새 주를 받다가 멈추면 다음 실행이 이어 받게, 주간 실행에서는 받은 응답을 cache/{주}/ 에 둔다.
+let api, cacheWeek = "", left = null, floor = 150;
 function client() {
   if (api) return api;
   const key = process.env.GENRANK_API_KEY || fs.readFileSync(".env", "utf8").match(/^GENRANK_API_KEY=["']?([^"'\r\n]+)/m)?.[1];
   if (!key) throw new Error("GENRANK_API_KEY 가 없습니다");
   api = async (p, tries = 3) => {
+    const cached = cacheWeek && `${DIR}/cache/${cacheWeek}/${encodeURIComponent(p)}.json`;
+    if (cached && fs.existsSync(cached)) return JSON.parse(fs.readFileSync(cached, "utf8"));
+    if (left !== null && left < floor) throw new Error(`일 한도가 얼마 남지 않아 멈춥니다(남은 ${left}, 기준 ${floor})`);
     const r = await fetch(`https://www.genrank.com/api/v2${p}`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20000) });
     if (r.status === 429 && tries > 0) {
       const wait = Number(r.headers.get("retry-after") ?? 60);
@@ -28,10 +32,18 @@ function client() {
       return api(p, tries - 1);
     }
     if (!r.ok) throw new Error(`GenRank ${r.status} ${p}`);
-    const left = r.headers.get("x-quota-remaining");
-    if (left !== null && Number(left) < 150) throw new Error(`일 한도가 얼마 남지 않아 멈춥니다(남은 ${left})`);
+    const rest = r.headers.get("x-quota-day-remaining") ?? r.headers.get("x-quota-remaining"), limit = Number(r.headers.get("x-quota-limit"));
+    if (rest !== null) left = Number(rest);
+    if (limit > 0) floor = Math.min(150, Math.round(limit * 0.15));
+    const body = await r.json();
+    if (cached) {
+      // 아직 새 주 답이 없는 질문이 있으면 두 주가 섞이지 않게 이번에는 갱신하지 않는다.
+      if (p.includes("/results?") && !p.includes("week=") && body.week_start !== cacheWeek) throw new Error(`아직 ${cacheWeek} 주가 아닌 질문이 있어 멈춥니다(${p})`);
+      fs.mkdirSync(`${DIR}/cache/${cacheWeek}`, { recursive: true });
+      fs.writeFileSync(cached, JSON.stringify(body));
+    }
     await sleep(3500);
-    return r.json();
+    return body;
   };
   return api;
 }
@@ -73,6 +85,7 @@ if (process.argv.includes("--weekly")) {
     console.log(`새 측정 주가 없습니다(최근 ${lastBuilding.week}).`);
     process.exit(0);
   }
+  cacheWeek = now;
   if (fs.existsSync(saved)) {
     const old = JSON.parse(fs.readFileSync(saved, "utf8"));
     const week = old[0]?.data.week_start;

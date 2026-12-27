@@ -122,7 +122,7 @@ const ROBOTS_NOTE = {
   append: "원문을 읽지 못해 합치지 못했어요. 파일을 덮어쓰지 말고 아래 줄만 덧붙이세요. 모든 봇(*)에게 막아 둔 경로가 있으면 이 묶음에도 같은 Disallow를 적어 주세요.",
 };
 
-export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", building = null }: { building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
+export default function CheckClient({ embedded = false, initialDomain = "", initialQuery = "", initialResult = null, initialError = null, selfHost = "", building = null }: { building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialQuery?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
   const ran = useRef(initialResult || initialError ? initialDomain : "");
@@ -135,12 +135,12 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   const seq = useRef(0);
 
   const [again, setAgain] = useState<{ score: number | null } | null>(null);
-  async function run(d: string, before: { score: number | null } | null = null) {
+  async function run(d: string, before: { score: number | null } | null = null, off = skipProbe) {
     const my = ++seq.current;
     setAgain(before);
     setState({ kind: "loading" });
     try {
-      const res = await fetch(`/api/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`);
+      const res = await fetch(`/api/check?domain=${encodeURIComponent(d)}${off ? "&probe=0" : ""}`);
       const j = await res.json().catch(() => null);
       if (my !== seq.current) return;
       if (!res.ok || !j) setState({ kind: "error", message: j?.message ?? "점검하지 못했어요.", retryable: res.status >= 429 || res.status === 0 });
@@ -200,12 +200,15 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   }
 
   useEffect(() => {
-    if (initialResult || initialError) return;
-    const d = initialDomain || new URLSearchParams(location.search).get("domain") || "";
-    if (d && ran.current !== d) {
+    // 주소가 기준이다. probe=0 을 이어받고, 뒤로가기로 예전 서버 결과가 살아나면 주소의 도메인을 다시 점검한다.
+    const q = new URLSearchParams(location.search);
+    const off = q.get("probe") === "0";
+    if (off) setSkipProbe(true);
+    const d = q.get("domain") || initialDomain;
+    if (d && !((initialResult || initialError) && d === initialQuery)) {
       ran.current = d;
       setDomain(d);
-      run(d);
+      run(d, null, off);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -213,8 +216,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   function runExample(d: string) {
     setDomain(d);
     ran.current = d;
-    if (!embedded) window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`);
-    else window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}`); // 공유 링크와 같은 주소로 맞춘다
+    window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`); // 공유 링크와 같은 주소로 맞춘다
     run(d);
   }
 
@@ -227,8 +229,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       return;
     }
     ran.current = d;
-    if (!embedded) window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`);
-    else window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}`); // 공유 링크와 같은 주소로 맞춘다
+    window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`); // 공유 링크와 같은 주소로 맞춘다
     run(d);
   }
 

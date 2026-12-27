@@ -25,6 +25,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # 받은 GenRank 응답을 다음 실행에 넘긴다. 지난 주를 다시 부르지 않고, 한도에 걸려 멈춘 곳부터 잇는다.
+      - name: Restore GenRank responses
+        id: raw
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw/footnotes
+          key: footnotes-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: footnotes-raw-
       - name: Collect new week
         id: collect
         run: |
@@ -34,6 +42,12 @@ jobs:
           if git diff --quiet -- data/derived; then exit 0; fi
           node scripts/building.mjs
           echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: Keep GenRank responses
+        if: always() && hashFiles('data/raw/footnotes/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/raw/footnotes
+          key: ${{ steps.raw.outputs.cache-primary-key }}
       - name: Verify and publish
         if: steps.collect.outputs.changed == '1'
         run: |
