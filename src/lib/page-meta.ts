@@ -1,13 +1,14 @@
 // 주소별 title, description, 공유 그림을 한곳에 적는다. page-meta.test.ts 가 서로 겹치지 않는지와 빠진 주소가 없는지를 본다.
 // 주소가 값에 따라 늘어나는 쪽(/brand, /category, /footnotes/{질문}, /footnotes/week/{주})은 각 page.tsx 의 generateMetadata 가 만든다.
 import type { Metadata } from "next";
+import { HOME, homeHeadline } from "./home-headline.ts";
 
 export interface PageMeta { title: string; description: string; image: string }
 
 export const PAGES = {
   "/": {
-    title: "AI 답에 네이버 블로그 각주가 있을까: AI 출입 명부",
-    description: "AI의 답에 달린 각주를 robots.txt와 대조했어요. 막혀 있다고 적힌 글이 실린 곳을 보고, 내 사이트의 문이 어느 AI에게 열려 있는지 점검해 고칠 파일을 받아 가세요. 데이터 GenRank.com.",
+    title: homeHeadline,
+    description: `${HOME.week} 주 AI 답이 각주로 든 ${HOME.total}쪽을 robots.txt와 맞춰 보니 ${HOME.shut}쪽이 구글, 네이버, GPT, Claude 검색 봇 중 하나 이상에게 닫혀 있었어요. 내 사이트를 점검해 고칠 파일을 받아 가세요. 데이터 GenRank.com.`,
     image: "/opengraph-image",
   },
   "/check": {

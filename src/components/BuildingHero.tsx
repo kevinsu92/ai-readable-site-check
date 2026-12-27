@@ -6,6 +6,7 @@ import { blogFinding, streak } from "@/lib/footnotes/blog-finding";
 import blogWeeks from "../../data/derived/blog-weeks.json";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { view } from "@/lib/footnotes/building-view";
+import { homeHeadline } from "@/lib/home-headline";
 import type { Building } from "@/lib/footnotes/building";
 import {genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 
@@ -21,7 +22,7 @@ const asked = [...new Map(last.cases.filter((c) => Object.values(c.doors).includ
 
 /** 홈 첫 화면의 제목과 수치 문장. 서버 HTML 에 글로 적는다. */
 export function BuildingTitle() {
-  return <h1>AI가 각주로 든 {b.total}쪽 중 {b.anyShut}쪽은 검색 봇에게 문을 닫았어요</h1>;
+  return <h1>{homeHeadline}</h1>;
 }
 
 /** 발견의 AI 별 값과 원문, 플랫폼 기록 링크. 건물이 첫 화면에 보이도록 건물 아래에 둔다. */

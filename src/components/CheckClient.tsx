@@ -168,8 +168,18 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
     h[r.host] = list;
     try { localStorage.setItem(KEY, JSON.stringify(h)); } catch { /* 저장 불가(사생활 모드 등)는 무시 */ }
     setRecent(Object.keys(h).slice(-5).reverse());
-    // 모바일: 점검이 끝나면 입력창이 아니라 결과 도장(점수·판정)이 첫 화면에 보이게 결과 위치로 이동한다
-    if (window.innerWidth <= 640) setTimeout(() => document.querySelector("[data-testid=check-result]")?.scrollIntoView({ block: "start" }), 60);
+    // 점검이 끝나면 결과 도장(점수·판정)이 보이게 옮긴다. 휴대폰은 늘, 넓은 화면은 결과 머리가 화면 밖이거나 아래쪽일 때만.
+    setTimeout(() => {
+      const el = document.querySelector("[data-testid=check-result]");
+      const top = el?.getBoundingClientRect().top ?? 0;
+      if (window.innerWidth <= 640 || top < 0 || top > window.innerHeight * 0.6) el?.scrollIntoView({ block: "start" });
+    }, 60);
+  }, [state]);
+  // 결과 아래에서 다시 점검하면 입력창과 진행 안내가 건물 안으로 돌아간다. 화면 밖이면 그곳으로 옮긴다.
+  useEffect(() => {
+    if (state.kind !== "loading") return;
+    const box = inputRef.current?.getBoundingClientRect();
+    if (box && (box.top < 0 || box.bottom > window.innerHeight)) inputRef.current?.scrollIntoView({ block: "center" });
   }, [state]);
   async function share(host: string) {
     const url = `${location.origin}/check?domain=${encodeURIComponent(host)}`;
@@ -259,7 +269,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
 
   const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
-        <label htmlFor="dom">{embedded ? "배포 전날, 내 문도 확인" : "내 사이트 도메인"}</label>
+        <label htmlFor="dom">{embedded ? "쇼핑몰, 블로그 배포 전날 확인" : "내 사이트 도메인"}</label>
         <div className="row">
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
@@ -333,6 +343,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             {r.doors && (
               <div data-testid="check-doors">
                 <FourDoors doors={r.doors.doors} big />
+                {embedded && building && <p><a className="btn ghost" href="#my-building">각주 건물 옥상에 단 내 창 보기</a></p>}
                 {r.score !== null && r.score < 70 && Object.values(r.doors.doors).every((d) => d === "open") && <p className="hint">위의 네 문은 검색용 봇만 본 결과예요. 도장 점수는 학습용 봇까지 9종을 함께 봐서 더 낮게 나왔어요.</p>}
                 <details className="doors-why"><summary>이 네 문은 사이트 첫 화면(/)에 검색용 봇이 들어올 수 있는지를 보여 줘요</summary><p className="hint">위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p></details>
               </div>

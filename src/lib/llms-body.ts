@@ -1,6 +1,7 @@
 import { getBrands, getCategories, getDataset, categorySummary, isThinCategory } from "./data";
 import { getFootnotes } from "./footnotes/data";
 import { readiness } from "./readiness";
+import { HOME, homeHeadline } from "./home-headline";
 import { SITE_URL, GENRANK_ORIGIN } from "./genrank";
 
 const one = (s: string) => s.replace(/[\r\n\[\]()]+/g, " ").trim();
@@ -12,6 +13,10 @@ export function llmsTxt(): string {
   return `# AI에게 읽히는 사이트인가
 
 > GenRank.com의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(robots.txt, llms.txt, sitemap)를 함께 보여 주고, 내 사이트를 점검해 고칠 robots.txt와 llms.txt를 만들어 주는 도구. 순위 측정 주: ${m.week_start}.
+
+## 첫 화면의 발견
+
+[${homeHeadline}](${SITE_URL}/). ${HOME.week} 주 AI 답의 각주를 robots.txt와 맞춰 본 값이며 닫힌 곳은 구글 ${HOME.by.google}쪽, 네이버 ${HOME.by.naver}쪽, GPT ${HOME.by.gpt}쪽, Claude ${HOME.by.claude}쪽입니다. 구글, 네이버, 유튜브, 레딧 글은 뺐고 AI가 그 글을 읽었다는 뜻은 아닙니다. 출처 GenRank.com.
 
 ## 주요 페이지
 

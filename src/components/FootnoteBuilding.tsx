@@ -43,11 +43,28 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
   const closed = v.floors.flatMap((f) => f.windows).filter((w) => w[2] >= 0 && w[1] & bit && (!only || w[1] & PREV_BIT)).map((w) => w[2]);
   const myWindows = host ? v.floors.flatMap((f) => f.windows).filter((w) => w[0] === host).length : 0;
   const d = open === null ? null : v.details[open];
+  // 옥상 창: 고른 방문객에게 닫혔으면 덧문, 모르면 점선. 다른 AI 를 몰라도 닫힘은 그대로 보인다
+  const shutBits = mine ? VISIT.reduce((n, [f], i) => (mine.doors[f] === "shut" ? n | (1 << i) : n), 0) : 0;
+  const unsure = !!mine && (who === "any" ? !shutBits && VISIT.some(([f]) => mine.doors[f] === "unknown") : mine.doors[who] === "unknown");
+  const myClass = shutClass(unsure ? UNKNOWN_BIT : shutBits);
+  /** 창은 휴대폰에서 4~8px 라 정확히 누를 수 없다. 누른 곳에서 가장 가까운 닫힌 창(22px 안)을 연다 */
+  const tap = (e: React.MouseEvent<SVGSVGElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const k = 360 / box.width;
+    const x = (e.clientX - box.left) * k, y = (e.clientY - box.top) * k;
+    let best = -1, near = 22 * k;
+    v.floors.forEach((f, n) => f.windows.forEach((w, i) => {
+      if (w[2] < 0 || !(w[1] & bit) || (only && !(w[1] & PREV_BIT))) return;
+      const far = Math.hypot(g.floors[n].at[i][0] + 3.5 - x, g.floors[n].at[i][1] + 4 - y);
+      if (far < near) { near = far; best = w[2]; }
+    }));
+    if (best >= 0) pick(best);
+  };
   const kept = v.floors.flatMap((f) => f.windows).filter((w) => w[1] & PREV_BIT).length;
   const next = () => setOpen(closed[(closed.indexOf(open ?? -1) + 1) % closed.length]);
 
   return (
-    <div className="bld" data-testid="building">
+    <div className="bld" id="my-building" data-testid="building">
       <div className="bld-face">
       <fieldset className="bld-who">
         <legend>방문객을 골라 보세요</legend>
@@ -55,7 +72,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
           <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
         ))}
       </fieldset>
-      <svg className={only ? "bld-kept" : undefined} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
+      <svg className={only ? "bld-kept" : undefined} onClick={tap} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
         <defs>
           <pattern id="slat" width="3" height="2.6" patternUnits="userSpaceOnUse"><rect width="3" height="2.6" className="slat-bg" /><rect width="3" height="0.9" className="slat-line" /></pattern>
         </defs>
@@ -63,14 +80,15 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         <path className="bld-roof" d={`M1 ${g.roof}L44 8H316L359 ${g.roof}Z`} />
         {mine && (
           <g data-testid="my-window">
-            <rect x="173" y="13" width="14" height="16" className={shutClass(VISIT.reduce((n, [f], i) => (mine.doors[f] === "shut" ? n | (1 << i) : n), 0) | (VISIT.some(([f]) => mine.doors[f] === "unknown") ? UNKNOWN_BIT : 0))} />
-            <rect x="171" y="11" width="18" height="20" className="win-me" />
+            <rect x="170" y="12" width="20" height="19" className={myClass} />
+            <rect x="167" y="10" width="26" height="23" className="win-me" />
+            <text x="200" y="27" className="win-me-say" aria-hidden="true">내 창</text>
           </g>
         )}
         {v.floors.map((f, n) => (
           <g key={f.name}>
             {f.windows.map((w, i) => (
-              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}`} onClick={w[2] >= 0 && w[1] & bit && (!only || w[1] & PREV_BIT) ? () => pick(w[2]) : undefined} />
+              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}`} />
             ))}
             {f.windows.map((w, i) => open !== null && w[2] === open && <rect key={`sel${i}`} data-testid="picked" x={(g.floors[n].at[i][0] - 2).toFixed(1)} y={g.floors[n].at[i][1] - 2} width="11" height="12" className="win-pick" />)}
             <line x1="1" x2="359" y1={g.floors[n].line} y2={g.floors[n].line} className="bld-floor" />

@@ -25,3 +25,8 @@ test("주소가 고정된 화면은 모두 표에 있고 그 값을 쓴다", () 
 test("값에 따라 늘어나는 화면은 generateMetadata 로 따로 만든다", () => {
   for (const f of pages.filter((p) => p.includes("["))) assert.match(fs.readFileSync(new URL(f, app), "utf8"), /generateMetadata/, f);
 });
+
+test("홈의 제목과 설명은 저장한 건물 자료의 수를 쓴다", () => {
+  const b = JSON.parse(fs.readFileSync("data/derived/building.json", "utf8"));
+  for (const text of [PAGES["/"].title, PAGES["/"].description]) assert.ok(text.includes(`${b.total}쪽`) && text.includes(`${b.anyShut}쪽`), text);
+});
