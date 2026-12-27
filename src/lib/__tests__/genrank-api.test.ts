@@ -82,6 +82,15 @@ test("일 잔여(X-Quota-Remaining)가 기준 아래면 다음 호출을 멈춘�
   assert.equal(!r.ok && r.reason, "quota_low");
   assert.equal(calls.length, 1);
 });
+test("호출 여유가 바닥난 뒤 한 시간이 지나면 다시 물어본다", async () => {
+  resetApiState();
+  const { deps, calls } = mk(() => json({ runs: [] }, { headers: { "x-quota-remaining": "3" } }));
+  await getRuns({ ...deps, now: () => 0 });
+  await getRuns({ ...deps, now: () => 60_000 });
+  assert.equal(calls.length, 1);
+  await getRuns({ ...deps, now: () => 3_700_000 });
+  assert.equal(calls.length, 2);
+});
 test("일 한도가 작은 키(100)는 15%(=15) 아래에서만 멈춘다", async () => {
   const { deps } = mk(() => json({ runs: [] }, { headers: { "x-quota-remaining": "60", "x-quota-limit": "100" } }));
   await getRuns(deps);

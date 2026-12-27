@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   description: PAGES["/"].description,
   openGraph: { type: "website", locale: "ko_KR", siteName: "AI에게 읽히는 사이트인가" },
   twitter: { card: "summary_large_image" },
+  // 검색 도구의 소유 확인 값. 환경 변수가 없으면 태그를 넣지 않는다.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: process.env.NAVER_SITE_VERIFICATION ? { "naver-site-verification": process.env.NAVER_SITE_VERIFICATION } : {},
+  },
 };
 export const viewport: Viewport = {
   width: "device-width",

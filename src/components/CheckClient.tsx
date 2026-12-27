@@ -1,7 +1,6 @@
 "use client";
 import { genrankSourcesUrl } from "@/lib/genrank";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import CopyBlock from "./CopyBlock";
 import { addOneDay, addOneMonth, kstDate, kstDateTime } from "@/lib/date";
@@ -124,7 +123,6 @@ const ROBOTS_NOTE = {
 };
 
 export default function CheckClient({ embedded = false, initialDomain = "", initialResult = null, initialError = null, selfHost = "", building = null }: { building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
-  const router = useRouter();
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
   const ran = useRef(initialResult || initialError ? initialDomain : "");
@@ -215,7 +213,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
   function runExample(d: string) {
     setDomain(d);
     ran.current = d;
-    if (!embedded) router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
+    if (!embedded) window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`);
     else window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}`); // 공유 링크와 같은 주소로 맞춘다
     run(d);
   }
@@ -229,7 +227,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       return;
     }
     ran.current = d;
-    if (!embedded) router.replace(`/check?domain=${encodeURIComponent(d)}`, { scroll: false });
+    if (!embedded) window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`);
     else window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}`); // 공유 링크와 같은 주소로 맞춘다
     run(d);
   }

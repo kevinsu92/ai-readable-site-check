@@ -40,12 +40,12 @@ export interface Deps {
 const state = {
   etags: new Map<string, { etag: string; body: unknown }>(),
   calls: [] as number[],
-  quota: { remaining: undefined as number | undefined, limit: undefined as number | undefined },
+  quota: { remaining: undefined as number | undefined, limit: undefined as number | undefined, at: 0 },
 };
 export function resetApiState() {
   state.etags.clear();
   state.calls = [];
-  state.quota = { remaining: undefined, limit: undefined };
+  state.quota = { remaining: undefined, limit: undefined, at: 0 };
 }
 
 const fail = (reason: FailReason, message: string, extra: Partial<ApiFail> = {}): ApiFail => ({ ok: false, reason, message, ...extra });
@@ -81,10 +81,11 @@ async function request<T>(path: string, params: Record<string, string | number |
   // 빌드 때는 호출 수가 적은 경로(순위·실행 현황, 빌드당 약 20회)만 읽는다. 브랜드별 overview·검색은 빌드에서 부르지 않고 첫 방문 때 읽는다.
   if (!atBuild && env.NEXT_PHASE === "phase-production-build" && env.GENRANK_FETCH_AT_BUILD !== "1") return fail("build_phase", "빌드 중에는 호출하지 않습니다.");
 
-  const rem = state.quota.remaining;
-  if (rem !== undefined && rem < quotaFloor(env)) return fail("quota_low", `일 잔여 호출 ${rem}회가 기준 아래입니다.`);
-
   const now = (deps.now ?? Date.now)();
+  // 남은 수는 응답을 받아야 바뀐다. 한 시간이 지나면 한 번 다시 물어봐야 다음 날에도 저장본에 갇히지 않는다.
+  const rem = state.quota.remaining;
+  if (rem !== undefined && now - state.quota.at < 3_600_000 && rem < quotaFloor(env)) return fail("quota_low", `일 잔여 호출 ${rem}회가 기준 아래입니다.`);
+
   state.calls = state.calls.filter((t) => now - t < 60_000);
   if (state.calls.length >= LOCAL_CALLS_PER_MINUTE) return fail("rate_limited", "이 서버의 분당 호출 상한(20회)에 도달했습니다.", { retryAfter: 30 });
   state.calls.push(now);
@@ -118,7 +119,7 @@ async function request<T>(path: string, params: Record<string, string | number |
 
     const remaining = Number(res.headers.get("x-quota-remaining"));
     const limit = Number(res.headers.get("x-quota-limit"));
-    if (Number.isFinite(remaining) && res.headers.get("x-quota-remaining") !== null) state.quota.remaining = remaining;
+    if (Number.isFinite(remaining) && res.headers.get("x-quota-remaining") !== null) { state.quota.remaining = remaining; state.quota.at = now; }
     if (Number.isFinite(limit) && res.headers.get("x-quota-limit") !== null) state.quota.limit = limit;
 
     if (res.status === 304 && cached) return { ok: true, data: cached.body as T, fetchedAt: new Date(now).toISOString(), notModified: true };

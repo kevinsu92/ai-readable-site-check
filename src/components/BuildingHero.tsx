@@ -59,7 +59,7 @@ export function BlogFind() {
       {blog && (
         <div data-testid="blog-find">
           <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${day(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
-          <p className="bld-src tap">{blog.questions[0] && <span>{day(blog.week)} 주, <a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">GenRank.com 원문</a></span>} <Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
+          <p className="bld-src tap">{blog.questions[0] && <span><a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">예시 질문의 GenRank.com 원문</a>({day(blog.week)} 주)</span>} <Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
         </div>
       )}
     </>

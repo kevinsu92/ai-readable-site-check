@@ -13,6 +13,7 @@ import { Faq, FAQ_BLOCKED, FAQ_GPTBOT, FAQ_PRIVACY } from "@/components/Faq";
 const base: Metadata = pageMeta("/check");
 
 // ?domain= 이 있으면 공유 카드(OG)가 그 도메인의 점검 결과를 보여 준다. 이 때문에 /check 는 요청 시 렌더링된다.
+export const maxDuration = 40;
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ domain?: string | string[]; probe?: string }> }): Promise<Metadata> {
   const sp0 = await searchParams;
   const d = sp0.domain;

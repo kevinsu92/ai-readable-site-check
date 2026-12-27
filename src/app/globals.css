@@ -704,3 +704,23 @@ fieldset.intent label small{display:block}
   .homecheck.home .examples .btn{position:relative}
 }
 .bld-legend{margin:var(--s2) 0 0}.bld-legend i:first-child{margin-left:0}
+
+/* 넓은 화면: 건물 단추와 아래 설명이 붙지 않게(휴대폰에도 적용) */
+.bldwrap [data-testid=blog-more]>.bld-sub{margin:var(--s3) 0 var(--s2)}
+@media (min-width:900px){
+  /* 홈: 예시 단추 셋을 한 줄에, 건물 아래 글자 크기를 하나로 */
+  .homecheck.home .examples .btn{padding-inline:8px}
+  .bld-fresh,.bld-case{font-size:15px}
+  .bld-case{margin-top:var(--s2)}
+  /* /write: 만들기 전에는 오른쪽이 비므로 입력칸을 읽기 폭으로 넓힌다 */
+  .gen:has([data-testid=write-make]):not(:has(>.outputs)){grid-template-columns:minmax(0,var(--read))}
+  main:has([data-testid=write-make])>p{max-width:var(--read)}
+}
+@media (min-width:720px){
+  .gen:has([data-testid=write-make]){margin-top:var(--s3)}
+  .gen>form>div+label{margin-top:var(--s3)}
+  .gen:has([data-testid=write-make]) fieldset{display:flex;flex-wrap:wrap;column-gap:var(--s4)}
+  .gen:has([data-testid=write-make]) fieldset>:is(p,input){flex-basis:100%}
+  .gen:has([data-testid=write-make]) fieldset label.check{margin:0}
+  .gen>form label>select{display:block;width:100%;margin-top:6px}
+}

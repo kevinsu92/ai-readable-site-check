@@ -5,7 +5,7 @@ import { runCheck } from "@/lib/check";
 
 // 서버리스(동적) 라우트. 결과는 어디에도 저장하지 않는다.
 export const dynamic = "force-dynamic";
-export const maxDuration = 20;
+export const maxDuration = 40;
 
 const json = (body: object, status = 200, extra: Record<string, string> = {}) =>
   NextResponse.json(body, { status, headers: { "cache-control": "no-store", ...extra } });
