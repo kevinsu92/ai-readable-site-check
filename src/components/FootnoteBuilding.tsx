@@ -73,7 +73,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         ))}
         <path className="bld-door" d={`M164 ${g.height - 1}V${g.door + 14}a16 12 0 0 1 32 0V${g.height - 1}Z`} />
       </svg>
-      {mine && <p className="bld-mine" role="status">옥상이 내 창이에요. {mine.host}의 글이 꽂힌 창 {myWindows}개.</p>}
+      {mine && <p className="bld-mine" role="status">옥상이 내 창이에요. {mine.host}의 글이 꽂힌 창 {myWindows}개. {week} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
       <div className="bld-btns">
         <button type="button" className="ghost needs-js" data-testid="open-window" onClick={next}>{open === null ? "닫힌 창 열어 보기" : "다음 닫힌 창"}</button>
         <button type="button" className="ghost needs-js" data-testid="only-kept" aria-pressed={only} onClick={() => { setOnly(!only); setOpen(null); }}>{only ? "모든 창 켜기" : "지난주 창만 남기기"}</button>

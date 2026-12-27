@@ -20,10 +20,19 @@ test("제어 글자와 짝 없는 대리 코드는 지우고 이모지 연결은
   assert.match(buildPage({ title: "t", body: "a\u0000b\u202Ec\uD800d\u200De", date: "2026-12-27" }), /<p>abcd\u200De<\/p>/);
 });
 
+test("내 답을 적었을 때만 고른 질문이 파일에 들어간다", () => {
+  const o = { title: "t", body: "본문", date: "2026-12-27", question: "의자 추천해 줘" };
+  assert.doesNotMatch(buildPage(o), /의자 추천해 줘/);
+  assert.doesNotMatch(buildPage({ ...o, answer: "\u200B " }), /의자 추천해 줘/);
+  const html = buildPage({ ...o, answer: "<b>발이 닿는 의자</b>" });
+  assert.match(html, /<h2>의자 추천해 줘<\/h2>\n<p>&lt;b&gt;발이 닿는 의자/);
+  assert.match(html, /name="description" content="&lt;b&gt;/);
+});
+
 test("주소는 http(s) 만 받는다", () => {
   assert.equal(pageUrl("myshop.co.kr/menu")?.href, "https://myshop.co.kr/menu");
   assert.equal(pageUrl("myshop.co.kr:8080/a")?.port, "8080");
-  for (const bad of ["", "javascript:alert(1)", "data:text/html,a", "ftp://a.co", "localhost", "my shop.kr"]) assert.equal(pageUrl(bad), null, bad);
+  for (const bad of ["https://a:b@example.com", "123", "", "javascript:alert(1)", "data:text/html,a", "ftp://a.co", "localhost", "my shop.kr"]) assert.equal(pageUrl(bad), null, bad);
 });
 
 test("robots.txt 줄은 앱이 검색용 봇으로 보는 이름이고 sitemap 줄은 이스케이프한다", () => {

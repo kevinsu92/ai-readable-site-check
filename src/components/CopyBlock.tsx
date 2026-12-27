@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 
-export default function CopyBlock({ name, text, hint }: { name: string; text: string; hint?: string }) {
+/** download 를 끄면 복사만 둔다. 한 줄짜리 조각을 파일로 받아 올리면 원래 파일을 덮는다. */
+export default function CopyBlock({ name, text, hint, download: canDownload = true }: { name: string; text: string; hint?: string; download?: boolean }) {
   const [msg, setMsg] = useState("");
   async function copy() {
     try {
@@ -24,7 +25,7 @@ export default function CopyBlock({ name, text, hint }: { name: string; text: st
       <div className="outhead">
         <h3>{name}</h3>
         <div>
-          <button type="button" data-testid={`copy-${name.replace(/\W+/g, "-")}`} onClick={copy}>복사</button> <button type="button" className="ghost" onClick={download}>다운로드</button>
+          <button type="button" data-testid={`copy-${name.replace(/\W+/g, "-")}`} onClick={copy}>복사</button> {canDownload && <button type="button" className="ghost" onClick={download}>다운로드</button>}
         </div>
       </div>
       <pre tabIndex={0} aria-label={`${name} 내용`}>{text}</pre>

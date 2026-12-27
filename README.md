@@ -9,7 +9,7 @@ AI의 답에 달린 각주를 그 사이트의 robots.txt와 맞춰 보고, 내 
 ## 첫 화면에서 바로, 그리고 다시
 
 - **점검**: 주소를 넣고 [확인]. 주소가 없으면 [당근] 예시를 누릅니다. 판정 도장, 네 문, 지금 할 일이 차례로 나옵니다.
-- **[한 벌 더](https://ai-readable-site-check.vercel.app/write)**: 12월 6일부터 3주 동안 Claude와 GPT가 단 각주 1,047건 가운데 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 각주는 6건이었습니다. 열면 고른 질문에서 Claude와 GPT가 각주로 단 글 제목이 보입니다. 내 글을 붙여 넣으면 HTML, robots.txt 줄, sitemap 줄이 나옵니다.
+- **[한 벌 더](https://ai-readable-site-check.vercel.app/write)**: 12월 6일부터 3주 동안 Claude와 GPT가 단 각주 1,047건 가운데 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 각주는 6건이었습니다. 열면 고른 질문에서 Claude와 GPT가 각주로 단 글 제목이 보입니다. 내 글을 붙여 넣으면 제목을 적으면 HTML과 robots.txt 줄이 나오고, 글이 열릴 주소까지 적으면 sitemap 줄도 나옵니다.
 - **다시 여는 때**: robots.txt를 올린 날은 맨 위의 지난번 주소를 누릅니다. 담당자에게 파일을 보낸 뒤에는 `/write`에 쓰던 글이 남아 있습니다. 새 측정 주는 받아 둔 달력 일정이나 맞혀 둔 다음 값으로 확인합니다.
 
 ## 실행
@@ -36,12 +36,12 @@ npm run typecheck && npm test
 
 ## 휴대폰 화면 (390px)
 
-콘셉트는 창 하나가 각주로 달린 글 하나인 건물입니다. 열린 창은 켜져 있고 붉은 덧문은 닫힘에만 씁니다. 폭 320px과 390px, 높이 640px에서 제목, 주소 입력창, 확인 단추, 예시 주소가 스크롤 없이 보이는지 push마다 검사합니다(`src/lib/__tests__/mobile.check.mjs`).
+콘셉트는 창 하나가 각주로 달린 글 하나인 건물입니다. 지붕과 층, 아치 문, 창 812개를 SVG로 그렸습니다. 열린 창은 켜져 있고 붉은 덧문은 닫힘에만 씁니다. 폭 320px과 390px, 높이 640px에서 제목, 주소 입력창, 확인 단추, 예시 주소가 스크롤 없이 보이는지 push마다 검사합니다(`src/lib/__tests__/mobile.check.mjs`).
 
 ```text
 내 사이트에 AI가 들어올 수 있을까요?
 [ 내 사이트 주소                ] [확인]
-예시: [당근] [파타고니아]
+예시: [당근] [파타고니아] [이 사이트]
 0개   3주 답 378개의 네이버 블로그 각주
 블로그에 올리기 전에 한 벌 더
 [하나라도 89][구글 5][네이버 20][GPT 85][Claude 86]
@@ -63,7 +63,7 @@ npm run typecheck && npm test
 |---|---|---|
 | 주소 입력창을 맨 위에 | 처음 온 사람이 설명을 읽지 않고 바로 하는 일이라서 | `src/app/page.tsx` |
 | 각주로 달린 글 하나를 창 하나로 | 812쪽 가운데 어디가 열리고 닫혔는지 표 없이 바로 보이게 | `src/components/FootnoteBuilding.tsx` |
-| 종이색과 검정에 도장색 하나(`#B42318`) | 붉은색은 닫혔다는 뜻으로만 쓰려고. 그라데이션과 그림 이모지는 쓰지 않음 | `src/app/globals.css` |
+| 종이색과 검정, 강조색 하나와 상태색(`#B42318`) | 창에서 붉은색은 닫힘만 뜻합니다. 배경 장식 그라데이션과 그림 이모지는 쓰지 않음 | `src/app/globals.css` |
 | 색과 함께 모양과 글자로 상태 표시 | 색을 구분하기 어려운 사람도 읽게(WCAG 1.4.1) | `src/components/DoorIcon.tsx` |
 | 누르는 곳 44px 이상 | 휴대폰에서 잘못 누르지 않게 | `--hit`, `mobile.check.mjs` |
 
@@ -79,7 +79,7 @@ npm run typecheck && npm test
 
 ## 검색에 열리는 주소
 
-질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-27 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 227개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 227개 주소 어디에도 noindex가 없고 질문, 분야, 브랜드 화면은 `generateStaticParams`로 빌드할 때 HTML을 만듭니다.
+질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-27 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 227개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 227개 주소 어디에도 noindex가 없고 질문과 분야 화면은 빌드할 때, 브랜드 화면은 처음 방문할 때 서버에서 HTML을 만듭니다.
 
 | 주소 | 수 | 열어 보기 | title을 만드는 코드 |
 |---|---|---|---|

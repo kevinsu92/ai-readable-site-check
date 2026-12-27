@@ -1,11 +1,12 @@
 "use client";
 import EmptyState from "@/components/EmptyState";
 import Link from "next/link";
+import { genrankBrandUrl } from "@/lib/genrank";
 import { useId, useMemo, useState } from "react";
 
 export interface SearchItem { slug: string; name: string; host: string | null; cat: string; rank: number }
 
-export default function SearchBox({ items }: { items: SearchItem[] }) {
+export default function SearchBox({ items, week }: { items: SearchItem[]; week: string }) {
   const [q, setQ] = useState("");
   const id = useId();
   const hits = useMemo(() => {
@@ -27,7 +28,7 @@ export default function SearchBox({ items }: { items: SearchItem[] }) {
           <ul>
             {hits.map((h) => (
               <li key={h.slug}>
-                <Link href={`/brand/${encodeURIComponent(h.slug)}`}>{h.name}</Link> <small>{h.cat} {h.rank}위{h.host ? `, ${h.host}` : ""}</small>
+                <Link href={`/brand/${encodeURIComponent(h.slug)}`}>{h.name}</Link> <small>{h.cat} {h.rank}위{h.host ? `, ${h.host}` : ""} <a href={genrankBrandUrl(h.slug)} rel="noopener">GenRank.com 원문</a>, {week} 주</small>
               </li>
             ))}
           </ul>

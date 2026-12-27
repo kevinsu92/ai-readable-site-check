@@ -57,6 +57,7 @@ export default async function BrandPage({ params }: P) {
   const todo = fixes(reading);
   const url = `${SITE_URL}/brand/${encodeURIComponent(b.slug)}`;
   const top = categories[0];
+  const week = lo.status.week ?? getDataset().meta.week_start;
   const topCat = top ? getCategory(top.key) : undefined;
   // 같은 카테고리의 앞뒤 순위 브랜드로 내부 링크
   const peers = topCat
@@ -77,7 +78,7 @@ export default async function BrandPage({ params }: P) {
         <header>
           <p className="eyebrow">{topCat?.name ?? "브랜드"}{b.host ? `, ${b.host}` : ""}</p>
           <h1>{b.name}</h1>
-          {top && <p className="lead">AI 추천 {top.rank}위 / {top.total}곳{top.previous_rank ? ` (전주 ${top.previous_rank}위)` : ""} <span className="source"><a href={genrankBrandUrl(b.slug)} rel="noopener">GenRank.com 원문</a>, {lo.status.week ?? getDataset().meta.week_start} 주</span></p>}
+          {top && <p className="lead">AI 추천 {top.rank}위 / {top.total}곳{top.previous_rank ? ` (전주 ${top.previous_rank}위)` : ""} <span className="source"><a href={genrankBrandUrl(b.slug)} rel="noopener">GenRank.com 원문</a>, {week} 주</span></p>}
         </header>
         <SampleBanner />
         {!reading ? (
@@ -130,17 +131,19 @@ export default async function BrandPage({ params }: P) {
           {ov.sources?.length > 0 && (
             <>
               <h3>인용한 출처</h3>
+              <p className="source"><a href={genrankBrandUrl(b.slug)} rel="noopener">GenRank.com 원문</a>, {week} 주</p>
               <ul>{ov.sources.slice(0, 6).map((x) => <li key={x.domain}>{x.domain} <small>({typeLabel(x.type)}, 답변 {x.answers}건)</small></li>)}</ul>
             </>
           )}
           {ov.co_mentions?.length > 0 && (
             <>
               <h3>함께 언급된 브랜드</h3>
-              <ul className="inline">{ov.co_mentions.slice(0, 6).map((x) => <li key={x.id}>{x.name} <small>({x.answers}건)</small></li>)}</ul>
+              <p className="source">이름은 GenRank.com 원문, {week} 주</p>
+              <ul className="inline">{ov.co_mentions.slice(0, 6).map((x) => <li key={x.id}><a href={genrankBrandUrl(x.slug)} rel="noopener">{x.name}</a> <small>({x.answers}건)</small></li>)}</ul>
             </>
           )}
           {ov.trend?.[0] && ov.trend[0].points.length > 1 && (
-            <p>4주 순위 추세({ov.trend[0].category.name_ko}): {ov.trend[0].points.map((p) => `${p.rank}위`).join(", ")}</p>
+            <p>4주 순위 추세({ov.trend[0].category.name_ko}): {ov.trend[0].points.map((p) => `${p.week_start} 주 ${p.rank}위`).join(", ")}</p>
           )}
           <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="인용 출처와 함께 언급, 추세" />
         </section>
@@ -156,7 +159,7 @@ export default async function BrandPage({ params }: P) {
             <li key={c.key}>
               <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link>: {c.total}곳 중 {c.rank}위
               {c.previous_rank ? ` (전주 ${c.previous_rank}위)` : ""}{" "}
-              <a className="src-link" href={genrankCategoryUrl(c.key)} rel="noopener">원문: GenRank.com {categoryLabel(c.name, getCategory(c.key)?.name)} 순위</a>
+              <a className="src-link" href={genrankCategoryUrl(c.key)} rel="noopener">원문: GenRank.com {categoryLabel(c.name, getCategory(c.key)?.name)} 순위</a>, {week} 주
             </li>
           ))}
         </ul>

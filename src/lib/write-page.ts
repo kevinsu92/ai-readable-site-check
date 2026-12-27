@@ -8,7 +8,7 @@ export function pageUrl(input: string): URL | null {
   const full = /^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`;
   if (!URL.canParse(full)) return null;
   const u = new URL(full);
-  return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u : null;
+  return /^https?:$/.test(u.protocol) && u.hostname.includes(".") && !u.username && !u.password && !/^[\d.]+$/.test(u.hostname) ? u : null;
 }
 
 // 눈에 안 보이는데 파일을 망치는 글자(제어, 방향 바꿈, 짝 없는 대리 코드). 이모지를 잇는 U+200D 는 남긴다.
@@ -16,10 +16,15 @@ const clean = (s: string) => s.replace(/\r\n?/g, "\n")
   .replace(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B\u2028\u2029\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
   .replace(/\p{Surrogate}/gu, "");
 
-export function buildPage(o: { title: string; body: string; date: string; canonical?: URL | null }): string {
+/** 눈에 보이는 글자가 하나도 없으면 빈 글이다. */
+export const blank = (s: string) => !s.replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, "");
+
+export function buildPage(o: { title: string; body: string; date: string; canonical?: URL | null; question?: string; answer?: string }): string {
   const title = clean(o.title).replace(/\s+/g, " ").trim();
   const paragraphs = clean(o.body).split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-  const description = [...paragraphs.join(" ").replace(/\s+/g, " ")].slice(0, 150).join("");
+  // 내 답을 적었을 때만 고른 질문이 파일에 들어간다.
+  const answer = o.question && o.answer && !blank(o.answer) ? clean(o.answer).replace(/\s+/g, " ").trim() : "";
+  const description = [...(answer || paragraphs.join(" ").replace(/\s+/g, " "))].slice(0, 150).join("");
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -36,7 +41,7 @@ ${o.canonical ? `<link rel="canonical" href="${esc(o.canonical.href)}">\n` : ""}
 <article>
 <h1>${esc(title)}</h1>
 <p><time datetime="${esc(o.date)}">${esc(o.date)}</time></p>
-${paragraphs.map((p) => `<p>${esc(p).replace(/\n/g, "<br>\n")}</p>`).join("\n")}
+${answer ? `<h2>${esc(o.question!)}</h2>\n<p>${esc(answer)}</p>\n` : ""}${paragraphs.map((p) => `<p>${esc(p).replace(/\n/g, "<br>\n")}</p>`).join("\n")}
 </article>
 </body>
 </html>

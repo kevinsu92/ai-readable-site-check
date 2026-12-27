@@ -217,7 +217,7 @@ details>:not(summary){margin-bottom:var(--s3)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .btn:active,button:not(:disabled):active{transform:translateY(1px)}
 p>a.btn,p>button{margin:0 var(--s2) var(--s2) 0}
-input:not([type=checkbox]):not([type=radio]),textarea,select{font:inherit;width:100%;color:var(--fg);background:var(--card);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:10px 12px;margin-top:var(--s1)}
+input:not([type=checkbox]):not([type=radio]),textarea,select{font:inherit;font-size:16px;width:100%;color:var(--fg);background:var(--card);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:10px 12px;margin-top:var(--s1)}
 input:not([type=checkbox]):not([type=radio]):hover,textarea:hover,select:hover{border-color:var(--ink-2)}
 input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus{outline:none;border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 35%,transparent)}
 input::placeholder,textarea::placeholder{color:var(--mute);opacity:.85}

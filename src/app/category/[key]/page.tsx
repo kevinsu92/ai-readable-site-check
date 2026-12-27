@@ -43,6 +43,8 @@ export default async function CategoryPage({ params }: P) {
     })
     .sort((a, b) => a.rank - b.rank);
   const s = categorySummary(key, rows);
+  // 순위를 API 에서 새로 읽었으면 그 주를, 아니면 저장본의 주를 적는다
+  const week = lr.status.week ?? getDataset().meta.week_start;
   const others = getCategories().filter((x) => x.key !== key).slice(0, 6);
   const url = `${SITE_URL}/category/${key}`;
   const pts = rows.filter((r) => r.brand.reading).map((r) => ({ rank: r.rank, name: r.brand.name, stamps: stamps(r.brand.reading) }));
@@ -68,7 +70,7 @@ export default async function CategoryPage({ params }: P) {
         ) : (
           <>AI가 추천한 상위 {s.rows}개 브랜드의 사이트 준비도. 상위권 평균 <b>{s.topAvg ?? "—"}</b>점이고 하위권 평균 <b>{s.bottomAvg ?? "—"}</b>점{gap !== null ? (gap > 0 ? ` (상위권이 ${gap}점 높음)` : gap < 0 ? ` (하위권이 ${-gap}점 높음)` : " (차이 없음)") : ""}.</>
         )}
-        {" "}<span className="source"><a href={genrankCategoryUrl(key)} rel="noopener">GenRank.com 원문</a>, {getDataset().meta.week_start} 주</span>
+        {" "}<span className="source"><a href={genrankCategoryUrl(key)} rel="noopener">GenRank.com 원문</a>, {week} 주</span>
       </p>
       <SampleBanner />
       <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나옵니다. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페나 스포츠 브랜드)가 낮은 순위에 올라 있을 수 있습니다.</p>
@@ -77,11 +79,12 @@ export default async function CategoryPage({ params }: P) {
       ) : (
         <>
           <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 열림 표시가 많나? (측정 ${pts.length}곳)`} />
+          <p className="source"><a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>, {week} 주</p>
           <ol className="cards">
             {rows.map((r) => (
               <li key={r.id} className="bookcard">
                 <span className="rk" aria-label={`${r.rank}위`}>{r.rank}</span>
-                <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>원문: GenRank.com {r.brand.name}</a>, {getDataset().meta.week_start} 주 측정</small></span>
+                <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>원문: GenRank.com {r.brand.name}</a>, {week} 주 측정</small></span>
                 <span className="st"><Stamp3 stamps={stamps(r.brand.reading)} /></span>
                 <span className="sc"><Badge score={r.ready} reading={r.brand.reading} /></span>
               </li>

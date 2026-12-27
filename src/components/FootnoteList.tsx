@@ -9,7 +9,7 @@ export interface Row { slug: string; text: string; category: string; marks: Mark
 
 const FIRST = 5;
 
-export default function FootnoteList({ rows }: { rows: Row[] }) {
+export default function FootnoteList({ rows, week }: { rows: Row[]; week: string }) {
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const shown = rows.filter((r) => `${r.text} ${r.category}`.toLowerCase().includes(q.trim().toLowerCase()));
@@ -22,7 +22,7 @@ export default function FootnoteList({ rows }: { rows: Row[] }) {
         {shown.map((r, i) => (
           <li key={r.slug} hidden={!all && !q.trim() && i >= FIRST}>
             <Link href={`/footnotes/${r.slug}`}><b>{r.text}</b></Link>
-            <p>{r.category}, AI {r.marks.length}곳 중 {r.shut}곳의 답에 막았는데 실린 글. <a href={genrankQuestionUrl(r.slug)} rel="noopener">GenRank.com 원문</a></p>
+            <p>{r.category}, AI {r.marks.length}곳 중 {r.shut}곳의 답에 막았는데 실린 글. <a href={genrankQuestionUrl(r.slug)} rel="noopener">GenRank.com 원문</a>, {week} 주</p>
             <Marks marks={r.marks} />
           </li>
         ))}

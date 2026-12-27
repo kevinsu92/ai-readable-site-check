@@ -516,7 +516,7 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
       ) : (
         <p className="hint">{c.message ?? "카테고리 비교를 하지 못했습니다."}</p>
       )}
-      {c.sample && <p data-testid="sample-standing">저장 표본 {c.sample.n}곳(GenRank가 사이트를 읽은 브랜드) 중 <b>{c.sample.lowerPct}%</b>보다 준비도가 높습니다.</p>}
+      {c.sample && <p data-testid="sample-standing">저장 표본 {c.sample.n}곳(GenRank가 사이트를 읽은 브랜드) 중 <b>{c.sample.lowerPct}%</b>보다 준비도가 높습니다. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>}
     </aside>
   );
 }

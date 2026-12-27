@@ -27,7 +27,7 @@ export default function Categories() {
       <h1>카테고리별 AI 크롤러 열림 점수</h1>
       <p className="lead">GenRank.com 카테고리마다 AI 추천 상위권과 하위권 브랜드 사이트의 열림 점수를 비교합니다. {sampleLine(cats.length)}</p>
       <SampleBanner />
-      <SearchBox items={items} />
+      <SearchBox items={items} week={m.week_start} />
       <section aria-labelledby="f">
         <h2 id="f">이번 주 측정: 사이트 {st.measured}곳 중 열림 점수 80 이상 {st.openShare === null ? "—" : `${st.openShare}%`}</h2>
         <ul className="stats">

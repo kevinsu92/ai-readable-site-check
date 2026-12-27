@@ -70,16 +70,18 @@ export default function BuildingHero() {
     <div className="bldwrap">
       <FootnoteBuilding week={day(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
       <BlogMore />
-      <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요.</p>
-      {example && <p className="bld-case" data-testid="example-case">GenRank.com 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
-      <p className="bld-note">각주를 robots.txt와 맞춰 본 결과예요. AI가 읽었다는 뜻은 아니에요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 알 수 없었어요. {day(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
-      <p className="bld-second" data-testid="findline">AI 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>는 <Link href="/footnotes">그 AI에게 막은 글을 각주로</Link> 달았어요. <a href="#week-guess">다음 주는?</a></p>
+      <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {day(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
+      {example && <p className="bld-case" data-testid="example-case">{day(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
+      <p className="bld-note">robots.txt와 맞춰 본 결과예요. AI가 읽었다는 뜻은 아니에요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 몰라요.</p>
+      <p className="bld-second" data-testid="findline">{day(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>는 <Link href="/footnotes">그 AI에게 막은 글을 각주로</Link> 달았어요. <a href="#week-guess">다음 주는?</a></p>
       <details className="src-fold" data-testid="lead-sources">
         <summary>{last.answersWithShut}개 답의 원문: GenRank.com 질문 {asked.length}개</summary>
+        <p className="hint">{day(last.week)} 주 답</p>
         <ul>{asked.map(([slug, text]) => <li key={slug}><a href={genrankQuestionUrl(slug)} rel="noopener">{text}</a></li>)}</ul>
       </details>
       <details className="src-fold" data-testid="origins">
         <summary>분야별 원문: GenRank.com 순위 {b.floors.length}곳</summary>
+        <p className="hint">{day(b.week)} 주 각주</p>
         <ul className="src-row">{b.floors.map((f) => <li key={f.key}><a href={genrankCategoryUrl(f.key)} rel="noopener">{f.name}</a></li>)}</ul>
       </details>
     </div>

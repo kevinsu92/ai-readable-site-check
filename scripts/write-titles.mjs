@@ -24,13 +24,17 @@ export function writeTitles(weeks) {
       footnotes++;
       const host = new URL(c.url).hostname.toLowerCase().replace(/^www\./, "");
       if (RENTED(host)) rented++;
-      const e = (q[item.slug] ??= { slug: item.slug, text: item.data.question.text, seen: {} });
-      if (c.title) (e.seen[c.url] ??= { title: c.title, url: c.url, host, n: 0 }).n++;
+      const e = (q[item.slug] ??= { slug: item.slug, text: item.data.question.text, n: 0, rented: 0, seen: {} });
+      e.n++;
+      if (RENTED(host)) e.rented++;
+      // 그림 글자가 깨져 네모로 남은 것은 지운다.
+      const title = (c.title ?? "").replace(/[\u25A0\u25A1\uFFFD]|\p{Co}/gu, "").replace(/\s+/g, " ").trim();
+      if (title) (e.seen[c.url] ??= { title, url: c.url, host, n: 0 }).n++;
     }
   }
   return {
     from: weeks[0][0].data.week_start, week: weeks.at(-1)[0].data.week_start, footnotes, rented,
     // 여러 답에 거듭 달린 순서로 여섯 개. 같은 수면 주소 순서라 매번 같다.
-    questions: Object.values(q).map(({ slug, text, seen }) => ({ slug, text, titles: pick(Object.values(seen)) })),
+    questions: Object.values(q).map(({ slug, text, n, rented, seen }) => ({ slug, text, n, rented, titles: pick(Object.values(seen)) })),
   };
 }
