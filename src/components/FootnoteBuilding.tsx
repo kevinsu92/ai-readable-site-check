@@ -65,6 +65,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
 
   return (
     <div className="bld" id="my-building" data-testid="building">
+      {door && <div className="bld-door-slot">{door}</div>}
       <div className="bld-face">
       <fieldset className="bld-who">
         <legend>방문객을 골라 보세요</legend>
@@ -99,7 +100,6 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
       <p className="bld-key bld-legend"><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>, {week} 주</p>
       </div>
       <div className="bld-side">
-      {door}
       {mine && <p className="bld-mine" role="status">옥상이 내 창이에요. {mine.host}의 글이 꽂힌 창 {myWindows}개. {week} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
       <div className="bld-btns">
         <button type="button" className="ghost needs-js" data-testid="open-window" onClick={next}>{open === null ? "닫힌 창 열어 보기" : "다음 닫힌 창"}</button>

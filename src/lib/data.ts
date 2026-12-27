@@ -91,7 +91,7 @@ export function getFindings(): ShownFinding[] {
   }));
 }
 
-/** 모든 측정 브랜드를 (카테고리 내 최고 순위, 도장) 점으로 — 홈 차트용 */
+/** 모든 측정 브랜드를 (카테고리 내 최고 순위, 도장) 점으로 — /categories 차트용 */
 export function allPoints() {
   return getBrands()
     .filter((b) => b.reading && b.categories.length)

@@ -1,4 +1,4 @@
-// 홈 아래와 /crawlers 가 같이 쓰는 한 가지 사실. 숫자는 stats.json 에서만 온다.
+// /crawlers 의 인용 출처 지도가 쓰는 한 가지 사실. 숫자는 stats.json 에서만 온다.
 // 막음에는 학습용 봇만 막은 곳도 들어가므로 '막았는데도 인용'처럼 쓰지 않는다.
 import { citedHook, probeDate } from "./stats.ts";
 

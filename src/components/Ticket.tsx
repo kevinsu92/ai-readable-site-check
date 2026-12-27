@@ -7,7 +7,7 @@ import type { Ticket as T } from "@/lib/footnotes/ticket";
 
 const stampText = (shut: boolean) => (shut ? "막았는데 실림" : "열려 있음");
 
-/** 홈의 검표. 질문 하나의 각주에 도장을 차례로 찍고, 도장을 누르면 근거가 펴진다. JS 가 없으면 도장이 찍힌 채로 보인다. */
+/** 출입 명부의 검표. 질문 하나의 각주에 도장을 차례로 찍고, 도장을 누르면 근거가 펴진다. JS 가 없으면 도장이 찍힌 채로 보인다. */
 export default function Ticket({ t, names }: { t: T; names: boolean }) {
   const [round, setRound] = useState(0);
   const [pick, setPick] = useState<number | null>(null);

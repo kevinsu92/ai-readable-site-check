@@ -15,7 +15,6 @@ export function kstDateTime(v: string | Date): string {
   const d = typeof v === "string" ? new Date(v) : v;
   return Number.isNaN(d.getTime()) ? "" : `${dateFmt.format(d)} ${timeFmt.format(d)} KST`;
 }
-export const kstLabel = (v: string | Date | undefined | null) => (kstDate(v) ? `${kstDate(v)} KST` : "");
 
 /** "YYYY-MM-DD" 에 달력 기준 1개월을 더한다(31일 → 다음 달 말일로 보정). 30일을 더하는 방식이 아니다. */
 export function addOneMonth(ymd: string): string {

@@ -1,6 +1,6 @@
 import type { Footnote, Footnotes } from "./summary.ts";
 
-/** 첫 화면에 보일 사례: 사이트가 서로 다른 '막았는데 실림' 각주. */
+/** 명부에 먼저 보일 사례: 사이트가 서로 다른 '막았는데 실림' 각주. */
 export function cases(d: Footnotes, n = 3) {
   const out: { footnote: Footnote; modelId: string; slug: string; question: string; categoryKey: string; categoryName: string }[] = [];
   const all = d.sheets.flatMap((s) => s.answers.flatMap((a) => a.footnotes.filter((f) => f.door === "shut_but_cited").map((footnote) => ({ footnote, modelId: a.modelId, slug: s.slug, question: s.text, categoryKey: s.categoryKey, categoryName: s.categoryName }))));

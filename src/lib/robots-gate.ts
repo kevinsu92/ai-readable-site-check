@@ -41,4 +41,3 @@ export function createGate(get: Getter = safeGet, base: SafeGetOptions = {}) {
     },
   };
 }
-export type Gate = ReturnType<typeof createGate>;

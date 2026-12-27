@@ -1,4 +1,4 @@
-// 선행 연구·표준 목록. 2026-12-22 에 원문(또는 브라우저로 페이지)을 열어 날짜·수치를 확인한 것만 싣는다(reviews/research.md ✔ 표시).
+// 선행 연구·표준 목록. 2026-12-22 에 원문(또는 브라우저로 페이지)을 열어 날짜·수치를 확인한 것만 싣는다.
 // uses: 이 앱의 어떤 규칙·표시가 이 문서에 근거하는지.
 export interface Ref { id: string; title: string; org: string; date: string; url: string; summary: string; uses: string }
 

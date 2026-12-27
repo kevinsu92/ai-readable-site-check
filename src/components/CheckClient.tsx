@@ -123,7 +123,7 @@ const ROBOTS_NOTE = {
   append: "원문을 읽지 못해 합치지 못했어요. 파일을 덮어쓰지 말고 아래 줄만 덧붙이세요. 모든 봇(*)에게 막아 둔 경로가 있으면 이 묶음에도 같은 Disallow를 적어 주세요.",
 };
 
-export default function CheckClient({ embedded = false, initialDomain = "", initialQuery = "", initialResult = null, initialError = null, selfHost = "", building = null }: { building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialQuery?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
+export default function CheckClient({ watch, embedded = false, initialDomain = "", initialQuery = "", initialResult = null, initialError = null, selfHost = "", building = null }: { watch?: React.ReactNode; building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialQuery?: string; initialResult?: Result | null; initialError?: string | null; selfHost?: string; }) {
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
   const ran = useRef(initialResult || initialError ? initialDomain : "");
@@ -274,6 +274,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
         </div>
+        {watch}
         {embedded && examples}
         <details className="simnote">
           <summary>AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
@@ -304,13 +305,13 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       )}
     </>
   );
-  // 홈은 입력창과 진행 안내가 건물 안(창 바로 아래)에 놓인다
+  // 홈은 입력창과 진행 안내를 건물 안(그림 바로 아래)에 넣는다
   const inBuilding = !r && embedded && !!building;
 
   return (
     <>
       {r || inBuilding ? null : formEl}
-      {/* 각주 건물: 결과가 없으면 입력창 바로 아래, 결과가 있으면 결과 뒤에 둔다 */}
+      {/* 각주 건물: 결과가 없으면 입력창을 품고 먼저 나오고, 결과가 있으면 결과 뒤에 둔다 */}
       {!r && (inBuilding ? <DoorSlot.Provider value={<>{formEl}{status}</>}>{building}</DoorSlot.Provider> : building)}
 
       {!embedded && recent.length > 0 && state.kind === "idle" && (

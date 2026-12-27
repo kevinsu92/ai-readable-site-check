@@ -43,8 +43,7 @@ const nextConfig = {
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
-  // /api/check 만 서버리스(동적), 나머지는 전부 빌드 타임 정적 생성.
-  // 점검 결과를 GenRank 브랜드와 연결하려고 /api/check 에 데이터 파일을 함께 번들한다.
+  // 요청 때 서버에서 도는 경로가 파일을 읽을 수 있게 데이터를 함께 번들한다.
   outputFileTracingIncludes: { "/api/check": ["./data/derived/dataset.json", "./data/derived/stats.json", "./src/data/sample.json"],
     "/api/og": ["./data/derived/dataset.json", "./data/derived/stats.json", "./src/data/sample.json", "./src/fonts/Pretendard-Bold.otf"] },
 };

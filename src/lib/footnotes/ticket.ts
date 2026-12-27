@@ -1,4 +1,4 @@
-// 홈의 '검표'에 쓰는 값. 실제 질문 하나와 한 AI 의 답에 달린 각주, 그리고 AI 별 '막았는데 실림' 집계다.
+// 출입 명부의 '검표'에 쓰는 값. 실제 질문 하나와 한 AI 의 답에 달린 각주, 그리고 AI 별 '막았는데 실림' 집계다.
 import { familyOf, FAMILIES, type Family } from "./doors.ts";
 import type { Footnote, Footnotes } from "./summary.ts";
 
@@ -7,7 +7,7 @@ export interface Stub {
   shut: boolean;
   /** 막힌 각주에만: robots.txt 의 근거 줄 */
   rule?: string;
-  /** 사이트 이름 대신 적는 말. 홈에는 도메인을 쓰지 않는다 */
+  /** 사이트 이름 대신 적는 말. 맞히기 전에 도메인이 보이지 않게 한다 */
   label: string;
 }
 export interface Ticket { slug: string; question: string; family: Family; who: string; categoryKey: string; categoryName: string; week: string; readOn: string; stubs: Stub[] }

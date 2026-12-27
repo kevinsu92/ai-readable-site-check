@@ -1,4 +1,4 @@
-// 장부의 행과 홈 쪽지의 값. 전부 footnotes.json 에서 계산한다.
+// 장부의 행. 전부 footnotes.json 에서 계산한다.
 import { excludedReason, familyOf, FAMILIES, type Family } from "./doors.ts";
 import type { Footnote, Footnotes } from "./summary.ts";
 
@@ -51,19 +51,4 @@ export function ledger(d: Footnotes): LedgerRow[] {
     cited: cited(by),
   })).sort((a, b) => a.domain.localeCompare(b.domain));
   return [...shutRows, ...rest];
-}
-
-// 홈에는 사이트 이름을 쓰지 않는다. 사람이 robots.txt 를 확인한 사례의 업종만 적는다.
-const HOME_CASES: [domain: string, label: string][] = [
-  ["kakaobank.com", "어느 은행의 상품 안내 페이지"],
-  ["portal.kfb.or.kr", "어느 금융 정보 포털의 페이지"],
-  ["tvn.cjenm.com", "어느 방송사의 프로그램 페이지"],
-];
-export interface HomeCase { slug: string; label: string; who: string; categoryKey: string; categoryName: string; rule: string; allowed: string[] }
-export function homeCase(d: Footnotes): HomeCase | null {
-  for (const [domain, label] of HOME_CASES) for (const s of d.sheets) for (const a of s.answers) {
-    const f = a.footnotes.find((x) => x.domain === domain && x.door === "shut_but_cited" && x.rule);
-    if (f) return { slug: s.slug, label, who: nameOf[familyOf(a.modelId)!], categoryKey: s.categoryKey, categoryName: s.categoryName, rule: f.rule!, allowed: f.namedAllowed ?? [] };
-  }
-  return null;
 }

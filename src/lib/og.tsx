@@ -9,7 +9,7 @@ const loadFont = () => (font ??= fs.readFileSync(path.join(process.cwd(), "src",
 
 const INK = "#1B1A17", MUTE = "#5A5448", RULE = "#D9D2C3", STAMP = "#B42318", PAPER = "#F6F2EA", CARD = "#FFFDF8";
 
-/** 장서 카드 규격(DESIGN.md §6): 종이 바탕 위 카드 한 장, 윗줄 청구기호, 도장 찍힌 큰 숫자, 하단 출처. 바깥 여백 48px */
+/** 장서 카드 규격: 종이 바탕 위 카드 한 장, 윗줄 청구기호, 도장 찍힌 큰 숫자, 하단 출처. 바깥 여백 48px */
 export function ogImage(opts: { kicker: string; title: string; big?: string; note?: string; stamps?: string }): ImageResponse {
   const long = opts.title.length > 14;
   const node: ReactNode = (
@@ -61,7 +61,7 @@ export function ogImage(opts: { kicker: string; title: string; big?: string; not
   return new ImageResponse(node, { ...ogSize, fonts: [{ name: "Pretendard", data: loadFont(), weight: 700, style: "normal" }] });
 }
 
-/** 홈의 문과 쪽지를 1200×630 에 옮긴 것(design-v4). 왼쪽 문, 오른쪽 쪽지. */
+/** 출입 명부의 공유 그림. 왼쪽 문, 오른쪽 쪽지. */
 export function doorOg(opts: { say: string; small: string; title: string; lines: string[]; seal?: string }): ImageResponse {
   const node: ReactNode = (
     <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "flex-end", background: PAPER, fontFamily: "Pretendard", color: INK, padding: "36px 48px 0" }}>

@@ -37,7 +37,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 | 피한 것 | 이 앱의 선택 | 확인할 곳 |
 |---|---|---|
-| 보라와 파랑 그라데이션 배경 | 종이색 바탕에 검정 잉크와 붉은 도장색 하나만 썼습니다. 그라데이션은 로딩 자리표시와 선택 상자 화살표에만 있습니다. | `docs/screens/home-390.png` |
+| 보라와 파랑 그라데이션 배경 | 종이색 바탕에 검정 잉크와 붉은 도장색 하나만 썼습니다. 그라데이션은 로딩 자리표시와 선택 상자 화살표에만 있습니다. | `public/screenshots/home-390.png` |
 | 이모지 아이콘 | 그림 이모지를 하나도 쓰지 않았습니다. 상태는 열림, 주의, 막힘이라는 글자와 ○ ✕ 도장 모양으로 보여 줍니다. | `docs/screens/result-390.png` |
 | 왼쪽에 색 띠가 붙은 카드 | 결과는 카드 대신 가는 실선으로 나눈 목록이고 "지금 할 일" 한 칸만 강조합니다. | 같은 화면 |
 | 똑같은 카드 격자 | 순위는 번호가 붙은 목록으로, 비교는 표로 만들었습니다. 타일은 카테고리 목록에만 씁니다. | `docs/screens/compare-390.png` |
@@ -51,7 +51,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 | 홈에서 주소를 넣는 화면 | 이 사이트를 점검한 열람 허가증 | 크롤러마다 허용하고 막는 비율 |
 |:---:|:---:|:---:|
-| <img src="../public/screenshots/home-390.png" width="250" alt="휴대폰 홈 화면. 수치 문장과 주소 입력창 아래에 각주 건물이 있다"> | <img src="../public/screenshots/check-390.png" width="250" alt="이 사이트를 점검한 결과. 열람 허가 100점 허가증 안에 네 문이 열려 있다"> | <img src="../public/screenshots/crawlers-390.png" width="250" alt="GPTBot과 ClaudeBot 같은 AI 크롤러별로 허용한 곳과 막은 곳을 센 목록"> |
+| <img src="../public/screenshots/home-390.png" width="250" alt="휴대폰 홈 화면. 812쪽 중 89쪽이라는 제목 아래에 각주 건물과 주소 입력창이 있다"> | <img src="../public/screenshots/check-390.png" width="250" alt="이 사이트를 점검한 결과. 열람 허가 100점 허가증 안에 네 문이 열려 있다"> | <img src="../public/screenshots/crawlers-390.png" width="250" alt="GPTBot과 ClaudeBot 같은 AI 크롤러별로 허용한 곳과 막은 곳을 센 목록"> |
 
 | robots.txt와 llms.txt 만들기 | 카테고리별 AI 추천 순위와 사이트 준비도 |
 |:---:|:---:|
@@ -73,20 +73,16 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 |---|---|
 | <img src="screens/cert-390-light.png" width="300" alt="열람 허가증 390px 라이트"> | <img src="screens/cert-390-dark.png" width="300" alt="열람 허가증 390px 다크"> |
 
-| 홈 390px 라이트 | 홈 390px 다크 |
-|---|---|
-| <img src="screens/home-390-light.png" width="300" alt="홈 390px 라이트"> | <img src="screens/home-390-dark.png" width="300" alt="홈 390px 다크"> |
-
-320, 390, 768, 1280px 폭에서 라이트와 다크를 각각 찍은 그림은 `docs/screens/cert-{320,390,768,1280}-{light,dark}.png`와 `home-{320,390,768,1280}-{light,dark}.png`에 있습니다. 16개 조합 모두 가로 넘침이 0px였고, 캡처와 측정은 `scripts/design-shots.mjs`가 함께 합니다.
+`scripts/design-shots.mjs` 는 폭 320, 390, 768, 1280px의 라이트와 다크 화면을 `docs/screens/` 에 찍고 가로 넘침을 잽니다.
 
 
 ## 모바일 화면 (390px)
 
 실제 서버(`npm run build && npm run start`)를 390px 폭의 터치 기기 설정과 2배 해상도로 찍었습니다. GenRank API 키 없이 찍었기 때문에 결과 카드에는 "저장해 둔 값"이라고 표시됩니다.
 
-| 홈 (입력창, 예시, 재방문 안내) | 점검 직후 첫 화면 | 점검 결과 전체 | 같은 카테고리 비교 |
+| 홈 | 점검 직후 첫 화면 | 점검 결과 전체 | 같은 카테고리 비교 |
 |---|---|---|---|
-| ![홈 390px](screens/home-390.png) | ![결과 첫 화면 390px](screens/result-firstscreen-390.png) | ![결과 390px](screens/result-390.png) | ![비교 390px](screens/compare-390.png) |
+| ![홈 390px](../public/screenshots/home-390.png) | ![결과 첫 화면 390px](screens/result-firstscreen-390.png) | ![결과 390px](screens/result-390.png) | ![비교 390px](screens/compare-390.png) |
 
 640px 이하의 좁은 화면에서는 점검이 끝나면 점수와 판정이 담긴 결과 도장이 맨 위에 오도록 자동으로 스크롤합니다. `scripts/mobile-shots.mjs`는 이 위치가 위에서 80px 안쪽인지도 검사합니다.
 
@@ -121,7 +117,7 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 
 | 화면 | 링크 위치 | 대상 |
 |---|---|---|
-| 홈 | 큰 숫자 아래 질문 목록, 창 수 문장 옆, 건물 아래 분야 목록 | `/ko-kr/q/{slug}` 11곳, `/ko-kr/c/{key}` 14곳, `/ko-kr/sources` |
+| 홈 | 건물 아래 '답 252개 중' 문장 밑 질문 목록, 창 수 문장 옆, 건물 아래 분야 목록 | `/ko-kr/q/{slug}` 11곳, `/ko-kr/c/{key}` 14곳, `/ko-kr/sources` |
 | `/check` | 요약의 GenRank 순위와 인용 줄, 비교표 아래, GenRank 정보 블록 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
 | `/categories` | 카테고리 타일마다 | `/ko-kr/c/{key}` |
 | `/category/[key]` | 브랜드 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |

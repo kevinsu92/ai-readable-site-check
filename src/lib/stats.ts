@@ -125,7 +125,7 @@ export function statsFindings(): ShownFinding[] {
 }
 
 /**
- * 표본 규모를 한 줄로 — 홈·/about·README 가 모두 이 문장을 쓴다.
+ * 표본 규모를 한 줄로 — /about 과 /categories 가 이 문장을 쓴다.
  * 조회(overview) → 사이트 저장 → 직접 확인, 그리고 인용 상위 100개 도메인 중 robots.txt 확인 수.
  */
 export function sampleLine(categoryCount?: number, totalCategories = 561): string {

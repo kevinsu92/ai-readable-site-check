@@ -4,8 +4,6 @@
 //   /categories/{key}/rankings   → 카테고리 순위·측정 주          (getRankings)
 //   /entities/search             → 도메인·이름으로 브랜드 찾기      (searchEntities)
 //   /entities/{id}/overview      → 순위·인용 출처·함께 언급·추세    (getOverview)
-//   /categories/{key}/citations  → 카테고리 인용 도메인             (getCitations)
-//   /sources                     → 전체 인용 출처 통계              (getSources)
 //   /runs                        → 최신 완료 측정 주                (getRuns)
 //
 // 키는 process.env.GENRANK_API_KEY 에서만 읽는다(NEXT_PUBLIC 금지). 키는 어떤 로그·오류 메시지·응답에도 넣지 않는다.
@@ -19,7 +17,7 @@ export const LANGUAGE = "ko";
  * GenRank 순위는 주 1회(일요일 KST 시작) 바뀌므로 6시간이면 새 주 측정이 나온 뒤 늦어도 6시간 안에 반영된다.
  * 브랜드 overview 는 브랜드 수(수백)만큼 호출이 늘기 때문에 하루 1회로 늦춘다.
  */
-export const REVALIDATE = { rankings: 21_600, runs: 21_600, sources: 21_600, overview: 86_400, search: 86_400 } as const;
+export const REVALIDATE = { rankings: 21_600, runs: 21_600, overview: 86_400, search: 86_400 } as const;
 
 const TIMEOUT_MS = 8_000;
 const LOCAL_CALLS_PER_MINUTE = 20; // 이 서버 인스턴스에서 GenRank 로 보내는 호출 상한
@@ -161,9 +159,6 @@ export interface RunsResponse { runs: { id: string; week_start: string; scope: s
 export const getRankings = (key: string, deps: Deps = {}) => request<RankingsResponse>(`/categories/${encodeURIComponent(key)}/rankings`, { limit: 100 }, REVALIDATE.rankings, deps, true);
 export const searchEntities = (q: { q?: string; domain?: string }, deps: Deps = {}) => request<SearchResponse>("/entities/search", { ...q, limit: 5 }, REVALIDATE.search, deps, false);
 export const getOverview = (id: string, deps: Deps = {}) => request<OverviewResponse>(`/entities/${encodeURIComponent(id)}/overview`, {}, REVALIDATE.overview, deps, false);
-export const getCitations = (key: string, deps: Deps = {}) => request<unknown>(`/categories/${encodeURIComponent(key)}/citations`, {}, REVALIDATE.sources, deps, true);
-export interface SourcesResponse { week_start: string | null; domains: { domain: string; type: string; responses: number; questions: number }[] }
-export const getSources = (deps: Deps = {}) => request<SourcesResponse>("/sources", { limit: 100 }, REVALIDATE.sources, deps, true);
 export const getRuns = (deps: Deps = {}) => request<RunsResponse>("/runs", {}, REVALIDATE.runs, deps, true);
 
 /** 최신 '완료된' 국내(ko·national) 측정 주 */

@@ -1,4 +1,4 @@
-// 390px 모바일 화면 캡처 + 가로 넘침 측정. 사용법은 README '모바일 화면' 참고.
+// 390px 모바일 화면 캡처 + 가로 넘침 측정. 사용법:
 //   npm i --no-save playwright-core && npx playwright-core install chromium
 //   npm run build && npm run start -- -p 3000   (다른 터미널)
 //   BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
