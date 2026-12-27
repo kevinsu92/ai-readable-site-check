@@ -21,7 +21,7 @@ export default function WritePage() {
       <p>
         {day(d.from)}부터 {day(d.week)} 주까지 Claude와 GPT가 단 각주 {d.footnotes.toLocaleString("ko-KR")}건 가운데 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 각주는 <strong>{d.rented}건</strong>이었어요. 왜 적은지는 이 자료로 알 수 없어요.
       </p>
-      <p className="source"><a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a>, {d.from}부터 {d.week} 주까지 질문 {d.questions.length}개. 답 하나에서 같은 주소는 한 번만 셌어요.</p>
+      <p className="source"><a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a>, 질문 {d.questions.length}개. 답 하나에서 같은 주소는 한 번만 셌어요.</p>
     </>
   );
 }

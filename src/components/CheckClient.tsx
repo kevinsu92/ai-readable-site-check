@@ -373,7 +373,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
               return (
                 <p className="cert-headline" data-testid="headline" style={{ margin: "var(--s2) 0 0", fontSize: 16, fontWeight: 600, lineHeight: 1.6 }}>
                   {h.text}
-                  {h.note && <small style={{ display: "block", fontWeight: 400, fontSize: "var(--t-small)", color: "var(--mute)" }}>{h.note}{v?.source !== "live" && <> <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></>}</small>}
+                  {h.note && <small style={{ display: "block", fontWeight: 400, fontSize: "var(--t-small)", color: "var(--mute)" }}>{h.note}{!(v?.source === "live" && v.citedAnswers) && <> <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></>}</small>}
                 </p>
               );
             })()}

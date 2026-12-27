@@ -5,7 +5,7 @@ import { shortName } from "./FootnoteMarks";
 import { genrankQuestionUrl } from "@/lib/genrank";
 import type { Issue, Page } from "@/lib/footnotes/weekly";
 
-export const WEEK_NOTE = (readOn: string) => `AI의 답은 물을 때마다 달라져요. 그래서 각주가 새로 실리거나 빠졌다고 모두 뜻있는 변화는 아니에요. robots.txt는 ${readOn}에 한 번 읽었고 지난 주에도 같았는지는 확인하지 않았어요.`;
+export const WEEK_NOTE = (readOn: string) => `AI의 답은 물을 때마다 달라져요. 그래서 각주가 새로 실리거나 빠졌다고 모두 뜻있는 변화는 아니에요. robots.txt는 ${Number(readOn.slice(5, 7))}월 ${Number(readOn.slice(8, 10))}일에 한 번 읽었고 지난 주에도 같았는지는 확인하지 않았어요.`;
 export const weekLabel = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일 주`;
 
 function Pages({ pages, gone = false }: { pages: Page[]; gone?: boolean }) {

@@ -6,6 +6,8 @@ import { blank, buildPage, pageUrl, ROBOTS_LINES, sitemapLine } from "@/lib/writ
 import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import type { WriteData } from "@/lib/write";
 
+const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일`;
+
 export default function Writer({ data }: { data: WriteData }) {
   const [body, setBody] = useState("");
   const [title, setTitle] = useState("");
@@ -108,7 +110,7 @@ export default function Writer({ data }: { data: WriteData }) {
             {data.questions.map((x) => <option key={x.slug} value={x.slug}>{x.text}</option>)}
           </select>
         </label>
-        <p className="source">질문 {data.questions.length}개는 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>이 {data.from}부터 {data.week} 주까지 AI에게 물은 것이에요.</p>
+        <p className="source">질문 {data.questions.length}개는 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>이 {day(data.from)}부터 {day(data.week)} 주까지 AI에게 물은 것이에요.</p>
         {q && (
           <div>
             <h3 className="write-q">&ldquo;{q.text}&rdquo; 답에 Claude와 GPT가 각주로 단 글</h3>
@@ -117,7 +119,7 @@ export default function Writer({ data }: { data: WriteData }) {
             {q.titles.length > 3 && <details className="src-fold"><summary>제목 {q.titles.length - 3}개 더 보기</summary>
               <ul>{q.titles.slice(3).map((t) => <li key={t.url}>{t.title}</li>)}</ul></details>}
             <p className="hint">추천 목록도 잘 쓰는 법도 아니에요. 그 답에 달렸던 글의 제목이에요.</p>
-            <p className="source"><a href={genrankQuestionUrl(q.slug)} rel="noopener">이 질문의 답과 각주, 출처: GenRank.com</a>, {data.from}부터 {data.week} 주까지</p>
+            <p className="source tap"><a href={genrankQuestionUrl(q.slug)} rel="noopener">이 질문의 답과 각주, 출처: GenRank.com</a></p>
           </div>
         )}
         <label>

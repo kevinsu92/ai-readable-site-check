@@ -761,3 +761,8 @@ details.qw>.qw-row{margin-bottom:0}
 @media (max-width:520px){.foot{margin-top:var(--s5)}.selfbadge .stamps{margin-left:0}}
 /* 고칠 것이 없는 카드의 아래 빈칸을 위와 같게 */
 .todo-t:last-child{margin-bottom:0}
+/* 붙어 있던 문단 띄우기, 이번 집계 상자의 빈칸 줄이기 */
+.gen+p{margin-top:var(--s4)}
+.gen form>div>.source:last-child{margin-bottom:var(--s3)}
+.fn-slip .fn-lead{margin-bottom:0}
+.fn-slip .benchfold{margin-bottom:0}
