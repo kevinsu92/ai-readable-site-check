@@ -1,10 +1,10 @@
 import { pageMeta } from "@/lib/page-meta";
 import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
-import { crawlerTable, getDataset } from "@/lib/data";
+import { crawlerTable, getCategories, getDataset } from "@/lib/data";
 import { AI_CRAWLERS } from "@/lib/readiness";
 import { Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
-import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
+import { SITE_URL, GENRANK_ORIGIN, genrankCategoryUrl, genrankSourcesUrl } from "@/lib/genrank";
 import SourceMap from "@/components/SourceMap";
 import { pct, wilson } from "@/lib/stats";
 
@@ -23,7 +23,7 @@ export default function Crawlers() {
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "크롤러별 현황" }]} />
       <h1>AI 크롤러별 허용과 차단 현황</h1>
       <h2 className="sr">브랜드 표본</h2>
-      <p className="lead">AI 크롤러는 robots.txt 의 User-agent 규칙에 따라 허용되거나 차단됩니다. 아래는 GenRank.com 이 사이트를 읽은 브랜드 {n}곳 표본에서 크롤러별로 집계한 값입니다.</p>
+      <p className="lead">AI 크롤러는 robots.txt 의 User-agent 규칙에 따라 허용되거나 차단됩니다. 아래는 GenRank.com 이 사이트를 읽은 브랜드 {n}곳 표본에서 크롤러별로 집계한 값입니다. 사이트를 읽었어도 robots.txt를 읽지 못한 곳은 여기서 뺐습니다.</p>
       <SampleBanner />
       {n === 0 ? (
         <EmptyState id="crawler-stats" />
@@ -45,6 +45,8 @@ export default function Crawlers() {
               );
             })}
           </ul>
+          <h2>표본을 뽑은 분야</h2>
+          <p className="src-row">{getCategories().map((c) => <a key={c.key} href={genrankCategoryUrl(c.key)} rel="noopener" style={{ display: "inline-flex", alignItems: "center", minHeight: "var(--hit)", marginRight: "var(--s3)" }}>{c.name}</a>)} 순위는 GenRank.com 원문이고 측정 주는 {m.week_start}예요.</p>
           <h2>읽을 때 주의할 점</h2>
           <ul>
             <li>표본은 {n}곳이며 일부 카테고리의 상위권에 치우쳐 있어 전체 사이트의 비율이 아닙니다. 신뢰구간이 넓습니다.</li>

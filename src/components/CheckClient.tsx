@@ -263,7 +263,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
         </div>
-        {embedded && <p className="what">네 AI의 문과 고칠 파일을 받고, 다음에 열면 지난번과 견줘요.</p>}
+        {embedded && <p className="what">네 AI의 문과 할 일을 보고, 다음에 열면 지난번과 견줘요.</p>}
         {embedded && examples}
         <details className="simnote">
           <summary>AI 봇 흉내는 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
@@ -324,6 +324,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             {r.doors && (
               <div data-testid="check-doors">
                 <FourDoors doors={r.doors.doors} big />
+                {r.score !== null && r.score < 70 && Object.values(r.doors.doors).every((d) => d === "open") && <p className="hint">네 문은 검색 봇만 봐요. 도장은 학습용 봇까지 9종을 함께 봐서 낮게 나왔어요.</p>}
                 <details className="doors-why"><summary>첫 화면(/)을 검색 봇 기준으로 본 문이에요</summary><p className="hint">위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p></details>
               </div>
             )}
@@ -341,7 +342,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               const h = buildHeadline({
                 closed: r.perCrawler.filter((c) => c.state === "closed").length, total: r.perCrawler.length, judged: r.perCrawler.some((c) => c.state !== null),
                 serverBlocked: serverBad, partial: r.perCrawler.filter((c) => c.state === "partial").length,
-                state: v?.state ?? "unknown", live: v?.source === "live", liveAnswers: v?.source === "live" ? v.citedAnswers : null,
+                state: v?.state ?? "unknown", footnotes: r.mine?.hits.length, live: v?.source === "live", liveAnswers: v?.source === "live" ? v.citedAnswers : null,
                 saved: r.cited?.exact ? { responses: r.cited.exact.responses, week: r.cited.week } : null,
               });
               return (
@@ -353,7 +354,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
             })()}
             <div className="cert-right" data-testid="summary-genrank"><CertRank v={r.verdict} week={certWeek} /></div>
             {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && r.genrankReading.score !== r.score && (
-              <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
+              <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${kstDate(r.genrankReading.readAt)}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
             )}
           </section>
           <details className="evidence">
@@ -425,7 +426,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
               <VerdictBody v={r.verdict} g={r.genrankLive} host={r.host} />
               {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && (
                 <p className="hint" data-testid="score-basis">
-                  지금 이 서버가 직접 읽은 점수는 {r.score}점이고, GenRank가 {r.genrankReading.readAt ? `${r.genrankReading.readAt}에 ` : ""}읽은 사이트 기준으로는 {r.genrankReading.score}점이에요.
+                  지금 이 서버가 직접 읽은 점수는 {r.score}점이고, GenRank가 {r.genrankReading.readAt ? `${kstDate(r.genrankReading.readAt)}에 ` : ""}읽은 사이트 기준으로는 {r.genrankReading.score}점이에요.
                   읽는 시점과 방식이 달라 robots.txt 응답이 다를 수 있습니다. 둘 다 같은 계산식(AI 크롤러 9종)입니다.
                 </p>
               )}
@@ -492,7 +493,7 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
       {c.state === "ok" && c.category ? (
         <>
           {c.sentence ? <p><b>{c.sentence}</b></p> : <p className="hint">상위 10곳 중 사이트를 읽은 곳이 3곳 미만이라 문장으로 요약하지 않습니다.</p>}
-          <div className="comparetable">
+          {c.rows.every((r) => r.you || r.ready === null) ? <p className="hint">상위 10곳은 아직 이 앱이 읽지 않아 표를 만들지 않았어요.</p> : <div className="comparetable">
             <table>
               <caption className="sr">{c.category.name} AI 추천 상위 10곳과 내 사이트의 열림 점수</caption>
               <thead><tr><th scope="col">순위</th><th scope="col">사이트</th><th scope="col">열림 점수</th></tr></thead>
@@ -506,7 +507,7 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>}
           <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">원문: GenRank.com {c.category.name} 순위</a>{c.week ? `, ${c.week} 주 측정` : ""}. 열림 점수는 이 앱이 robots.txt와 llms.txt, sitemap으로 계산한 값이라 GenRank 점수와는 다릅니다.</p>
         </>
       ) : c.state === "no_category" ? (

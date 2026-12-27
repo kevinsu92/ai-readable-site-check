@@ -45,7 +45,7 @@ export default function WeekGuess({ weeks }: { weeks: WeekCount[] }) {
       <div className="guess-row needs-js">
         {BANDS.map((b) => <button key={b.id} type="button" className="ghost" aria-pressed={saved[next] === b.id} onClick={() => pick(b.id)}>{b.label}</button>)}
       </div>
-      {mine && <p role="status">{mine.label}로 골랐어요. 그 주 자료를 받으면 여기에 적어요. <button type="button" className="linkbtn" onClick={remind}>달력에 넣기</button></p>}
+      {mine && <p role="status">&lsquo;{mine.label}&rsquo;에 걸었어요. 그 주 자료를 받으면 여기에 적어요. <button type="button" className="linkbtn" onClick={remind}>달력에 넣기</button></p>}
     </div>
   );
 }

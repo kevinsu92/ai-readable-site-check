@@ -9,7 +9,8 @@ export default function SearchBox({ items }: { items: SearchItem[] }) {
   const [q, setQ] = useState("");
   const id = useId();
   const hits = useMemo(() => {
-    const s = q.trim().toLowerCase();
+    // 주소를 통째로 붙여 넣어도 도메인으로 찾는다
+    const s = q.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
     if (!s) return [];
     return items.filter((i) => i.name.toLowerCase().includes(s) || (i.host ?? "").includes(s)).slice(0, 8);
   }, [q, items]);

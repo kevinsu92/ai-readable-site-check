@@ -16,11 +16,13 @@ export interface Mine {
 }
 
 export const bareHost = (h: string) => h.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#].*$/, "").replace(/^www\./, "");
+/** 네이버 블로그의 휴대폰 주소는 같은 곳으로 센다. */
+const canon = (domain: string) => (domain === "m.blog.naver.com" ? "blog.naver.com" : domain);
 const pathOf = (url: string) => { const u = new URL(url); return u.pathname + u.search; };
 
 /** robots: 방금 읽은 원문(없으면 ""), 읽지 못했으면 null 이고 이때는 명부를 만들 때의 판정을 쓴다. */
 export function mineFor(d: Footnotes, host: string, opts: { categoryKey?: string; robots?: string | null } = {}): Mine {
-  const bare = bareHost(host);
+  const bare = canon(bareHost(host));
   const hits: MineHit[] = [];
   let answers = 0;
   for (const s of d.sheets) for (const a of s.answers) {
@@ -28,7 +30,7 @@ export function mineFor(d: Footnotes, host: string, opts: { categoryKey?: string
     const family = familyOf(a.modelId);
     if (!family) continue;
     for (const f of a.footnotes) {
-      if (f.domain !== bare) continue;
+      if (canon(f.domain) !== bare) continue;
       const shut = f.door === "excluded" ? false : typeof opts.robots === "string" ? judgeDoor(opts.robots, family, pathOf(f.url)).door === "shut" : f.door === "shut_but_cited";
       hits.push({ key: `${s.slug}|${a.modelId}|${f.url}`, slug: s.slug, question: s.text, categoryKey: s.categoryKey, categoryName: s.categoryName, family, url: f.url, shut });
     }
@@ -43,7 +45,7 @@ function instead(d: Footnotes, bare: string, categoryKey?: string): Mine["instea
   for (const s of sheets) for (const a of s.answers) {
     const family = familyOf(a.modelId);
     if (!family) continue;
-    for (const domain of new Set(a.footnotes.filter((f) => f.domain !== bare && f.door !== "excluded" && !excludedReason(f.domain, family)).map((f) => f.domain))) count.set(domain, (count.get(domain) ?? 0) + 1);
+    for (const domain of new Set(a.footnotes.filter((f) => canon(f.domain) !== bare && f.door !== "excluded" && !excludedReason(f.domain, family)).map((f) => canon(f.domain)))) count.set(domain, (count.get(domain) ?? 0) + 1);
   }
   const top = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([domain, n]) => ({ domain, answers: n }));
   return { category: inCategory.length ? { key: inCategory[0].categoryKey, name: inCategory[0].categoryName } : null, top };

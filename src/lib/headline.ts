@@ -11,6 +11,7 @@ export interface HeadlineInput {
   live?: boolean;
   liveAnswers?: number | null; // 최근 4주 인용 답변 수(실시간)
   saved?: { responses: number; week: string | null } | null; // 인용 상위 도메인 목록에 있을 때
+  footnotes?: number; // 저장한 각주 표본에 실린 횟수
 }
 
 export interface Headline { text: string; note: string | null }
@@ -28,7 +29,7 @@ export function buildHeadline(i: HeadlineInput): Headline {
       : i.serverBlocked
         ? "robots.txt 는 열려 있지만 서버가 AI 봇 요청을 거절해요"
         : i.partial > 0
-          ? `홈은 열려 있고 ${i.partial}종은 일부 경로를 제한해요`
+          ? `홈은 열려 있고 AI 크롤러 ${i.partial}종은 일부 경로를 제한해요`
           : "AI 크롤러에 열려 있어요";
   if (count) {
     const blocked = i.judged && (i.closed > 0 || i.serverBlocked);
@@ -37,6 +38,8 @@ export function buildHeadline(i: HeadlineInput): Headline {
       note: HEADLINE_NOTE,
     };
   }
+  // 위에 각주 횟수가 보이는데 '인용 기록이 없다'고 하면 서로 어긋난다
+  if (i.footnotes) return { text: `각주 표본에 ${n(i.footnotes)}번 실린 사이트${i.judged && (i.closed > 0 || i.serverBlocked) ? "인데" : "이고,"} ${access}.`, note: HEADLINE_NOTE };
   // 인용 0건이 확인된 경우(실시간 조회)만 '기록 없음', 조회를 못 했으면 '확인하지 못했어요'
   const none = i.state === "not_found" || (i.state === "found" && i.live && i.liveAnswers === 0);
   return { text: `${none ? "GenRank 인용 기록이 없어요." : "GenRank 인용 기록은 확인하지 못했어요."} ${access}.`, note: null };
