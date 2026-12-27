@@ -724,3 +724,19 @@ fieldset.intent label small{display:block}
   .gen:has([data-testid=write-make]) fieldset label.check{margin:0}
   .gen>form label>select{display:block;width:100%;margin-top:6px}
 }
+
+/* 홈은 건물이 주인공, 내 주소 점검은 그 아래 "내 문도 확인" */
+.homecheck.home{margin-top:var(--s2)}
+.homecheck.home .checkform{margin-top:var(--s2)}
+.bldwrap [data-testid=blog-find]{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--rule)}
+.bld-legend{margin:var(--s1) 0 0}
+@media (max-width:359px){.bld svg{width:196px;margin-inline:auto}.bld .bld-legend{font-size:11.5px;white-space:nowrap;letter-spacing:-.02em}.bld .bld-legend i{margin:0 2px 0 5px}}
+@media (min-width:900px){
+  .homecheck.home:has(>.bldwrap){display:block}
+  .homecheck.home .bld:has(.checkform){max-width:none;display:grid;grid-template-columns:500px minmax(0,1fr);gap:var(--s5);align-items:start}
+  .homecheck.home .bld-side{min-width:0}
+  .homecheck.home .bld-side .checkform{margin-top:0}
+  .homecheck.home .bld-side .examples .btn{position:relative;min-height:var(--hit)}
+  .homecheck.home .bld-side .examples .btn small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .homecheck.home .bldwrap>:not(.bld),.homecheck.home>:not(.bldwrap){max-width:var(--read)}
+}

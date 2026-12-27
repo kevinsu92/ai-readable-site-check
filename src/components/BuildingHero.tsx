@@ -21,7 +21,7 @@ const asked = [...new Map(last.cases.filter((c) => Object.values(c.doors).includ
 
 /** 홈 첫 화면의 제목과 수치 문장. 서버 HTML 에 글로 적는다. */
 export function BuildingTitle() {
-  return <h1>내 사이트에 AI가 들어올 수 있을까요?</h1>;
+  return <h1>AI가 각주로 든 {b.total}쪽 중 {b.anyShut}쪽은 검색 봇에게 문을 닫았어요</h1>;
 }
 
 /** 발견의 AI 별 값과 원문, 플랫폼 기록 링크. 건물이 첫 화면에 보이도록 건물 아래에 둔다. */
@@ -49,8 +49,8 @@ function BlogMore() {
   );
 }
 
-/** 입력창 바로 아래에 놓는 발견. */
-export function BlogFind() {
+/** 건물 아래에 놓는 발견. */
+function BlogFind() {
   const blog = blogFinding(getFootnotes());
   const run = blog ? streak(blogWeeks, blog.week) : [];
   const sum = (k: "chatAnswers") => run.reduce((n, w) => n + w[k], 0);
@@ -70,6 +70,7 @@ export default function BuildingHero() {
   return (
     <div className="bldwrap">
       <FootnoteBuilding week={day(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
+      <BlogFind />
       <BlogMore />
       <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {day(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
       {example && <p className="bld-case" data-testid="example-case">{day(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}

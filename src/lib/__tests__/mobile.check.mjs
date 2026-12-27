@@ -38,15 +38,16 @@ for (const width of [320, 390]) {
   for (const path of PATHS) {
     await page.goto(BASE + path, { waitUntil: "networkidle" });
     const problems = [...new Set(await page.evaluate(measure))];
-    // 홈은 밀지 않고도 제목, 주소 입력창, 확인 단추, 예시 주소가 보여야 한다
-    if (path === "/") for (const sel of ["h1", "#dom", "[data-testid=check-submit]", "[data-testid=example-domain]"]) {
-      const box = await page.locator(sel).first().boundingBox();
-      if (!box || box.y + box.height > 640) problems.push(`첫 화면(640px) 밖: ${sel}`);
-    }
-    // 390×844 첫 화면에는 건물이 150px 넘게 보여야 한다
-    if (path === "/" && width === 390) {
-      const box = await page.locator(".bldwrap svg").boundingBox();
-      if (!box || box.y + 150 > 844) problems.push(`첫 화면(844px)에 건물이 150px 미만: y=${Math.round(box?.y ?? -1)}`);
+    // 홈은 밀지 않고도 건물과 제목이 보여야 한다. 320px 에서는 주소 입력창까지 640px 안, 390px 에서는 건물 전체와 입력창이 844px 안
+    if (path === "/") {
+      const limit = width === 320 ? 640 : 844;
+      for (const sel of ["h1", width === 390 ? ".bld svg" : null, "#dom", "[data-testid=check-submit]", "[data-testid=example-domain]"].filter(Boolean)) {
+        const box = await page.locator(sel).first().boundingBox();
+        if (!box || box.y + box.height > limit) problems.push(`첫 화면(${limit}px) 밖: ${sel} (끝 ${Math.round(box ? box.y + box.height : -1)})`);
+      }
+      const svg = await page.locator(".bld svg").boundingBox();
+      const dom = await page.locator("#dom").boundingBox();
+      if (!svg || !dom || svg.y > dom.y) problems.push("건물이 주소 입력창보다 위에 있어야 함");
     }
     bad += problems.length;
     console.log(`${problems.length ? "FAIL" : "ok  "} ${width}px ${path}${problems.length ? `\n     ${problems.join("\n     ")}` : ""}`);

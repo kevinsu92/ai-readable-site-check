@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { DoorSlot } from "./DoorSlot";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { layout, PREV_BIT, UNKNOWN_BIT, type View } from "@/lib/footnotes/building-view";
 import type { Door, Family } from "@/lib/footnotes/doors";
@@ -32,6 +33,10 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
     return () => window.removeEventListener("aisite:checked", on);
   }, []);
 
+  const door = useContext(DoorSlot);
+  const cardRef = useRef<HTMLDivElement>(null);
+  /** 창을 직접 누르면 카드가 입력창 아래에 펴지므로 보이는 곳까지 옮긴다 */
+  const pick = (i: number) => { setOpen(i); setTimeout(() => cardRef.current?.scrollIntoView({ block: "nearest" }), 60); };
   const g = layout(v);
   const bit = who === "any" ? ANY : 1 << VISIT.findIndex(([f]) => f === who);
   const host = mine?.host.replace(/^www\./, "");
@@ -43,13 +48,13 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
 
   return (
     <div className="bld" data-testid="building">
+      <div className="bld-face">
       <fieldset className="bld-who">
         <legend>방문객을 골라 보세요</legend>
         {([["any", "하나라도"], ...VISIT] as [Who, string][]).map(([f, name]) => (
           <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
         ))}
       </fieldset>
-      <p className="bld-key">AI가 각주로 든 글 {total}쪽이 창 하나씩이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>, {week} 주</p>
       <svg className={only ? "bld-kept" : undefined} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
         <defs>
           <pattern id="slat" width="3" height="2.6" patternUnits="userSpaceOnUse"><rect width="3" height="2.6" className="slat-bg" /><rect width="3" height="0.9" className="slat-line" /></pattern>
@@ -65,7 +70,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         {v.floors.map((f, n) => (
           <g key={f.name}>
             {f.windows.map((w, i) => (
-              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}`} onClick={w[2] >= 0 && w[1] & bit && (!only || w[1] & PREV_BIT) ? () => setOpen(w[2]) : undefined} />
+              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}`} onClick={w[2] >= 0 && w[1] & bit && (!only || w[1] & PREV_BIT) ? () => pick(w[2]) : undefined} />
             ))}
             {f.windows.map((w, i) => open !== null && w[2] === open && <rect key={`sel${i}`} data-testid="picked" x={(g.floors[n].at[i][0] - 2).toFixed(1)} y={g.floors[n].at[i][1] - 2} width="11" height="12" className="win-pick" />)}
             <line x1="1" x2="359" y1={g.floors[n].line} y2={g.floors[n].line} className="bld-floor" />
@@ -73,17 +78,20 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         ))}
         <path className="bld-door" d={`M164 ${g.height - 1}V${g.door + 14}a16 12 0 0 1 32 0V${g.height - 1}Z`} />
       </svg>
-      <p className="bld-key bld-legend"><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함</p>
+      <p className="bld-key bld-legend"><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>, {week} 주</p>
+      </div>
+      <div className="bld-side">
+      {door}
       {mine && <p className="bld-mine" role="status">옥상이 내 창이에요. {mine.host}의 글이 꽂힌 창 {myWindows}개. {week} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
       <div className="bld-btns">
         <button type="button" className="ghost needs-js" data-testid="open-window" onClick={next}>{open === null ? "닫힌 창 열어 보기" : "다음 닫힌 창"}</button>
-        <button type="button" className="ghost needs-js" data-testid="only-kept" aria-pressed={only} onClick={() => { setOnly(!only); setOpen(null); }}>{only ? "모든 창 켜기" : "지난주 창만 남기기"}</button>
+        <button type="button" className="ghost needs-js" data-testid="only-kept" onClick={() => { setOnly(!only); setOpen(null); }}>{only ? "모든 창 켜기" : "지난주 창만 남기기"}</button>
       </div>
-      {only && <p className="bld-kept-say" role="status"><b>{total}쪽 중 {kept}쪽</b>만 {day(before)} 주에도 각주였어요. 닫힌 창은 {closed.length}개 남았어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}
-      <div aria-live="polite">
+      <div role="status">{only && <p className="bld-kept-say"><b>{total}쪽 중 {kept}쪽</b>만 {day(before)} 주에도 각주였어요. 닫힌 창은 {closed.length}개 남았어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}</div>
+      <div aria-live="polite" ref={cardRef}>
         {d && (
           <article className="bld-card" data-testid="window-card">
-            <h3>{d.floor} 층, 어느 사이트의 글</h3>
+            <h3>닫힌 창 {closed.length}개 중 {closed.indexOf(open!) + 1}번째, {d.floor} 층</h3>
             <pre>{who === "any" ? Object.values(d.rules)[0] : d.rules[who]}</pre>
             <p>&ldquo;{d.question}&rdquo; 답의 각주예요. <a href={genrankQuestionUrl(d.slug)} rel="noopener">GenRank.com 이 질문</a> <a href={genrankCategoryUrl(d.floorKey)} rel="noopener">GenRank.com {d.floor} 순위</a></p>
             <table>
@@ -93,6 +101,8 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
             <p className="hint">robots.txt는 {v.readOn}에 한 번 읽었어요. 지난 주에도 같았는지는 몰라요. <Link href={`/footnotes/${d.slug}`}>사이트 이름은 명부에서</Link></p>
           </article>
         )}
+      </div>
+      <p className="bld-key">AI가 각주로 든 글 {total}쪽이 창 하나씩이에요.</p>
       </div>
     </div>
   );

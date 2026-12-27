@@ -1,4 +1,5 @@
 "use client";
+import { DoorSlot } from "./DoorSlot";
 import { genrankSourcesUrl } from "@/lib/genrank";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -258,12 +259,11 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
 
   const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
-        <label htmlFor="dom">{embedded ? "쇼핑몰, 블로그 배포 전날 확인" : "내 사이트 도메인"}</label>
+        <label htmlFor="dom">{embedded ? "배포 전날, 내 문도 확인" : "내 사이트 도메인"}</label>
         <div className="row">
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
         </div>
-        {embedded && <p className="what">네 문과 할 일을 보고, 다음엔 지난번과 비교해요.</p>}
         {embedded && examples}
         <details className="simnote">
           <summary>AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
@@ -276,17 +276,8 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       </form>
   );
 
-  return (
+  const status = (
     <>
-      {r ? null : formEl}
-      {/* 각주 건물: 결과가 없으면 입력창 바로 아래, 결과가 있으면 결과 뒤에 둔다 */}
-      {!r && building}
-
-      {!embedded && recent.length > 0 && state.kind === "idle" && (
-        <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
-      )}
-      {!embedded && examples}
-      {embedded && state.kind === "idle" && <p className="lp-entry"><Link href="/preview">robots.txt 한 줄 켜 보기</Link></p>}
       <div aria-live="polite">
         {state.kind === "loading" && <p className="hint" aria-busy="true">파일 세 개를 읽고 AI 봇에게 어떻게 답하는지 확인하고 있어요(보통 5~10초).</p>}
         {state.kind === "error" && (
@@ -301,7 +292,25 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
       {state.kind === "loading" && (
         <div className="skel" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
       )}
-      <div aria-live="polite" data-testid="result-region">
+    </>
+  );
+  // 홈은 입력창과 진행 안내가 건물 안(창 바로 아래)에 놓인다
+  const inBuilding = !r && embedded && !!building;
+
+  return (
+    <>
+      {r || inBuilding ? null : formEl}
+      {/* 각주 건물: 결과가 없으면 입력창 바로 아래, 결과가 있으면 결과 뒤에 둔다 */}
+      {!r && (inBuilding ? <DoorSlot.Provider value={<>{formEl}{status}</>}>{building}</DoorSlot.Provider> : building)}
+
+      {!embedded && recent.length > 0 && state.kind === "idle" && (
+        <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
+      )}
+      {!embedded && examples}
+      {embedded && state.kind === "idle" && <p className="lp-entry"><Link href="/preview">robots.txt 한 줄 켜 보기</Link></p>}
+      {!inBuilding && status}
+      <p className="sr" role="status">{state.kind === "done" ? `${state.r.host} 점검이 끝났어요. 아래에 결과가 있어요.` : ""}</p>
+      <div data-testid="result-region">
       {r && (
         <section className="verdict" data-testid="check-result" aria-labelledby="res">
           <div className="cert">
