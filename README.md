@@ -2,9 +2,11 @@
 
 2026-12-06부터 3주 동안 Claude, GPT, Gemini의 답 378개에는 네이버 블로그 각주가 0개였고 구글과 네이버의 검색창 AI는 776개를 달았습니다(`src/lib/footnotes/blog-finding.ts`).
 
+아래 숫자는 따로 적지 않으면 2026-12-20 주 기준이고 배포 화면은 새 측정 주가 나오면 갱신됩니다.
+
 2026-12-20 주 AI 답 252개 중 14개가, 답한 AI의 검색용 봇에게 막혀 있다고 적힌 글을 각주로 달았습니다. [출입 명부](https://ai-readable-site-check.vercel.app/footnotes)에서 근거 줄을 볼 수 있습니다.
 
-AI의 답에 달린 각주를 robots.txt와 대조해 "들어오지 마세요"라고 적힌 글이 실린 곳을 보여 주고, 내 사이트의 문이 어느 AI에게 열려 있는지 확인해 고칠 파일을 내주는 도구입니다. 데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
+AI의 답에 달린 각주를 robots.txt와 대조해 "들어오지 마세요"라고 적힌 글이 실린 곳을 보여 주고, 내 사이트의 문이 어느 AI에게 열려 있는지 확인해 고칠 파일을 내주는 도구입니다. robots.txt만 읽는 점검과 달리 AI가 실제로 답에 단 각주를 가져와 대 봅니다. 같은 질문을 AI 여섯 곳에 물으면 각주 주소 1,353개 중 1,295개는 한 곳만 답니다. 데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
 
 쓰는 사람은 쇼핑몰과 블로그 운영자입니다. 새 사이트를 배포하기 전날이나 AI 검색에 우리 글이 안 보인다고 느낀 날에 열어 주소를 넣고, 고칠 robots.txt를 받아 올린 뒤 같은 화면에서 다시 점검합니다.
 
@@ -31,6 +33,26 @@ npm run typecheck && npm test
 | `/sources`, `/categories/{key}/citations` | 인용 출처 집계 | `scripts/sources.mjs` |
 
 순위와 runs는 6시간, overview와 도메인 검색은 24시간마다 서버가 다시 읽고 점검 화면에 측정 주를 적습니다. 호출에 실패하면 `data/derived` 저장본을 쓰고 그렇다고 알립니다. 각주 자료는 `.github/workflows/refresh.yml`이 월요일과 화요일에 새 측정 주를 확인해 다시 읽고, 시험과 빌드를 통과하면 `main`에 올려 배포합니다(저장소 secret `GENRANK_API_KEY`가 있을 때).
+
+## 언제 다시 여나요
+
+- robots.txt를 고쳐 올린 날. 같은 주소를 점검해 네 문이 열렸는지 봅니다.
+- 달력에 새 일정이 뜬 날. 이번 주 각주에 내 주소가 몇 번 실렸는지 적혀 있습니다.
+- 지난번에 다음 값을 맞혀 둔 사람은 새 측정 주가 반영된 날 맞았는지 봅니다.
+
+## 검색에 열리는 주소
+
+질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-27 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 226개 주소이고 title, canonical, og:image가 주소마다 다릅니다.
+
+| 주소 | 수 | 열어 보기 | title을 만드는 코드 |
+|---|---|---|---|
+| `/footnotes/{질문}` | 42 | [유아 책상 의자](https://ai-readable-site-check.vercel.app/footnotes/baby-nursery-best-kids-desk-chair) | `src/app/footnotes/[slug]/page.tsx` |
+| `/footnotes/week/{주}` | 3 | [12월 20일 주](https://ai-readable-site-check.vercel.app/footnotes/week/2026-12-20) | `src/app/footnotes/week/[week]/page.tsx` |
+| `/category/{분야}` | 8 | [패션 잡화](https://ai-readable-site-check.vercel.app/category/products-fashion-accessories) | `src/app/category/[key]/page.tsx` |
+| `/brand/{브랜드}` | 165 | [Patagonia](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | `src/app/brand/[slug]/page.tsx` |
+| 고정 화면 | 8 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate) | `src/lib/page-meta.ts` |
+
+[robots.txt](https://ai-readable-site-check.vercel.app/robots.txt)는 GPTBot, ClaudeBot 같은 AI 크롤러를 이름으로 허용하고 [llms.txt](https://ai-readable-site-check.vercel.app/llms.txt)에 주요 주소를 적었습니다.
 
 ## 휴대폰 화면 (390px)
 

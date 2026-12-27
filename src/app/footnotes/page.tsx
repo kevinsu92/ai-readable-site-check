@@ -16,7 +16,10 @@ import { WEEK_NOTE, weekLabel } from "@/components/IssueView";
 import { cases } from "@/lib/footnotes/roster";
 import { ledger } from "@/lib/footnotes/ledger";
 import { marksOf, shutAnswers, summarize } from "@/lib/footnotes/summary";
-import { byFamily, ticket } from "@/lib/footnotes/ticket";
+import { byFamily, type Ticket as Case } from "@/lib/footnotes/ticket";
+import { overlap } from "@/lib/footnotes/overlap";
+// 검표 문제는 2026-12-20 주 답으로 고정한다. 새 주가 들어와도 문제가 사라지지 않는다.
+import frozen from "../../../data/derived/ticket.json";
 import { genrankCategoryUrl, genrankQuestionUrl, GENRANK_ORIGIN } from "@/lib/genrank";
 
 export function generateMetadata(): Metadata {
@@ -28,7 +31,8 @@ export default function FootnotesPage() {
   const d = getFootnotes();
   if (!d.sheets.length) return <><h1>AI 출입 명부</h1><EmptyState id="footnotes-none" /></>;
   const s = summarize(d.sheets);
-  const quiz = ticket(d);
+  const quiz = frozen as Case;
+  const shared = overlap(d);
   const { list: issueList, robotsReadOn } = getIssues();
   const last = issueList.at(-1);
   const rows = d.sheets
@@ -39,6 +43,7 @@ export default function FootnotesPage() {
       <h1>AI 출입 명부</h1>
       <p className="door-num">&ldquo;들어오지 마세요&rdquo;라고 적힌 글이 AI의 각주에 <b>{s.shutPages}쪽</b> 있었어요. {d.weekStart} 주 답변이고 robots.txt는 {d.robotsReadOn}에 읽었어요. <a href={GENRANK_ORIGIN} rel="noopener">출처: GenRank.com</a></p>
       {quiz && <Ticket t={quiz} />}
+      {shared.pages > 0 && <p data-testid="overlap">{d.weekStart} 주에 같은 질문 {d.sheets.length}개를 AI 여섯 곳에 물었더니, 각주로 달린 주소 {shared.pages.toLocaleString("ko-KR")}개 가운데 {shared.single.toLocaleString("ko-KR")}개는 한 AI만 달았어요.</p>}
       {last?.diff && (
         <section aria-labelledby="week-h" data-testid="week-strip">
           <h2 id="week-h">이번 주 명부</h2>

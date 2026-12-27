@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const q = await find(params);
   if (!q) return {};
   const title = `${q.text} AI 출입 명부`;
-  const description = shutAnswers(q) ? `AI ${q.answers.length}곳 중 ${shutAnswers(q)}곳의 답이 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요. 각주마다 robots.txt와 대조했어요.` : `AI ${q.answers.length}곳의 답이 단 각주를 사이트의 robots.txt와 대조했어요. 이 질문에서는 막혀 있다고 적힌 주소가 없었어요.`;
+  const description = `"${q.text}" 질문이에요. ` + (shutAnswers(q) ? `AI ${q.answers.length}곳 중 ${shutAnswers(q)}곳의 답이 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요. 각주마다 robots.txt와 대조했어요.` : `AI ${q.answers.length}곳의 답이 단 각주를 사이트의 robots.txt와 대조했어요. 이 질문에서는 막혀 있다고 적힌 주소가 없었어요.`);
   const url = `/footnotes/${q.slug}`;
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } };
 }

@@ -57,7 +57,7 @@ export function BlogFind() {
       {blog && (
         <div data-testid="blog-find">
           <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${day(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
-          <p className="bld-sub">검색창 AI는 {run.length > 1 ? sum("search") : blog.searchCites}개를 달았어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}두 곳은 Claude와 GPT 봇을 막아 뒀는데, 그 탓인지는 몰라요.</p>
+          <p className="bld-sub">검색창 AI는 {run.length > 1 ? sum("search") : blog.searchCites}개를 달았어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}{noTistory ? "두 곳은" : "네이버 블로그는"} Claude와 GPT 봇을 막아 뒀는데, 그 탓인지는 몰라요.</p>
           {blog.questions[0] && <p className="bld-src">{day(blog.week)} 주, <a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">GenRank.com 원문</a></p>}
         </div>
       )}

@@ -665,3 +665,17 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 .cells6 li.on i{background:var(--ink);border-color:var(--ink)}
 .pf-q{list-style:none;margin:var(--s2) 0;padding:0;font-size:14px}.pf-q a{display:inline-flex;align-items:center;min-height:var(--hit)}
 .bookcard .nm small,.bookcard .nm small a{white-space:normal;overflow-wrap:anywhere}
+.cells6 i{display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--font)}
+.cells6 i::after{content:"없음";color:var(--stamp)}
+.cells6 li.on i::after{content:"실림";color:var(--paper)}
+.cells6+table,.cells6 button{margin-bottom:var(--s3)}
+.platform thead th:last-child{text-align:right}
+.platform tr.zero td{color:var(--stamp)}
+.pf-q li+li{margin-top:var(--s2)}
+.outputs{display:grid;gap:var(--s3);align-content:start}
+fieldset.intent legend{float:left;width:100%;padding:0;margin-bottom:var(--s2)}
+fieldset.intent legend+*{clear:both}
+fieldset.intent label small{display:block}
+.selfbadge .stamps{flex-wrap:wrap}.selfbadge .stamp small{white-space:nowrap}
+.chg{word-break:normal}
+@media (max-width:520px){.todo [data-testid=recheck] button,.todo [data-testid=prompt-row] button{width:100%}}
