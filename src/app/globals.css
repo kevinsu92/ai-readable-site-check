@@ -751,5 +751,11 @@ details.qw>.qw-row{margin-bottom:0}
 .qw-list{margin:var(--s1) 0 0;padding-left:1.2em;overflow-wrap:anywhere}
 
 /* 제목의 수치 바로 곁에 원문 링크(누르는 곳 44px) */
-.h1-src{margin:calc(-1 * var(--s3)) 0 0;font-size:13px;color:var(--mute)}
-.h1-src a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
+.h1-src{margin:calc(-1 * var(--s2)) 0 var(--s4);font-size:13.5px;color:var(--mute);line-height:1.6}
+/* 휴대폰 홈: 입력칸과 단추 높이 맞춤, 제목 아래 라벨은 한 단 작게, 붙어 있던 문단 띄움, 끝 여백 줄임 */
+.homecheck.home .checkform .row input{margin-top:0}
+.homecheck.home .checkform label[for=dom]{font-size:var(--t-body)}
+.bld-key:not(.bld-legend){margin-top:var(--s2)}
+.bld-fresh{margin-top:var(--s3)}
+.bld-case{margin-top:var(--s3)}
+@media (max-width:520px){.foot{margin-top:var(--s5)}.selfbadge .stamps{margin-left:0}}

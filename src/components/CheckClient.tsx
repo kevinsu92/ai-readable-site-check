@@ -269,7 +269,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
 
   const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
-        <label htmlFor="dom">{embedded ? "쇼핑몰, 블로그 배포 전날 확인" : "내 사이트 도메인"}</label>
+        <label htmlFor="dom">{embedded ? "배포 전날, 내 사이트가 AI에게 열렸는지 확인" : "내 사이트 도메인"}</label>
         <div className="row">
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>

@@ -7,4 +7,5 @@ export const HOME = {
   shut: raw.anyShut,
   by: raw.shut,
 };
-export const homeHeadline = `AI가 각주로 든 ${HOME.total}쪽 중 ${HOME.shut}쪽은 검색 봇에게 문을 닫았어요`;
+// 제목은 발견 한 문장이다. 수치는 바로 아랫줄(BuildingTitle)과 설명문에 자료에서 읽어 적는다.
+export const homeHeadline = "AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요";
