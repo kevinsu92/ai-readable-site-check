@@ -2,7 +2,7 @@
 // 채팅형 AI(Claude, GPT, Gemini)에 하나라도 있으면 "0개"라고 말할 수 없으므로 null 을 돌려준다.
 import type { Footnotes } from "./summary.ts";
 
-export interface BlogWeek { week: string; chatAnswers: number; chat: number; search: number }
+export interface BlogWeek { week: string; chatAnswers: number; chat: number; search: number; platforms?: Record<string, Partial<Record<string, number>>> }
 
 /** 가장 최근 주부터 거꾸로, 채팅형 AI 가 블로그를 한 번도 달지 않은 주를 이어서 센다. */
 export function streak(weeks: BlogWeek[], latest: string): BlogWeek[] {

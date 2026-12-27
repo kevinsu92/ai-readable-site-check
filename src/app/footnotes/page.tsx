@@ -47,7 +47,7 @@ export default function FootnotesPage() {
           <p className="hint">{WEEK_NOTE(robotsReadOn)}</p>
         </section>
       )}
-      <FootnoteRoster rows={ledger(d)} />
+      <FootnoteRoster rows={ledger(d)} week={d.weekStart} />
       <div className="fn-split">
         <div className="fn-side">
           <div className="fn-slip">

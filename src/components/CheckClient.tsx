@@ -252,6 +252,7 @@ export default function CheckClient({ embedded = false, initialDomain = "", init
           <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
         </div>
+        {embedded && <p className="what">네 AI의 문과 고칠 파일, 새 주 알림까지.</p>}
         <details className="simnote">
           <summary>AI 봇 흉내는 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
           <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap만 읽고 저장하지 않아요.</p>

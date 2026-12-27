@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import DoorIcon from "./DoorIcon";
+import { genrankQuestionUrl } from "@/lib/genrank";
 import { CELL_TEXT, FAMILY_IDS, type CellState, type LedgerRow } from "@/lib/footnotes/ledger";
 
 const FIRST = 6; // 휴대폰에서 명부가 너무 길어지지 않게 처음에는 몇 줄만 편다
@@ -9,7 +10,7 @@ const HEADS = { claude: "Claude", gpt: "GPT", google: "구글", naver: "네이�
 const LEGEND: CellState[] = ["shut_cited", "open_cited", "shut", "open", "unknown"];
 
 /** 명부 장부. 휴대폰에서도 네 칸을 유지하고 사이트 이름은 칸 위 줄에 쓴다. */
-export default function FootnoteRoster({ rows }: { rows: LedgerRow[] }) {
+export default function FootnoteRoster({ rows, week }: { rows: LedgerRow[]; week: string }) {
   const [onlyShut, setOnlyShut] = useState(true);
   const [limit, setLimit] = useState(FIRST);
   const shown = onlyShut ? rows.filter((r) => r.rule) : rows;
@@ -33,7 +34,8 @@ export default function FootnoteRoster({ rows }: { rows: LedgerRow[] }) {
                 <span className="no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 <a href={r.url ?? r.robotsUrl} rel="nofollow noopener"><b>{r.domain}</b></a>
                 <small>{r.path}</small>
-                <small>{r.cited.join(", ")} 답에 실림</small>
+                <small>{r.cited.join(", ")} 답에 실림, {week} 주</small>
+                <small><a href={genrankQuestionUrl(r.slug)} rel="noopener">GenRank.com 질문: {r.question}</a></small>
               </th>
             </tr>
             <tr className="cells">{FAMILY_IDS.map((f) => <td key={f} data-state={r.cells[f]}><DoorIcon state={r.cells[f]} /><span className="sr">{HEADS[f]} {CELL_TEXT[r.cells[f]]}</span></td>)}</tr>
