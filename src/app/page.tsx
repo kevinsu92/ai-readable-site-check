@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMeta("/");
 // ISR: 6시간마다 GenRank 의 새 측정 주(/runs)를 확인한다. 건물의 수는 저장한 data/derived 에서 온다.
 export const revalidate = 21600;
 
-/** 홈: 각주 건물이 먼저 나오고 점검 입력창은 건물 그림 바로 아래에 놓인다. 결과는 같은 자리에 펴진다. */
+/** 홈: 제목, 점검 입력창, 각주 건물 순서. 결과는 같은 자리에 펴진다. */
 export default async function Home() {
   const m = getDataset().meta;
   const cats = getCategories();

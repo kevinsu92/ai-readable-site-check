@@ -95,7 +95,7 @@ export default function QuestionWatch({ first }: { first: QuestionWeek }) {
           </select>
         </label>
       )}
-      <p className="qw-head" data-testid="question-sum">{short(now)}: 새로 {now.fresh}, 빠짐 {now.gone}</p>
+      <p className="qw-head" data-testid="question-sum">{short(now)}: 새로 {now.fresh}, 빠짐 {now.gone} <a href={genrankQuestionUrl(now.slug)} rel="noopener">GenRank.com 원문</a></p>
       <p>&ldquo;{now.text}&rdquo; {day(now.prevWeek)} 주에서 {day(now.week)} 주 사이에 새로 달린 글 {now.fresh}, 빠진 글 {now.gone}, 남은 글 {now.kept}</p>
       {since && <p><b>맡긴 {day(mine!.week)} 주 뒤로 새로 {since.fresh}, 빠짐 {since.gone}</b></p>}
       <List head="새로 달림" total={now.fresh} items={now.freshTop} />

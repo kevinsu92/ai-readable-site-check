@@ -749,3 +749,7 @@ details.qw>.qw-row{margin-bottom:0}
 .qw-more select{display:block;width:100%;min-height:var(--hit)}
 .qw-head{margin:var(--s3) 0 0;font-weight:700}
 .qw-list{margin:var(--s1) 0 0;padding-left:1.2em;overflow-wrap:anywhere}
+
+/* 제목의 수치 바로 곁에 원문 링크(누르는 곳 44px) */
+.h1-src{margin:calc(-1 * var(--s3)) 0 0;font-size:13px;color:var(--mute)}
+.h1-src a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
