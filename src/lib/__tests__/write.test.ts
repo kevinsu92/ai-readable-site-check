@@ -27,6 +27,7 @@ test("내 답을 적었을 때만 고른 질문이 파일에 들어간다", () =
   const html = buildPage({ ...o, answer: "<b>발이 닿는 의자</b>" });
   assert.match(html, /<h2>의자 추천해 줘<\/h2>\n<p>&lt;b&gt;발이 닿는 의자/);
   assert.match(html, /name="description" content="&lt;b&gt;/);
+  assert.match(buildPage({ ...o, answer: "네", source: "https://www.genrank.com/ko-kr/q/a" }), /질문 출처: <a href="https:\/\/www\.genrank\.com\/ko-kr\/q\/a">GenRank\.com/);
 });
 
 test("주소는 http(s) 만 받는다", () => {

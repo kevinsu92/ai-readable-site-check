@@ -17,9 +17,9 @@ const clean = (s: string) => s.replace(/\r\n?/g, "\n")
   .replace(/\p{Surrogate}/gu, "");
 
 /** 눈에 보이는 글자가 하나도 없으면 빈 글이다. */
-export const blank = (s: string) => !s.replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, "");
+export const blank = (s: string) => !clean(s).replace(/[\s\u00AD\u200B-\u200D\u2060\u3164\uFEFF]/g, "");
 
-export function buildPage(o: { title: string; body: string; date: string; canonical?: URL | null; question?: string; answer?: string }): string {
+export function buildPage(o: { title: string; body: string; date: string; canonical?: URL | null; question?: string; answer?: string; source?: string }): string {
   const title = clean(o.title).replace(/\s+/g, " ").trim();
   const paragraphs = clean(o.body).split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   // 내 답을 적었을 때만 고른 질문이 파일에 들어간다.
@@ -41,7 +41,7 @@ ${o.canonical ? `<link rel="canonical" href="${esc(o.canonical.href)}">\n` : ""}
 <article>
 <h1>${esc(title)}</h1>
 <p><time datetime="${esc(o.date)}">${esc(o.date)}</time></p>
-${answer ? `<h2>${esc(o.question!)}</h2>\n<p>${esc(answer)}</p>\n` : ""}${paragraphs.map((p) => `<p>${esc(p).replace(/\n/g, "<br>\n")}</p>`).join("\n")}
+${answer ? `<h2>${esc(o.question!)}</h2>\n<p>${esc(answer)}</p>\n${o.source ? `<p><small>질문 출처: <a href="${esc(o.source)}">GenRank.com</a></small></p>\n` : ""}` : ""}${paragraphs.map((p) => `<p>${esc(p).replace(/\n/g, "<br>\n")}</p>`).join("\n")}
 </article>
 </body>
 </html>

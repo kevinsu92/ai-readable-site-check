@@ -696,3 +696,11 @@ fieldset.intent label small{display:block}
 [data-testid=write-out]>.card~.card .outhead button:first-child{background:transparent;color:var(--fg);border-color:var(--ctl)}
 .write-q{font-size:16px;line-height:1.45}
 .bld-src.tap{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--s3);margin:0 0 var(--s2)}
+/* 휴대폰 홈: 건물이 첫 화면에 들어오게 예시 단추를 한 줄로. 도메인 글자는 화면 낭독기에만 남긴다 */
+@media (max-width:520px){
+  .homecheck.home .examples{gap:var(--s1) 6px}
+  .homecheck.home .examples .btn{min-height:var(--hit)}
+  .homecheck.home .examples .btn small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .homecheck.home .examples .btn{position:relative}
+}
+.bld-legend{margin:var(--s2) 0 0}.bld-legend i:first-child{margin-left:0}

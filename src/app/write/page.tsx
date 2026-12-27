@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/page-meta";
-import { Crumbs } from "@/components/ui";
+import { pageMeta, PAGES } from "@/lib/page-meta";
+import { Crumbs, JsonLd } from "@/components/ui";
 import Writer from "@/components/Writer";
 import { getWriteData } from "@/lib/write";
-import { genrankSourcesUrl } from "@/lib/genrank";
+import { genrankSourcesUrl, SITE_URL } from "@/lib/genrank";
 
 export const metadata: Metadata = pageMeta("/write");
 
@@ -13,6 +13,7 @@ export default function WritePage() {
   const d = getWriteData();
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "올리기 전에 한 벌 더", description: PAGES["/write"].description, inLanguage: "ko", url: `${SITE_URL}/write`, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" } }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "올리기 전에 한 벌 더" }]} />
       <h1>올리기 전에 한 벌 더</h1>
       <p>블로그에 올리려던 글을 붙여 넣으면, AI 검색 봇에게 문을 열 수 있는 내 홈페이지용 파일로 한 벌 더 만들어 드려요. 내 홈페이지가 있는 분을 위한 화면이에요.</p>

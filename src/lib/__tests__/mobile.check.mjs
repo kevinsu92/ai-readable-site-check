@@ -43,6 +43,11 @@ for (const width of [320, 390]) {
       const box = await page.locator(sel).first().boundingBox();
       if (!box || box.y + box.height > 640) problems.push(`첫 화면(640px) 밖: ${sel}`);
     }
+    // 390×844 첫 화면에는 건물이 150px 넘게 보여야 한다
+    if (path === "/" && width === 390) {
+      const box = await page.locator(".bldwrap svg").boundingBox();
+      if (!box || box.y + 150 > 844) problems.push(`첫 화면(844px)에 건물이 150px 미만: y=${Math.round(box?.y ?? -1)}`);
+    }
     bad += problems.length;
     console.log(`${problems.length ? "FAIL" : "ok  "} ${width}px ${path}${problems.length ? `\n     ${problems.join("\n     ")}` : ""}`);
   }

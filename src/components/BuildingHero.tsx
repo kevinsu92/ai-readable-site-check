@@ -29,8 +29,13 @@ function BlogMore() {
   const blog = blogFinding(getFootnotes());
   if (!blog) return null;
   const run = streak(blogWeeks, blog.week);
+  const search = run.length > 1 ? run.reduce((n, w) => n + w.search, 0) : blog.searchCites;
+  const tistory = (model: string) => run.reduce((n, w) => n + ((w.platforms?.tistory?.[model] ?? 0)), 0);
+  const gemini = tistory("google/gemini-3.5-flash-lite");
+  const noTistory = !tistory("anthropic/claude-haiku-5.5") && !tistory("openai/gpt-6-luna") && gemini > 0;
   return (
     <div data-testid="blog-more">
+      <p className="bld-sub">검색창 AI는 네이버 블로그를 {search}번 실었어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}{noTistory ? "두 곳이" : "네이버 블로그가"} Claude와 GPT 봇을 막은 탓인지는 몰라요.</p>
           <details className="src-fold" data-testid="blog-sources">
             <summary>AI별 수와 GenRank.com 원문</summary>
             <table className="blog-t"><thead><tr><th scope="col">AI</th><th scope="col">네이버 블로그</th><th scope="col">전체 각주</th></tr></thead>
@@ -48,16 +53,12 @@ function BlogMore() {
 export function BlogFind() {
   const blog = blogFinding(getFootnotes());
   const run = blog ? streak(blogWeeks, blog.week) : [];
-  const sum = (k: "chatAnswers" | "search") => run.reduce((n, w) => n + w[k], 0);
-  const tistory = (model: string) => run.reduce((n, w) => n + ((w.platforms?.tistory?.[model] ?? 0)), 0);
-  const gemini = tistory("google/gemini-3.5-flash-lite");
-  const noTistory = !tistory("anthropic/claude-haiku-5.5") && !tistory("openai/gpt-6-luna") && gemini > 0;
+  const sum = (k: "chatAnswers") => run.reduce((n, w) => n + w[k], 0);
   return (
     <>
       {blog && (
         <div data-testid="blog-find">
           <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${day(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
-          <p className="bld-sub">검색창 AI는 {run.length > 1 ? sum("search") : blog.searchCites}개를 달았어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}{noTistory ? "두 곳은" : "네이버 블로그는"} Claude와 GPT 봇을 막아 뒀는데, 그 때문인지는 알 수 없어요.</p>
           <p className="bld-src tap">{blog.questions[0] && <span>{day(blog.week)} 주, <a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">GenRank.com 원문</a></span>} <Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
         </div>
       )}

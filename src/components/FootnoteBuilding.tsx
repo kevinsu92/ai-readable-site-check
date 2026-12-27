@@ -49,7 +49,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
           <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
         ))}
       </fieldset>
-      <p className="bld-key">AI가 각주로 든 글 {total}쪽이 창 하나씩이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>, {week} 주<br /><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함</p>
+      <p className="bld-key">AI가 각주로 든 글 {total}쪽이 창 하나씩이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>, {week} 주</p>
       <svg className={only ? "bld-kept" : undefined} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
         <defs>
           <pattern id="slat" width="3" height="2.6" patternUnits="userSpaceOnUse"><rect width="3" height="2.6" className="slat-bg" /><rect width="3" height="0.9" className="slat-line" /></pattern>
@@ -73,6 +73,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         ))}
         <path className="bld-door" d={`M164 ${g.height - 1}V${g.door + 14}a16 12 0 0 1 32 0V${g.height - 1}Z`} />
       </svg>
+      <p className="bld-key bld-legend"><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함</p>
       {mine && <p className="bld-mine" role="status">옥상이 내 창이에요. {mine.host}의 글이 꽂힌 창 {myWindows}개. {week} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
       <div className="bld-btns">
         <button type="button" className="ghost needs-js" data-testid="open-window" onClick={next}>{open === null ? "닫힌 창 열어 보기" : "다음 닫힌 창"}</button>

@@ -16,14 +16,15 @@ export default function Writer({ data }: { data: WriteData }) {
   const [answer, setAnswer] = useState("");
   const [made, setMade] = useState<{ html: string; url: URL | null; site: string; date: string; canShare: boolean } | null>(null);
   const [msg, setMsg] = useState("");
+  const [failed, setFailed] = useState(false);
   // 담당자에게 보낸 뒤 며칠 뒤에 다시 열어도 쓰던 글이 남아 있게 이 브라우저에만 둔다.
   const [restored, setRestored] = useState(false);
   const touched = useRef(false);
   useEffect(() => {
     try {
       const d = JSON.parse(localStorage.getItem("aisite.write.v1") ?? "{}") as Record<string, string>;
-      if (!d.body && !d.title) return;
-      setBody(d.body ?? ""); setTitle(d.title ?? ""); setAddress(d.address ?? ""); setBlog(d.blog ?? ""); setAnswer(d.answer ?? "");
+      if (!d.body && !d.title && !d.address && !d.answer) return;
+      setBody(d.body ?? ""); setTitle(d.title ?? ""); setAddress(d.address ?? ""); setBlog(d.blog ?? ""); setAnswer(data.questions.some((x) => x.slug === d.slug) ? d.answer ?? "" : "");
       if (d.original === "blog") setOriginal("blog");
       setSlug((s) => (data.questions.some((x) => x.slug === d.slug) ? d.slug : s));
       setRestored(true);
@@ -45,7 +46,7 @@ export default function Writer({ data }: { data: WriteData }) {
   const name = made ? `post-${made.date}.html` : "";
   const file = () => new File([made!.html], name, { type: "text/html" });
   // 입력을 고치면 앞에 만든 파일은 낡았으므로 지운다.
-  const edit = (set: (v: string) => void) => (e: { target: { value: string } }) => { touched.current = true; set(e.target.value); setMade(null); };
+  const edit = (set: (v: string) => void) => (e: { target: { value: string } }) => { touched.current = true; set(e.target.value); setMade(null); setMsg(""); setFailed(false); };
 
   useEffect(() => { if (made) document.querySelector("[data-testid=write-out]")?.scrollIntoView({ block: "start" }); }, [made]);
 
@@ -56,7 +57,7 @@ export default function Writer({ data }: { data: WriteData }) {
     }
     const date = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
     const own = url && (url.pathname !== "/" || url.search) ? url : null;
-    const html = buildPage({ title, body, date, question: q?.text, answer, canonical: original === "blog" ? blogUrl : own });
+    const html = buildPage({ title, body, date, question: q?.text, source: q && genrankQuestionUrl(q.slug), answer, canonical: original === "blog" ? blogUrl : own });
     const canShare = !!navigator.canShare?.({ files: [new File([html], "post.html", { type: "text/html" })] });
     setMade({ html, url: original === "home" ? own : null, site: url?.hostname ?? "", date, canShare });
     setMsg((address.trim() && !url) || (original === "blog" && !blogUrl) ? "주소를 알아볼 수 없어 원본 표시 없이 만들었어요." : "");
@@ -81,7 +82,7 @@ export default function Writer({ data }: { data: WriteData }) {
   ].filter(Boolean).join("\n\n");
   async function copyNote() {
     try { await navigator.clipboard.writeText(note()); setMsg("담당자에게 보낼 글을 복사했어요."); }
-    catch { setMsg("복사하지 못했어요."); }
+    catch { setFailed(true); setMsg("복사하지 못했어요. 아래 글을 직접 선택해 복사하세요."); }
   }
   async function share() {
     try {
@@ -95,6 +96,7 @@ export default function Writer({ data }: { data: WriteData }) {
   return (
     <div className="gen">
       <form className="card" onSubmit={(e) => { e.preventDefault(); make(); }}>
+        <h2 className="sr">글 붙여 넣고 한 벌 만들기</h2>
         {restored && <p className="hint">지난번에 쓰던 글을 불러왔어요. <button type="button" className="ghost" onClick={clear}>지우고 새로 쓰기</button></p>}
         <label>
           1. 블로그에 올릴 글을 붙여 넣으세요
@@ -102,13 +104,13 @@ export default function Writer({ data }: { data: WriteData }) {
         </label>
         <label>
           2. 손님이 AI에게 물을 법한 질문을 고르세요
-          <select value={slug} onChange={(e) => { setSlug(e.target.value); setMade(null); }}>
+          <select value={slug} onChange={(e) => { setSlug(e.target.value); setAnswer(""); setMade(null); setMsg(""); }}>
             {data.questions.map((x) => <option key={x.slug} value={x.slug}>{x.text}</option>)}
           </select>
         </label>
         {q && (
           <div>
-            <h2 className="write-q">&ldquo;{q.text}&rdquo; 답에 Claude와 GPT가 각주로 단 글</h2>
+            <h3 className="write-q">&ldquo;{q.text}&rdquo; 답에 Claude와 GPT가 각주로 단 글</h3>
             <p className="hint">3주 동안 이 질문에 달린 각주는 {q.n}건이고 그중 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램은 {q.rented}건이에요.</p>
             <ul>{q.titles.slice(0, 3).map((t) => <li key={t.url}>{t.title}</li>)}</ul>
             {q.titles.length > 3 && <details className="src-fold"><summary>제목 {q.titles.length - 3}개 더 보기</summary>
@@ -144,6 +146,7 @@ export default function Writer({ data }: { data: WriteData }) {
 
       {made && (
         <div className="outputs" data-testid="write-out">
+          <h2 className="sr">만든 파일</h2>
           <section className="card">
             <div className="outhead">
               <h3>{name}</h3>
@@ -155,6 +158,7 @@ export default function Writer({ data }: { data: WriteData }) {
               </div>
             </div>
             <p className="errmsg" role="status">{msg}</p>
+            {failed && <pre tabIndex={0} aria-label="담당자에게 보낼 글">{note()}</pre>}
             <pre tabIndex={0} aria-label={`${name} 내용`}>{made.html}</pre>
           </section>
           <CopyBlock name="robots.txt" download={false} text={ROBOTS_LINES} hint="점검에서 문이 닫혀 있을 때만 더하세요. * 묶음에 Disallow 줄이 있으면 이 묶음에도 옮겨 적어야 합니다." />
