@@ -44,7 +44,7 @@ async function collectWeek(week, current) {
     const res = await client()(`/questions/${q.slug}/results?language=ko&week=${week}`);
     if (res.responses && res.week_start === week) out.push({ category: q.category, slug: q.slug, data: res });
   }
-  fs.writeFileSync(file, JSON.stringify(out));
+  if (out.length) fs.writeFileSync(file, JSON.stringify(out));
   return out;
 }
 

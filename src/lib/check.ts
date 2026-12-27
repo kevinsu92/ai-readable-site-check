@@ -103,7 +103,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
 
   // 선언(robots) 대 실제(UA별 응답): 이 서버가 시뮬레이션 UA 5개로 홈페이지를 1회씩 요청한다(헤더만 읽음, 24시간 캐시).
   const botViewP: Promise<CheckResult["botView"]> = (opts.withBotView ?? opts.withProbe) === false
-    ? Promise.resolve({ state: "skipped" as const, status: null, note: "시뮬레이션을 껐어요." })
+    ? Promise.resolve({ state: "skipped" as const, status: null, note: "AI 봇 접속을 껐어요." })
     : gate.get(host, "/", { userAgent: simUa(PROBE_AGENTS.find((a) => a.token === "gptbot")!, SITE_URL), maxBytes: 200_000, totalMs: 6000 }, ["GPTBot"]).then((r): CheckResult["botView"] => {
         if (r.error === "robots") return { state: "skipped", status: null, note: "robots.txt가 GPTBot에게 홈페이지를 막아 두었거나 읽지 못해 요청하지 않았어요." };
         if (r.status === null) return { state: "unavailable", status: null, note: "홈페이지를 AI 봇 요청으로 읽지 못했어요." };

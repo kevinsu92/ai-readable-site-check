@@ -10,8 +10,19 @@ import WeekLine from "@/components/WeekLine";
 import BuildingHero, { BlogFind, BuildingTitle } from "@/components/BuildingHero";
 import { liveLatestWeek } from "@/lib/live";
 import { selfHost } from "@/lib/self-host";
+import { getFootnotes } from "@/lib/footnotes/data";
+import { blogFinding, streak } from "@/lib/footnotes/blog-finding";
+import blogWeeks from "../../data/derived/blog-weeks.json";
 
-export const metadata: Metadata = pageMeta("/");
+// 홈 제목의 발견은 저장한 각주에서 만든다. 손으로 적으면 새 주에 낡는다.
+export function generateMetadata(): Metadata {
+  const base = pageMeta("/");
+  const blog = blogFinding(getFootnotes());
+  const run = blog ? streak(blogWeeks, blog.week) : [];
+  if (!blog || run.length < 2) return base;
+  const title = `${Number(blog.week.slice(5, 7))}월 ${Number(blog.week.slice(8, 10))}일까지 ${run.length}주, Claude와 GPT 답에 네이버 블로그 각주 0개`;
+  return { ...base, title, openGraph: { ...base.openGraph, title }, twitter: { ...base.twitter, title } };
+}
 
 // ISR: 6시간마다 GenRank 의 인용 출처 순위를 다시 읽어 아래 한 줄을 새로 계산한다(실패하면 저장해 둔 값).
 export const revalidate = 21600;

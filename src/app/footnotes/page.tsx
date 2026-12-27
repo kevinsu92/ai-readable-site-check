@@ -92,7 +92,7 @@ export default function FootnotesPage() {
           <ol className="fn-rows" data-testid="door-cases">{cases(d).slice(0, 1).map(caseItem)}</ol>
           {cases(d).length > 1 && (
             <details className="benchfold">
-              <summary>나머지 {cases(d).length - 1}곳과 근거 줄 보기</summary>
+              <summary>다른 사례 {cases(d).length - 1}곳과 근거 줄 보기</summary>
               <ol className="fn-rows" start={2}>{cases(d).slice(1).map(caseItem)}</ol>
             </details>
           )}

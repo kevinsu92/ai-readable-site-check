@@ -681,3 +681,13 @@ fieldset.intent label small{display:block}
 @media (max-width:520px){.todo [data-testid=recheck] button,.todo [data-testid=prompt-row] button{width:100%}}
 .ledger .why details{margin:0}
 [data-testid=overlap]{margin-top:var(--s4)}
+@media (min-width:900px){
+  main:has(.ticket),main:has(.verdict){max-width:calc(var(--read) + 2 * var(--s3))}
+  .fn-split{grid-template-columns:minmax(0,1fr)}
+  .fn-side{position:static}
+  :has(>.bldwrap){grid-template-columns:minmax(0,1fr) 420px}
+  .gen fieldset:not(.intent):has(input[type=checkbox]){display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s3)}
+}
+@media (min-width:720px) and (min-height:700px){
+  .outputs{position:sticky;top:var(--s3);align-self:start}
+}

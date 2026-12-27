@@ -511,7 +511,7 @@ function CompareCard({ c, score, verdict }: { c?: Compare; score: number | null;
           <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">원문: GenRank.com {c.category.name} 순위</a>{c.week ? `, ${c.week} 주 측정` : ""}. 열림 점수는 이 앱이 robots.txt와 llms.txt, sitemap으로 계산한 값이라 GenRank 점수와는 다릅니다.</p>
         </>
       ) : c.state === "no_category" ? (
-        <p>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 하지 않습니다." : "GenRank 순위에 등록된 사이트가 아니어서 카테고리 비교는 하지 않습니다."}</p>
+        <p>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 하지 않습니다." : verdict?.state === "unknown" ? "지금은 GenRank 순위를 확인하지 못했어요. 나중에 다시 점검해 주세요." : "GenRank 순위에 등록된 사이트가 아니어서 카테고리 비교는 하지 않습니다."}</p>
       ) : (
         <p className="hint">{c.message ?? "카테고리 비교를 하지 못했습니다."}</p>
       )}
@@ -583,7 +583,7 @@ function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number
       </>
     );
   }
-  if (c.state === "no_category") return <>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 없어요." : "GenRank 순위에 등록된 사이트가 아니라 카테고리 비교는 없어요."}</>;
+  if (c.state === "no_category") return <>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 없어요." : verdict?.state === "unknown" ? "지금은 GenRank 순위를 확인하지 못했어요. 나중에 다시 점검해 주세요." : "GenRank 순위에 등록된 사이트가 아니라 카테고리 비교는 없어요."}</>;
   return <>{c.message ?? "카테고리 비교를 하지 못했어요."}</>;
 }
 
@@ -614,13 +614,14 @@ function BotViewSection({ b }: { b?: Result["botView"] }) {
         <dt>noscript 안내</dt><dd>{v.noscriptChars ? `${v.noscriptChars.toLocaleString("ko-KR")}자` : "없음"}</dd>
         <dt>본문 앞부분</dt><dd>{v.preview || "읽히는 글자가 없어요"}</dd>
       </dl>
-      <p className="hint">GPTBot 이름으로 홈페이지를 한 번 요청해 받은 HTML(최대 200KB)에서 글자를 뽑았어요. JavaScript 는 실행하지 않았고 서버에는 저장하지 않아요. 시뮬레이션을 끄면 이 요청도 보내지 않아요. 요청 끝에는 ‘GenRankCheck-Simulation’ 표시가 붙어요.</p>
+      <p className="hint">GPTBot 이름으로 홈페이지를 한 번 요청해 받은 HTML(최대 200KB)에서 글자를 뽑았어요. JavaScript 는 실행하지 않았고 서버에는 저장하지 않아요. AI 봇 접속을 끄면 이 요청도 보내지 않아요. 요청 끝에는 ‘GenRankCheck-Simulation’ 표시가 붙어요.</p>
     </section>
   );
 }
 
 /** 허가증의 GenRank 칸: 순위 숫자와 원문 링크를 같은 칸에 둔다(브랜드로 등록된 경우에만) */
 function CertRank({ v, week }: { v?: Verdict; week: string }) {
+  if (v?.state === "unknown") return <p className="cr-none">지금은 GenRank 순위를 확인하지 못했어요. 나중에 다시 점검해 주세요.</p>;
   if (!v || v.state !== "found") return <p className="cr-none">GenRank.com 브랜드 순위에 등록된 사이트가 아니어서 순위는 없어요.</p>;
   const c = v.categories[0];
   const live = v.source === "live";
@@ -636,7 +637,7 @@ function CertRank({ v, week }: { v?: Verdict; week: string }) {
 
 /** 한 줄 요약 ②: AI 봇 UA 응답이 robots.txt 선언과 같은지 */
 function ProbeLine({ p, onOpen }: { p?: ProbeSummary; onOpen: () => void }) {
-  if (!p || p.state === "skipped") return <>AI 봇으로 요청한 응답은 확인하지 않았어요(시뮬레이션을 껐어요).</>;
+  if (!p || p.state === "skipped") return <>AI 봇으로 요청한 응답은 확인하지 않았어요(AI 봇 접속을 껐어요).</>;
   if (p.state === "rate_limited") return <>AI 봇으로 요청한 응답은 요청이 많아 확인하지 못했어요. 잠시 뒤 다시 점검해 보세요.</>;
   if (p.baseline?.kind === "not_sent") return <>robots.txt가 막아 두었거나 읽지 못해 홈페이지를 요청하지 않았어요.</>;
   if (p.baseline?.kind !== "allowed") return <>서버가 일반 브라우저 요청도 허용하지 않아 AI 봇 응답을 비교하지 못했어요.</>;
