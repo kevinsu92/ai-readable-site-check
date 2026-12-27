@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import CopyBlock from "./CopyBlock";
 import { blank, buildPage, pageUrl, ROBOTS_LINES, sitemapLine } from "@/lib/write-page";
-import { genrankQuestionUrl } from "@/lib/genrank";
+import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import type { WriteData } from "@/lib/write";
 
 export default function Writer({ data }: { data: WriteData }) {
@@ -108,6 +108,7 @@ export default function Writer({ data }: { data: WriteData }) {
             {data.questions.map((x) => <option key={x.slug} value={x.slug}>{x.text}</option>)}
           </select>
         </label>
+        <p className="source">질문 {data.questions.length}개는 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>이 {data.from}부터 {data.week} 주까지 AI에게 물은 것이에요.</p>
         {q && (
           <div>
             <h3 className="write-q">&ldquo;{q.text}&rdquo; 답에 Claude와 GPT가 각주로 단 글</h3>

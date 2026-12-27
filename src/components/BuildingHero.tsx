@@ -41,13 +41,13 @@ function BlogMore() {
   const noTistory = !tistory("anthropic/claude-haiku-5.5") && !tistory("openai/gpt-6-luna") && gemini > 0;
   return (
     <div data-testid="blog-more">
-      <p className="bld-sub">검색창 AI는 네이버 블로그를 {search}번 실었어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}{noTistory ? "두 곳이" : "네이버 블로그가"} Claude와 GPT 봇을 막은 탓인지는 몰라요.</p>
+      <p className="bld-sub">검색창 AI는 네이버 블로그를 {search}번 실었어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}{noTistory ? "두 곳이" : "네이버 블로그가"} Claude와 GPT 봇을 막은 탓인지는 몰라요. {run.length > 1 ? `${day(run[0].week)}부터 ${day(run[run.length - 1].week)} 주까지` : `${day(blog.week)} 주`}, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
           <details className="src-fold" data-testid="blog-sources">
             <summary>AI별 수와 GenRank.com 원문</summary>
             <table className="blog-t"><thead><tr><th scope="col">AI</th><th scope="col">네이버 블로그</th><th scope="col">전체 각주</th></tr></thead>
               <tbody>{blog.models.map((m) => <tr key={m.name}><th scope="row">{m.name}</th><td>{m.blog}</td><td>{m.total}</td></tr>)}</tbody></table>
             {run.length > 1 && <ul>{run.map((w) => <li key={w.week} className="hint">{day(w.week)} 주: 채팅형 AI 답 {w.chatAnswers}개에 {w.chat}개, 검색창 AI {w.search}개</li>)}</ul>}
-            <p className="hint">위 표는 {day(blog.week)} 주 값이에요. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 네이버 블로그 robots.txt에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
+            <p className="hint">위 표는 {day(blog.week)} 주 값이에요. 출처: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 네이버 블로그 robots.txt에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
             <ul>{blog.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">{q.text}</a></li>)}</ul>
           </details>
           <p className="bld-try">AI별 기록: <a href="/check?domain=blog.naver.com">네이버 블로그</a> <a href="/check?domain=notice.tistory.com">티스토리</a> <a href="/check?domain=brunch.co.kr">브런치</a></p>

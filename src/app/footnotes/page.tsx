@@ -65,7 +65,8 @@ export default function FootnotesPage() {
         <div className="fn-side">
           <div className="fn-slip">
             <span className="fn-tab">이번 집계</span>
-            <p className="fn-lead">AI 답변 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 그 AI의 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요.</p>
+            <p className="fn-lead">{d.weekStart} 주 AI 답변 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 그 AI의 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요.</p>
+            <p className="fn-src"><a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
             <details className="benchfold"><summary>살핀 범위와 AI별 수 보기</summary>
             <dl className="fn-dl">
               <dt>살핀 질문</dt><dd>{s.questions}개 중 {s.questionsWithShut}개</dd>
@@ -82,12 +83,11 @@ export default function FootnotesPage() {
             </dl>
             <p className="hint">위 숫자는 막아 둔 글을 각주로 단 답을 AI별로 센 거예요. 네이버 답에 실린 네이버 글과 구글 답에 실린 구글, 유튜브 글은 세지 않았어요. 질문이 적어서 어느 AI가 더하다고 순위를 매기기는 어려워요.</p>
             </details>
-            <p className="fn-src"><a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
           </div>
         </div>
         <div className="fn-main">
           <h2>이런 곳이었어요</h2>
-          <p data-testid="door-split">막았는데 실린 {s.shutPages}쪽 가운데 {s.shutButGoogleOpen}쪽은 구글의 검색용 봇에게는 열려 있었어요. Claude, GPT, 구글, 네이버 모두에게 닫혀 있던 글은 {s.shutForAll}쪽이에요.</p>
+          <p data-testid="door-split">막았는데 실린 {s.shutPages}쪽 가운데 {s.shutButGoogleOpen}쪽은 구글의 검색용 봇에게는 열려 있었어요. Claude, GPT, 구글, 네이버 모두에게 닫혀 있던 글은 {s.shutForAll}쪽이에요. {d.weekStart} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
           <p className="hint">{DOORS_NOTE}</p>
           <ol className="fn-rows" data-testid="door-cases">{cases(d).slice(0, 1).map(caseItem)}</ol>
           {cases(d).length > 1 && (
