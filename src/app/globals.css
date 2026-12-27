@@ -759,3 +759,5 @@ details.qw>.qw-row{margin-bottom:0}
 .bld-fresh{margin-top:var(--s3)}
 .bld-case{margin-top:var(--s3)}
 @media (max-width:520px){.foot{margin-top:var(--s5)}.selfbadge .stamps{margin-left:0}}
+/* 고칠 것이 없는 카드의 아래 빈칸을 위와 같게 */
+.todo-t:last-child{margin-bottom:0}

@@ -18,25 +18,25 @@ function group(hits: MineHit[], fresh: string[]) {
   return [...by.values()].sort((a, b) => Number(b.isNew) - Number(a.isNew) || b.shut - a.shut);
 }
 
-function Hit({ g, week }: { g: ReturnType<typeof group>[number]; week: string }) {
+function Hit({ g }: { g: ReturnType<typeof group>[number] }) {
   const { h, n, shut } = g;
   return (
     <li>
       {g.isNew && <span className="new">새로</span>}
       {SUBJECT[h.family]} &lsquo;<Link href={`/footnotes/${h.slug}`}>{h.question}</Link>&rsquo; 답에 {n > 1 ? `글 ${n}개를 ` : ""}실었어요{shut ? `. 그중 ${shut}개는 그 AI에게 막아 둔 글이에요.` : "."}
-      <small><a href={genrankQuestionUrl(h.slug)} rel="noopener">GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(h.categoryKey)} rel="noopener">{h.categoryName} 순위</a>, {week} 주</small>
+      <small><a href={genrankQuestionUrl(h.slug)} rel="noopener">GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(h.categoryKey)} rel="noopener">{h.categoryName} 순위</a></small>
     </li>
   );
 }
 
 /** 결과 맨 위의 '이번 주 각주에 몇 번'. 0번이면 대신 실린 곳을 보여 준다. */
-export default function MyFootnotes({ m, fresh, host }: { m: Mine; fresh: string[]; host: string }) {
+export default function MyFootnotes({ m, fresh, host, watch = true }: { m: Mine; fresh: string[]; host: string; watch?: boolean }) {
   if (!m.answers) return <EmptyState id="my-footnotes" />;
   const rows = group(m.hits, fresh);
-  const list = (items: typeof rows) => <ul>{items.map((g) => <Hit key={g.h.key} g={g} week={m.week} />)}</ul>;
+  const list = (items: typeof rows) => <ul>{items.map((g) => <Hit key={g.h.key} g={g} />)}</ul>;
   return (
     <div className="mine" data-testid="my-footnotes">
-      <p className="mine-h">이번 주 AI 답 {m.answers}개의 각주를 살펴봤어요.</p>
+      <p className="mine-h">{m.week} 주 AI 답 {m.answers}개의 각주를 살펴봤어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
       {m.hits.length === 0 ? <p className="mine-zero">이 사이트가 실린 횟수 <b data-testid="mine-hits">0번</b></p> : (
         <dl className="mine-num">
           <div><dt>이 사이트가 실린 횟수</dt><dd data-testid="mine-hits">{m.hits.length}번</dd></div>
@@ -52,7 +52,7 @@ export default function MyFootnotes({ m, fresh, host }: { m: Mine; fresh: string
           <p className="mine-top">{m.instead.top.map((t) => <span key={t.domain}><b>{t.domain}</b> 답 {t.answers}개</span>)}</p>
         </>
       )}
-      <WatchLinks host={host} />
+      {watch && <WatchLinks host={host} />}
       <p className="hint">질문 {m.questions}개만 뽑아 본 표본이에요.{m.hits.length === 0 && " AI가 이 사이트를 한 번도 안 썼다는 뜻은 아니에요."} <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
     </div>
   );

@@ -25,7 +25,7 @@ export function BuildingTitle() {
   return (
     <>
       <h1>{homeHeadline}</h1>
-      <p className="h1-src">{day(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
+      <p className="h1-src">{day(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 질문 원문 예</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>}</p>
     </>
   );
 }
