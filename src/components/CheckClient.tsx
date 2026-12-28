@@ -351,7 +351,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
               <div data-testid="check-doors">
                 <FourDoors doors={r.doors.doors} big />
                 {embedded && building && <p><a className="btn ghost" href="#my-building">각주 건물 옥상에 단 내 창 보기</a></p>}
-                {r.score !== null && r.score < 70 && Object.values(r.doors.doors).every((d) => d === "open") && <p className="hint">위의 네 문은 검색용 봇만 본 결과예요. 도장 점수는 학습용 봇까지 9종을 함께 봐서 더 낮게 나왔어요.</p>}
+                {r.score !== null && r.score < 70 && Object.values(r.doors.doors).every((d) => d === "open") && <p className="hint">위의 네 문은 검색용 봇만 본 결과예요. 도장 점수는 봇 9종의 경로 제한과 llms.txt, sitemap까지 봐서 더 낮게 나왔어요.</p>}
                 <details className="doors-why"><summary>이 네 문은 사이트 첫 화면(/)에 검색용 봇이 들어올 수 있는지를 보여 줘요</summary><p className="hint">위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p></details>
               </div>
             )}

@@ -86,3 +86,9 @@ test("배지 글자는 실제 차단이 있을 때만 '막혀 있음'", () => {
   assert.equal(scoreLabel(50, { ...base, crawlers: { ...open, gptbot: "closed" } }), "막혀 있음");
   assert.equal(scoreLabel(50, { ...base, sitemap: true, llms_txt: true, crawlers: open }), "준비 부족");
 });
+
+test("llms.txt 를 429 로 못 읽으면 없다고 하지 않고 올리라고도 하지 않는다", () => {
+  const r = buildReport(base({ llms: { found: false, exists: false, unread: true } }));
+  assert.equal(r.items.find((i) => i.key === "llms")!.tone, "na");
+  assert.notEqual(r.todo.key, "llms");
+});

@@ -13,8 +13,8 @@ export interface ReportInput {
   https: boolean;
   robots: { status: number | null; outcome: "ok" | "unavailable" | "unreachable" | "unknown" };
   perCrawler: { token: string; ua: string; state: CrawlerState | null; allowPaths?: string[] }[];
-  sitemap: { found: boolean; listedInRobots: boolean; skipped?: boolean };
-  llms: { found: boolean; exists?: boolean; skipped?: boolean };
+  sitemap: { found: boolean; listedInRobots: boolean; skipped?: boolean; unread?: boolean };
+  llms: { found: boolean; exists?: boolean; skipped?: boolean; unread?: boolean };
   probe?: { state: string; baseline?: { kind: string; status: number | null }; rows: { label: string; actual: { status: number | null; kind: string }; mismatch: string | null }[] };
 }
 export interface Report { score: number | null; grade: Grade; label: string; blocked: boolean; items: Item[]; todo: Todo; fixesNeeded: boolean }
@@ -61,10 +61,12 @@ export function buildReport(r: ReportInput): Report {
   if (r.sitemap.found) items.push(item("sitemap", "ok", "sitemap.xml이 열려요"));
   else if (r.sitemap.listedInRobots) items.push(item("sitemap", "ok", "robots.txt가 sitemap 위치를 안내해요"));
   else if (r.sitemap.skipped) items.push(item("sitemap", "na", "robots.txt가 막아 두어 sitemap.xml은 요청하지 않았어요"));
+  else if (r.sitemap.unread) items.push(item("sitemap", "na", "sitemap.xml을 지금은 읽지 못해 있는지 모릅니다. 점수에는 없는 것으로 셈했어요"));
   else items.push(item("sitemap", "warn", "sitemap.xml이 없어요"));
 
   // 4 llms.txt
   if (r.llms.skipped) items.push(item("llms", "na", "robots.txt가 막아 두어 llms.txt는 요청하지 않았어요"));
+  else if (r.llms.unread) items.push(item("llms", "na", "llms.txt를 지금은 읽지 못해 있는지 모릅니다. 점수에는 없는 것으로 셈했어요"));
   else if (r.llms.found) items.push(item("llms", "ok", "llms.txt가 있어요"));
   else if (r.llms.exists) items.push(item("llms", "warn", "llms.txt는 있는데 제목과 링크 목록 형식이 덜 갖춰졌어요"));
   else items.push(item("llms", "warn", "llms.txt가 없어요"));
@@ -90,8 +92,8 @@ export function buildReport(r: ReportInput): Report {
   const blocked = items.some((i) => i.tone === "bad" && ["robots", "crawlers", "server"].includes(i.key));
   const missing = [
     r.robots.outcome === "unavailable" && "robots.txt",
-    !r.sitemap.found && !r.sitemap.listedInRobots && !r.sitemap.skipped && "sitemap",
-    !r.llms.exists && !r.llms.found && !r.llms.skipped && "llms.txt",
+    !r.sitemap.found && !r.sitemap.listedInRobots && !r.sitemap.skipped && !r.sitemap.unread && "sitemap",
+    !r.llms.exists && !r.llms.found && !r.llms.skipped && !r.llms.unread && "llms.txt",
   ].filter((x): x is string => !!x);
   const { grade, label } = gradeOf(r.score, hasBad, blocked, missing);
 

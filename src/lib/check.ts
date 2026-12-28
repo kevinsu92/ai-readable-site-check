@@ -102,6 +102,8 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const llmsOk = llmsCheck.valid;
   const sitemapOk = sitemap.status === 200 && /<(urlset|sitemapindex)[\s>]/i.test(sitemap.text.slice(0, 5000));
   const sitemapListed = (parsed?.sitemaps.length ?? 0) > 0;
+  // 429, 5xx, 시간 초과는 '없음'이 아니라 '지금은 못 읽음'이다.
+  const llmsUnread = !skipped.llms && !llmsCheck.exists && (llms.status === null || llms.status === 429 || llms.status >= 500);
 
   // 선언(robots) 대 실제(UA별 응답): 이 서버가 시뮬레이션 UA 5개로 홈페이지를 1회씩 요청한다(헤더만 읽음, 24시간 캐시).
   const botViewP: Promise<CheckResult["botView"]> = (opts.withBotView ?? opts.withProbe) === false
@@ -130,8 +132,9 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   };
   const llmsDraft = buildLlmsDraft(host, home.status === 200 ? parseHome(home.text, host) : null, sitemapOk || sitemapListed);
   const scoreNow = readiness(reading);
+  const sitemapUnread = !skipped.sitemap && !sitemapOk && (sitemap.status === null || sitemap.status === 429 || sitemap.status >= 500);
   const report = buildReport({
-    score: scoreNow, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms },
+    score: scoreNow, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap, unread: sitemapUnread }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms, unread: llmsUnread },
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua) : [] })), probe,
   });
   const brand = findBrandByHost(host);
@@ -170,7 +173,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
     score: readiness(reading),
     // 요청하지 않은 파일은 '없음'이 아니라 '미확인' 도장이다.
-    stamps: { ...stamps(reading), ...(skipped.llms && { llms: "unknown" as const }), ...(skipped.sitemap && !sitemapListed && { sitemap: "unknown" as const }) },
+    stamps: { ...stamps(reading), ...((skipped.llms || llmsUnread) && { llms: "unknown" as const }), ...((skipped.sitemap || sitemapUnread) && !sitemapListed && { sitemap: "unknown" as const }) },
     fixes: fixes(reading),
     genrank: brand ? { slug: brand.slug, name: brand.name, url: genrankBrandUrl(brand.slug), categories: brand.categories } : null,
     genrankLive,
