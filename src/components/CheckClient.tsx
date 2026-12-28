@@ -377,7 +377,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
                 </p>
               );
             })()}
-            <div className="cert-right" data-testid="summary-genrank"><CertRank v={r.verdict} week={certWeek} /></div>
+            <div className="cert-right" data-testid="summary-genrank"><CertRank v={r.verdict} week={certWeek} footnoted={!!r.mine?.hits.length} /></div>
             {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && r.genrankReading.score !== r.score && (
               <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${kstDate(r.genrankReading.readAt)}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
             )}
@@ -497,7 +497,7 @@ function VerdictBody({ v, g, host }: { v?: Verdict; g?: GenrankLive; host: strin
       <>
         <p><b>{host}</b> 는 GenRank.com 에 <a href={v.url} rel="noopener">{v.name}</a> 으로 등록된 브랜드입니다{live && g?.week ? ` (측정 ${g.week} 주)` : v.source === "saved" ? " (저장해 둔 표본 기준)" : ""}.</p>
         {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c) => <span key={c.key}><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳 </span>)}</p>}
-        {live && v.citedAnswers != null && <p>최근 4주 동안 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다.</p>}
+        {live && v.citedAnswers != null && <p>GenRank 브랜드 기록으로는 최근 4주 동안 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다. 이번 주 각주를 센 횟수와는 세는 법이 달라요.</p>}
         {live && g?.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(", ")}</p>}
         {live && g?.sources && g.sources.length > 0 && <p>이 브랜드를 답할 때 AI가 인용한 출처: {g.sources.map((x) => `${x.domain}(${typeLabel(x.type)}, ${x.answers}건)`).join(", ")}</p>}
         {live && g?.coMentions && g.coMentions.length > 0 && <p>함께 언급된 브랜드: {g.coMentions.map((x) => x.name).join(", ")}</p>}
@@ -645,7 +645,7 @@ function BotViewSection({ b }: { b?: Result["botView"] }) {
 }
 
 /** 허가증의 GenRank 칸: 순위 숫자와 원문 링크를 같은 칸에 둔다(브랜드로 등록된 경우에만) */
-function CertRank({ v, week }: { v?: Verdict; week: string }) {
+function CertRank({ v, week, footnoted }: { v?: Verdict; week: string; footnoted: boolean }) {
   if (v?.state === "unknown") return <p className="cr-none">지금은 GenRank 순위를 확인하지 못했어요. 나중에 다시 점검해 주세요.</p>;
   if (!v || v.state !== "found") return <p className="cr-none">GenRank.com 브랜드 순위에 등록된 사이트가 아니어서 순위는 없어요.</p>;
   const c = v.categories[0];
@@ -654,7 +654,8 @@ function CertRank({ v, week }: { v?: Verdict; week: string }) {
     <>
       <p className="cr-k">GenRank.com {c ? `${c.name} 순위` : "순위"}</p>
       {c && <p className="cr-v"><b>{c.rank}위</b> / {c.total}곳</p>}
-      {live && v.citedAnswers != null && <p className="cr-s">최근 4주 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 인용</p>}
+      {/* 위에 이번 주 각주 횟수가 있으면 세는 법이 다른 수를 나란히 두지 않는다 */}
+      {!footnoted && live && v.citedAnswers != null && <p className="cr-s">브랜드 기록으로는 최근 4주 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 인용</p>}
       <p className="cr-src"><a href={v.url} rel="noopener">원문: GenRank.com{/^genrank/i.test(v.name ?? "") ? "" : ` ${v.name ?? ""}`}</a>{week ? `, ${week} 측정` : ""}{live ? "" : " (저장해 둔 값)"}</p>
     </>
   );

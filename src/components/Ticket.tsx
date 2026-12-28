@@ -15,7 +15,7 @@ export default function Ticket({ t, names }: { t: T; names: boolean }) {
   const reveal = (n: number | null) => { setPick(n); setRound(round + 1); };
   return (
     <section className="ticket" data-testid="ticket" data-stamped={round ? "" : undefined} aria-labelledby="tk-q">
-      <p className="tk-kicker">{t.who} 답</p>
+      <p className="tk-kicker">{!names && `지난 사례, ${t.week} 주 `}{t.who} 답</p>
       <h2 id="tk-q">&ldquo;{t.question}&rdquo;</h2>
       <p className="tk-ask">{t.who} 검색 봇을 막은 각주는 몇 번일까요?<span className="needs-js"> 눌러 보세요.</span></p>
       <ol className="tk-stubs" key={round}>
@@ -45,7 +45,7 @@ export default function Ticket({ t, names }: { t: T; names: boolean }) {
           foot: ["AI가 규칙을 어겼다는 뜻은 아니에요.", `${t.week} 주 답변, 출처 GenRank.com`],
         }} />
       </p>
-      <p className="tk-note">{!names && "지난 사례예요. "}위반이나 순위는 아니에요. {names && <><Link href={`/footnotes/${t.slug}`}>사이트 이름 보기</Link>, </>}<span style={{ whiteSpace: "nowrap" }}>{t.week} 주</span></p>
+      <p className="tk-note">위반이나 순위는 아니에요.{names && <> <Link href={`/footnotes/${t.slug}`}>사이트 이름 보기</Link>, <span style={{ whiteSpace: "nowrap" }}>{t.week} 주</span></>}</p>
     </section>
   );
 }

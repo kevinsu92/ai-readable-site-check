@@ -56,7 +56,7 @@ export const siteValid = (url: string) => {
 export function buildRobots(o: GenOptions): string {
   const site = normalizeSite(o.siteUrl);
   const paths = o.disallowPaths.split(/[\r\n\u2028\u2029]+/).map((s) => oneLine(s).replace(/[\s#]/g, "")).filter(Boolean);
-  const lines: string[] = ["# 생성: AI에게 읽히는 사이트인가 (GenRank.com 데이터 기반)", ""];
+  const lines: string[] = ["# 생성: AI에게 읽히는 사이트인가", ""];
   for (const c of AI_CRAWLERS) {
     lines.push(`# ${c.operator}, ${c.purpose}`, `User-agent: ${c.ua}`, o.allow[c.token] ? "Allow: /" : "Disallow: /", "");
   }

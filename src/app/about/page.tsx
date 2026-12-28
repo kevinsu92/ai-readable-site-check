@@ -31,6 +31,7 @@ const ROWS: [string, string][] = [
 const forecast = forecastRaw as Round;
 const rounds = [...(ledgerRaw as Round[]), forecast];
 const RESULT = { hit: "적중", miss: "빗나감", none: "채점 못 함" };
+const count = (v: keyof typeof RESULT) => (ledgerRaw as Round[]).filter((r) => verdict(r) === v).length;
 
 export default async function About() {
   const me = await selfCheck();
@@ -48,6 +49,7 @@ export default async function About() {
       <h3 id="forecast">각주 예보와 채점</h3>
       <p>{forecast.base} 주 각주 {forecast.total.toLocaleString("ko-KR")}개 가운데 {forecast.low}~{forecast.high}%가 {forecast.target} 주에도 같은 질문, 같은 AI의 답에 달린다고 적었습니다. {forecast.actual ? `실제 값은 ${forecast.actual.pct}%였습니다. ` : ""}{forecast.missed ? `${forecast.missed === "changed" ? "질문이나 AI 이름이 바뀌어" : "그 주 자료를 받지 못해"} 채점하지 못했습니다. ` : ""}적어 둔 AI가 모두 있고 질문이 열에 아홉 넘게 남아 있을 때만 채점합니다. 12월 6일부터 27일 주 사이의 세 번은 30%, 29%, 31%였는데 뒤에 센 값이라 맞힌 것으로 치지 않습니다. 적은 때는 <a href="https://github.com/kevinsu92/ai-readable-site-check/commits/main/data/derived/forecast.json" rel="noopener">저장소의 커밋 날짜</a>로 확인할 수 있습니다. 아래 건물 절의 수는 새 주 각주를 기준으로 거꾸로 센 것이라 분모가 다릅니다.</p>
       <p>채점이 끝나면 같은 실행에서 다음 주 범위를 적고, 지난 줄은 결과와 함께 장부에 남깁니다. 범위는 사람이 고르지 않고 마지막으로 잰 값에서 3을 빼고 더합니다. 지난 값을 따라가는 쉬운 예보라서 적중이 이어져도 앞일을 잘 맞힌다는 뜻은 아닙니다.</p>
+      {ledgerRaw.length > 0 && <p data-testid="forecast-tally">지금까지 먼저 적고 공개한 예보 {ledgerRaw.length}번의 결과는 적중 {count("hit")}번, 빗나감 {count("miss")}번{count("none") > 0 ? `, 채점 못 함 ${count("none")}번` : ""}입니다.</p>}
       <div className="tablewrap">
         <table>
           <caption className="sr">각주 예보 장부</caption>
