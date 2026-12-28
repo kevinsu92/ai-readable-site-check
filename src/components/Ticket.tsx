@@ -45,7 +45,7 @@ export default function Ticket({ t, names }: { t: T; names: boolean }) {
           foot: ["AI가 규칙을 어겼다는 뜻은 아니에요.", `${t.week} 주 답변, 출처 GenRank.com`],
         }} />
       </p>
-      <p className="tk-note">위반이나 순위는 아니에요. {names && <><Link href={`/footnotes/${t.slug}`}>사이트 이름 보기</Link>, </>}<span style={{ whiteSpace: "nowrap" }}>{t.week} 주</span></p>
+      <p className="tk-note">{!names && "지난 사례예요. "}위반이나 순위는 아니에요. {names && <><Link href={`/footnotes/${t.slug}`}>사이트 이름 보기</Link>, </>}<span style={{ whiteSpace: "nowrap" }}>{t.week} 주</span></p>
     </section>
   );
 }

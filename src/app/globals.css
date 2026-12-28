@@ -769,3 +769,7 @@ details.qw>.qw-row{margin-bottom:0}
 /* 다음 주 예보 한 줄 */
 .h1-fc{margin:calc(-1 * var(--s2)) 0 var(--s4);font-size:13.5px;line-height:1.6;border-top:1px dashed currentColor;padding-top:var(--s2)}
 .h1-fc b{color:var(--stamp,#B42318)}
+/* 예보는 제목 밑 덧붙임: 글과 점선을 한 단 흐리게, 점선 위아래 8px */
+.h1-src{margin-bottom:var(--s3)}
+.h1-fc{color:var(--mute);border-top-color:var(--rule);margin-bottom:var(--s3)}
+@media (max-width:520px){.homecheck.home .bld-who{margin-top:var(--s2)}}
