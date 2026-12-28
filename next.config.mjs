@@ -36,6 +36,9 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // next dev 가 저장소에 AGENTS.md 를 만들지 않게 한다. 내려받아 켜기만 해도 새 파일이 생기지 않는다.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   // API 는 색인 대상이 아니다: robots.txt 규칙 대신 응답 헤더로 막아 AI 크롤러 그룹을 깨끗하게 유지한다.
   async headers() {
     return [

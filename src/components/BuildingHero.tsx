@@ -80,7 +80,7 @@ export default function BuildingHero() {
       <FootnoteBuilding week={day(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
       <BlogFind />
       <BlogMore />
-      <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {day(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
+      <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
       {example && <p className="bld-case" data-testid="example-case">{day(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
       <p className="bld-note">robots.txt와 맞춰 본 결과예요. AI가 읽었다는 뜻은 아니에요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 몰라요.</p>
       <p className="bld-second" data-testid="findline"><Link href="/footnotes">그 {last.answersWithShut}개 답과 막힌 글 보기</Link>. <a href="#week-guess">다음 주는?</a></p>

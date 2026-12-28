@@ -68,7 +68,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
       {door && <div className="bld-door-slot">{door}</div>}
       <div className="bld-face">
       <fieldset className="bld-who">
-        <legend>방문객을 골라 보세요</legend>
+        <legend>봇별로 막아 둔 창</legend>
         {([["any", "하나라도"], ...VISIT] as [Who, string][]).map(([f, name]) => (
           <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
         ))}
