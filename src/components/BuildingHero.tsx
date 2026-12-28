@@ -2,6 +2,7 @@ import Link from "next/link";
 import raw from "../../data/derived/building.json";
 import doorWeeks from "../../data/derived/door-weeks.json";
 import FootnoteBuilding from "./FootnoteBuilding";
+import ForecastLine from "./ForecastLine";
 import { blogFinding, streak } from "@/lib/footnotes/blog-finding";
 import blogWeeks from "../../data/derived/blog-weeks.json";
 import { getFootnotes } from "@/lib/footnotes/data";
@@ -26,6 +27,7 @@ export function BuildingTitle() {
     <>
       <h1>{homeHeadline}</h1>
       <p className="h1-src">{day(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 질문 원문 예</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>}</p>
+      <ForecastLine />
     </>
   );
 }

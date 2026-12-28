@@ -41,6 +41,7 @@ jobs:
           node scripts/footnotes.mjs --weekly
           if git diff --quiet -- data/derived; then exit 0; fi
           node scripts/building.mjs
+          node scripts/forecast.mjs
           echo "changed=1" >> "$GITHUB_OUTPUT"
       - name: Keep GenRank responses
         if: always() && hashFiles('data/raw/footnotes/**') != ''
