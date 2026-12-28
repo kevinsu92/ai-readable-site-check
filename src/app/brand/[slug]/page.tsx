@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const cat = names.some(Boolean) ? categoryLabel(...names) : undefined;
   const title = brandTitle(b.name, top, names);
   const description = b.reading
-    ? `${b.name} 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태와 AI 추천 순위${r !== null ? `, GenRank 읽기 기준 준비도 ${r}점` : ""}. 출처 GenRank.com.`
+    ? `${b.name} 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태와 AI 추천 순위${r !== null ? `, GenRank가 읽은 값으로 이 앱이 계산한 준비도 ${r}점` : ""}. 출처 GenRank.com.`
     : `${b.name}의 AI 추천 순위${cat ? `(${cat})` : ""}. 사이트 읽기 측정은 아직 없습니다. 출처 GenRank.com.`;
   const path = `/brand/${encodeURIComponent(b.slug)}`;
   return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path, type: "article" } };
@@ -89,7 +89,7 @@ export default async function BrandPage({ params }: P) {
               <Stamp3 stamps={stamps(reading)} labels />
               <Badge score={score} reading={reading} />
             </div>
-            <p data-testid="score-kind"><b>GenRank 읽기 기준 {score}점</b>. {grade(score) === "poor" && crawlerCounts(reading).closed === 0 && missingFiles(reading).length > 0 ? `막은 크롤러는 없고 ${joinFiles(missingFiles(reading))} 파일이 없어서 낮아요. ` : ""}점검 화면은 방금 직접 읽기 때문에 숫자가 다를 수 있어요.</p>
+            <p data-testid="score-kind"><b>GenRank가 읽은 값으로 이 앱이 계산한 {score}점</b>. {grade(score) === "poor" && crawlerCounts(reading).closed === 0 && missingFiles(reading).length > 0 ? `막은 크롤러는 없고 ${joinFiles(missingFiles(reading))} 파일이 없어서 낮아요. ` : ""}점검 화면은 방금 직접 읽기 때문에 숫자가 다를 수 있어요.</p>
             <p className="hint" data-testid="score-basis">
               열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트의 robots.txt와 llms.txt, sitemap을 기준으로 AI 크롤러 9종을 같은 계산식으로 점수화했습니다. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 시점과 접속 주체가 달라 다를 수 있습니다.
             </p>

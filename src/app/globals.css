@@ -776,3 +776,4 @@ details.qw>.qw-row{margin-bottom:0}
 /* 점수 칸이 빈 순위 구간 줄은 설명을 한 줄로 두고 오른쪽 끝에 맞춘다. 좁은 화면의 표는 칸 여백을 줄여 가로로 잘리지 않게 한다. */
 @media (min-width:900px){.bookcard:has(>.sc:empty){grid-template-columns:minmax(56px,max-content) minmax(0,1fr) max-content;grid-template-areas:"rk nm st"}.bookcard>.sc:empty{display:none}}
 @media (max-width:420px){.tablewrap th,.tablewrap td{padding-inline:8px}}
+@media (min-width:640px){.bookcard .sc{min-width:56px}}
