@@ -777,3 +777,5 @@ details.qw>.qw-row{margin-bottom:0}
 @media (min-width:900px){.bookcard:has(>.sc:empty){grid-template-columns:minmax(56px,max-content) minmax(0,1fr) max-content;grid-template-areas:"rk nm st"}.bookcard>.sc:empty{display:none}}
 @media (max-width:420px){.tablewrap th,.tablewrap td{padding-inline:8px}}
 @media (min-width:640px){.bookcard .sc{min-width:56px}}
+/* 인용 도메인 목록은 도장 폭이 달라 가장 긴 도장에 맞춘다. */
+@media (min-width:640px){.bookcard>.sc:has(>.pill){min-width:116px}}
