@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { comparable, forecastKeys, forecastScope, fromRaw, scoreForecast } from "../footnotes/forecast.ts";
+import { comparable, forecastKeys, forecastScope, fromRaw, nextRange, scoreForecast, verdict, weekAfter } from "../footnotes/forecast.ts";
 
 const read = (n: string) => JSON.parse(fs.readFileSync(new URL(`../../../data/derived/${n}.json`, import.meta.url), "utf8"));
 const sheet = (urls: string[]) => ({ sheets: [{ slug: "q", answers: [{ modelId: "a/b", footnotes: urls.map((url) => ({ url })) }] }] });
@@ -39,4 +39,24 @@ test("예보: README 의 지난 세 번은 저장한 짧은 값에서 다시 나
   assert.deepEqual(pct, [30, 29, 31]);
   const k = read("forecast-keys");
   if (weeks[k.base]) assert.deepEqual(weeks[k.base], k.keys);
+});
+
+test("예보 장부: 범위 끝은 적중이고, 다음 범위는 마지막으로 잰 값에서 3을 빼고 더한다", () => {
+  const r = { base: "2026-12-27", target: "2027-01-03", low: 28, high: 34, total: 10 };
+  const scored = (pct: number) => ({ ...r, actual: { kept: 1, pct } });
+  const none = { ...r, actual: null, missed: "changed" as const };
+  assert.deepEqual([28, 34, 27, 35].map((p) => verdict(scored(p))), ["hit", "hit", "miss", "miss"]);
+  assert.equal(verdict(none), "none");
+  assert.deepEqual(nextRange([scored(38)]), { low: 35, high: 41 });
+  assert.deepEqual(nextRange([scored(38), none]), { low: 35, high: 41 });
+  assert.deepEqual(nextRange([none]), { low: 28, high: 34 });
+  assert.deepEqual(nextRange([scored(99)]), { low: 96, high: 100 });
+  assert.equal(weekAfter("2026-12-27"), "2027-01-03");
+});
+
+test("예보 장부: 닫힌 줄만 있고 모두 지금 예보보다 앞선 주다", () => {
+  for (const r of read("forecast-ledger")) {
+    assert.ok(r.actual || r.missed);
+    assert.ok(r.target < read("forecast").target);
+  }
 });

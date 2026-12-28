@@ -779,3 +779,6 @@ details.qw>.qw-row{margin-bottom:0}
 @media (min-width:640px){.bookcard .sc{min-width:56px}}
 /* 인용 도메인 목록은 도장 폭이 달라 가장 긴 도장에 맞춘다. */
 @media (min-width:640px){.bookcard>.sc:has(>.pill){min-width:116px}}
+/* 예보 줄의 숫자와 조사, 맞히기 질문은 가운데서 갈라지지 않게 한다. */
+.h1-fc .nw{white-space:nowrap}
+.guess p>b{display:block}

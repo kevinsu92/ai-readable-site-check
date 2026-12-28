@@ -37,3 +37,17 @@ export const forecastScope = (d: Sheets) => ({
   models: [...new Set(d.sheets.flatMap((s) => s.answers.map((a) => a.modelId)))].sort(),
   slugs: d.sheets.map((s) => s.slug).sort(),
 });
+
+/** 채점을 마친 것과 아직 열린 것을 같은 모양으로 적는다. */
+export type Round = { base: string; target: string; low: number; high: number; total: number; actual: { kept: number; pct: number } | null; missed?: "changed" | "nodata" };
+
+export const verdict = (r: Round): "hit" | "miss" | "none" => !r.actual ? "none" : r.actual.pct >= r.low && r.actual.pct <= r.high ? "hit" : "miss";
+
+/** 다음 범위는 사람이 고르지 않는다. 마지막으로 잰 값(한 번도 못 쟀으면 직전 범위의 가운데)에서 3을 빼고 더한다. */
+export function nextRange(closed: Round[]): { low: number; high: number } {
+  const last = closed[closed.length - 1];
+  const center = [...closed].reverse().find((r) => r.actual)?.actual?.pct ?? Math.round((last.low + last.high) / 2);
+  return { low: Math.max(0, center - 3), high: Math.min(100, center + 3) };
+}
+
+export const weekAfter = (w: string) => new Date(Date.parse(`${w}T00:00:00Z`) + 7 * 864e5).toISOString().slice(0, 10);

@@ -1,5 +1,7 @@
 import weekOf from "../../../data/derived/building.json";
 import forecastRaw from "../../../data/derived/forecast.json";
+import ledgerRaw from "../../../data/derived/forecast-ledger.json";
+import { verdict, type Round } from "@/lib/footnotes/forecast";
 import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,7 +28,9 @@ const ROWS: [string, string][] = [
   ["genrank_bot_blocked_status", "서버가 자동 접속에 403 등 응답"],
 ];
 
-const forecast = forecastRaw as { base: string; target: string; low: number; high: number; total: number; actual: { pct: number } | null; missed?: "changed" | "nodata" };
+const forecast = forecastRaw as Round;
+const rounds = [...(ledgerRaw as Round[]), forecast];
+const RESULT = { hit: "적중", miss: "빗나감", none: "채점 못 함" };
 
 export default async function About() {
   const me = await selfCheck();
@@ -43,6 +47,18 @@ export default async function About() {
       <h2 id="footnotes">AI 출입 명부는 이렇게 만듭니다</h2>
       <h3 id="forecast">각주 예보와 채점</h3>
       <p>{forecast.base} 주 각주 {forecast.total.toLocaleString("ko-KR")}개 가운데 {forecast.low}~{forecast.high}%가 {forecast.target} 주에도 같은 질문, 같은 AI의 답에 달린다고 적었습니다. {forecast.actual ? `실제 값은 ${forecast.actual.pct}%였습니다. ` : ""}{forecast.missed ? `${forecast.missed === "changed" ? "질문이나 AI 이름이 바뀌어" : "그 주 자료를 받지 못해"} 채점하지 못했습니다. ` : ""}적어 둔 AI가 모두 있고 질문이 열에 아홉 넘게 남아 있을 때만 채점합니다. 12월 6일부터 27일 주 사이의 세 번은 30%, 29%, 31%였는데 뒤에 센 값이라 맞힌 것으로 치지 않습니다. 적은 때는 <a href="https://github.com/kevinsu92/ai-readable-site-check/commits/main/data/derived/forecast.json" rel="noopener">저장소의 커밋 날짜</a>로 확인할 수 있습니다. 아래 건물 절의 수는 새 주 각주를 기준으로 거꾸로 센 것이라 분모가 다릅니다.</p>
+      <p>채점이 끝나면 같은 실행에서 다음 주 범위를 적고, 지난 줄은 결과와 함께 장부에 남깁니다. 범위는 사람이 고르지 않고 마지막으로 잰 값에서 3을 빼고 더합니다. 지난 값을 따라가는 쉬운 예보라서 적중이 이어져도 앞일을 잘 맞힌다는 뜻은 아닙니다.</p>
+      <div className="tablewrap">
+        <table>
+          <caption className="sr">각주 예보 장부</caption>
+          <thead><tr><th scope="col">대상 주</th><th scope="col">적은 범위</th><th scope="col">실제</th><th scope="col">결과</th></tr></thead>
+          <tbody>
+            {rounds.map((r) => (
+              <tr key={r.target}><td>{r.target.slice(5).replace("-", ".")}</td><td>{r.low}~{r.high}%</td><td>{r.actual ? `${r.actual.pct}%` : r.missed ? "없음" : "아직"}</td><td>{r.actual || r.missed ? RESULT[verdict(r)] : "채점 전"}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <h3 id="building">첫 화면의 각주 건물</h3>
       <p>창 하나는 {weekOf.week} 주 답의 각주 주소 하나입니다. 어느 AI가 달았는지와 상관없이 구글, 네이버, GPT, Claude의 검색 봇 규칙에 똑같이 대 보았습니다. AI가 그 글을 읽었다거나 규칙을 어겼다는 뜻이 아닙니다. 방문객마다 같은 글을 견주려고 구글, 네이버, 유튜브, 레딧의 글은 모두에게서 뺐습니다. 계산은 <code>scripts/building.mjs</code>와 <code>src/lib/footnotes/building.ts</code>에 있습니다.</p>
       <p>{weekOf.retention.to} 주 각주 {weekOf.retention.total.toLocaleString("ko-KR")}개 가운데 {weekOf.retention.from} 주에 같은 AI의 같은 질문에도 있던 주소는 {weekOf.retention.kept}개였습니다. 같은 날 두 번 물은 자료가 없어 일주일 사이에 바뀐 몫과 물을 때마다 달라지는 몫은 가려내지 못했습니다. 두 주 사이에 GenRank의 측정 방법이 달라졌을 수 있고 질문 42개는 무작위 표본이 아닙니다. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>

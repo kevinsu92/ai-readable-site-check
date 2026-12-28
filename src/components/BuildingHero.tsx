@@ -49,7 +49,7 @@ function BlogMore() {
             <table className="blog-t"><thead><tr><th scope="col">AI</th><th scope="col">네이버 블로그</th><th scope="col">전체 각주</th></tr></thead>
               <tbody>{blog.models.map((m) => <tr key={m.name}><th scope="row">{m.name}</th><td>{m.blog}</td><td>{m.total}</td></tr>)}</tbody></table>
             {run.length > 1 && <ul>{run.map((w) => <li key={w.week} className="hint">{day(w.week)} 주: 채팅형 AI 답 {w.chatAnswers}개에 {w.chat}개, 검색창 AI {w.search}개</li>)}</ul>}
-            <p className="hint">위 표는 {day(blog.week)} 주 값이에요. 출처: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 네이버 블로그 robots.txt에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
+            <p className="hint">위 표는 {day(blog.week)} 주 값이에요. 출처: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 <a href="https://blog.naver.com/robots.txt" rel="noopener">네이버 블로그 robots.txt</a>에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
             <ul>{blog.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">{q.text}</a></li>)}</ul>
           </details>
           <p className="bld-try">AI별 기록: <a href="/check?domain=blog.naver.com">네이버 블로그</a> <a href="/check?domain=notice.tistory.com">티스토리</a> <a href="/check?domain=brunch.co.kr">브런치</a></p>
