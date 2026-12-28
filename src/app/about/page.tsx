@@ -24,7 +24,7 @@ const ROWS: [string, string][] = [
   ["llms_txt", "llms.txt 보유"],
   ["sitemap_xml", "sitemap.xml 보유"],
   ["any_core_ai_crawler_closed", "핵심 AI 크롤러 중 하나 이상 차단"],
-  ["all_core_ai_open", "핵심 AI 크롤러 전부 허용"],
+  ["all_core_ai_open", "robots.txt가 있고 핵심 AI 크롤러를 일부 경로도 안 막음"],
   ["genrank_bot_blocked_status", "서버가 자동 접속에 403 등 응답"],
 ];
 

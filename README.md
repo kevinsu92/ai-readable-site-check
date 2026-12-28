@@ -81,7 +81,7 @@ AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 
 | 주소 | `<title>` 앞부분 | description 앞부분 |
 |---|---|---|
-| [`/footnotes`](https://ai-readable-site-check.vercel.app/footnotes) | AI 출입 명부, 막아 둔 글이 AI 각주에 있었어요 | AI 답변이 단 각주를 사이트의 robots.txt와 대조해 |
+| [`/footnotes`](https://ai-readable-site-check.vercel.app/footnotes) | AI 출입 명부, 막아 둔 글이 AI 각주에 있었어요 | AI 답변 252개가 단 각주를 사이트의 robots.txt와 대조했어요 |
 | [`/generate`](https://ai-readable-site-check.vercel.app/generate) | llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기 | AI 크롤러(GPTBot, ClaudeBot, Google-Extended 등)를 허용하는 |
 | [`/footnotes/{질문}`](https://ai-readable-site-check.vercel.app/footnotes/baby-nursery-best-kids-desk-chair) | "바른 자세 잡아주는 유아 책상 의자 추천해 줘" AI 출입 명부 | "바른 자세 잡아주는 유아 책상 의자 추천해 줘" 질문이에요. AI 6곳 중 1곳의 답이 |
 | [`/brand/{브랜드}`](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | Patagonia AI 추천 아우터 및 재킷 3위, 사이트는 AI에 열려 있을까 | Patagonia 사이트의 robots.txt, AI 크롤러 허용 여부 |
@@ -210,7 +210,9 @@ AI 답의 각주는 주마다 바뀝니다. 2026-12-27 주 건물의 765쪽 가�
 |---|---|---|---|---|
 | 닫힌 곳 (765쪽 중) | 2 | 12 | 56 | 56 |
 
-구글, 네이버, 유튜브, 레딧 글은 모두에게서 뺐고 21쪽은 판정하지 못했습니다. 닫힌 59쪽 가운데 15쪽이 두 사이트(v.daum.net 8쪽, instagram.com 7쪽)에 몰려 있습니다. 수집 때 받아 둔 robots.txt 원문(`data/raw`, 저장소에는 없음)으로 `scripts/building.mjs`가 계산하고 `footnotes-building.test.ts`가 확인합니다.
+이 화면에 함께 나오는 12, 15, 59는 서로 다른 것을 셉니다. 12개는 답한 그 AI의 검색 봇에게 막힌 글을 각주로 단 **답**, 15쪽은 그렇게 달린 **글**, 59쪽은 누가 달았든 네 봇 중 하나라도 막은 **글**(첫 화면 건물)입니다.
+
+구글, 네이버, 유튜브, 레딧 글은 모두에게서 뺐고 21쪽은 판정하지 못했습니다. 닫힌 59쪽은 v.daum.net(8쪽)과 instagram.com(7쪽)에 많이 몰려 있습니다. 수집 때 받아 둔 robots.txt 원문(`data/raw`, 저장소에는 없음)으로 `scripts/building.mjs`가 계산하고 `footnotes-building.test.ts`가 확인합니다.
 
 그 답을 한 AI에게 막혀 있던 각주만 따로 세면 결과가 다릅니다. 2026-12-27 주에는 답 252개 중 12개가 그 AI의 검색용 봇에게 막힌 글을 각주로 달았습니다. [출입 명부](https://ai-readable-site-check.vercel.app/footnotes) 위쪽에서는 2026-12-20 주 답 하나를 골라, 각주 가운데 어느 것이 막힌 곳의 글인지 먼저 맞혀 볼 수 있습니다.
 
