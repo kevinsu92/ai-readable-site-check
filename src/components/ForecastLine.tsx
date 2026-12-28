@@ -22,7 +22,7 @@ export default function ForecastLine() {
       {last.actual
         ? <>{day(last.base)} 주 각주의 <span className="nw">{last.actual.pct}%가</span> {day(last.target)} 주 같은 AI의 같은 질문에도 달렸어요. 예보는 <span className="nw">{last.low}~{last.high}%.</span></>
         : <>{last.missed === "changed" ? "질문이나 AI가 바뀌어" : `${day(last.target)} 주 자료를 못 받아`} <span className="nw">{last.low}~{last.high}%는</span> 맞고 틀림을 가리지 않았어요.</>}
-      {open && ` ${day(f.target)} 주는 ${f.low}~${f.high}%, ${scoreDay(f.target)}에 채점해요.`}{" "}
+      {open && <>{" "}<span className="nw">{day(f.target)} 주는</span> <span className="nw">{f.low}~{f.high}%,</span> <span className="nw">{scoreDay(f.target)}에</span> 채점해요.</>}{" "}
       <a href="/about#forecast">예보 장부</a>
     </p>
   );

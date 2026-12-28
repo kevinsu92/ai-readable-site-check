@@ -59,6 +59,7 @@ export default async function About() {
           </tbody>
         </table>
       </div>
+      <p className="hint">각주 자료 <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
       <h3 id="building">첫 화면의 각주 건물</h3>
       <p>창 하나는 {weekOf.week} 주 답의 각주 주소 하나입니다. 어느 AI가 달았는지와 상관없이 구글, 네이버, GPT, Claude의 검색 봇 규칙에 똑같이 대 보았습니다. AI가 그 글을 읽었다거나 규칙을 어겼다는 뜻이 아닙니다. 방문객마다 같은 글을 견주려고 구글, 네이버, 유튜브, 레딧의 글은 모두에게서 뺐습니다. 계산은 <code>scripts/building.mjs</code>와 <code>src/lib/footnotes/building.ts</code>에 있습니다.</p>
       <p>{weekOf.retention.to} 주 각주 {weekOf.retention.total.toLocaleString("ko-KR")}개 가운데 {weekOf.retention.from} 주에 같은 AI의 같은 질문에도 있던 주소는 {weekOf.retention.kept}개였습니다. 같은 날 두 번 물은 자료가 없어 일주일 사이에 바뀐 몫과 물을 때마다 달라지는 몫은 가려내지 못했습니다. 두 주 사이에 GenRank의 측정 방법이 달라졌을 수 있고 질문 42개는 무작위 표본이 아닙니다. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>

@@ -11,7 +11,7 @@ import type { CrawlerState } from "./types.ts";
 export const PROBE_TIMEOUT_MS = 6_000;
 
 export interface ProbeAgent { token: string; label: string; ua: string }
-// UA 문자열: GPTBot·OAI-SearchBot 은 OpenAI 문서(developers.openai.com/api/docs/bots), PerplexityBot 은 Perplexity 문서(docs.perplexity.ai/guides/bots)에
+// UA 문자열: GPTBot·OAI-SearchBot 은 OpenAI 문서(developers.openai.com/api/docs/bots), PerplexityBot 은 Perplexity 문서(docs.perplexity.ai/docs/resources/perplexity-crawlers)에
 // 적힌 형식 그대로다(문서의 버전은 바뀔 수 있다). ClaudeBot 은 Anthropic 이 전체 문자열을 문서화하지 않아 서버 로그에서 흔히 관측되는 형식을 쓴다.
 // 기준은 일반 브라우저.
 export const PROBE_AGENTS: ProbeAgent[] = [

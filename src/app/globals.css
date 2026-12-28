@@ -782,3 +782,4 @@ details.qw>.qw-row{margin-bottom:0}
 /* 예보 줄의 숫자와 조사, 맞히기 질문은 가운데서 갈라지지 않게 한다. */
 .h1-fc .nw{white-space:nowrap}
 .guess p>b{display:block}
+.h1-fc a{white-space:nowrap}
