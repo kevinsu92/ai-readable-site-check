@@ -31,6 +31,9 @@ export function addOneDay(ymd: string): string {
   return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
 }
 
+/** "2027-01-03" → "1월 3일" */
+export const monthDay = (ymd: string) => `${Number(ymd.slice(5, 7))}월 ${Number(ymd.slice(8, 10))}일`;
+
 /** 마감 뒤 심사 기간. refresh.yml 이 새 자료를 받지 않는다. */
 const PAUSE = { from: "2027-01-12", to: "2027-01-19", again: "2027-01-26" };
 /** week 주 다음 주의 자료가 화면에 들어오는 화요일. 휴지 기간에 걸리면 다시 시작한 뒤의 첫 화요일이다. */

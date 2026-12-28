@@ -45,16 +45,15 @@ export interface CheckResult {
   robotsText: string | null;
   /** 허용된 AI 봇 이름으로 홈페이지를 요청한 응답. 생략·속도 제한이면 state 로 표시 */
   probe: ProbeSummary;
-  /** AI 봇(GPTBot 시뮬레이션)이 JavaScript 없이 홈 HTML 에서 읽는 글자. 시뮬레이션을 끄면 skipped */
   /** 항목별 ‘원 응답 보기’: 상태 코드·콘텐츠 유형·최종 호스트·본문 앞부분(저장하지 않음) */
   raw: Record<"robots" | "llms" | "sitemap" | "home", { status: number | null; contentType: string; finalHost: string; snippet: string }>;
+  /** AI 봇(GPTBot 시뮬레이션)이 JavaScript 없이 홈 HTML 에서 읽는 글자. 시뮬레이션을 끄면 skipped */
   botView: { state: "done"; status: number; view: BotView; judge: BotSuspicion } | { state: "skipped" | "unavailable"; status: number | null; note: string };
   sitemap: { status: number | null; found: boolean; listedInRobots: boolean; note?: string };
   score: number | null;
   stamps: Stamps;
   fixes: string[];
   genrank: { slug: string; name: string; url: string; categories: { key: string; rank: number; total: number; previous_rank: number | null }[] } | null;
-  /** GenRank 인용 출처 연결: 입력 도메인이 AI 답변에서 많이 인용된 상위 출처 목록에 있는가 */
   /** 입력 도메인을 GenRank API(/entities/search → /overview)로 조회한 결과. 키가 없거나 실패하면 state=unavailable + 사람 말 이유 */
   genrankLive: DomainLookup;
   /** 이 도메인이 GenRank 브랜드인지의 단일 판정(화면은 이 값만 읽는다) */
@@ -63,6 +62,7 @@ export interface CheckResult {
   genrankReading: { score: number | null; readAt: string | null; source: "live" | "saved" } | null;
   /** 같은 카테고리 AI 추천 상위 10곳과의 준비도 비교(없으면 저장 표본 안의 위치만) */
   compare: Compare;
+  /** GenRank 인용 출처 연결: 입력 도메인이 AI 답변에서 많이 인용된 상위 출처 목록에 있는가 */
   cited: { exact: CitedDomain | null; related: CitedDomain[]; listed: "all" | "closed-only"; week: string | null } | null;
 }
 export type CheckError = { error: "timeout" | "unreachable"; message: string };
@@ -133,18 +133,17 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     sitemap: sitemapOk || sitemapListed,
     llms_txt: llmsOk,
     unread: { sitemap: half && sitemapUnread && !sitemapListed, llms: half && llmsUnread },
-    https: robots.finalHost === host || robots.status !== null, // https 로 먼저 요청해 응답을 받았다
+    https: true, // https 로 먼저 요청하고, 응답이 없으면 위에서 이미 돌려보냈다
   };
   const llmsDraft = buildLlmsDraft(host, home.status === 200 ? parseHome(home.text, host) : null, sitemapOk || sitemapListed);
   // robots.txt 를 429 로 못 읽으면 아무것도 확인하지 못했으므로 점수를 매기지 않는다.
-  const scoreNow = outcome === "unknown" ? null : readiness(reading);
+  const score = outcome === "unknown" ? null : readiness(reading);
   const report = buildReport({
-    score: scoreNow, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap && !noRules, unread: sitemapUnread }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms && !noRules, unread: llmsUnread }, noRules,
+    score, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap && !noRules, unread: sitemapUnread }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms && !noRules, unread: llmsUnread }, noRules,
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua) : [] })), probe,
   });
   const brand = findBrandByHost(host);
   const genrankLive = await lookup;
-  const score = scoreNow;
   // 단일 판정: 실시간 조회 → 저장본 → 판단 불가. 카테고리 비교와 모든 문구가 이 값을 쓴다.
   const savedBrand = brand ? { id: brand.id, slug: brand.slug, name: brand.name, categories: brand.categories.map((c) => ({ key: c.key, name: categoryLabel(getCategory(c.key)?.name), rank: c.rank, total: c.total })) } : null;
   const verdict = decideVerdict(genrankLive, savedBrand, genrankBrandUrl);

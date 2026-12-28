@@ -10,10 +10,10 @@ import { view } from "@/lib/footnotes/building-view";
 import { homeHeadline } from "@/lib/home-headline";
 import type { Building } from "@/lib/footnotes/building";
 import {genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
+import { monthDay } from "@/lib/date";
 
 const b = raw as unknown as Building;
 const last = doorWeeks.weeks[doorWeeks.weeks.length - 1];
-const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일`;
 /** 첫 화면에 보일 실제 사례 하나: 가장 최근 주에 Claude 가 Claude 에게 닫힌 글을 각주로 단 첫 질문. 사이트 이름은 적지 않는다. */
 const example = last.cases.find((c) => c.modelId.startsWith("anthropic/") && c.doors.claude === "shut");
 /** 닫힌 창 가운데 앞 주에는 각주가 아니던 글 */
@@ -27,7 +27,7 @@ export function BuildingTitle() {
     <>
       {/* 닫힘의 색을 제목의 그 말에도 */}
       <h1>{homeHeadline.split("오지 말라고").flatMap((t, i) => (i ? [<em key={i}>오지 말라고</em>, t] : [t]))}</h1>
-      <p className="h1-src">{day(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 원문</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>}</p>
+      <p className="h1-src">{monthDay(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 원문</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>}</p>
       <ForecastLine />
     </>
   );
@@ -44,13 +44,13 @@ function BlogMore() {
   const noTistory = !tistory("anthropic/claude-haiku-5.5") && !tistory("openai/gpt-6-luna") && gemini > 0;
   return (
     <div data-testid="blog-more">
-      <p className="bld-sub">검색창 AI는 네이버 블로그를 {search}번 실었어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}{noTistory ? "두 곳이" : "네이버 블로그가"} Claude와 GPT 봇을 막은 탓인지는 몰라요. {run.length > 1 ? `${day(run[0].week)}부터 ${day(run[run.length - 1].week)} 주까지` : `${day(blog.week)} 주`}, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
+      <p className="bld-sub">검색창 AI는 네이버 블로그를 {search}번 실었어요. {noTistory && `티스토리도 Claude, GPT에는 0개, Gemini에는 ${gemini}개예요. `}{noTistory ? "두 곳이" : "네이버 블로그가"} Claude와 GPT 봇을 막은 탓인지는 몰라요. {run.length > 1 ? `${monthDay(run[0].week)}부터 ${monthDay(run[run.length - 1].week)} 주까지` : `${monthDay(blog.week)} 주`}, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
           <details className="src-fold" data-testid="blog-sources">
             <summary>AI별 수와 GenRank.com 원문</summary>
             <table className="blog-t"><thead><tr><th scope="col">AI</th><th scope="col">네이버 블로그</th><th scope="col">전체 각주</th></tr></thead>
               <tbody>{blog.models.map((m) => <tr key={m.name}><th scope="row">{m.name}</th><td>{m.blog}</td><td>{m.total}</td></tr>)}</tbody></table>
-            {run.length > 1 && <ul>{run.map((w) => <li key={w.week} className="hint">{day(w.week)} 주: 채팅형 AI 답 {w.chatAnswers}개에 {w.chat}개, 검색창 AI {w.search}개</li>)}</ul>}
-            <p className="hint">위 표는 {day(blog.week)} 주 값이에요. 출처: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 <a href="https://blog.naver.com/robots.txt" rel="noopener">네이버 블로그 robots.txt</a>에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
+            {run.length > 1 && <ul>{run.map((w) => <li key={w.week} className="hint">{monthDay(w.week)} 주: 채팅형 AI 답 {w.chatAnswers}개에 {w.chat}개, 검색창 AI {w.search}개</li>)}</ul>}
+            <p className="hint">위 표는 {monthDay(blog.week)} 주 값이에요. 출처: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>. 블로그 각주가 많이 달린 질문이에요. 12월 26일에 읽은 <a href="https://blog.naver.com/robots.txt" rel="noopener">네이버 블로그 robots.txt</a>에는 ClaudeBot, Claude-SearchBot, GPTBot, OAI-SearchBot, Google-Extended를 막는 줄이 있어요.</p>
             <ul>{blog.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">{q.text}</a></li>)}</ul>
           </details>
           <p className="bld-try">AI별 기록: <a href="/check?domain=blog.naver.com">네이버 블로그</a> <a href="/check?domain=notice.tistory.com">티스토리</a> <a href="/check?domain=brunch.co.kr">브런치</a></p>
@@ -67,8 +67,8 @@ function BlogFind() {
     <>
       {blog && (
         <div data-testid="blog-find">
-          <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${day(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
-          <p className="bld-src tap">{blog.questions[0] && <span><a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">예시 질문의 GenRank.com 원문</a>({day(blog.week)} 주)</span>} <Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
+          <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${monthDay(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
+          <p className="bld-src tap">{blog.questions[0] && <span><a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">예시 질문의 GenRank.com 원문</a>({monthDay(blog.week)} 주)</span>} <Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
         </div>
       )}
     </>
@@ -78,21 +78,21 @@ function BlogFind() {
 export default function BuildingHero() {
   return (
     <div className="bldwrap">
-      <FootnoteBuilding week={day(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
+      <FootnoteBuilding week={monthDay(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
       <BlogFind />
       <BlogMore />
-      <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {day(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
-      {example && <p className="bld-case" data-testid="example-case">{day(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
+      <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {monthDay(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
+      {example && <p className="bld-case" data-testid="example-case">{monthDay(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{example.text}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
       <p className="bld-note">robots.txt와 맞춰 본 결과예요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 몰라요.</p>
       <p className="bld-second" data-testid="findline"><Link href="/footnotes">그 {last.answersWithShut}개 답과 막힌 글 보기</Link>. <a href="#week-guess">다음 주는?</a></p>
       <details className="src-fold" data-testid="lead-sources">
         <summary>{last.answersWithShut}개 답의 원문: GenRank.com 질문 {asked.length}개</summary>
-        <p className="hint">{day(last.week)} 주 답</p>
+        <p className="hint">{monthDay(last.week)} 주 답</p>
         <ul>{asked.map(([slug, text]) => <li key={slug}><a href={genrankQuestionUrl(slug)} rel="noopener">{text}</a></li>)}</ul>
       </details>
       <details className="src-fold" data-testid="origins">
         <summary>분야별 원문: GenRank.com 순위 {b.floors.length}곳</summary>
-        <p className="hint">{day(b.week)} 주 각주</p>
+        <p className="hint">{monthDay(b.week)} 주 각주</p>
         <ul className="src-row">{b.floors.map((f) => <li key={f.key}><a href={genrankCategoryUrl(f.key)} rel="noopener">{f.name}</a></li>)}</ul>
       </details>
     </div>

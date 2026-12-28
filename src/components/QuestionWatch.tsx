@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { reflectDay } from "@/lib/date";
+import { reflectDay, monthDay } from "@/lib/date";
 import { genrankQuestionUrl } from "@/lib/genrank";
 import { sinceSaved, type Cite, type QuestionWeek, type Saved } from "@/lib/footnotes/question-weeks";
 
 const KEY = "aisite.watch.v1"; // 브라우저 안에만 저장(서버로 보내지 않음)
 const CHIPS = [["baby-nursery-best-kids-desk-chair", "유아 책상 의자"], ["fashion-bags-best-general", "첫 명품백"], ["baby-nursery-best-baby-crib-2", "아기침대"]] as const;
-const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일`;
 const short = (w: QuestionWeek) => CHIPS.find(([s]) => s === w.slug)?.[1] ?? w.text;
 const load = (): Saved | null => {
   try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as Saved | null; return s?.slug && Array.isArray(s.urls) ? s : null; } catch { return null; }
@@ -23,7 +22,7 @@ export function QuestionBack() {
       const now = all.find((x) => x.slug === saved.slug);
       if (!now) return;
       const d = sinceSaved(saved, now);
-      setSay({ name: short(now), text: d ? `지난번에 본 ${day(saved.week)} 주 뒤로 새로 달린 글 ${d.fresh}, 빠진 글 ${d.gone}` : `${day(now.week)} 주 뒤의 새 측정은 아직이에요` });
+      setSay({ name: short(now), text: d ? `지난번에 본 ${monthDay(saved.week)} 주 뒤로 새로 달린 글 ${d.fresh}, 빠진 글 ${d.gone}` : `${monthDay(now.week)} 주 뒤의 새 측정은 아직이에요` });
     }).catch(() => { /* 못 받으면 아래 칸이 그대로 보인다 */ });
   }, []);
   if (!say) return null;
@@ -41,7 +40,7 @@ function List({ head, total, items }: { head: string; total: number; items: Cite
 }
 
 /** 다음 측정 주(일주일 뒤)를 반영하는 화요일 */
-const nextCheck = (week: string) => day(reflectDay(week));
+const nextCheck = (week: string) => monthDay(reflectDay(week));
 
 export default function QuestionWatch({ first }: { first: QuestionWeek }) {
   const [now, setNow] = useState(first);
@@ -100,8 +99,8 @@ export default function QuestionWatch({ first }: { first: QuestionWeek }) {
         </label>
       )}
       <p className="qw-head" data-testid="question-sum">{short(now)}: 새로 {now.fresh}, 빠짐 {now.gone} <a href={genrankQuestionUrl(now.slug)} rel="noopener">GenRank.com 원문</a></p>
-      <p>&ldquo;{now.text}&rdquo; {day(now.prevWeek)} 주에서 {day(now.week)} 주 사이에 새로 달린 글 {now.fresh}, 빠진 글 {now.gone}, 남은 글 {now.kept}</p>
-      {since && <p><b>맡긴 {day(mine!.week)} 주 뒤로 새로 {since.fresh}, 빠짐 {since.gone}</b></p>}
+      <p>&ldquo;{now.text}&rdquo; {monthDay(now.prevWeek)} 주에서 {monthDay(now.week)} 주 사이에 새로 달린 글 {now.fresh}, 빠진 글 {now.gone}, 남은 글 {now.kept}</p>
+      {since && <p><b>맡긴 {monthDay(mine!.week)} 주 뒤로 새로 {since.fresh}, 빠짐 {since.gone}</b></p>}
       <List head="새로 달림" total={now.fresh} items={now.freshTop} />
       <List head="빠짐" total={now.gone} items={now.goneTop} />
       <div className="qw-row needs-js">

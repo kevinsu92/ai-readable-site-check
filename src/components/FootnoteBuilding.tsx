@@ -6,12 +6,12 @@ import { DoorSlot } from "./DoorSlot";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { layout, PREV_BIT, UNKNOWN_BIT, type View } from "@/lib/footnotes/building-view";
 import type { Door, Family } from "@/lib/footnotes/doors";
+import { monthDay } from "@/lib/date";
 
 const VISIT: [Family, string][] = [["google", "구글"], ["naver", "네이버"], ["gpt", "GPT"], ["claude", "Claude"]];
 const NAME = Object.fromEntries(VISIT) as Record<Family, string>;
 type Who = Family | "any";
 const ANY = (1 << VISIT.length) - 1;
-const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일`;
 const shutClass = (bits: number) => (bits & UNKNOWN_BIT ? "win wu" : `win${VISIT.map((_, i) => (bits & (1 << i) ? ` w${i}` : "")).join("")}`);
 
 interface Mine { host: string; doors: Record<Family, Door> }
@@ -106,7 +106,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         <button type="button" className="ghost needs-js" data-testid="open-window" onClick={next}>{open === null ? "닫힌 창 열어 보기" : "다음 닫힌 창"}</button>
         <button type="button" className="ghost needs-js" data-testid="only-kept" onClick={() => { setOnly(!only); setOpen(null); }}>{only ? "모든 창 켜기" : "지난주 창만 남기기"}</button>
       </div>
-      <div role="status">{only && <p className="bld-kept-say"><b>{total}쪽 중 {kept}쪽</b>만 {day(before)} 주에도 각주였어요. 닫힌 창은 {closed.length}개 남았어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}</div>
+      <div role="status">{only && <p className="bld-kept-say"><b>{total}쪽 중 {kept}쪽</b>만 {monthDay(before)} 주에도 각주였어요. 닫힌 창은 {closed.length}개 남았어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}</div>
       <div aria-live="polite" ref={cardRef}>
         {d && (
           <article className="bld-card" data-testid="window-card">
@@ -115,7 +115,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
             <p>&ldquo;{d.question}&rdquo; 답의 각주예요. <a href={genrankQuestionUrl(d.slug)} rel="noopener">GenRank.com 이 질문</a> <a href={genrankCategoryUrl(d.floorKey)} rel="noopener">GenRank.com {d.floor} 순위</a></p>
             <table>
               <caption>대출 카드: 이 글이 각주에 꽂힌 주. 도장은 글을 실은 AI예요</caption>
-              <tbody>{d.weeks.map((w) => <tr key={w.week}><th scope="row">{day(w.week)} 주</th><td>{w.who.length ? w.who.map((f) => <span key={f} className="bld-stamp">{NAME[f]}</span>) : "없음"}</td></tr>)}</tbody>
+              <tbody>{d.weeks.map((w) => <tr key={w.week}><th scope="row">{monthDay(w.week)} 주</th><td>{w.who.length ? w.who.map((f) => <span key={f} className="bld-stamp">{NAME[f]}</span>) : "없음"}</td></tr>)}</tbody>
             </table>
             <p className="hint">robots.txt는 {v.readOn}에 한 번 읽었어요. 지난 주에도 같았는지는 몰라요. <Link href={`/footnotes/${d.slug}`}>사이트 이름은 명부에서</Link></p>
           </article>

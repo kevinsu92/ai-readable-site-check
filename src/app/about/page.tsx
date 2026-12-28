@@ -5,7 +5,7 @@ import { verdict, type Round } from "@/lib/footnotes/forecast";
 import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
+import { SITE_URL, genrankSourcesUrl } from "@/lib/genrank";
 import { JsonLd, Crumbs, SourceNote } from "@/components/ui";
 import { GENRANK_API_DOCS, GENRANK_TERMS } from "@/lib/genrank";
 import { selfCheck } from "@/lib/self";

@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import { kstDate } from "./date.ts";
-import { TYPE_LABEL } from "./labels.ts";
 import { tidyDeep } from "./prose.ts";
 import path from "node:path";
 

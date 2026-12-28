@@ -112,6 +112,15 @@ AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 | 각주 주소가 AI 검색 봇에게 열렸는지 판정 | [`src/lib/footnotes/doors.ts`](src/lib/footnotes/doors.ts) |
 | 다음 주 값을 먼저 적고 채점하기 | [`src/lib/footnotes/forecast.ts`](src/lib/footnotes/forecast.ts) |
 
+**파일 하나로 바로 쓰기.** [`examples/ai-bots.mjs`](examples/ai-bots.mjs) 는 설치도 API 키도 없이 도는 점검 스크립트입니다. 그 사이트의 `/robots.txt` 만 읽고 AI 검색 봇에게 열렸는지와 막은 줄을 보여 줍니다(Node 18 이상).
+
+```bash
+curl -O https://raw.githubusercontent.com/kevinsu92/ai-readable-site-check/main/examples/ai-bots.mjs
+node ai-bots.mjs example.com
+```
+
+배포 전에 파일을 검사할 수도 있습니다. 검색 봇이 막혀 있으면 1로 끝나므로 CI 단계에 `node ai-bots.mjs public/robots.txt` 한 줄을 넣으면 됩니다. 내 저장소에 복사해 두고 고쳐 쓰세요.
+
 ## 색, 여백, 글꼴과 화면 사진
 
 배포 첫 화면을 PageSpeed Insights 로 잰 값은 휴대폰 기준 성능 96, 접근성 100, 권장사항 100, 검색엔진 최적화 100입니다(2026-12-28, 잴 때마다 조금 달라집니다).

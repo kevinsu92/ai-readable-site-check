@@ -28,11 +28,10 @@ export type ProbeKind = "allowed" | "blocked" | "unknown" | "not_sent";
 export interface ProbeResult { status: number | null; kind: ProbeKind; error?: string }
 
 /** 응답 코드 → 허용 / 차단(또는 챌린지) / 판정 불가. 403·401·451 은 차단·챌린지, 429·5xx·시간 초과·404 는 판정 불가. */
-export function classifyStatus(status: number | null, error?: string): ProbeKind {
+export function classifyStatus(status: number | null): ProbeKind {
   if (status === null) return "unknown";
   if (status >= 200 && status < 400) return "allowed";
   if (status === 401 || status === 403 || status === 451) return "blocked";
-  void error;
   return "unknown";
 }
 
@@ -74,7 +73,7 @@ export async function probeAgents(host: string, site: string, declared: Record<s
     const rows = await Promise.all(
       PROBE_AGENTS.map(async (a) => {
         const r = await send(host, "/", { userAgent: simUa(a, site), headersOnly: true, totalMs: PROBE_TIMEOUT_MS }, a.token === "browser" ? [] : [a.token]);
-        return { token: a.token, res: { status: r.status, kind: r.error === "robots" ? "not_sent" : classifyStatus(r.status, r.error), error: r.error } as ProbeResult };
+        return { token: a.token, res: { status: r.status, kind: r.error === "robots" ? "not_sent" : classifyStatus(r.status), error: r.error } as ProbeResult };
       }),
     );
     hit = { at: now, rows };

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { BlockedError, parseDomain } from "@/lib/safe-fetch";
-import { allow } from "@/lib/rate-limit";
+import { allow, clientIp } from "@/lib/rate-limit";
 import { runCheck } from "@/lib/check";
 
 // 서버리스(동적) 라우트. 결과는 어디에도 저장하지 않는다.
@@ -11,7 +11,7 @@ const json = (body: object, status = 200, extra: Record<string, string> = {}) =>
   NextResponse.json(body, { status, headers: { "cache-control": "no-store", ...extra } });
 
 export async function GET(req: NextRequest) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const ip = clientIp(req.headers);
   let host: string;
   try {
     host = parseDomain(req.nextUrl.searchParams.get("domain") ?? "");

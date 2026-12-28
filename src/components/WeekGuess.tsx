@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { addOneDay, reflectDay } from "@/lib/date";
+import { addOneDay, reflectDay, monthDay } from "@/lib/date";
 import { genrankSourcesUrl } from "@/lib/genrank";
 
 // 다음 주 값 맞히기: 지난 주들의 실제 값을 보여 주고 다음 주 값을 고르게 한다. 고른 것은 이 브라우저에만 남는다.
@@ -11,7 +11,6 @@ const BANDS = [
   { id: "mid", label: "13~15개", has: (n: number) => n >= 13 && n <= 15 },
   { id: "high", label: "16개 이상", has: (n: number) => n >= 16 },
 ];
-const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일`;
 const plus = (w: string, days: number) => { let d = w; for (let i = 0; i < days; i++) d = addOneDay(d); return d; };
 
 export default function WeekGuess({ weeks }: { weeks: WeekCount[] }) {
@@ -40,8 +39,8 @@ export default function WeekGuess({ weeks }: { weeks: WeekCount[] }) {
   const mine = BANDS.find((b) => b.id === saved[next]);
   return (
     <div className="guess" id="week-guess" data-testid="week-guess">
-      <p>그 AI에게 막은 글을 단 <a href={genrankSourcesUrl()} rel="noopener">AI 답</a>은 {weeks.map((w, i) => `${i && w.week.slice(5, 7) === weeks[i - 1].week.slice(5, 7) ? `${Number(w.week.slice(8, 10))}일` : day(w.week)} ${w.n}개`).join(", ")}였어요. <b>{day(next)} 주는 몇 개일까요?</b></p>
-      {past && <p role="status">{day(past.week)} 주는 {past.n}개였어요. {BANDS.find((b) => b.id === saved[past.week])?.has(past.n) ? "맞혔어요." : "이번에는 빗나갔어요."}</p>}
+      <p>그 AI에게 막은 글을 단 <a href={genrankSourcesUrl()} rel="noopener">AI 답</a>은 {weeks.map((w, i) => `${i && w.week.slice(5, 7) === weeks[i - 1].week.slice(5, 7) ? `${Number(w.week.slice(8, 10))}일` : monthDay(w.week)} ${w.n}개`).join(", ")}였어요. <b>{monthDay(next)} 주는 몇 개일까요?</b></p>
+      {past && <p role="status">{monthDay(past.week)} 주는 {past.n}개였어요. {BANDS.find((b) => b.id === saved[past.week])?.has(past.n) ? "맞혔어요." : "이번에는 빗나갔어요."}</p>}
       <div className="guess-row needs-js">
         {BANDS.map((b) => <button key={b.id} type="button" className="ghost" aria-pressed={saved[next] === b.id} onClick={() => pick(b.id)}>{b.label}</button>)}
       </div>

@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { ogImage } from "@/lib/og";
 import { parseDomain } from "@/lib/safe-fetch";
 import { runCheck } from "@/lib/check";
-import { allow } from "@/lib/rate-limit";
+import { allow, clientIp } from "@/lib/rate-limit";
 import { sampleStanding } from "@/lib/compare";
 import { permitName } from "@/lib/report";
 
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const fallback = () => ogImage({ kicker: "내 사이트 AI 크롤러 점검", title: "AI에게 읽히는 사이트인가", note: "도메인을 넣고 1분 만에 확인하세요" });
   try {
     const host = parseDomain(req.nextUrl.searchParams.get("domain") ?? "");
-    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+    const ip = clientIp(req.headers);
     if (!allow(`og-ip:${ip}`, 20) || !allow(`host:${host}`, 5)) return fallback();
     const r = await runCheck(host, { withGenrank: false, withProbe: false, withBotView: req.nextUrl.searchParams.get("probe") === "1" });
     if ("error" in r) return fallback();

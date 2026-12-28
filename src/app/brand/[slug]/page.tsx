@@ -2,7 +2,7 @@ import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { brandById, isThinCategory, getBrand, getBrands, getCategory } from "@/lib/data";
+import { brandById, isThinCategory, getBrand, getCategory } from "@/lib/data";
 import { AI_CRAWLERS, CRAWLER_LABEL, crawlerCounts, crawlerStateOf, fixes, grade, joinFiles, missingFiles, readiness, stamps } from "@/lib/readiness";
 import { Badge, Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { Stamp3 } from "@/components/Stamp";

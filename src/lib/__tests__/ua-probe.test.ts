@@ -10,7 +10,7 @@ test("응답 코드 분류: 2xx·3xx 허용, 401·403·451 차단, 429·5xx·시
   for (const s of [200, 204, 301, 302]) assert.equal(classifyStatus(s), "allowed", String(s));
   for (const s of [401, 403, 451]) assert.equal(classifyStatus(s), "blocked", String(s));
   for (const s of [404, 429, 500, 502, 503]) assert.equal(classifyStatus(s), "unknown", String(s));
-  assert.equal(classifyStatus(null, "timeout"), "unknown");
+  assert.equal(classifyStatus(null), "unknown");
 });
 test("UA 에 정직한 시뮬레이션 표기가 붙는다", () => {
   const ua = simUa(PROBE_AGENTS[1], "https://site.example");

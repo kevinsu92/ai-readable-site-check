@@ -73,6 +73,7 @@ main>section>h2:first-child{margin-top:0}
 .foot{position:relative;margin-top:var(--s6);padding-top:var(--s4);padding-bottom:var(--s5);font-size:var(--t-small);color:var(--mute)}
 .foot::before{content:"";position:absolute;left:var(--s3);right:var(--s3);top:0;border-top:3px double var(--ink)}
 .foot p{margin:0 0 var(--s2)}
+.foot p a{display:inline-block;padding-block:4px}
 .selfbadge{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:0 0 var(--s3);padding:var(--s2) var(--s3);border:1px dashed var(--ctl);border-radius:var(--r-ctl);font-size:14px}
 .selfbadge a{color:var(--fg);font-weight:600}.selfbadge .stamps{margin-left:auto}
 
@@ -494,8 +495,6 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .mine li{padding:6px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
 .mine li small{display:block;color:var(--mute)}
 .mine .new{margin-right:6px;padding:0 6px;border:1px solid var(--stamp);border-radius:3px;font-size:12px;font-weight:700;color:var(--stamp)}
-.weekline{margin:var(--s3) 0 0;padding-top:var(--s2);border-top:1px solid var(--rule);font-size:15px;line-height:1.6;max-width:34em}
-.weekline small{display:block;color:var(--mute)}
 .fn-rows>li[hidden]{display:none}
 .ledger .who a{display:inline-block;min-height:28px}
 .mine-top{display:flex;flex-wrap:wrap;gap:6px;margin:0;font-size:14px}
@@ -610,7 +609,6 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .checkform select{margin-bottom:var(--s2)}.checkform .row+label{margin-top:var(--s3)}
 .recheck{max-width:var(--read)}
 h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
-.hero .weekline{max-width:none}
 .bld-lead{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3);font-size:var(--t-body,16px);line-height:1.45}.bld-lead b{font-size:40px;line-height:1.1;font-weight:800;white-space:nowrap}
 .cert-more{margin:var(--s4) 0}
 .bld-try{margin:0 0 var(--s3);font-size:13px;line-height:1.55;color:var(--mute)}.todo pre.chg{max-height:132px;overflow:auto}.outputs pre{max-height:168px;overflow:auto}

@@ -1,7 +1,6 @@
 import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { getCategories, getDataset } from "@/lib/data";
+import { getDataset } from "@/lib/data";
 import { JsonLd } from "@/components/ui";
 import { SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
 import CheckClient from "@/components/CheckClient";
@@ -21,7 +20,6 @@ export const revalidate = 21600;
 /** 홈: 제목, 점검 입력창, 각주 건물 순서. 결과는 같은 자리에 펴진다. */
 export default async function Home() {
   const m = getDataset().meta;
-  const cats = getCategories();
   const latestRun = await liveLatestWeek(m.week_start);
   const latest = latestRun.week ? { week: latestRun.week, since: latestRun.since ?? latestRun.week } : { week: m.week_start, since: m.week_start };
   const firstQuestion = questionWeeks.find((q) => q.slug === "baby-nursery-best-kids-desk-chair") ?? questionWeeks[0];

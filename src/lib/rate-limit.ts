@@ -12,3 +12,6 @@ export function allow(key: string, limit: number, windowMs = 60_000): boolean {
   if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < windowMs)) hits.delete(k);
   return true;
 }
+
+/** 요청한 쪽의 주소. 배포 환경(Vercel)은 x-forwarded-for 를 직접 채워 넣는다. */
+export const clientIp = (h: { get(name: string): string | null }) => (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";

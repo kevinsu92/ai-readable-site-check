@@ -4,7 +4,7 @@ import { citedDomains, getStats, probeDate, naverFree, pct, scopeCounts, SCOPE_L
 import { SourceNote } from "./ui";
 import ShareLink from "./ShareLink";
 import CitedList, { type CitedRowView } from "./CitedList";
-import { GENRANK_ORIGIN, genrankBrandUrl, genrankSourcesUrl } from "@/lib/genrank";
+import { genrankBrandUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { findBrandByHost } from "@/lib/data";
 
 const ciText = (r: { ci95: [number, number] }) => `${Math.round(r.ci95[0] * 100)}~${Math.round(r.ci95[1] * 100)}%`;
@@ -23,7 +23,6 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
   const { list, complete } = citedDomains();
   const counts = scopeCounts(list);
   const total = list.length || 1;
-  const stats = getStats();
   const probed = probeDate();
   const types = Object.entries(c.by_type_top100 ?? {}).sort((a, b) => b[1].domains - a[1].domains);
   const r = top.any_core_ai_crawler_closed_of_robots_found;
@@ -61,7 +60,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
           </ul>
           <details>
             <summary>표로 보기</summary>
-            <div className="tablewrap">
+            <div className="tablewrap" tabIndex={0} role="region" aria-label="출처 사이트 표">
               <table>
                 <thead><tr><th scope="col">범위</th><th scope="col">곳 수</th><th scope="col">뜻</th></tr></thead>
                 <tbody>{SCOPE_ORDER.map((k) => <tr key={k}><th scope="row">{SCOPE_LABEL[k]}</th><td>{counts[k]}</td><td>{SEG[k].meaning}</td></tr>)}</tbody>

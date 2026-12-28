@@ -1,19 +1,18 @@
 import raw from "../../data/derived/forecast.json";
 import log from "../../data/derived/forecast-ledger.json";
-import { reflectDay } from "@/lib/date";
+import { reflectDay, monthDay } from "@/lib/date";
 import { verdict, type Round } from "@/lib/footnotes/forecast";
 import ForecastGuess from "./ForecastGuess";
 
 const f = raw as Round;
 const ledger = log as Round[];
-const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일`;
 
 
 /** 다음 주를 먼저 적어 두고, 새 주가 오면 지난 결과와 그다음 예보를 같은 자리에 잇는다. */
 export default function ForecastLine() {
   const open = !f.actual && !f.missed;
   const last = open ? ledger.at(-1) : f;
-  if (!last) return <p className="h1-fc" data-testid="forecast"><b>예보.</b> {day(f.base)} 주 각주의 <span className="nw">{f.low}~{f.high}%가</span> 다음 주 같은 AI의 같은 질문에도 달릴 거예요. <a href="/about#forecast">{`${day(reflectDay(f.base))} 채점`}</a>.<ForecastGuess target={f.target} /></p>;
+  if (!last) return <p className="h1-fc" data-testid="forecast"><b>예보.</b> {monthDay(f.base)} 주 각주의 <span className="nw">{f.low}~{f.high}%가</span> 다음 주 같은 AI의 같은 질문에도 달릴 거예요. <a href="/about#forecast">{`${monthDay(reflectDay(f.base))} 채점`}</a>.<ForecastGuess target={f.target} /></p>;
   const v = verdict(last);
   return (
     <p className="h1-fc" data-testid="forecast">
