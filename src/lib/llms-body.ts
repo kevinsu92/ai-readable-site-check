@@ -19,7 +19,7 @@ export function llmsTxt(): string {
 
 [${homeHeadline}](${SITE_URL}/). ${HOME.week} 주 AI 답의 각주를 robots.txt와 맞춰 본 값이며 닫힌 곳은 구글 ${HOME.by.google}쪽, 네이버 ${HOME.by.naver}쪽, GPT ${HOME.by.gpt}쪽, Claude ${HOME.by.claude}쪽입니다. 구글, 네이버, 유튜브, 레딧 글은 뺐고 AI가 그 글을 읽었다는 뜻은 아닙니다. 출처 GenRank.com.
 
-예보: ${fc.base} 주 각주의 ${fc.low}~${fc.high}%가 ${fc.target} 주에도 같은 질문, 같은 AI의 답에 달릴 것으로 적어 두었습니다. 새 자료가 오면 [홈](${SITE_URL}/)에서 채점합니다. [세는 법](${SITE_URL}/about#forecast).
+예보: ${fc.base} 주 각주의 ${fc.low}~${fc.high}%가 ${fc.target} 주에도 같은 질문, 같은 AI의 답에 달릴 것으로 적어 두었습니다. ${(fc as { actual: { pct: number } | null; missed?: string }).actual ? `실제 값은 ${(fc as unknown as { actual: { pct: number } }).actual.pct}%였습니다.` : (fc as { missed?: string }).missed ? "채점하지 못했습니다." : `새 자료가 오면 [홈](${SITE_URL}/)에서 채점합니다.`} [세는 법](${SITE_URL}/about#forecast).
 
 ## 주요 페이지
 
