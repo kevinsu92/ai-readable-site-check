@@ -2,6 +2,7 @@ import raw from "../../data/derived/forecast.json";
 import log from "../../data/derived/forecast-ledger.json";
 import { addOneDay } from "@/lib/date";
 import { verdict, type Round } from "@/lib/footnotes/forecast";
+import ForecastGuess from "./ForecastGuess";
 
 const f = raw as Round;
 const ledger = log as Round[];
@@ -14,7 +15,7 @@ const scoreDay = (week: string) => day(addOneDay(addOneDay(week)));
 export default function ForecastLine() {
   const open = !f.actual && !f.missed;
   const last = open ? ledger.at(-1) : f;
-  if (!last) return <p className="h1-fc" data-testid="forecast"><b>예보.</b> {day(f.base)} 주 각주의 <span className="nw">{f.low}~{f.high}%가</span> {day(f.target)} 주 같은 AI의 같은 질문에도 달릴 거예요. <a href="/about#forecast">{`${scoreDay(f.target)}에 채점해요`}</a>.</p>;
+  if (!last) return <p className="h1-fc" data-testid="forecast"><b>예보.</b> {day(f.base)} 주 각주의 <span className="nw">{f.low}~{f.high}%가</span> 다음 주 같은 AI의 같은 질문에도 달릴 거예요. <a href="/about#forecast">{`${scoreDay(f.target)} 채점`}</a>.<ForecastGuess target={f.target} /></p>;
   const v = verdict(last);
   return (
     <p className="h1-fc" data-testid="forecast">
@@ -24,6 +25,7 @@ export default function ForecastLine() {
         : <>먼저 적은 <span className="nw">{last.low}~{last.high}%는</span> {last.missed === "changed" ? "질문이나 AI가 바뀌어" : "자료를 못 받아"} 견줄 수 없었어요.</>}
       {open && <>{" "}다음은 <span className="nw">{f.low}~{f.high}%로</span> 적어 뒀어요.</>}{" "}
       <a href="/about#forecast">공개 장부</a>
+      <ForecastGuess target={open ? f.target : undefined} past={last.actual ? { target: last.target, hit: v === "hit" } : undefined} />
     </p>
   );
 }

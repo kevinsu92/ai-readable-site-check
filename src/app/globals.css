@@ -852,3 +852,7 @@ label>.hint{display:block;font-weight:400}
   .brand-cta .btn{justify-content:center;margin:0}
 }
 .after-source{margin-top:var(--s4)}
+/* 예보 줄 안의 맞히기: 글자 크기는 그대로, 누르는 곳은 linkbtn 의 ::after 가 44px */
+.fc-guess{white-space:nowrap}.fc-guess button.linkbtn{margin-left:12px;padding:0 6px}
+.fc-guess button.linkbtn[aria-pressed=true]{background:var(--ink);color:var(--paper);text-decoration:none;border-radius:var(--r-ctl)}
+.h1-fc:has(.fc-guess){margin-bottom:calc(var(--s3) - 4px)}
