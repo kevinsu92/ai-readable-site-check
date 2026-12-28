@@ -157,7 +157,9 @@ export default async function BrandPage({ params }: P) {
         <ul className="ranks">
           {categories.map((c) => (
             <li key={c.key}>
-              <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link>
+              {getCategory(c.key)
+                ? <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link>
+                : <span>{categoryLabel(c.name)}</span>}
               <span className="rk2">{c.rank}위 <small>/ {c.total}곳{c.previous_rank ? `, 전주 ${c.previous_rank}위` : ""}</small></span>
               <span className="source"><a className="src-link" href={genrankCategoryUrl(c.key)} rel="noopener" aria-label={`원문: GenRank.com ${categoryLabel(c.name, getCategory(c.key)?.name)} 순위, ${week} 주`}>GenRank.com 원문</a>, {week} 주</span>
             </li>
