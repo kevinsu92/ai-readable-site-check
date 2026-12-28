@@ -1,7 +1,7 @@
 import { ogImage, ogSize } from "@/lib/og";
-import { HOME, homeHeadline } from "@/lib/home-headline";
+import { HOME } from "@/lib/home-headline";
 
-export const alt = homeHeadline;
+export const alt = `AI 답 각주 ${HOME.total}쪽 중 검색 봇에게 문을 닫은 ${HOME.shut}쪽`;
 export const size = ogSize;
 export const contentType = "image/png";
 export default function Image() {

@@ -20,11 +20,24 @@ export function generateStaticParams() {
 }
 type P = { params: Promise<{ key: string }> };
 
+async function rankedRows(key: string) {
+  // 순위는 GenRank API(/categories/{key}/rankings)에서 읽고, 실패하면 저장본을 쓴다. 사이트 읽기(도장)는 저장본.
+  const lr = await liveRanks(key, getDataset().meta.week_start);
+  const rows = categoryRows(key)
+    .map((r) => {
+      const l = lr.ranks?.get(r.id);
+      return l ? { ...r, rank: l.rank, score: l.score, previous_rank: l.previous_rank } : r;
+    })
+    .sort((a, b) => a.rank - b.rank);
+  return { lr, rows };
+}
+
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { key } = await params;
   const c = getCategory(key);
   if (!c) return {};
-  const s = categorySummary(key);
+  // 설명의 점수는 본문과 같은 줄에서 계산한다
+  const s = categorySummary(key, (await rankedRows(key)).rows);
   const title = isThinCategory(key) ? `${c.name} AI 추천 브랜드의 AI 크롤러 준비도` : `${c.name} AI 추천 상위 ${s.rows}곳, AI 크롤러에 열려 있을까`;
   const description = `AI가 ${c.name} 카테고리에서 추천한 상위 ${s.rows}개 브랜드 중 ${s.measured}곳의 robots.txt, llms.txt, sitemap 상태를 모았습니다. 상위권 평균 ${s.topAvg ?? "—"}점이고 하위권 평균 ${s.bottomAvg ?? "—"}점입니다. 출처 GenRank.com.`;
   return { title, description, alternates: { canonical: `/category/${key}` }, openGraph: { title, description, url: `/category/${key}`, type: "article" }, ...(isThinCategory(key) ? { robots: { index: false, follow: true } } : {}) };
@@ -34,14 +47,7 @@ export default async function CategoryPage({ params }: P) {
   const { key } = await params;
   const c = getCategory(key);
   if (!c) notFound();
-  // 순위는 GenRank API(/categories/{key}/rankings)에서 읽고, 실패하면 저장본을 쓴다. 사이트 읽기(도장)는 저장본.
-  const lr = await liveRanks(key, getDataset().meta.week_start);
-  const rows = categoryRows(key)
-    .map((r) => {
-      const l = lr.ranks?.get(r.id);
-      return l ? { ...r, rank: l.rank, score: l.score, previous_rank: l.previous_rank } : r;
-    })
-    .sort((a, b) => a.rank - b.rank);
+  const { lr, rows } = await rankedRows(key);
   const s = categorySummary(key, rows);
   // 순위를 API 에서 새로 읽었으면 그 주를, 아니면 저장본의 주를 적는다
   const week = lr.status.week ?? getDataset().meta.week_start;
@@ -80,11 +86,12 @@ export default async function CategoryPage({ params }: P) {
         <>
           <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 열림 표시가 많나? (측정 ${pts.length}곳)`} />
           <p className="source"><a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>, {week} 주</p>
+          <p className="hint">동그라미 세 개는 차례로 robots.txt, sitemap, llms.txt예요. 초록은 열림, 빈 원은 파일 없음이고 다른 표시는 일부만 막았거나 확인하지 못한 곳이에요.</p>
           <ol className="cards">
             {rows.map((r) => (
               <li key={r.id} className="bookcard">
                 <span className="rk" aria-label={`${r.rank}위`}>{r.rank}</span>
-                <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>원문: GenRank.com {r.brand.name}</a>, {week} 주 측정</small></span>
+                <span className="nm"><Link href={`/brand/${encodeURIComponent(r.brand.slug)}`}>{r.brand.name}</Link>{r.brand.host && <small>{r.brand.host}</small>}<small><a href={genrankBrandUrl(r.brand.slug)} rel="noopener" style={{ whiteSpace: "normal", overflowWrap: "anywhere" }} aria-label={`원문: GenRank.com ${r.brand.name}`}>GenRank.com 원문</a>, {week} 주</small></span>
                 <span className="st"><Stamp3 stamps={stamps(r.brand.reading)} /></span>
                 <span className="sc"><Badge score={r.ready} reading={r.brand.reading} /></span>
               </li>

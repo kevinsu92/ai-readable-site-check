@@ -31,7 +31,8 @@ export function buildHeadline(i: HeadlineInput): Headline {
         : i.partial > 0
           ? `홈은 열려 있고 AI 크롤러 ${i.partial}종은 일부 경로를 제한해요`
           : "AI 크롤러에 열려 있어요";
-  if (count) {
+  // 각주 횟수가 위에 있으면 세는 법이 다른 브랜드 기록 수를 겹쳐 말하지 않는다
+  if (count && !i.footnotes) {
     const blocked = i.judged && (i.closed > 0 || i.serverBlocked);
     return {
       text: blocked ? `GenRank 집계에서 AI 답변이 ${n(count.n)}건(${count.when}) 인용한 사이트인데 ${access}.` : `GenRank 집계에서 AI 답변이 ${n(count.n)}건(${count.when}) 인용한 사이트이고, ${access}.`,

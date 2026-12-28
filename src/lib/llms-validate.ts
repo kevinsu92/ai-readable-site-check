@@ -9,7 +9,7 @@ export function validateLlms(status: number | null, text: string): LlmsCheck {
   if (/<html[\s>]|<!doctype html/i.test(head)) return { exists: false, valid: false, hasH1: false, links: 0, note: "200 응답이지만 HTML 페이지라 llms.txt 로 보지 않았습니다(soft-404 가능성)" };
   const first = text.split(/\r?\n/).find((l) => l.trim() !== "") ?? "";
   const hasH1 = /^#\s+\S/.test(first);
-  const links = (text.match(/\[[^\]\n]+\]\((https?:\/\/|\/)[^)\s]+\)/g) ?? []).length;
+  const links = (text.match(/\[[^\]\n]{1,300}\]\((https?:\/\/|\/)[^)\s]{1,2000}\)/g) ?? []).length;
   const valid = hasH1 && links > 0;
   return { exists: true, valid, hasH1, links, note: valid ? undefined : `파일은 있지만 형식이 미흡합니다(${[!hasH1 ? "첫 줄이 # 제목(H1)이 아님" : "", links === 0 ? "마크다운 링크 없음" : ""].filter(Boolean).join(", ")})` };
 }

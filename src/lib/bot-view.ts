@@ -1,5 +1,5 @@
 // AI 봇이 JavaScript 를 실행하지 않고 HTML 만 읽었을 때 보이는 글자를 뽑는다.
-// 입력은 safe-fetch 가 이미 200KB 로 자른 문자열이다. 정규식은 모두 선형(중첩 수량자 없음)이다.
+// 입력은 safe-fetch 가 이미 200KB 로 자른 문자열이다. 닫히지 않는 '<' 가 많으면 `<[^>]*>` 꼴 정규식이 길이의 제곱만큼 걸리므로 boundTags 를 먼저 거친다.
 
 export interface BotView {
   title: string;
@@ -33,6 +33,16 @@ export function decodeEntities(s: string): string {
   });
 }
 
+const MAX_TAG = 8000;
+/** MAX_TAG 안에 '>' 가 없는 '<' 는 태그의 시작이 아니므로 공백으로 바꾼다. 한 번만 훑는다. */
+export function boundTags(html: string): string {
+  let gt = -1;
+  return html.replace(/</g, (lt, i: number) => {
+    if (gt < i) { gt = html.indexOf(">", i); if (gt < 0) gt = Infinity; }
+    return gt - i > MAX_TAG ? " " : lt;
+  });
+}
+
 const squash = (s: string) => decodeEntities(s.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
@@ -54,7 +64,8 @@ function metaContent(html: string, key: "name" | "property", val: string): strin
   return "";
 }
 
-export function extractBotView(html: string): BotView {
+export function extractBotView(source: string): BotView {
+  const html = boundTags(source);
   const scriptBlocks = blocks(html, "script");
   const jsonLd = [...html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>/gi)].length;
   const scriptChars = scriptBlocks.reduce((a, b) => a + b.length, 0);

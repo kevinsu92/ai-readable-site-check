@@ -655,7 +655,7 @@ function CertRank({ v, week }: { v?: Verdict; week: string }) {
       <p className="cr-k">GenRank.com {c ? `${c.name} 순위` : "순위"}</p>
       {c && <p className="cr-v"><b>{c.rank}위</b> / {c.total}곳</p>}
       {live && v.citedAnswers != null && <p className="cr-s">최근 4주 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 인용</p>}
-      <p className="cr-src"><a href={v.url} rel="noopener">원문: GenRank.com {v.name}</a>{week ? `, ${week} 측정` : ""}{live ? "" : " (저장해 둔 값)"}</p>
+      <p className="cr-src"><a href={v.url} rel="noopener">원문: GenRank.com{/^genrank/i.test(v.name ?? "") ? "" : ` ${v.name ?? ""}`}</a>{week ? `, ${week} 측정` : ""}{live ? "" : " (저장해 둔 값)"}</p>
     </>
   );
 }

@@ -14,18 +14,15 @@ export default function Generator() {
 /** 주소의 값 없이 그리면 서버 HTML 에도 입력칸과 기본 파일이 담긴다. */
 export function GeneratorForm({ pre = null, block = null, fix = null }: { pre?: string | null; block?: string | null; fix?: string | null }) {
   const blocked = new Set((block ?? "").split(",").filter(Boolean));
-  const [siteUrl, setSiteUrl] = useState(pre ? `https://${pre.replace(/^https?:\/\//, "")}` : "https://example.com");
-  const [siteName, setSiteName] = useState(pre ? pre.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : "우리 서비스");
-  const [summary, setSummary] = useState("무엇을 하는 사이트인지 한두 문장으로 적어 주세요.");
+  const [siteUrl, setSiteUrl] = useState(pre ? `https://${pre.replace(/^https?:\/\//, "")}` : "");
+  const [siteName, setSiteName] = useState(pre ? pre.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : "");
+  const [summary, setSummary] = useState("");
   const [allow, setAllow] = useState<Record<string, boolean>>(Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, !blocked.has(c.token) || fix === "1"])));
   const [intent, setIntent] = useState<Intent | null>(null);
   const [signal, setSignal] = useState(true);
-  const [disallow, setDisallow] = useState("/admin\n/private");
+  const [disallow, setDisallow] = useState("");
   // 실제 주소를 받아 왔으면 없을지도 모르는 쪽을 지어 넣지 않는다.
-  const [pages, setPages] = useState(pre ? [] : [
-    { title: "서비스 소개", url: "/about", note: "무엇을 하는 곳인지" },
-    { title: "가격", url: "/pricing", note: "" },
-  ]);
+  const [pages, setPages] = useState(pre ? [] : [{ title: "", url: "", note: "" }]);
 
   const opts = { siteUrl, siteName, summary, allow, disallowPaths: disallow, pages, contentSignal: intent && signal ? CONTENT_SIGNAL[intent] : undefined };
   const robots = useMemo(() => buildRobots(opts), [siteUrl, siteName, summary, allow, disallow, pages, intent, signal]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -37,16 +34,16 @@ export function GeneratorForm({ pre = null, block = null, fix = null }: { pre?: 
       <form className="card" onSubmit={(e) => e.preventDefault()}>
         <label>
           사이트 주소
-          <input value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} inputMode="url" autoComplete="off" aria-invalid={!siteValid(siteUrl)} aria-describedby="site-err" />
-          <span id="site-err" className="errmsg" role="status">{siteValid(siteUrl) ? "" : "http(s) 주소 형식이 아니에요. 예를 들면 https://example.com 입니다. 지금은 example.com 으로 만들어 둡니다."}</span>
+          <input placeholder="https://myshop.co.kr" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} inputMode="url" autoComplete="off" aria-invalid={!!siteUrl && !siteValid(siteUrl)} aria-describedby="site-err" />
+          <span id="site-err" className="errmsg" role="status">{!siteUrl || siteValid(siteUrl) ? "" : "http(s) 주소 형식이 아니에요. 예를 들면 https://example.com 입니다. 지금은 example.com 으로 만들어 둡니다."}</span>
         </label>
         <label>
           사이트 이름
-          <input value={siteName} onChange={(e) => setSiteName(e.target.value)} />
+          <input placeholder="가게나 서비스 이름" value={siteName} onChange={(e) => setSiteName(e.target.value)} />
         </label>
         <label>
           한 줄 소개
-          <textarea rows={2} value={summary} onChange={(e) => setSummary(e.target.value)} />
+          <textarea rows={2} placeholder="무엇을 파는지, 누구를 위한 곳인지 한 문장" value={summary} onChange={(e) => setSummary(e.target.value)} />
         </label>
         <IntentPicker intent={intent} onIntent={(i) => { setIntent(i); setAllow(allowFor(i)); }} signal={signal} onSignal={setSignal} />
         <fieldset>
@@ -62,7 +59,7 @@ export function GeneratorForm({ pre = null, block = null, fix = null }: { pre?: 
         </fieldset>
         <label>
           막을 경로 (한 줄에 하나)
-          <textarea rows={3} value={disallow} onChange={(e) => setDisallow(e.target.value)} />
+          <textarea rows={3} placeholder="/admin" value={disallow} onChange={(e) => setDisallow(e.target.value)} />
         </label>
         <fieldset>
           <legend>llms.txt 에 적을 주요 페이지</legend>
@@ -84,8 +81,8 @@ export function GeneratorForm({ pre = null, block = null, fix = null }: { pre?: 
 
       <div className="outputs">
         <p className="hint">새로 만드는 파일이에요. 이미 robots.txt가 있으면 덮어쓰지 말고 필요한 묶음만 옮겨 주세요.</p>
-        <CopyBlock name="robots.txt" text={robots} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "")}/robots.txt)에 올리세요.`} />
-        <CopyBlock name="llms.txt" text={llms} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "")}/llms.txt)에 올리세요.`} />
+        <CopyBlock name="robots.txt" text={robots} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "") || "https://내 도메인"}/robots.txt)에 올리세요.`} />
+        <CopyBlock name="llms.txt" text={llms} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "") || "https://내 도메인"}/llms.txt)에 올리세요.`} />
       </div>
     </div>
   );

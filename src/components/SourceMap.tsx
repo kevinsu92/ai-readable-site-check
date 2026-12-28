@@ -76,7 +76,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
           <h3 id="by-crawler">크롤러별 전체 차단 비율 (확인 {r.n}곳) <ShareLink anchor="by-crawler" label="크롤러별 전체 차단 비율" /></h3>
           <ul className="cards">
             {([["gptbot", top.gptbot_closed], ["claudebot", top.claudebot_closed], ["google-extended", top.google_extended_closed], ["perplexitybot", top.perplexitybot_closed]] as const).map(([k, v]) => (
-              <li key={k} className="bookcard">
+              <li key={k} className="bookcard norank">
                 <span className="rk">{v.k}</span>
                 <span className="nm"><strong>{CORE_LABEL[k]}</strong><small>{v.k}/{v.n}곳 차단</small><small>95% 신뢰구간 {ciText(v)}</small></span>
                 <span className="st" />
@@ -87,7 +87,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
           <h3 id="by-type">출처 유형별 <ShareLink anchor="by-type" label="출처 유형별 통계" /></h3>
           <ul className="cards">
             {types.map(([t, v]) => (
-              <li key={t} className="bookcard">
+              <li key={t} className="bookcard norank">
                 <span className="rk">{v.domains}</span>
                 <span className="nm">
                   <strong>{TYPE_LABEL[t] ?? t}</strong>
@@ -109,7 +109,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
           <h3>인용이 많은데 AI 크롤러를 전체 차단한 도메인 (상위 5)</h3>
           <ul className="cards">
             {fullTop.slice(0, 5).map((d) => (
-              <li key={d.host} className="bookcard">
+              <li key={d.host} className="bookcard norank">
                 <span className="rk">✕</span>
                 <span className="nm"><strong>{d.host}</strong><small>{TYPE_LABEL[d.type] ?? d.type}, 인용 응답 {d.responses.toLocaleString("ko-KR")}건</small><small>{c.week_start} 주 집계</small><small>{d.probed_at ?? probed} KST 확인</small><small><a href={genrankSourcesUrl()} rel="noopener">GenRank 인용 출처</a></small></span>
                 <span className="st">핵심 4종 중 {d.core_blocked}종 전체 차단 (robots.txt 기준)</span>

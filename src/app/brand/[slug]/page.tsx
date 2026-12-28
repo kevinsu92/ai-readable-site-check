@@ -154,12 +154,12 @@ export default async function BrandPage({ params }: P) {
       <section aria-labelledby="k">
         <h2 id="k">카테고리 순위</h2>
         {categories.length === 0 && <EmptyState id="brand-ranks" />}
-        <ul>
+        <ul className="ranks">
           {categories.map((c) => (
             <li key={c.key}>
-              <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link>: {c.total}곳 중 {c.rank}위
-              {c.previous_rank ? ` (전주 ${c.previous_rank}위)` : ""}{" "}
-              <a className="src-link" href={genrankCategoryUrl(c.key)} rel="noopener">원문: GenRank.com {categoryLabel(c.name, getCategory(c.key)?.name)} 순위</a>, {week} 주
+              <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link>
+              <span className="rk2">{c.rank}위 <small>/ {c.total}곳{c.previous_rank ? `, 전주 ${c.previous_rank}위` : ""}</small></span>
+              <span className="source"><a className="src-link" href={genrankCategoryUrl(c.key)} rel="noopener" aria-label={`원문: GenRank.com ${categoryLabel(c.name, getCategory(c.key)?.name)} 순위, ${week} 주`}>GenRank.com 원문</a>, {week} 주</span>
             </li>
           ))}
         </ul>
@@ -169,7 +169,7 @@ export default async function BrandPage({ params }: P) {
             <ul className="inline">{peers.map((p) => <li key={p.id}><Link href={`/brand/${encodeURIComponent(p.slug)}`}>{p.name}</Link></li>)}</ul>
           </>
         )}
-        <SourceNote href={genrankBrandUrl(b.slug)} linkText={`원문: GenRank.com ${b.name} 인용 출처와 추세`} />
+        <SourceNote week={week} href={genrankBrandUrl(b.slug)} linkText={`원문: GenRank.com ${b.name} 인용 출처와 추세`} />
       </section>
     </>
   );

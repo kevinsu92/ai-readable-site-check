@@ -6,7 +6,7 @@ import { getDataset } from "@/lib/data";
 export { Badge } from "./Badge";
 
 /** 모든 데이터 블록 아래에 붙는 출처 표기 */
-export function SourceNote({ href, label, what, linkText }: { href?: string; label?: string; linkText?: string; what?: "rank" | "reading" }) {
+export function SourceNote({ href, label, what, linkText, week }: { href?: string; label?: string; linkText?: string; what?: "rank" | "reading"; week?: string }) {
   const m = getDataset().meta;
   return (
     <p className="source">
@@ -14,7 +14,7 @@ export function SourceNote({ href, label, what, linkText }: { href?: string; lab
         {linkText ?? SOURCE_LABEL}
       </a>
       {", "}
-      {what === "reading" ? `사이트 읽기 측정 ${fmtReadRange(m.reading_measured)}` : `순위 측정 ${formatWeek(m.week_start)}`}
+      {what === "reading" ? `사이트 읽기 측정 ${fmtReadRange(m.reading_measured)}` : `순위 측정 ${formatWeek(week ?? m.week_start)}`}
       {label ? `, ${label}` : ""}
       {m.sample ? ", 가상 샘플 데이터" : ""}
     </p>

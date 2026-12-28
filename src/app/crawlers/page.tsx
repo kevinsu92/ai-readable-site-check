@@ -36,7 +36,7 @@ export default function Crawlers() {
               const read = r.open + r.partial + r.closed;
               const [lo, hi] = wilson(r.closed, read);
               return (
-                <li key={r.token} className="bookcard">
+                <li key={r.token} className="bookcard norank">
                   <span className="rk">{r.closed}</span>
                   <span className="nm"><strong>{c.ua}</strong><small>{c.operator}, {c.purpose}</small></span>
                   <span className="st">확인 {read}곳 중 허용 {r.open}, 일부 {r.partial}, 차단 {r.closed}{read ? ` (95% 신뢰구간 ${Math.round(lo * 100)}~${Math.round(hi * 100)}%)` : ""}</span>

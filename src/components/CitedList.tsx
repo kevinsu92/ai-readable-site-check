@@ -44,7 +44,7 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
       ) : (
         <ul className="cards">
           {list.slice(0, shown).map((r) => (
-            <li key={r.host} className="bookcard">
+            <li key={r.host} className="bookcard norank">
               <span className="rk" aria-hidden="true">{MARK[r.scope]}</span>
               <span className="nm">
                 <strong>{r.host}</strong>

@@ -23,20 +23,21 @@ export function toReading(r: ApiReading | null | undefined, https = true): Readi
 
 export async function liveRanks(key: string, savedWeek: string) {
   const r = await getRankings(key);
-  if (!r.ok) return { status: saved(savedWeek, r), ranks: null as Map<string, RankingsResponse["rankings"][number]> | null, total: null as number | null };
+  if (!r.ok || !Array.isArray(r.data?.rankings)) return { status: saved(savedWeek, r.ok ? undefined : r), ranks: null as Map<string, RankingsResponse["rankings"][number]> | null, total: null as number | null };
   return { status: live(r.data.week_start, r.fetchedAt), ranks: new Map(r.data.rankings.map((x) => [x.id, x])), total: r.data.total };
 }
 
 export async function liveOverview(id: string, savedWeek: string) {
   const r = await getOverview(id);
-  if (!r.ok) return { status: saved(savedWeek, r), data: null as OverviewResponse | null };
+  // 200 이어도 모양이 다르면(빈 객체, null) 저장본을 쓴다
+  if (!r.ok || !r.data?.entity) return { status: saved(savedWeek, r.ok ? undefined : r), data: null as OverviewResponse | null };
   const week = r.data.trend?.[0]?.points?.slice(-1)[0]?.week_start ?? r.data.runs?.[0]?.week_start ?? null;
   return { status: live(week, r.fetchedAt), data: r.data };
 }
 
 export async function liveLatestWeek(savedWeek: string) {
   const r = await getRuns();
-  if (!r.ok) return { status: saved(savedWeek, r), week: null as string | null };
+  if (!r.ok || !Array.isArray(r.data?.runs)) return { status: saved(savedWeek, r.ok ? undefined : r), week: null as string | null };
   const w = latestCompletedWeek(r.data);
   // 그 주 측정이 처음 끝난 시각(없으면 주 시작일). 이보다 먼저 점검한 기록에는 다시 점검을 권한다.
   const done = r.data.runs.filter((x) => x.week_start === w && x.status === "completed").map((x) => x.completed_at ?? "").filter(Boolean).sort()[0];

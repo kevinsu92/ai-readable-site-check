@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml)
 
-**AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** 2026-12-27 주 답 252개 중 12개입니다. 내 사이트 주소를 넣으면 각주에 몇 번 실렸는지, 어느 AI가 들어올 수 있는지 확인하고 고칠 robots.txt와 llms.txt를 받습니다. 읽었다는 뜻은 아닙니다.
+**AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** GenRank.com 이 모은 2026-12-27 주 답 252개 중 12개입니다. 내 사이트 주소를 넣으면 각주에 몇 번 실렸는지, 어느 AI가 들어올 수 있는지 확인하고 고칠 robots.txt와 llms.txt를 받습니다. 읽었다는 뜻은 아닙니다.
 
 **[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write)
 
@@ -63,6 +63,8 @@ npm run typecheck && npm test
 | llms.txt 검사 | [`src/lib/llms-validate.ts`](src/lib/llms-validate.ts) |
 
 ## 휴대폰 화면 (390px)
+
+배포 첫 화면을 PageSpeed Insights 로 잰 값은 휴대폰 기준 성능 96, 접근성 100, 권장사항 100, 검색엔진 최적화 100입니다(2026-12-28, 잴 때마다 조금 달라집니다).
 
 콘셉트는 창 하나가 각주로 달린 글 하나인 건물입니다. 지붕과 층, 아치 문, 창 765개를 SVG로 그렸습니다. 열린 창은 켜져 있고 붉은 덧문은 닫힘에만 씁니다. 첫 화면은 발견 한 문장 바로 아래에서 주소를 넣고, 그 아래에 건물이 이어집니다. 넓은 화면에서는 건물 왼쪽, 입력창 오른쪽입니다. 폭 320px에서는 제목, 주소 입력창, 확인 단추가 640px 안에, 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이는지 push마다 검사합니다(`src/lib/__tests__/mobile.check.mjs`).
 

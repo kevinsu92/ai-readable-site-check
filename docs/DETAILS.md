@@ -38,9 +38,9 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 | 피한 것 | 이 앱의 선택 | 확인할 곳 |
 |---|---|---|
 | 보라와 파랑 그라데이션 배경 | 종이색 바탕에 검정 잉크와 붉은 도장색 하나만 썼습니다. 그라데이션 함수는 로딩 자리표시와 선택 상자 화살표, 막대 눈금, 덧문 가로줄 무늬에만 씁니다. | `public/screenshots/home-390.png` |
-| 이모지 아이콘 | 그림 이모지를 하나도 쓰지 않았습니다. 상태는 열림, 주의, 막힘이라는 글자와 ○ ✕ 도장 모양으로 보여 줍니다. | `docs/screens/result-390.png` |
+| 이모지 아이콘 | 그림 이모지를 하나도 쓰지 않았습니다. 상태는 열림, 주의, 막힘이라는 글자와 ○ ✕ 도장 모양으로 보여 줍니다. | `public/screenshots/result-390.png` |
 | 왼쪽에 색 띠가 붙은 카드 | 결과는 카드 대신 가는 실선으로 나눈 목록이고 "지금 할 일" 한 칸만 강조합니다. | 같은 화면 |
-| 똑같은 카드 격자 | 순위는 번호가 붙은 목록으로, 비교는 표로 만들었습니다. 타일은 카테고리 목록에만 씁니다. | `docs/screens/compare-390.png` |
+| 똑같은 카드 격자 | 순위는 번호가 붙은 목록으로, 비교는 표로 만들었습니다. 타일은 카테고리 목록에만 씁니다. | `src/app/category/[key]/page.tsx` |
 | 유리 효과와 큰 그림자 | `backdrop-filter`가 없고 퍼지는 그림자도 없습니다. `box-shadow`는 입력 포커스 링과 고른 줄의 안쪽 선, 로고 원에만 씁니다. | `src/app/globals.css` |
 
 ## 핵심 발견과 화면
@@ -65,24 +65,11 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 주요 요소에는 `data-testid`를 붙였습니다(`domain-input`, `example-domain`, `check-submit`, `check-result`, `compare-card`, `copy-robots-txt`, `share-link`).
 
-## 화면 증거
-
-결과 화면의 주인공은 점수가 아니라 열람 허가증 한 장입니다. 허가증에는 GenRank 측정 주와 점검 시각, 도메인, 등급명과 도장, robots와 sitemap, llms.txt의 도장 3칸, 그리고 원문 링크가 달린 GenRank 순위가 담깁니다. 등급명은 기존 3단계 점수 라벨의 이름만 바꾼 것입니다. 90점 이상이면 열람 허가, 60점 이상이면 조건부 허가, 그 아래는 점수가 없으면 심사 보류이고 점수가 있으면 실제 차단 여부로 갈립니다. 막은 것이 있으면 열람 불허, 파일만 빠졌으면 보완 필요입니다. 보는 환경이 라이트인지 다크인지 알 수 없어서 둘 다 같은 증서로 그렸고, 아래 그림은 `prefers-color-scheme`을 흉내 내 찍었습니다.
-
-| 열람 허가증 390px 라이트 | 열람 허가증 390px 다크 |
-|---|---|
-| <img src="screens/cert-390-light.png" width="300" alt="열람 허가증 390px 라이트"> | <img src="screens/cert-390-dark.png" width="300" alt="열람 허가증 390px 다크"> |
-
-`scripts/design-shots.mjs` 는 폭 320, 390, 768, 1280px의 라이트와 다크 화면을 `docs/screens/` 에 찍고 가로 넘침을 잽니다.
-
-
 ## 모바일 화면 (390px)
 
-실제 서버(`npm run build && npm run start`)를 390px 폭의 터치 기기 설정과 2배 해상도로 찍었습니다. GenRank API 키 없이 찍었기 때문에 결과 카드에는 "저장해 둔 값"이라고 표시됩니다.
-
-| 홈 | 점검 직후 첫 화면 | 점검 결과 전체 | 같은 카테고리 비교 |
-|---|---|---|---|
-| ![홈 390px](../public/screenshots/home-390.png) | ![결과 첫 화면 390px](screens/result-firstscreen-390.png) | ![결과 390px](screens/result-390.png) | ![비교 390px](screens/compare-390.png) |
+| 홈 | 점검 결과 | 올리기 전에 한 벌 더 |
+|---|---|---|
+| ![홈 390px](../public/screenshots/home-390.png) | ![결과 390px](../public/screenshots/result-390.png) | ![한 벌 더 390px](../public/screenshots/write-390.png) |
 
 640px 이하의 좁은 화면에서는 점검이 끝나면 점수와 판정이 담긴 결과 도장이 맨 위에 오도록 자동으로 스크롤합니다. `scripts/mobile-shots.mjs`는 이 위치가 위에서 80px 안쪽인지도 검사합니다.
 
@@ -259,7 +246,7 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 
 페이지별 title, description, canonical, og:image가 서로 다른지는 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:meta`로 확인하며 CI에도 들어 있습니다.
 
-`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 223건을 실행합니다(2026-12-28 기준 222건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다.
+`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 224건을 실행합니다(2026-12-28 기준 223건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다.
 
 `.github/workflows/refresh.yml`은 월요일과 화요일 12:00 KST에, 또는 수동으로 새 측정 주를 확인합니다. 새 주가 있으면 각주와 robots.txt를 다시 읽고 시험과 빌드를 통과할 때만 `data/derived`를 `main`에 커밋합니다. API 키는 저장소 secrets의 `GENRANK_API_KEY`를 쓰고 없으면 건너뜁니다. 공모전 심사 기간인 2027-01-12부터 19일까지는 쉽니다.
 
@@ -321,9 +308,5 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 | 코딩 도구용 프롬프트 복사 | 점검 요약과 고칠 파일을 담은 지시문을 만듭니다(`src/lib/guide.ts`). |
 
 ## 화면 근거
-
-| 점검 결과의 허가증 | 지금 할 일과 고친 파일 | 새 측정 주 알림 |
-|---|---|---|
-| <img src="screens/result-390.png" width="220" alt="허가증 390px"> | <img src="screens/todo-390.png" width="220" alt="지금 할 일 390px"> | <img src="screens/newweek-390.png" width="220" alt="새 측정 주 알림 390px"> |
 
 종이색 바탕에 붉은 도장색 하나를 쓰고, 색과 여백, 글꼴 토큰은 `src/app/globals.css`의 `:root`에 있습니다. 390px과 320px은 `src/lib/__tests__/mobile.check.mjs`가 잽니다.

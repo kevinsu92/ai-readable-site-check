@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { extractBotView, judgeBotView, decodeEntities } from "../bot-view.ts";
+import { parseHome } from "../llms-draft.ts";
+import { validateLlms } from "../llms-validate.ts";
 
 const FULL = `<!doctype html><html><head><title>우리 가게 &amp; 카페</title><meta name="description" content="서울 연남동 카페">
 <script type="application/ld+json">{"@type":"Cafe"}</script><style>body{color:red}</style></head>
@@ -41,4 +43,16 @@ test("닫히지 않은 태그·주석·거대한 입력에도 빠르게 끝난�
 
 test("엔티티 해석은 범위 밖 숫자를 공백으로 바꾼다", () => {
   assert.equal(decodeEntities("a&#x110000;b&nbsp;c&amp;d"), "a b c&d");
+});
+
+test("닫히지 않는 꺾쇠나 대괄호가 가득해도 금방 끝난다", () => {
+  const started = Date.now();
+  for (const unit of ["<", "<a ", "<meta ", "<script "]) {
+    const html = unit.repeat(200_000 / unit.length);
+    extractBotView(html);
+    parseHome(html, "a.test");
+  }
+  validateLlms(200, "# t\n" + "[".repeat(520_000));
+  validateLlms(200, "# t\n" + "[a](/".repeat(100_000));
+  assert.ok(Date.now() - started < 8000);
 });

@@ -24,7 +24,7 @@ import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib
 
 export function generateMetadata(): Metadata {
   const s = summarize(getFootnotes().sheets);
-  return pageMeta("/footnotes", { description: `AI 답변 ${s.answers}개가 단 각주를 사이트의 robots.txt와 대조했어요. 검색용 봇에게 막혀 있다고 적힌 주소 ${s.shutPages}쪽이 각주에 있었어요.` });
+  return pageMeta("/footnotes", { description: `AI 답변 ${s.answers}개가 단 각주를 사이트의 robots.txt와 대조했어요. 각주를 단 AI의 검색 봇을 막아 둔 글이 ${s.shutPages}쪽 있었어요.` });
 }
 
 export default function FootnotesPage() {

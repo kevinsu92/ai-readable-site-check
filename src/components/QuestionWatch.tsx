@@ -86,8 +86,8 @@ export default function QuestionWatch({ first }: { first: QuestionWeek }) {
 
   return (
     <details className="qw" id="question-watch" data-testid="question-watch" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{saved ? "맡겨 둔 질문 보기" : `이번 주 바뀐 각주 보기, ${nextCheck(now.week)}에 다시`}</summary>
-      <p data-testid="come-back">손님이 AI에게 물을 질문을 맡겨 두세요. 지난번 뒤 바뀐 각주를 보여 드려요.</p>
+      <summary>{saved ? "맡겨 둔 질문 보기" : "이번 주 바뀐 각주 보기"}</summary>
+      <p data-testid="come-back">손님이 AI에게 물을 질문을 맡겨 두세요. 지난번 뒤 바뀐 각주를 보여 드려요. 다음은 {nextCheck(now.week)}이에요.</p>
       <div className="qw-row needs-js">
         {CHIPS.map(([slug, name]) => <button key={slug} type="button" className="ghost" aria-pressed={now.slug === slug} onClick={() => choose(slug)}>{name}</button>)}
       </div>

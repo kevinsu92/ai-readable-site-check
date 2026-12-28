@@ -152,8 +152,7 @@ thead th{font-size:12.5px;color:var(--mute);font-weight:600;border-bottom:1px so
 tbody th{font-weight:600;color:var(--fg);font-size:inherit}
 tbody tr:hover td{background:color-mix(in srgb,var(--rule) 30%,transparent)}
 .cards{list-style:none;margin:var(--s3) 0;padding:0;border-top:1px solid var(--ink)}
-.bookcard{position:relative;display:grid;grid-template-columns:minmax(44px,max-content) minmax(0,1fr) auto;grid-template-areas:"rk nm sc" "rk st st";gap:2px var(--s3);align-items:center;padding:12px 0 12px var(--s3);border-bottom:1px solid var(--rule)}
-.bookcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--stamp);opacity:.4}
+.bookcard{position:relative;display:grid;grid-template-columns:minmax(44px,max-content) minmax(0,1fr) auto;grid-template-areas:"rk nm sc" "rk st st";gap:2px var(--s3);align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
 .bookcard .rk{grid-area:rk;font-weight:800;font-size:18px;color:var(--mute);letter-spacing:-.03em}
 .bookcard .nm{grid-area:nm;display:flex;flex-direction:column;min-width:0}
 .bookcard .nm a,.bookcard .nm strong{font-weight:700;color:var(--fg);font-size:16px;line-height:1.35}
@@ -783,3 +782,27 @@ details.qw>.qw-row{margin-bottom:0}
 .h1-fc .nw{white-space:nowrap}
 .guess p>b{display:block}
 .h1-fc a{white-space:nowrap}
+
+/* 전체 점검 2026-12-28 */
+/* 점검 결과의 두 수는 상자 없이 큰 수만 */
+.mine-num div{border:0;padding:4px 0}
+/* 순위가 아닌 목록에는 앞 번호 칸을 두지 않는다 */
+.bookcard.norank{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm sc" "st st"}
+.norank>.rk{display:none}
+@media (min-width:640px){.bookcard.norank{grid-template-columns:minmax(0,1fr) minmax(0,220px) max-content;grid-template-areas:"nm st sc"}}
+/* 카테고리: 원문 링크가 자기 줄에 붙게 선을 아래로 */
+.grid .tile{border-bottom:0;padding-bottom:0}.grid li{border-bottom:1px solid var(--rule);padding-bottom:var(--s2)}.grid li .source{margin:0}
+/* 브랜드의 카테고리 순위: 이름과 순위 한 줄, 원문 한 줄 */
+.libcard ul.ranks,ul.ranks{list-style:none;padding:0;border-top:1px solid var(--ink)}
+.ranks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--s3);align-items:baseline;margin:0;padding:var(--s2) 0 0;border-bottom:1px solid var(--rule)}
+.ranks li>a:first-child{font-weight:700}
+.ranks .rk2{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.ranks .rk2 small{font-weight:400;color:var(--mute)}
+.ranks .source{grid-column:1/-1;margin:0}
+/* 넓은 화면의 홈: 제목을 키우고 건물 아래 발견을 두 단으로 */
+@media (min-width:900px){
+  .hero h1{font-size:40px}
+  .homecheck.home .bldwrap{columns:2;column-gap:var(--s6)}
+  .homecheck.home .bldwrap>.bld{column-span:all}
+  .homecheck.home .bldwrap>:not(.bld){max-width:none;break-inside:avoid}
+  .homecheck.home .bldwrap>[data-testid=blog-find]{margin-top:var(--s4)}
+}
