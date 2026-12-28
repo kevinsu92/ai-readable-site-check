@@ -64,3 +64,12 @@ test("robots_state 없는 구형 데이터는 필드로 추정", () => {
   assert.equal(robotsState({ ...base, robots: "none", status: 404, crawlers: null }), "none");
   assert.equal(robotsState({ ...base, robots: "none", status: 403, crawlers: null }), "unreadable");
 });
+
+test("읽지 못한 파일은 절반만 세고 추가하라고 하지 않는다", async () => {
+  const { readiness: score, fixes: todo, stamps: marks } = await import("../readiness.ts");
+  const r = { robots: "found" as const, robots_state: "found" as const, crawlers: null, sitemap: true, llms_txt: false, https: true };
+  const unread = { ...r, unread: { llms: true } };
+  assert.equal(score(unread)! - score(r)!, 8);
+  assert.ok(!todo(unread).some((t) => t.includes("llms.txt")));
+  assert.equal(marks(unread).llms, "unknown");
+});

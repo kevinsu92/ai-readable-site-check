@@ -179,6 +179,7 @@ export default async function About() {
         <li>robots.txt 존재 20점</li>
         <li>AI 크롤러 9종 허용 비율 40점 (일부 허용은 절반, robots.txt가 없으면 기본 허용으로 만점, 판독 불가는 절반)</li>
         <li>sitemap 15점, llms.txt 15점, https 10점</li>
+        <li>429, 403, 시간 초과로 읽지 못한 sitemap과 llms.txt는 없다고 보지 않고 절반만 셉니다. robots.txt 자체가 429이면 점수를 매기지 않습니다</li>
       </ul>
       <h2>읽는 법과 한계</h2>
       <ul>

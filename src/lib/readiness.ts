@@ -52,13 +52,14 @@ export function crawlerCounts(r: Reading | null) {
  * 준비도 0~100 — 이 앱이 GenRank 공개 값(reading)으로 계산한 파생 지표이며 GenRank.com 의 점수가 아니다.
  * robots.txt 20 + AI 크롤러 개방 40 + sitemap 15 + llms.txt 15 + https 10.
  * robots.txt 가 없으면(404) 기본 허용으로 크롤러 40 만점(대신 robots 20 없음). 판독 불가(403 등)면 크롤러 항목은 절반.
+ * 읽지 못한 sitemap 과 llms.txt(429·403·시간 초과)는 없다고 보지 않고 절반만 센다.
  */
 export function readiness(r: Reading | null): number | null {
   if (!r) return null;
   const n = AI_CRAWLERS.length;
   const c = crawlerCounts(r); // none → 전부 허용(40), unreadable → 전부 미확인(절반 20)
   const crawl = ((c.open + c.partial * 0.5 + c.unknown * 0.5) / n) * 40;
-  return Math.round((robotsFound(r) ? 20 : 0) + crawl + (r.sitemap ? 15 : 0) + (r.llms_txt ? 15 : 0) + (r.https ? 10 : 0));
+  return Math.round((robotsFound(r) ? 20 : 0) + crawl + (r.sitemap ? 15 : r.unread?.sitemap ? 7.5 : 0) + (r.llms_txt ? 15 : r.unread?.llms ? 7.5 : 0) + (r.https ? 10 : 0));
 }
 
 export type Grade = "good" | "fair" | "poor" | "none";
@@ -95,7 +96,7 @@ export function stamps(r: Reading | null): Stamps {
     const c = crawlerCounts(r); // none → 전부 허용 → ok
     robots = c.closed >= Math.ceil(AI_CRAWLERS.length / 2) ? "denied" : c.closed + c.partial > 0 ? "partial" : "ok";
   }
-  return { robots, sitemap: r.sitemap ? "ok" : "blank", llms: r.llms_txt ? "ok" : "blank" };
+  return { robots, sitemap: r.sitemap ? "ok" : r.unread?.sitemap ? "unknown" : "blank", llms: r.llms_txt ? "ok" : r.unread?.llms ? "unknown" : "blank" };
 }
 /** 도장이 '찍힌' 개수 0~3 (차트 y축). partial 은 0.5 가 아니라 찍힘으로 세지 않는다. */
 export const stampCount = (s: Stamps) => [s.robots, s.sitemap, s.llms].filter((x) => x === "ok").length;
@@ -104,11 +105,12 @@ export function fixes(r: Reading | null): string[] {
   if (!r) return [];
   const out: string[] = [];
   if (!r.https) out.push("https 로 접속되도록 바꾸세요.");
-  if (!robotsFound(r) && !robotsUnreadable(r)) out.push("robots.txt 가 없습니다. 만들어 AI 크롤러 정책을 명시하세요.");
+  const noFile = r.status == null || [200, 404, 410].includes(r.status);
+  if (!robotsFound(r) && !robotsUnreadable(r)) out.push(noFile ? "robots.txt 가 없습니다. 만들어 AI 크롤러 정책을 명시하세요." : `robots.txt 요청에 ${r.status} 응답이 왔어요. 서버가 자동 요청을 거절하는지 확인하세요.`);
   if (robotsUnreadable(r)) out.push("robots.txt 를 읽지 못했거나 없습니다(접근 거부나 오류도 여기에 들어가요). 크롤러가 받는 응답을 확인하세요.");
   const closed = AI_CRAWLERS.filter((c) => crawlerStateOf(r, c.token) === "closed").map((c) => c.ua);
   if (closed.length) out.push(`AI 크롤러 ${closed.length}종이 막혀 있어요(${closed.join(", ")}). 의도한 것이 아니라면 허용해 주세요.`);
-  if (!r.sitemap) out.push("sitemap.xml 을 추가하세요.");
-  if (!r.llms_txt) out.push("llms.txt 를 추가해 AI 가 읽을 핵심 페이지를 안내하세요.");
+  if (!r.sitemap && !r.unread?.sitemap) out.push("sitemap.xml 을 추가하세요.");
+  if (!r.llms_txt && !r.unread?.llms) out.push("llms.txt 를 추가해 AI 가 읽을 핵심 페이지를 안내하세요.");
   return out;
 }

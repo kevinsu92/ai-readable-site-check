@@ -2,7 +2,7 @@
 import { kstDate } from "./date.ts";
 import { FAMILIES, type Door, type Doors, type Family } from "./footnotes/doors.ts";
 
-export interface Snap { at: string; score: number | null; llms: boolean; sitemap: boolean; crawlers: Record<string, string | null>; botChars?: number | null; genrank?: { url: string; name: string; week: string | null } | null; doors?: Doors; cited?: string[] }
+export interface Snap { at: string; score: number | null; llms: boolean | null; sitemap: boolean | null; crawlers: Record<string, string | null>; botChars?: number | null; genrank?: { url: string; name: string; week: string | null } | null; doors?: Doors; cited?: string[] }
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 

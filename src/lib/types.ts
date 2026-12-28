@@ -13,6 +13,8 @@ export interface Reading {
   sitemap: boolean;
   llms_txt: boolean;
   https: boolean;
+  /** 점검에서 읽지 못해 있는지 모르는 파일. 점수에는 절반만 센다. */
+  unread?: { sitemap?: boolean; llms?: boolean };
 }
 
 export interface CategoryRank {

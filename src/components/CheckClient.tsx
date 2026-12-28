@@ -47,8 +47,9 @@ const NAME: Record<string, string> = Object.fromEntries(AI_CRAWLERS.map((c) => [
 function diffText(prev: Snap, r: Result): string[] {
   const out: string[] = [];
   if (prev.score !== null && r.score !== null && prev.score !== r.score) out.push(`준비도가 ${prev.score}점에서 ${r.score}점으로 ${r.score > prev.score ? "올랐어요" : "내렸어요"}`);
-  if (prev.llms !== r.llms.found) out.push(`llms.txt ${r.llms.found ? "추가됨" : "사라짐"}`);
-  if (prev.sitemap !== (r.sitemap.found || r.sitemap.listedInRobots)) out.push(`sitemap ${r.sitemap.found || r.sitemap.listedInRobots ? "추가됨" : "사라짐"}`);
+  const llms = r.stamps.llms === "unknown" ? null : r.llms.found, sitemap = r.stamps.sitemap === "unknown" ? null : r.sitemap.found || r.sitemap.listedInRobots;
+  if (prev.llms != null && llms !== null && prev.llms !== llms) out.push(`llms.txt ${r.llms.found ? "추가됨" : "사라짐"}`);
+  if (prev.sitemap != null && sitemap !== null && prev.sitemap !== sitemap) out.push(`sitemap ${r.sitemap.found || r.sitemap.listedInRobots ? "추가됨" : "사라짐"}`);
   const nowChars = r.botView?.state === "done" ? r.botView.view.textChars : null;
   if (typeof prev.botChars === "number" && nowChars !== null && prev.botChars !== nowChars) out.push(`AI 봇이 읽는 글자가 ${prev.botChars.toLocaleString("ko-KR")}자에서 ${nowChars.toLocaleString("ko-KR")}자로 바뀌었어요`);
   for (const c of r.perCrawler) {
@@ -161,7 +162,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
     const r = state.r;
     const h = loadHist();
     const genrank = r.verdict?.state === "found" && r.verdict.url ? { url: r.verdict.url, name: r.verdict.name ?? r.host, week: rankWeek(r) } : null;
-    const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, genrank, score: r.score, llms: r.llms.found, botChars: r.botView?.state === "done" ? r.botView.view.textChars : null, sitemap: r.sitemap.found || r.sitemap.listedInRobots, doors: r.doors?.doors, cited: r.mine?.hits.map((x) => x.key), crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
+    const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, genrank, score: r.score, llms: r.stamps.llms === "unknown" ? null : r.llms.found, botChars: r.botView?.state === "done" ? r.botView.view.textChars : null, sitemap: r.stamps.sitemap === "unknown" ? null : r.sitemap.found || r.sitemap.listedInRobots, doors: r.doors?.doors, cited: r.mine?.hits.map((x) => x.key), crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
     const was = merged.previous ? doorChanges(merged.previous, r.doors?.doors, r.mine?.hits.map((x) => x.key)) : null;
     const newHits = was?.fresh.length ? [`각주 ${was.fresh.length}곳이 새로 실렸어요`] : [];
     setFresh(was?.fresh ?? []);

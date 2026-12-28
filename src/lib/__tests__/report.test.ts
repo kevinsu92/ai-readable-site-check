@@ -92,3 +92,19 @@ test("llms.txt 를 429 로 못 읽으면 없다고 하지 않고 올리라고도
   assert.equal(r.items.find((i) => i.key === "llms")!.tone, "na");
   assert.notEqual(r.todo.key, "llms");
 });
+
+test("robots.txt 가 429 면 막아 두었다거나 만들라고 하지 않고 다시 점검하라고 한다", () => {
+  const r = buildReport(base({ score: null, noRules: true, robots: { status: 429, outcome: "unknown" }, perCrawler: all(null), sitemap: { found: false, listedInRobots: false, unread: true }, llms: { found: false, unread: true }, probe: { state: "done", baseline: { kind: "not_sent", status: null }, rows: [] } }));
+  assert.ok(r.items.every((i) => !i.text.includes("막아 두어")));
+  assert.equal(r.todo.key, "server");
+  assert.equal(r.grade, "na");
+});
+test("403 으로 거절하는 서버에 파일이 없다고 하지 않는다", () => {
+  const r = buildReport(base({ score: 65, robots: { status: 403, outcome: "unavailable" }, sitemap: { found: false, listedInRobots: false, unread: true }, llms: { found: false, unread: true }, probe: { state: "done", baseline: { kind: "blocked", status: 403 }, rows: [] } }));
+  assert.equal(r.label, "서버가 거절해 일부만 확인했어요");
+  assert.ok(r.items.every((i) => !/(txt|xml)[이가] 없어요/.test(i.text)));
+  assert.equal(r.todo.key, "server");
+});
+test("robots.txt 만 403 이면 '고칠 것이 없어요'가 아니라 서버 확인이 할 일", () => {
+  assert.equal(buildReport(base({ robots: { status: 403, outcome: "unavailable" } })).todo.key, "server");
+});

@@ -1,6 +1,6 @@
 import { AI_CRAWLERS, fixes, readiness, stamps, type Stamps } from "./readiness";
 import { safeGet } from "./safe-fetch";
-import { createGate } from "./robots-gate";
+import { createGate, robotsGroups } from "./robots-gate";
 import { getFootnotes } from "./footnotes/data";
 import { doorRow, type DoorRow } from "./footnotes/own";
 import { previewFor, type Preview } from "./footnotes/preview";
@@ -84,7 +84,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const skipped = { llms: llms.error === "robots", sitemap: sitemap.error === "robots", home: home.error === "robots" };
 
   // robots.txt 처리는 RFC 9309 를 따른다: 2xx 파싱 · 4xx 는 아무 곳이나 접근 가능 · 5xx 는 전면 금지로 간주 · 우리 쪽 시간 초과는 판정 불가.
-  const outcome: RobotsFetchOutcome = robots.status === 200 && /<html[\s>]/i.test(robots.text.slice(0, 500)) ? "unavailable" : robotsOutcome(robots.status, robots.error);
+  const outcome: RobotsFetchOutcome = robots.status === 429 ? "unknown" : robots.status === 200 && /<html[\s>]/i.test(robots.text.slice(0, 500)) ? "unavailable" : robotsOutcome(robots.status, robots.error);
   const robotsOk = outcome === "ok";
   const robotsMissing = outcome === "unavailable";
   const robotsDenied = outcome === "unreachable";
@@ -102,8 +102,11 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const llmsOk = llmsCheck.valid;
   const sitemapOk = sitemap.status === 200 && /<(urlset|sitemapindex)[\s>]/i.test(sitemap.text.slice(0, 5000));
   const sitemapListed = (parsed?.sitemaps.length ?? 0) > 0;
-  // 429, 5xx, 시간 초과는 '없음'이 아니라 '지금은 못 읽음'이다.
-  const llmsUnread = !skipped.llms && !llmsCheck.exists && (llms.status === null || llms.status === 429 || llms.status >= 500);
+  // 401, 403, 429, 5xx, 시간 초과는 '없음'이 아니라 '지금은 못 읽음'이다. robots.txt 를 못 읽어 요청하지 않은 파일도 같다.
+  const noRules = robotsGroups(robots.status, robots.text) === null;
+  const unreadable = (s: number | null) => s === null || s === 401 || s === 403 || s === 429 || s === 451 || s >= 500;
+  const llmsUnread = !llmsCheck.exists && (skipped.llms ? noRules : unreadable(llms.status));
+  const sitemapUnread = !sitemapOk && (skipped.sitemap ? noRules : unreadable(sitemap.status));
 
   // 선언(robots) 대 실제(UA별 응답): 이 서버가 시뮬레이션 UA 5개로 홈페이지를 1회씩 요청한다(헤더만 읽음, 24시간 캐시).
   const botViewP: Promise<CheckResult["botView"]> = (opts.withBotView ?? opts.withProbe) === false
@@ -121,6 +124,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     : await probeAgents(host, SITE_URL, { gptbot: crawlers?.["gptbot"] ?? null, claudebot: crawlers?.["claudebot"] ?? null, "oai-searchbot": crawlers?.["oai-searchbot"] ?? null, perplexitybot: crawlers?.["perplexitybot"] ?? null });
 
   const botView = await botViewP;
+  const half = outcome !== "unreachable"; // 5xx 는 크롤러에게도 닫힌 것으로 본다
   const reading: Reading = {
     robots: robotsOk || robotsDenied ? "found" : "none",
     robots_state: robotsOk || robotsDenied ? "found" : robotsMissing ? "none" : "unreadable",
@@ -128,18 +132,19 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     crawlers: robotsOk || robotsDenied ? crawlers : null,
     sitemap: sitemapOk || sitemapListed,
     llms_txt: llmsOk,
+    unread: { sitemap: half && sitemapUnread && !sitemapListed, llms: half && llmsUnread },
     https: robots.finalHost === host || robots.status !== null, // https 로 먼저 요청해 응답을 받았다
   };
   const llmsDraft = buildLlmsDraft(host, home.status === 200 ? parseHome(home.text, host) : null, sitemapOk || sitemapListed);
-  const scoreNow = readiness(reading);
-  const sitemapUnread = !skipped.sitemap && !sitemapOk && (sitemap.status === null || sitemap.status === 429 || sitemap.status >= 500);
+  // robots.txt 를 429 로 못 읽으면 아무것도 확인하지 못했으므로 점수를 매기지 않는다.
+  const scoreNow = outcome === "unknown" ? null : readiness(reading);
   const report = buildReport({
-    score: scoreNow, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap, unread: sitemapUnread }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms, unread: llmsUnread },
+    score: scoreNow, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap && !noRules, unread: sitemapUnread }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms && !noRules, unread: llmsUnread }, noRules,
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua) : [] })), probe,
   });
   const brand = findBrandByHost(host);
   const genrankLive = await lookup;
-  const score = readiness(reading);
+  const score = scoreNow;
   // 단일 판정: 실시간 조회 → 저장본 → 판단 불가. 카테고리 비교와 모든 문구가 이 값을 쓴다.
   const savedBrand = brand ? { id: brand.id, slug: brand.slug, name: brand.name, categories: brand.categories.map((c) => ({ key: c.key, name: categoryLabel(getCategory(c.key)?.name), rank: c.rank, total: c.total })) } : null;
   const verdict = decideVerdict(genrankLive, savedBrand, genrankBrandUrl);
@@ -171,7 +176,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     preview: previewFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsOk ? robots.text : robotsMissing ? "" : null }),
     mine: mineFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsOk ? robots.text : robotsMissing ? "" : null }),
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
-    score: readiness(reading),
+    score,
     // 요청하지 않은 파일은 '없음'이 아니라 '미확인' 도장이다.
     stamps: { ...stamps(reading), ...((skipped.llms || llmsUnread) && { llms: "unknown" as const }), ...((skipped.sitemap || sitemapUnread) && !sitemapListed && { sitemap: "unknown" as const }) },
     fixes: fixes(reading),
