@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <p>
             순위와 사이트 읽기 데이터 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a>. 준비도 점수는 이 앱이 공개 값으로 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다. 특정 브랜드를 보증하지 않습니다.
           </p>
-          <p><Link href="/categories">카테고리</Link>{" "}<Link href="/crawlers">크롤러별 차단 현황</Link>{" "}<Link href="/generate">파일 생성기</Link>{" "}<Link href="/about">방법과 출처</Link>{" "}<a href="/robots.txt">robots.txt</a>{" "}<a href="/sitemap.xml">sitemap.xml</a>{" "}<a href="/llms.txt">llms.txt</a></p>
+          <p><Link href="/categories">카테고리</Link>{" "}<Link href="/crawlers">크롤러별 차단 현황</Link>{" "}<Link href="/generate">파일 생성기</Link>{" "}<Link href="/about">방법과 출처</Link>{" "}<a href="/robots.txt">robots.txt</a>{" "}<a href="/sitemap.xml">sitemap.xml</a>{" "}<a href="/llms.txt">llms.txt</a>{" "}<a href="https://github.com/kevinsu92/ai-readable-site-check" rel="noopener">GitHub 저장소</a></p>
         </footer>
       </body>
     </html>
