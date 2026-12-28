@@ -893,3 +893,10 @@ main>.empty{margin-top:var(--s5)}
   .homecheck.home .bld svg{width:calc(100% + 2 * var(--s3));max-width:none;margin-inline:calc(-1 * var(--s3));display:block}
 }
 @media (max-width:359px){.cert .vscore{font-size:48px}.cert .gname{font-size:22px}.cert .vgrade{gap:var(--s3)}.mine-num dd{font-size:48px}}
+/* 주소를 적는 동안 내 창만 켠다 */
+.bld svg.bld-typed .win:not(.lit){opacity:.14}
+.bld svg.bld-typed .win.lit{stroke:#fff;stroke-width:1.4}
+.bld-live svg{display:block;width:100%;height:auto;margin:var(--s2) 0 0;padding:6px;background:var(--night);border-radius:var(--r-ctl)}
+.bld-live p{margin:var(--s1) 0 0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.bld-live p b{color:var(--stamp)}
+.bld-live-idle i{display:inline-block;width:11px;height:15px;margin-right:8px;vertical-align:-2px;background:var(--pane);border:2px solid var(--night)}
+@media (prefers-reduced-motion:no-preference){.bld-live rect{animation:lit .25s ease-out backwards}@keyframes lit{from{opacity:0}}}

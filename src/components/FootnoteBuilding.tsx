@@ -1,8 +1,10 @@
 "use client";
 import { parseHist } from "@/lib/history";
 import Link from "next/link";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState, useMemo } from "react";
 import { DoorSlot } from "./DoorSlot";
+import { MyStrip, useTyped } from "./BuildingLive";
+import { isMine } from "@/lib/footnotes/typed";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { layout, PREV_BIT, UNKNOWN_BIT, type View } from "@/lib/footnotes/building-view";
 import type { Door, Family } from "@/lib/footnotes/doors";
@@ -35,6 +37,8 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
   }, []);
 
   const door = useContext(DoorSlot);
+  const all = useMemo(() => v.floors.flatMap((f) => f.windows), [v]);
+  const typed = useTyped(all);
   const cardRef = useRef<HTMLDivElement>(null);
   /** 창을 직접 누르면 카드가 입력창 아래에 펴지므로 보이는 곳까지 옮긴다 */
   const pick = (i: number) => { setOpen(i); setTimeout(() => cardRef.current?.scrollIntoView({ block: "nearest" }), 60); };
@@ -66,7 +70,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
 
   return (
     <div className="bld" id="my-building" data-testid="building">
-      {door && <div className="bld-door-slot">{door}</div>}
+      {door && <div className="bld-door-slot">{door}<MyStrip host={typed.host} lit={typed.lit} week={week} shutNow={typed.lit.filter((w) => w[1] & bit).length} classOf={shutClass} /></div>}
       <div className="bld-face">
       <fieldset className="bld-who">
         <legend>봇별로 막아 둔 창</legend>
@@ -74,7 +78,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
           <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
         ))}
       </fieldset>
-      <svg className={only ? "bld-kept" : undefined} onClick={tap} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
+      <svg className={[only && "bld-kept", door && typed.lit.length && "bld-typed"].filter(Boolean).join(" ") || undefined} onClick={tap} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
         <defs>
           <pattern id="slat" width="3" height="2.6" patternUnits="userSpaceOnUse"><rect width="3" height="2.6" className="slat-bg" /><rect width="3" height="0.9" className="slat-line" /></pattern>
         </defs>
@@ -90,7 +94,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         {v.floors.map((f, n) => (
           <g key={f.name}>
             {f.windows.map((w, i) => (
-              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}`} />
+              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}${isMine(w[0], typed.host) ? " lit" : ""}`} />
             ))}
             {f.windows.map((w, i) => open !== null && w[2] === open && <rect key={`sel${i}`} data-testid="picked" x={(g.floors[n].at[i][0] - 2).toFixed(1)} y={g.floors[n].at[i][1] - 2} width="11" height="12" className="win-pick" />)}
             <line x1="1" x2="359" y1={g.floors[n].line} y2={g.floors[n].line} className="bld-floor" />
