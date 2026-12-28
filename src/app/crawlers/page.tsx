@@ -46,7 +46,8 @@ export default function Crawlers() {
             })}
           </ul>
           <h2>표본을 뽑은 분야</h2>
-          <p className="src-row">{getCategories().map((c) => <a key={c.key} href={genrankCategoryUrl(c.key)} rel="noopener" style={{ display: "inline-flex", alignItems: "center", minHeight: "var(--hit)", marginRight: "var(--s3)" }}>{c.name}</a>)} 순위는 GenRank.com 원문이고 측정 주는 {m.week_start}예요.</p>
+          <p className="src-row">{getCategories().map((c) => <a key={c.key} href={genrankCategoryUrl(c.key)} rel="noopener" style={{ display: "inline-flex", alignItems: "center", minHeight: "var(--hit)", marginRight: "var(--s3)" }}>{c.name}</a>)}</p>
+          <p className="hint">순위는 GenRank.com 원문이고 측정 주는 {m.week_start}예요.</p>
           <h2>읽을 때 주의할 점</h2>
           <ul>
             <li>표본은 {n}곳이며 일부 카테고리의 상위권에 치우쳐 있어 전체 사이트의 비율이 아닙니다. 신뢰구간이 넓습니다.</li>

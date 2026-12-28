@@ -101,7 +101,7 @@ export default async function CategoryPage({ params }: P) {
       )}
       <StatusLine s={lr.status} every="6시간" href={genrankCategoryUrl(key)} what={`${c.name} 순위${lr.total ? ` (전체 ${lr.total}곳 중)` : ""}`} />
       <SourceNote href={genrankCategoryUrl(key)} linkText={`원문: GenRank.com ${c.name} 순위`} label="순위 원본 보기" />
-      <p><Link className="btn" href="/check">내 사이트도 점검하기</Link></p>
+      <p className="after-source"><Link className="btn" href="/check">내 사이트도 점검하기</Link></p>
       <h2>다른 카테고리</h2>
       <ul className="inline">{others.map((o) => <li key={o.key}><Link href={`/category/${o.key}`}>{o.name}</Link></li>)}</ul>
     </>

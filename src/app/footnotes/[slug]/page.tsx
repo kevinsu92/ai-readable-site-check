@@ -39,12 +39,12 @@ export default async function SheetPage({ params }: Props) {
         <div className="fn-side">
           <div className="fn-slip">
             <span className="fn-tab">AI 출입 명부</span>
+            <p className="fn-lead">{shutAnswers(q) ? <>AI {q.answers.length}곳 중 <b>{shutAnswers(q)}곳</b>의 답에 막았는데 실린 글이 있었어요.</> : <>이 질문의 답에서는 막았는데 실린 글이 없었어요.</>}</p>
             <p className="fn-src">
               <a href={genrankQuestionUrl(q.slug)} rel="noopener">원문: GenRank.com의 이 질문 답변</a>
               <a href={genrankCategoryUrl(q.categoryKey)} rel="noopener">원문: GenRank.com의 {q.categoryName} 순위</a>
               <span>{d.weekStart} 주 답변, robots.txt는 {d.robotsReadOn}에 읽었어요.</span>
             </p>
-            <p className="fn-lead">{shutAnswers(q) ? <>AI {q.answers.length}곳 중 <b>{shutAnswers(q)}곳</b>의 답에 막았는데 실린 글이 있었어요.</> : <>이 질문의 답에서는 막았는데 실린 글이 없었어요.</>}</p>
             <Marks marks={marksOf(q)} />
             <p className="fn-share"><ShareLink anchor="sheet" label="이 명부" /></p>
           </div>

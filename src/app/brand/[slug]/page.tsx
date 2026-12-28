@@ -114,7 +114,7 @@ export default async function BrandPage({ params }: P) {
               <>
                 <h2>이어 할 일</h2>
                 <ul>{todo.map((t) => <li key={t}>{t}</li>)}</ul>
-                <p>
+                <p className="brand-cta">
                   {b.host && <Link className="btn ghost" href={`/check?domain=${encodeURIComponent(b.host)}`}>{b.host} 직접 점검</Link>}{" "}
                   <Link className="btn" href="/generate">수정 파일 만들기</Link>
                 </p>

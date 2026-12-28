@@ -3,6 +3,13 @@
    홈의 그림: 창 하나가 각주로 달린 글 하나인 건물. 열림은 켜진 창, 닫힘은 도장색 덧문.
    점검 결과의 콘셉트: 장서 카드와 열람 허가 도장, 네 개의 문. 장식은 최소.
    구성: 1 토큰 · 2 기본 · 3 레이아웃 · 4 홈(입력) · 5 결과 · 6 목록·표 · 7 폼 · 8 상태 · 9 보조
+   폭: 390px 휴대폰이 기준이다. 기본 규칙은 한 단으로 쌓고, 넓어질 때만 단을 늘린다.
+     ~359px  메뉴 네 칸을 양끝 맞춤, 도장과 사이트 이름을 한 단 작게
+     ~520px  머리는 이름과 메뉴 두 줄, 단추는 한 줄 전체 폭
+     720px~  생성기 두 단, 720~899px 홈은 건물 옆에 입력창
+     900px~  홈 발견 두 단, 생성기의 페이지 입력 네 칸 한 줄
+   여백: 양옆 16px(--s3), 덩어리 사이 40px(--s5), 덩어리 안 8px(--s2)과 16px.
+   글자: 제목 28~40px, 본문 16px, 보조 13.5px 세 단. 누르는 곳은 44px(--hit) 이상.
    ============================================================= */
 
 /* ---- 1. 토큰 -------------------------------------------------
@@ -50,6 +57,7 @@ small,.hint{font-size:var(--t-small);color:var(--mute)}
 @media print{.top,.foot{display:none}}
 
 /* ---- 3. 레이아웃 -------------------------------------------- */
+/* 화면마다 한 단. 양옆 16px 안에서 읽고, 구역 사이는 40px 로 띄운다. 상자 대신 괘선으로 나눈다. */
 main,.foot{max-width:var(--max);margin:0 auto;padding:0 var(--s3)}
 main{padding-bottom:var(--s5)}
 main>section+section,main>section+div,main>div+section{margin-top:var(--s5)}
@@ -68,7 +76,7 @@ main>section>h2:first-child{margin-top:0}
 .selfbadge{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:0 0 var(--s3);padding:var(--s2) var(--s3);border:1px dashed var(--ctl);border-radius:var(--r-ctl);font-size:14px}
 .selfbadge a{color:var(--fg);font-weight:600}.selfbadge .stamps{margin-left:auto}
 
-/* ---- 4. 홈: 입력이 가장 큰 시각 무게 ------------------------- */
+/* ---- 4. 홈(입력): 채운 도장색 단추는 입력 옆 하나뿐이다 ------ */
 .hero{max-width:var(--read);padding:var(--s4) 0 0}
 .eyebrow{font:500 12px/1.4 var(--mono);color:var(--mute);margin:0 0 var(--s1)}
 .hero h1{margin:0 0 var(--s2)}
@@ -454,7 +462,7 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .bench-presets{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}.bench-presets button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .bench .doors{margin:0 0 var(--s2)}
 
-/* ---- 15. 이 줄을 올리면 -------------------------------------------------- */
+/* ---- 16. 이 줄을 올리면 -------------------------------------------------- */
 .lp-entry{margin:var(--s2) 0 0;font-weight:700}
 .lp-lines{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .lp-lines label{display:flex;align-items:center;gap:8px;min-height:var(--hit);border:1.5px solid var(--ctl);background:var(--card);padding:4px 8px;cursor:pointer;margin:0;font-weight:700;font-size:14px;line-height:1.3;min-width:0}
@@ -702,7 +710,7 @@ fieldset.intent label small{display:block}
   .gen>form label>select{display:block;width:100%;margin-top:6px}
 }
 
-/* 홈은 건물이 주인공, 내 주소 점검은 그 아래 "내 문도 확인" */
+/* 홈의 순서: 제목의 수, 예보 한 줄, 내 주소 입력, 건물, 근거 */
 .homecheck.home{margin-top:var(--s2)}
 .homecheck.home .checkform{margin-top:var(--s2)}
 .bldwrap [data-testid=blog-find]{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--rule)}
@@ -825,3 +833,22 @@ details.qw>.qw-row{margin-bottom:0}
   .gen:has([data-testid=write-make]):not(:has(>.outputs)){grid-template-columns:minmax(0,var(--read))}
   main:has([data-testid=write-make])>p{max-width:var(--read)}
 }
+
+/* 390px 눈 확인 2026-12-29 */
+/* 결과의 달력 받기: 접힘 아래 선과 구역 선이 겹쳐 빈 칸처럼 보이지 않게 선 하나만 */
+.mine .watch details{border-bottom:0}
+/* 직접 써 보는 도구 아래의 설명 글은 한 단 띄운다 */
+.bench+.lead,.benchfold+.lead,.linepreview+.checkform{margin-top:var(--s5)}
+/* 입력 칸 안의 도움말은 이름표의 굵기를 따라가지 않는다 */
+label>.hint{display:block;font-weight:400}
+@media (max-width:719px){
+  .gen:has([data-testid=write-make]) fieldset label.check{margin:0;align-items:center}
+}
+@media (max-width:520px){
+  /* 켜는 줄이 홀수면 마지막 칸이 한 줄을 다 쓴다 */
+  .lp-lines label:last-child:nth-child(odd){grid-column:1/-1}
+  /* 브랜드 화면의 두 단추는 같은 폭으로 쌓는다 */
+  .brand-cta{display:grid;gap:var(--s2)}
+  .brand-cta .btn{justify-content:center;margin:0}
+}
+.after-source{margin-top:var(--s4)}
