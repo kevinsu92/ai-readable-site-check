@@ -11,6 +11,7 @@ import { stamps } from "@/lib/readiness";
 import { liveRanks } from "@/lib/live";
 import { StatusLine } from "@/components/StatusLine";
 import { genrankBrandUrl, genrankCategoryUrl, SITE_URL } from "@/lib/genrank";
+import { OG } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 // ISR: GenRank 순위는 주 1회 바뀐다. 6시간마다 API 에서 다시 읽는다(src/lib/genrank-api.ts REVALIDATE.rankings 와 같은 값).
@@ -38,9 +39,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!c) return {};
   // 설명의 점수는 본문과 같은 줄에서 계산한다
   const s = categorySummary(key, (await rankedRows(key)).rows);
-  const title = isThinCategory(key) ? `${c.name} AI 추천 브랜드의 AI 크롤러 준비도` : `${c.name} AI 추천 상위 ${s.rows}곳, AI 크롤러에 열려 있을까`;
-  const description = `AI가 ${c.name} 카테고리에서 추천한 상위 ${s.rows}개 브랜드 중 ${s.measured}곳의 robots.txt, llms.txt, sitemap 상태를 모았습니다. 상위권 평균 ${s.topAvg ?? "—"}점이고 하위권 평균 ${s.bottomAvg ?? "—"}점입니다. 출처 GenRank.com.`;
-  return { title, description, alternates: { canonical: `/category/${key}` }, openGraph: { title, description, url: `/category/${key}`, type: "article" }, ...(isThinCategory(key) ? { robots: { index: false, follow: true } } : {}) };
+  const title = isThinCategory(key) ? `${c.name} AI 추천 브랜드의 AI 크롤러 준비도` : `${c.name} AI 추천 브랜드 ${s.rows}곳, AI 크롤러에 열려 있을까`;
+  const description = `AI가 ${c.name} 카테고리에서 추천한 브랜드 ${s.rows}곳 중 ${s.measured}곳의 robots.txt, llms.txt, sitemap 상태를 모았습니다. 상위권 평균 ${s.topAvg ?? "—"}점이고 하위권 평균 ${s.bottomAvg ?? "—"}점입니다. 출처 GenRank.com.`;
+  return { title, description, alternates: { canonical: `/category/${key}` }, openGraph: { ...OG, type: "article", title, description, url: `/category/${key}` }, ...(isThinCategory(key) ? { robots: { index: false, follow: true } } : {}) };
 }
 
 export default async function CategoryPage({ params }: P) {
@@ -61,7 +62,7 @@ export default async function CategoryPage({ params }: P) {
         { "@type": "BreadcrumbList", itemListElement: [
           { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
           { "@type": "ListItem", position: 2, name: c.name, item: url } ] },
-        { "@type": "Dataset", name: `${c.name} AI 추천 상위 브랜드의 AI 크롤러 준비도`, inLanguage: "ko", url,
+        { "@type": "Dataset", license: "https://www.genrank.com/terms#data-license", name: `${c.name} AI 추천 상위 브랜드의 AI 크롤러 준비도`, inLanguage: "ko", url,
           description: `AI 답변에서 ${c.name} 카테고리 상위로 추천된 ${rows.length}개 브랜드의 robots.txt와 llms.txt, sitemap 상태입니다.`,
           creator: { "@type": "Organization", name: "GenRank.com", url: "https://www.genrank.com" }, isBasedOn: genrankCategoryUrl(key),
           temporalCoverage: getDataset().meta.week_start, dateModified: getDataset().meta.generated_at },
@@ -72,9 +73,9 @@ export default async function CategoryPage({ params }: P) {
       <h1>{c.name}</h1>
       <p className="lead">
         {s.measured < 4 ? (
-          <>AI가 추천한 상위 {s.rows}개 브랜드 중 사이트를 읽은 {s.measured}곳의 평균 준비도는 <b>{s.topAvg ?? "—"}</b>점입니다. 표본이 작아 순위별 비교는 하지 않습니다.</>
+          <>AI가 추천한 브랜드 {s.rows}곳 중 사이트를 읽은 {s.measured}곳의 평균 준비도는 <b>{s.topAvg ?? "—"}</b>점입니다. 표본이 작아 순위별 비교는 하지 않습니다.</>
         ) : (
-          <>AI가 추천한 상위 {s.rows}개 브랜드의 사이트 준비도. 상위권 평균 <b>{s.topAvg ?? "—"}</b>점이고 하위권 평균 <b>{s.bottomAvg ?? "—"}</b>점{gap !== null ? (gap > 0 ? ` (상위권이 ${gap}점 높음)` : gap < 0 ? ` (하위권이 ${-gap}점 높음)` : " (차이 없음)") : ""}.</>
+          <>AI가 추천한 브랜드 {s.rows}곳의 사이트 준비도. 상위권 평균 <b>{s.topAvg ?? "—"}</b>점이고 하위권 평균 <b>{s.bottomAvg ?? "—"}</b>점{gap !== null ? (gap > 0 ? ` (상위권이 ${gap}점 높음)` : gap < 0 ? ` (하위권이 ${-gap}점 높음)` : " (차이 없음)") : ""}.</>
         )}
         {" "}<span className="source"><a href={genrankCategoryUrl(key)} rel="noopener">GenRank.com 원문</a>, {week} 주</span>
       </p>

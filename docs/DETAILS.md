@@ -18,14 +18,14 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 ## GenRank 호출 방식
 
-화면에 맞게 바꾸는 코드는 `src/lib/live.ts`이고, 위 표의 파일 경로는 `src/app/`이 기준입니다.
+화면에 맞게 바꾸는 코드는 `src/lib/live.ts`이고, README의 경로 표에 적은 화면 파일 경로는 `src/app/`이 기준입니다.
 
 갱신 주기는 다음과 같습니다.
 
 - 카테고리 순위와 `/runs`는 ISR 6시간
 - 브랜드 `overview`는 첫 방문 뒤 24시간
 - 도메인 검색(`/api/check`)은 도메인당 24시간 메모리 캐시
-- 인용 출처 집계 스크립트는 주 1회
+- 인용 출처 집계 스크립트는 손으로 돌립니다
 
 키는 서버 환경변수 `GENRANK_API_KEY`에서만 읽고 브라우저 번들이나 로그, 응답에 넣지 않습니다. 모든 요청에는 `Authorization: Bearer`와 `language=ko`를 붙이며 8초 제한과 ETag/304, 429의 `Retry-After`를 처리합니다. 남은 쿼터(`X-Quota-Remaining`)가 기준 아래로 내려가면 호출을 멈추고 저장본을 씁니다. 기준은 기본 150이고 일 한도가 작은 키는 15%입니다. 인스턴스마다 분당 20회로도 제한합니다.
 
@@ -55,13 +55,13 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 | robots.txt와 llms.txt 만들기 | 카테고리별 AI 추천 순위와 사이트 준비도 |
 |:---:|:---:|
-| <img src="../public/screenshots/generate-390.png" width="250" alt="사이트 정보를 적고 허용할 AI 크롤러를 고르는 파일 만들기 화면"> | <img src="../public/screenshots/category-390.png" width="250" alt="핸드백 및 지갑 카테고리에서 AI 추천 순위와 열림 표시 수를 점으로 그린 그림"> |
+| <img src="../public/screenshots/generate-390.png" width="250" alt="사이트 정보를 적고 허용할 AI 크롤러를 고르는 파일 만들기 화면"> | <img src="../public/screenshots/category-390.png" width="250" alt="패션 잡화 카테고리에서 AI 추천 순위와 열림 표시 수를 점으로 그린 그림"> |
 
-위 그림은 2026-12-23부터 28일 사이에 휴대폰 폭 390px에서 Playwright로 찍었습니다.
+위 그림은 2026-12-23부터 29일 사이에 휴대폰 폭 390px에서 Playwright로 찍었습니다.
 
-<img src="../public/screenshots/footnotes-390.png" width="250" alt="AI 출입 명부. 이번 주 새로 실림과 이어짐, 빠짐 수를 보여 주는 명부">
+<img src="../public/screenshots/footnotes-390.png" width="250" alt="AI 출입 명부. 검색 봇을 막은 각주가 몇 번인지 눌러 맞혀 보는 화면">
 
-써 보는 순서는 홈 한 곳에서 끝납니다. 도메인을 입력하거나 예시의 “당근” 단추을 누르면 점수와 AI 크롤러 9종 판정이 나옵니다. GenRank 브랜드라면 같은 카테고리의 AI 추천 상위 10곳과 준비도를 비교해 주고, 이어서 robots.txt와 llms.txt 수정안을 복사할 수 있습니다. 결과는 공유 카드가 붙은 링크로 보낼 수 있고, 지난번 대비 변화를 확인하거나 한 달 뒤 재점검 일정(`.ics`)을 받을 수도 있습니다.
+써 보는 순서는 홈 한 곳에서 끝납니다. 도메인을 입력하거나 예시의 “GenRank” 단추를 누르면 점수와 AI 크롤러 9종 판정이 나옵니다. GenRank 브랜드라면 같은 카테고리의 AI 추천 상위 10곳과 준비도를 비교해 주고, 이어서 robots.txt와 llms.txt 수정안을 복사할 수 있습니다. 결과는 공유 카드가 붙은 링크로 보낼 수 있고, 지난번 대비 변화를 확인하거나 한 달 뒤 재점검 일정(`.ics`)을 받을 수도 있습니다.
 
 주요 요소에는 `data-testid`를 붙였습니다(`domain-input`, `example-domain`, `check-submit`, `check-result`, `compare-card`, `copy-robots-txt`, `share-link`).
 
@@ -90,12 +90,12 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 | 페이지 | title | description 길이 | og:image |
 |---|---|---|---|
 | `/` | AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요 | 138자 | `opengraph-image` |
-| `/check` | AI 크롤러 차단 확인: 내 사이트의 GPTBot과 ClaudeBot 점검 | 126자 | `opengraph-image` |
-| `/generate` | llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기 | 110자 | `opengraph-image` |
-| `/crawlers` | AI 크롤러별 허용과 차단 현황, GPTBot과 ClaudeBot 표본 집계 | 120자 | `opengraph-image` |
-| `/categories` | 카테고리별 AI 크롤러 열림 점수, 상위권과 하위권 비교 | 89자 | `opengraph-image` |
-| `/about` | 방법과 표본, 한계 | 62자 | `opengraph-image` |
-| `/category/[key]` | `{카테고리} AI 추천 상위 N곳, AI 크롤러에 열려 있을까` | 약 110자 | 페이지별 `opengraph-image` |
+| `/check` | AI 크롤러 차단 확인: 내 사이트의 GPTBot과 ClaudeBot 점검 | 126자 | `/card/check` |
+| `/generate` | llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기 | 110자 | `/card/generate` |
+| `/crawlers` | AI 크롤러별 허용과 차단 현황, GPTBot과 ClaudeBot 표본 집계 | 120자 | `/card/crawlers` |
+| `/categories` | 카테고리별 AI 크롤러 열림 점수, 상위권과 하위권 비교 | 89자 | `/card/categories` |
+| `/about` | 방법과 표본, 한계 | 62자 | `/card/about` |
+| `/category/[key]` | `{카테고리} AI 추천 브랜드 N곳, AI 크롤러에 열려 있을까` | 약 110자 | 페이지별 `opengraph-image` |
 | `/brand/[slug]` | `{브랜드} AI 추천 {카테고리} {순위}위, 사이트는 AI에 열려 있을까` | 약 90자 | 페이지별 `opengraph-image` |
 
 ## GenRank 원문 링크는 어디에 있나
@@ -109,7 +109,7 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 | `/categories` | 카테고리 타일마다 | `/ko-kr/c/{key}` |
 | `/category/[key]` | 브랜드 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
 | `/brand/[slug]` | 읽기 결과와 카테고리 순위 블록 아래 | `/ko-kr/e/{slug}` |
-| `/crawlers` | 인용 출처 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/sources` |
+| `/crawlers` | 인용 출처 행과 표 아래(브랜드로 확인된 행은 브랜드 원문) | `/ko-kr/sources`, `/ko-kr/e/{slug}` |
 
 화면에서 실제로 열리는 주소의 예입니다. 홈을 열면 첫 HTML에 이 링크들이 그대로 들어 있습니다.
 
@@ -149,7 +149,7 @@ Vercel은 2024-12-17 글에서 당시 GPTBot, ClaudeBot, PerplexityBot 등은 Ja
 1. Vercel 기본 도메인에서는 `NEXT_PUBLIC_SITE_URL`이 없어도 `VERCEL_PROJECT_PRODUCTION_URL`을 대신 씁니다. 현재 배포도 이 방식입니다. 커스텀 도메인일 때만 `NEXT_PUBLIC_SITE_URL=https://내도메인`을 설정하세요. 둘 다 없으면 Vercel과 CI 빌드가 실패합니다.
 2. `curl -s https://ai-readable-site-check.vercel.app/sitemap.xml | head`로 도메인이 맞는지 확인합니다. 내 배포라면 내 도메인을 넣으세요.
 3. `https://내도메인/robots.txt`에 AI 크롤러 허용 규칙이 있는지, `/llms.txt`에 절대 주소 링크가 있는지 봅니다.
-4. 푸터의 “이 사이트의 AI 준비도”가 100점(https)인지 확인합니다.
+4. 푸터의 “이 서비스 자체 점검”이 100점(https)인지 확인합니다.
 5. `/check?domain=내도메인`으로 자기 점검을 하고 공유 카드 미리보기를 확인합니다. 배포본은 100점입니다.
 
 ## 데이터 갱신
@@ -215,7 +215,7 @@ Vercel은 2024-12-17 글에서 당시 GPTBot, ClaudeBot, PerplexityBot 등은 Ja
 
 Google-Extended는 별도 크롤러가 아니라 robots.txt 토큰이며 자체 User-Agent가 없다고 Google 문서(Google's common crawlers)가 밝히고 있습니다. 그래서 흉내 낼 수 없어 선언만 확인하고, 요청은 위의 네 봇 이름으로만 합니다.
 
-robots.txt 판정은 RFC 9309를 따릅니다. 4xx면 접근 가능, 5xx면 전면 금지로 보고 500KiB까지 읽으며 가장 긴 규칙을 우선합니다. llms.txt는 H1과 링크 구조까지 검증합니다. 근거 문헌 17건은 `/about#research`에 있습니다.
+robots.txt 판정은 RFC 9309를 따릅니다. 4xx면 접근 가능, 5xx면 전면 금지로 보고 500KiB까지 읽으며 가장 긴 규칙을 우선합니다. llms.txt는 H1과 링크 구조까지 검증합니다. 근거 문헌 26건은 `/about#research`에 있습니다.
 
 ## 서버에서 실행되는 곳과 `/api/check`
 
@@ -246,9 +246,9 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 
 페이지별 title, description, canonical, og:image가 서로 다른지는 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:meta`로 확인하며 CI에도 들어 있습니다.
 
-`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 225건을 실행합니다(2026-12-28 기준 224건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다.
+`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 225건을 실행합니다(2026-12-28 기준 224건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다. 주간 갱신 작업이 올리는 커밋에는 CI가 돌지 않고 typecheck, test, build만 거칩니다.
 
-`.github/workflows/refresh.yml`은 월요일과 화요일 12:00 KST에, 또는 수동으로 새 측정 주를 확인합니다. 새 주가 있으면 각주와 robots.txt를 다시 읽고 시험과 빌드를 통과할 때만 `data/derived`를 `main`에 커밋합니다. API 키는 저장소 secrets의 `GENRANK_API_KEY`를 쓰고 없으면 건너뜁니다. 공모전 심사 기간인 2027-01-12부터 19일까지는 쉽니다.
+`.github/workflows/refresh.yml`은 월요일과 화요일 12:00 KST에, 또는 수동으로 새 측정 주를 확인합니다. 새 주가 있으면 각주와 robots.txt를 다시 읽고 시험과 빌드를 통과할 때만 `data/derived`를 `main`에 커밋합니다. API 키는 저장소 secrets의 `GENRANK_API_KEY`를 쓰고 없으면 건너뜁니다. 2027-01-12부터 19일까지는 갱신을 멈춥니다.
 
 ## 재방문과 공유
 
@@ -277,7 +277,7 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 | `/entities/{id}/overview` | 순위, 사이트 읽기, 인용 출처, 추세 | `src/lib/live.ts`, `src/lib/compare.ts` |
 | `/categories/{key}/rankings` | 카테고리 순위와 비교 | `src/lib/live.ts`, `src/lib/compare.ts` |
 | `/categories/{key}/questions`, `/questions/{slug}/results` | 출입 명부용 수집 | `scripts/footnotes.mjs` |
-| `/categories/{key}/citations` | 분석용 수집(주 1회) | `scripts/sources.mjs` |
+| `/categories/{key}/citations` | 분석용 수집(손으로 실행) | `scripts/sources.mjs` |
 
 순위와 runs는 6시간, overview와 도메인 검색은 24시간마다 다시 읽습니다. 실패하면 `data/derived` 저장본을 쓰고 화면에 어느 쪽인지와 측정 주를 적습니다. GenRank 수치에는 출처 링크가 첫 HTML에 있습니다.
 

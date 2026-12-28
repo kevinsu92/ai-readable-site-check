@@ -225,7 +225,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 p>a.btn,p>button{margin:0 var(--s2) var(--s2) 0}
 input:not([type=checkbox]):not([type=radio]),textarea,select{font:inherit;font-size:16px;width:100%;color:var(--fg);background:var(--card);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:10px 12px;margin-top:var(--s1)}
 input:not([type=checkbox]):not([type=radio]):hover,textarea:hover,select:hover{border-color:var(--ink-2)}
-input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus{outline:none;border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 35%,transparent)}
+input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus{outline:2px solid transparent;border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 35%,transparent)}
 input::placeholder,textarea::placeholder{color:var(--mute);opacity:.85}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--ink);margin:3px 0 0;flex:none}
 select{width:auto;max-width:100%;min-height:var(--hit);padding:0 32px 0 12px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
@@ -856,3 +856,11 @@ label>.hint{display:block;font-weight:400}
 .fc-guess{white-space:nowrap}.fc-guess button.linkbtn{margin-left:12px;padding:0 6px}
 .fc-guess button.linkbtn[aria-pressed=true]{background:var(--ink);color:var(--paper);text-decoration:none;border-radius:var(--r-ctl)}
 .h1-fc:has(.fc-guess){margin-bottom:calc(var(--s3) - 4px)}
+
+/* 전 화면 눈 점검 2026-12-29 */
+/* 좁은 화면의 메뉴는 가로로 넘기는 줄이라 바깥으로 나간 초점 테두리가 잘린다. 안쪽에 그린다. */
+.top nav a:focus-visible{outline-offset:-3px}
+/* 빈 안내(404, 오류)가 머리말 선에 붙지 않게 */
+main>.empty{margin-top:var(--s5)}
+/* 넓은 화면에서 카테고리 목록을 위의 검색 칸, 카드와 같은 폭으로 */
+@media (min-width:720px){.grid{max-width:none}.gen .outputs pre{max-height:440px}}

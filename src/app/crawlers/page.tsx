@@ -17,7 +17,7 @@ export default function Crawlers() {
   const name = new Map(AI_CRAWLERS.map((c) => [c.token, c]));
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", name: "AI 크롤러별 허용과 차단 현황 (표본)", inLanguage: "ko", url: `${SITE_URL}/crawlers`,
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", license: "https://www.genrank.com/terms#data-license", name: "AI 크롤러별 허용과 차단 현황 (표본)", inLanguage: "ko", url: `${SITE_URL}/crawlers`,
         description: `GenRank.com이 읽은 ${n}개 브랜드 사이트의 robots.txt 기준 AI 크롤러 허용과 차단 집계입니다.`,
         creator: { "@type": "Organization", name: "GenRank.com", url: GENRANK_ORIGIN }, isBasedOn: GENRANK_ORIGIN, temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "크롤러별 현황" }]} />

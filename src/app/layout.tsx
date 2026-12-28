@@ -1,4 +1,4 @@
-import { PAGES } from "@/lib/page-meta";
+import { OG, PAGES } from "@/lib/page-meta";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: PAGES["/"].title, template: "%s | AI에게 읽히는 사이트인가" },
   description: PAGES["/"].description,
-  openGraph: { type: "website", locale: "ko_KR", siteName: "AI에게 읽히는 사이트인가" },
+  openGraph: OG,
   twitter: { card: "summary_large_image" },
   // 검색 도구의 소유 확인 값. 환경 변수가 없으면 태그를 넣지 않는다.
   verification: {

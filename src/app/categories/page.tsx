@@ -29,7 +29,7 @@ export default function Categories() {
       <SampleBanner />
       <SearchBox items={items} week={m.week_start} />
       <section aria-labelledby="f">
-        <h2 id="f">이번 주 측정: 사이트 {st.measured}곳 중 열림 점수 80 이상 {st.openShare === null ? "—" : `${st.openShare}%`}</h2>
+        <h2 id="f">{getDataset().meta.week_start} 주 저장본: 사이트 {st.measured}곳 중 열림 점수 80 이상 {st.openShare === null ? "—" : `${st.openShare}%`}</h2>
         <ul className="stats">
           <li><b>{st.measured}</b><span>GenRank가 사이트를 읽은 브랜드</span></li>
           <li><b>{st.openShare === null ? "—" : `${st.openShare}%`}</b><span>열림 점수 80 이상</span></li>

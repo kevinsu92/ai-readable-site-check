@@ -26,7 +26,7 @@ export default function Ticket({ t, names }: { t: T; names: boolean }) {
               <summary onClick={(e) => { if (!round) { e.preventDefault(); reveal(s.n); } }}>
                 <span className="tk-n">각주 {s.n}</span>
                 <span className="tk-label">{s.label}</span>
-                <span className={`tk-stamp ${s.shut ? "tk-shut" : "tk-open"}`} style={{ animationDelay: `${i * 0.45}s` }}>{stampText(s.shut)}</span>
+                <span aria-hidden={round ? undefined : true} className={`tk-stamp ${s.shut ? "tk-shut" : "tk-open"}`} style={{ animationDelay: `${i * 0.45}s` }}>{stampText(s.shut)}</span>
               </summary>
               <div className="tk-why">
                 {s.rule ? <pre>{s.rule}</pre> : <p>{t.who}를 막는 줄 없음</p>}

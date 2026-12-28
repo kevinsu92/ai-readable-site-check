@@ -279,9 +279,9 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
         {embedded && examples}
         <details className="simnote">
           <summary>AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
-          <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap만 읽고 저장하지 않아요.</p>
+          <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap, 첫 화면을 읽고 저장하지 않아요.</p>
           <p className="hint probe-notice" data-testid="probe-notice">
-            브라우저와 AI 봇 이름으로 최대 5번 요청해요. <a href="/about#ua-simulation">방식 설명</a>{" "}
+            브라우저와 AI 봇 이름으로 첫 화면을 최대 6번 요청해요. <a href="/about#ua-simulation">방식 설명</a>{" "}
             <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>AI 봇 접속 끄기</span></label>
           </p>
         </details>

@@ -4,6 +4,7 @@ export const EMPTY = {
   "brand-site": () => "이 사이트는 아직 읽지 못했어요. GenRank는 월 1회 측정해요.",
   "brand-no-website": () => "GenRank에 등록된 웹사이트가 없어요.",
   "brand-citations": () => "이 브랜드를 AI 답변이 인용한 출처 기록이 아직 0건이에요. 새로 쌓이면 이 자리에 나와요.",
+  "brand-citations-unread": () => "지금은 인용 출처 기록을 GenRank에서 읽지 못했어요. 원문에서 확인해 주세요.",
   "brand-ranks": () => "이번 주 카테고리 순위에 오른 기록이 없어요.",
   "category-sample": () => "이번 주 이 카테고리의 순위 표본이 0곳이에요. 새 주 측정이 반영되면 채워져요.",
   "category-data": () => "카테고리 데이터를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.",

@@ -38,7 +38,7 @@ ${getFootnotes().sheets.map((q) => `- [${one(q.text)}](${SITE_URL}/footnotes/${q
 
 ## 카테고리
 
-${cats.map((c) => `- [${one(c.name)}](${SITE_URL}/category/${c.key}): AI 추천 상위 ${categorySummary(c.key).rows}개 브랜드의 사이트 준비도`).join("\n")}
+${cats.map((c) => `- [${one(c.name)}](${SITE_URL}/category/${c.key}): AI 추천 브랜드 ${categorySummary(c.key).rows}곳의 사이트 준비도`).join("\n")}
 
 ## 브랜드
 

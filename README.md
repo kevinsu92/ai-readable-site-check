@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml)
 
-**AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** GenRank.com 이 모은 2026-12-27 주 답 252개 중 12개입니다. 내 사이트 주소를 넣으면 각주에 몇 번 실렸는지, 어느 AI가 들어올 수 있는지 확인하고 고칠 robots.txt와 llms.txt를 받습니다. 읽었다는 뜻은 아닙니다.
+**AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** GenRank API로 받은 2026-12-27 주 답 252개의 각주를 그 사이트의 robots.txt와 맞춰 보니 12개가 그랬습니다. 내 사이트 주소를 넣으면 각주에 몇 번 실렸는지, 어느 AI가 들어올 수 있는지 확인하고 고칠 robots.txt와 llms.txt를 받습니다. 읽었다는 뜻은 아닙니다.
 
 **[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write)
 
@@ -44,11 +44,11 @@ npm run typecheck && npm test
 | `/categories/{key}/questions`, `/questions/{slug}/results` | 각주 건물과 출입 명부의 AI 답과 각주 | `scripts/footnotes.mjs` |
 | `/sources`, `/categories/{key}/citations` | 인용 출처 집계 | `scripts/sources.mjs` |
 
-서버는 순위와 측정 주 정보를 6시간마다, 브랜드 정보와 도메인 검색을 24시간마다 다시 읽고 점검 화면에 측정 주를 적습니다. 호출에 실패하면 `data/derived` 저장본을 쓰고 그렇다고 알립니다. 각주 자료는 `.github/workflows/refresh.yml`이 월요일과 화요일에 새 측정 주를 확인해 다시 읽고, 시험과 빌드를 통과하면 `main`에 올려 배포합니다(저장소 secret `GENRANK_API_KEY`가 있을 때). 공모전 심사 기간인 2027-01-12부터 19일까지는 이 작업을 쉽니다.
+서버는 순위와 측정 주 정보를 6시간마다, 브랜드 정보와 도메인 검색을 24시간마다 다시 읽고 점검 화면에 측정 주를 적습니다. 호출에 실패하면 `data/derived` 저장본을 쓰고 그렇다고 알립니다. 각주 자료는 `.github/workflows/refresh.yml`이 월요일과 화요일에 새 측정 주를 확인해 다시 읽고, 시험과 빌드를 통과하면 `main`에 올려 배포합니다(저장소 secret `GENRANK_API_KEY`가 있을 때). 2027-01-12부터 19일까지는 이 작업을 멈춥니다.
 
 ## 휴대폰 첫 화면 (390px)
 
-위에서부터 발견 제목, 근거 수와 원문 링크, 예보 한 줄, 주소 입력창, 건물 순서의 한 단입니다. 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이고 320px에서는 제목, 입력창, 확인 단추가 640px 안에 듭니다. 좌우 여백 16px, 입력칸과 확인 단추 52px 이상, 누르는 곳 44px 이상입니다. 14개 화면을 320px과 390px에서 재면 가로 넘침 0, 44px 미만 0입니다(2026-12-27, push마다 `src/lib/__tests__/mobile.check.mjs`). 아래 그림의 수는 2026-12-27 주 값입니다.
+위에서부터 발견 제목, 근거 수와 원문 링크, 예보 한 줄, 주소 입력창, 건물 순서의 한 단입니다. 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이고 320px에서는 제목, 입력창, 확인 단추가 640px 안에 듭니다. 좌우 여백 16px, 입력칸과 확인 단추 52px 이상, 누르는 곳 44px 이상입니다. 14개 화면을 320px과 390px에서 재면 가로 넘침 0, 44px 미만 0입니다(2026-12-27, 사람이 올리는 push마다 `src/lib/__tests__/mobile.check.mjs`). 아래 그림의 수는 2026-12-27 주 값입니다.
 
 ```text
 AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요
@@ -91,7 +91,7 @@ AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 
 | 무엇 | 코드 | 시험 |
 |---|---|---|
-| 보여 줄 것이 없을 때의 말 16가지 | `src/lib/empty-states.ts`, `<EmptyState>` | `empty-states.test.ts` |
+| 보여 줄 것이 없을 때의 말 17가지 | `src/lib/empty-states.ts`, `<EmptyState>` | `empty-states.test.ts` |
 | 주소별 title, description, og:image | `src/lib/page-meta.ts`의 `PAGES` 표 | `page-meta.test.ts`, `meta.check.mjs` |
 | 320px, 390px 넘침과 44px | `src/app/globals.css` | `mobile.check.mjs` |
 
@@ -235,7 +235,7 @@ GenRank의 AI 답변이 단 각주마다 그 사이트의 robots.txt를 대조�
 
 - 네 문은 Claude, GPT, 구글, 네이버의 검색용 봇에게 robots.txt가 어떻게 말하는지를 보인 것입니다.
 - `/check`와 `/footnotes` 아래의 "robots.txt 붙여 넣어 보기"는 붙여 넣은 파일의 네 문을 브라우저 안에서 판정합니다. 외부 요청은 없습니다.
-- 주별 명부는 2026년 12월 6일 주부터 받은 주를 견줍니다. robots.txt는 마지막으로 갱신한 날 한 번 읽은 것을 모든 주에 댑니다. 새 주는 주간 작업(`node scripts/footnotes.mjs --weekly`)이 올립니다.
+- 주별 명부는 2026년 12월 6일 주부터 받은 주를 견줍니다. 갱신 때는 최근 3주를 새로 읽은 robots.txt로 다시 판정하고 그보다 앞선 주는 예전 판정을 그대로 둡니다. 새 주는 주간 작업(`node scripts/footnotes.mjs --weekly`)이 올립니다.
 - 수집은 `scripts/footnotes.mjs`(남의 사이트에서는 robots.txt만 읽음), 판정은 `src/lib/footnotes/`, 결과는 `data/derived/footnotes.json`과 `door-weeks.json`입니다.
 
 ## 더 읽기

@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import FootnoteSheet from "@/components/FootnoteSheet";
 import { Legend, Marks } from "@/components/FootnoteMarks";
 import ShareLink from "@/components/ShareLink";
-import { Crumbs } from "@/components/ui";
+import { Crumbs, JsonLd } from "@/components/ui";
+import { OG } from "@/lib/page-meta";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { marksOf, shutAnswers } from "@/lib/footnotes/summary";
-import { genrankCategoryUrl, genrankQuestionUrl } from "@/lib/genrank";
+import { genrankCategoryUrl, genrankQuestionUrl, SITE_URL } from "@/lib/genrank";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${q.text} AI 출입 명부`;
   const description = `"${q.text}" 질문이에요. ` + (shutAnswers(q) ? `AI ${q.answers.length}곳 중 ${shutAnswers(q)}곳의 답이 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요. 각주마다 robots.txt와 대조했어요.` : `AI ${q.answers.length}곳의 답이 단 각주를 사이트의 robots.txt와 대조했어요. 이 질문에서는 막혀 있다고 적힌 주소가 없었어요.`);
   const url = `/footnotes/${q.slug}`;
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } };
+  return { title, description, alternates: { canonical: url }, openGraph: { ...OG, type: "article", title, description, url } };
 }
 
 export default async function SheetPage({ params }: Props) {
@@ -33,6 +34,11 @@ export default async function SheetPage({ params }: Props) {
   const d = getFootnotes();
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "AI 출입 명부", item: `${SITE_URL}/footnotes` },
+        { "@type": "ListItem", position: 3, name: q.text, item: `${SITE_URL}/footnotes/${q.slug}` },
+      ] }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { href: "/footnotes", label: "AI 출입 명부" }, { label: q.text }]} />
       <h1>{q.text}</h1>
       <div className="fn-split">

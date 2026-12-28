@@ -12,7 +12,7 @@ export default async function Image({ params }: { params: Promise<{ key: string 
   if (!c) return ogImage({ kicker: "AI에게 읽히는 사이트인가", title: "카테고리를 찾을 수 없습니다" });
   const s = categorySummary(key);
   return ogImage({
-    kicker: `AI 추천 상위 ${s.rows}곳 중 ${s.measured}곳 측정`,
+    kicker: `AI 추천 브랜드 ${s.rows}곳 중 ${s.measured}곳 측정`,
     title: c.name,
     note: `상위권 평균 ${s.topAvg ?? "—"}점, 하위권 평균 ${s.bottomAvg ?? "—"}점`,
     big: s.topAvg === null ? undefined : String(s.topAvg),

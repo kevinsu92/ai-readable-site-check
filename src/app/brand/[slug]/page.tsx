@@ -2,7 +2,7 @@ import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { brandById, getBrand, getBrands, getCategory } from "@/lib/data";
+import { brandById, isThinCategory, getBrand, getBrands, getCategory } from "@/lib/data";
 import { AI_CRAWLERS, CRAWLER_LABEL, crawlerCounts, crawlerStateOf, fixes, grade, joinFiles, missingFiles, readiness, stamps } from "@/lib/readiness";
 import { Badge, Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { Stamp3 } from "@/components/Stamp";
@@ -13,6 +13,7 @@ import { StatusLine } from "@/components/StatusLine";
 import { getDataset } from "@/lib/data";
 import { genrankBrandUrl, genrankCategoryUrl, SITE_URL } from "@/lib/genrank";
 import { brandTitle } from "@/lib/brand-meta";
+import { OG } from "@/lib/page-meta";
 
 // 브랜드 페이지는 빌드 때 미리 만들지 않고 첫 방문 때 GenRank API 로 읽어 만든다(on-demand ISR). 모르는 slug 는 404.
 export const dynamicParams = true;
@@ -30,17 +31,21 @@ const bestFirst = <T extends { rank: number }>(list: T[]) => [...list].sort((a, 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const b = await find(params);
   if (!b) return {};
-  const r = readiness(b.reading);
   const lo = await liveOverview(b.id, getDataset().meta.week_start);
+  // 설명의 점수는 본문과 같은 값으로 계산한다
+  const reading = toReading(lo.data?.entity.site?.reading) ?? b.reading;
+  const r = readiness(reading);
   const top = bestFirst(lo.data?.categories?.length ? lo.data.categories.map((c) => ({ key: c.key, rank: c.rank, name: c.name_ko as string | undefined })) : b.categories.map((c) => ({ ...c, name: undefined as string | undefined })))[0];
   const names = [top?.name, top ? getCategory(top.key)?.name : undefined];
   const cat = names.some(Boolean) ? categoryLabel(...names) : undefined;
   const title = brandTitle(b.name, top, names);
-  const description = b.reading
+  const description = reading
     ? `${b.name} 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태와 AI 추천 순위${r !== null ? `, GenRank가 읽은 값으로 이 앱이 계산한 준비도 ${r}점` : ""}. 출처 GenRank.com.`
     : `${b.name}의 AI 추천 순위${cat ? `(${cat})` : ""}. 사이트 읽기 측정은 아직 없습니다. 출처 GenRank.com.`;
   const path = `/brand/${encodeURIComponent(b.slug)}`;
-  return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path, type: "article" } };
+  // 사이트 이름을 덧붙여 60자를 넘으면 페이지 제목만 쓴다
+  const full = `${title} | ${OG.siteName}`;
+  return { title: full.length > 60 ? { absolute: title } : title, description, alternates: { canonical: path }, openGraph: { ...OG, type: "article", title, description, url: path } };
 }
 
 export default async function BrandPage({ params }: P) {
@@ -59,6 +64,8 @@ export default async function BrandPage({ params }: P) {
   const top = categories[0];
   const week = lo.status.week ?? getDataset().meta.week_start;
   const topCat = top ? getCategory(top.key) : undefined;
+  // noindex 인 카테고리 화면은 구조화 데이터의 경로에 넣지 않는다
+  const crumbCat = topCat && !isThinCategory(topCat.key) ? topCat : undefined;
   // 같은 카테고리의 앞뒤 순위 브랜드로 내부 링크
   const peers = topCat
     ? topCat.rankings.filter((r) => Math.abs(r.rank - top.rank) <= 2 && r.id !== b.id).map((r) => brandById(r.id)).filter((x): x is NonNullable<typeof x> => !!x)
@@ -68,8 +75,8 @@ export default async function BrandPage({ params }: P) {
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
         { "@type": "BreadcrumbList", itemListElement: [
           { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
-          ...(topCat ? [{ "@type": "ListItem", position: 2, name: topCat.name, item: `${SITE_URL}/category/${topCat.key}` }] : []),
-          { "@type": "ListItem", position: topCat ? 3 : 2, name: b.name, item: url } ] },
+          ...(crumbCat ? [{ "@type": "ListItem", position: 2, name: crumbCat.name, item: `${SITE_URL}/category/${crumbCat.key}` }] : []),
+          { "@type": "ListItem", position: crumbCat ? 3 : 2, name: b.name, item: url } ] },
         { "@type": "WebPage", name: `${b.name}의 AI 크롤러 준비도`, url, inLanguage: "ko",
           about: { "@type": "Brand", name: b.name, ...(b.host ? { url: `https://${b.host}` } : {}) }, isBasedOn: genrankBrandUrl(b.slug) },
       ] }} />
@@ -149,7 +156,7 @@ export default async function BrandPage({ params }: P) {
         </section>
       )}
       {!(ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0)) && (
-        <EmptyState id="brand-citations"><a href={genrankBrandUrl(b.slug)} rel="noopener">원문: GenRank.com {b.name}</a></EmptyState>
+        <EmptyState id={ov ? "brand-citations" : "brand-citations-unread"}><a href={genrankBrandUrl(b.slug)} rel="noopener">원문: GenRank.com {b.name}</a></EmptyState>
       )}
       <section aria-labelledby="k">
         <h2 id="k">카테고리 순위</h2>

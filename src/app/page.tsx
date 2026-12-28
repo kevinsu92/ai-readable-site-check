@@ -28,7 +28,7 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "AI에게 읽히는 사이트인가", url: SITE_URL, inLanguage: "ko", isBasedOn: GENRANK_ORIGIN }} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", name: "AI 추천 브랜드의 AI 크롤러 준비도 표본", inLanguage: "ko",
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", license: "https://www.genrank.com/terms#data-license", name: "AI 추천 브랜드의 AI 크롤러 준비도 표본", inLanguage: "ko",
         description: "AI 답변에 오른 브랜드 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태를 AI 추천 순위와 함께 정리했습니다. 일부 카테고리의 상위권 표본입니다.",
         url: SITE_URL, creator: { "@type": "Organization", name: "GenRank.com", url: GENRANK_ORIGIN }, isBasedOn: GENRANK_ORIGIN,
         temporalCoverage: m.week_start, dateModified: m.generated_at }} />

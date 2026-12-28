@@ -18,7 +18,7 @@ export function getDataset(): Dataset {
   } else {
     cache = sample as unknown as Dataset;
   }
-  // 변환 규칙(SCHEMA_NOTES): 읽지 못하거나 없으면 crawlers={} 로 온다 → null. 구분은 reading.robots_state
+  // 변환 규칙: 읽지 못하거나 없으면 crawlers={} 로 온다 → null. 구분은 reading.robots_state
   for (const b of cache.brands) {
     const r = b.reading;
     if (r && r.crawlers && Object.keys(r.crawlers).length === 0) r.crawlers = null;

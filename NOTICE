@@ -1,3 +1,4 @@
-The code is MIT-licensed. Data shown by the app (rankings, readings) comes from
+The code is MIT-licensed. The Pretendard font files (public/fonts/pretendard, src/fonts)
+are licensed under the SIL Open Font License 1.1 (public/fonts/pretendard/LICENSE.txt). Data shown by the app (rankings, readings) comes from
 GenRank.com and remains subject to its Terms of Service (name GenRank.com as the
 source; do not present altered or partial data as GenRank's findings).

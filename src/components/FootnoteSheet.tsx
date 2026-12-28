@@ -46,7 +46,7 @@ export default function FootnoteSheet({ sheet, models }: { sheet: QuestionSheet;
             {shut.length > 0 && <ul className="fn-items">{shut.map((f) => <Item key={f.url} f={f} by={familyOf(a.modelId)} />)}</ul>}
             {rest.length > 0 && (
               <details>
-                <summary>{shut.length ? "나머지 각주" : "각주"} {rest.length}개</summary>
+                <summary>{shut.length ? `나머지 각주 ${rest.length}개` : "각주 주소 보기"}</summary>
                 <ul className="fn-items">{rest.map((f) => <Item key={f.url} f={f} by={familyOf(a.modelId)} />)}</ul>
               </details>
             )}

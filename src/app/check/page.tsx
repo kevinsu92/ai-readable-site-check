@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/genrank";
 import { headers } from "next/headers";
 import { serverCheck } from "@/lib/check-page";
 import { selfHost } from "@/lib/self-host";
+import { parseDomain } from "@/lib/safe-fetch";
 import { genrankSourcesUrl } from "@/lib/genrank";
 import DoorBench from "@/components/DoorBench";
 import CheckClient from "@/components/CheckClient";
@@ -17,8 +18,14 @@ export const maxDuration = 40;
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ domain?: string | string[]; probe?: string }> }): Promise<Metadata> {
   const sp0 = await searchParams;
   const d = sp0.domain;
-  const domain = typeof d === "string" ? d.slice(0, 253) : "";
-  if (!domain) return base;
+  if (typeof d !== "string" || !d) return base;
+  // 주소창의 글을 그대로 제목과 공유 카드에 싣지 않는다. 도메인으로 읽히는 값만 정리해서 쓴다.
+  let domain: string;
+  try {
+    domain = parseDomain(d);
+  } catch {
+    return { ...base, robots: { index: false } };
+  }
   // 시뮬레이션을 끈 링크(probe=0)는 공유 카드를 그릴 때도 AI 봇 요청을 보내지 않는다.
   const img = `/api/og?domain=${encodeURIComponent(domain)}${sp0.probe === "0" ? "" : "&probe=1"}`;
   const title = `${domain} AI 크롤러 점검 결과`;

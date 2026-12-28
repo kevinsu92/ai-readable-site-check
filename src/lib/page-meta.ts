@@ -3,6 +3,9 @@
 import type { Metadata } from "next";
 import { HOME, homeHeadline } from "./home-headline.ts";
 
+// 페이지가 openGraph 를 따로 정하면 layout 의 값이 통째로 바뀌므로 공통 값을 여기서 나눠 쓴다.
+export const OG = { type: "website", locale: "ko_KR", siteName: "AI에게 읽히는 사이트인가" } as const;
+
 export interface PageMeta { title: string; description: string; image: string }
 
 export const PAGES = {
@@ -56,6 +59,6 @@ export const PAGES = {
 export function pageMeta(path: keyof typeof PAGES, over: { description?: string } = {}): Metadata {
   const p = PAGES[path];
   const description = over.description ?? p.description;
-  const images = [{ url: p.image, width: 1200, height: 630, alt: p.title }];
-  return { ...(path !== "/" && { title: p.title }), description, alternates: { canonical: path }, openGraph: { url: path, title: p.title, description, images } };
+  const images = [{ url: p.image, width: 1200, height: 630, alt: path === "/" ? `AI 답 각주 ${HOME.total}쪽 중 검색 봇에게 문을 닫은 ${HOME.shut}쪽` : p.title }];
+  return { ...(path !== "/" && { title: p.title }), description, alternates: { canonical: path }, openGraph: { ...OG, url: path, title: p.title, description, images } };
 }

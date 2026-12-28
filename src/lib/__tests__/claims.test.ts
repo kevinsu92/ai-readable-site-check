@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { blogFinding } from "../footnotes/blog-finding.ts";
 import type { BlogWeek } from "../footnotes/blog-finding.ts";
 
-// README, 대회 설명, 소개 글에 손으로 적은 말이 저장한 값과 어긋나면 주간 갱신이 여기서 멈춘다(refresh.yml 의 npm test).
+// README와 소개 글에 손으로 적은 말이 저장한 값과 어긋나면 주간 갱신이 여기서 멈춘다(refresh.yml 의 npm test).
 // 멈추면 글을 먼저 고치고, 고친 글에 맞게 이 시험의 값을 바꾼다. 시험만 지우지 않는다.
 const read = (f: string) => JSON.parse(fs.readFileSync(`data/derived/${f}.json`, "utf8"));
 const weeks: BlogWeek[] = read("blog-weeks");
