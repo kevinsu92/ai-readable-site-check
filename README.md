@@ -131,6 +131,7 @@ AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 **글꼴.** Pretendard 를 서비스 서버에서 직접 내려보냅니다. 본문은 16px 에 줄 간격 1.65, 보조 글은 13.5px 가 기본입니다. 표와 도장처럼 좁은 곳은 11px 부터 15px 까지 쓰고 제목과 큰 수만 따로 키웁니다. 홈 제목은 `clamp(21px,5.6vw,30px)`, 다른 화면 제목은 `clamp(28px,7vw,40px)` 입니다. 한글은 낱말 단위로 줄을 바꾸고(`word-break: keep-all`) 숫자는 폭이 같은 숫자(`tabular-nums`)를 써서 비교할 때 자리가 흔들리지 않습니다.
 
 <p>
+<img src="public/screenshots/typing-390.png" width="200" alt="주소를 적는 동안의 첫 화면. genrank.com을 적자 건물에서 그 사이트의 글이 꽂힌 창 32개만 노랗게 남고, 입력창 아래에 닫힌 글 수와 GenRank.com 원문 링크가 보인다">
 <img src="public/screenshots/result-390.png" width="200" alt="genrank.com 점검 결과. 도메인 이름, 이번 주 각주에 실린 횟수와 막아 둔 글 수, 실린 질문 목록, 점수 도장, 아치 모양 네 문이 차례로 보인다">
 <img src="public/screenshots/blog-390.png" width="200" alt="티스토리 점검 결과. AI 여섯 곳을 실림과 없음으로 나눈 여섯 칸 아래에 AI별 각주 수 표와 출처">
 <img src="public/screenshots/footnotes-390.png" width="200" alt="AI 출입 명부. 막아 둔 글이 각주에 실린 쪽수를 붉게 적고, 질문 하나의 각주 네 줄 가운데 막힌 곳을 눌러 맞히는 표가 있다">
