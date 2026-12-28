@@ -31,6 +31,15 @@ export function addOneDay(ymd: string): string {
   return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
 }
 
+/** 마감 뒤 심사 기간. refresh.yml 이 새 자료를 받지 않는다. */
+const PAUSE = { from: "2027-01-12", to: "2027-01-19", again: "2027-01-26" };
+/** week 주 다음 주의 자료가 화면에 들어오는 화요일. 휴지 기간에 걸리면 다시 시작한 뒤의 첫 화요일이다. */
+export function reflectDay(week: string): string {
+  let d = week;
+  for (let i = 0; i < 9; i++) d = addOneDay(d);
+  return d >= PAUSE.from && d <= PAUSE.to ? PAUSE.again : d;
+}
+
 /** "2026-12-21 ~ 2026-12-21" 처럼 양끝이 같은 범위는 하루로 줄이고, GenRank reading 날짜는 UTC 기준임을 붙인다 */
 export function fmtReadRange(s: string | null | undefined): string {
   if (!s) return "";

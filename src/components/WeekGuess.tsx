@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { addOneDay } from "@/lib/date";
+import { addOneDay, reflectDay } from "@/lib/date";
 import { genrankSourcesUrl } from "@/lib/genrank";
 
 // 다음 주 값 맞히기: 지난 주들의 실제 값을 보여 주고 다음 주 값을 고르게 한다. 고른 것은 이 브라우저에만 남는다.
@@ -24,7 +24,7 @@ export default function WeekGuess({ weeks }: { weeks: WeekCount[] }) {
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* 저장 불가는 무시 */ }
   }
   function remind() {
-    const d = plus(next, 2);
+    const d = reflectDay(weeks[weeks.length - 1].week);
     const c = (s: string) => s.replace(/-/g, "");
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
     const text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI readable site check//KO", "BEGIN:VEVENT", `UID:guess-${next}@ai-readable-site-check`, `DTSTAMP:${stamp}`,

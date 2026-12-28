@@ -25,7 +25,8 @@ const asked = [...new Map(last.cases.filter((c) => Object.values(c.doors).includ
 export function BuildingTitle() {
   return (
     <>
-      <h1>{homeHeadline}</h1>
+      {/* 닫힘의 색을 제목의 그 말에도 */}
+      <h1>{homeHeadline.split("오지 말라고").flatMap((t, i) => (i ? [<em key={i}>오지 말라고</em>, t] : [t]))}</h1>
       <p className="h1-src">{day(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 원문</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>}</p>
       <ForecastLine />
     </>

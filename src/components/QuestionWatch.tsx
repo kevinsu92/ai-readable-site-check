@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { addOneDay } from "@/lib/date";
+import { reflectDay } from "@/lib/date";
 import { genrankQuestionUrl } from "@/lib/genrank";
 import { sinceSaved, type Cite, type QuestionWeek, type Saved } from "@/lib/footnotes/question-weeks";
 
@@ -41,7 +41,7 @@ function List({ head, total, items }: { head: string; total: number; items: Cite
 }
 
 /** 다음 측정 주(일주일 뒤)를 반영하는 화요일 */
-const nextCheck = (week: string) => { let d = week; for (let i = 0; i < 9; i++) d = addOneDay(d); return day(d); };
+const nextCheck = (week: string) => day(reflectDay(week));
 
 export default function QuestionWatch({ first }: { first: QuestionWeek }) {
   const [now, setNow] = useState(first);
@@ -86,7 +86,7 @@ export default function QuestionWatch({ first }: { first: QuestionWeek }) {
 
   return (
     <details className="qw" id="question-watch" data-testid="question-watch" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{saved ? "맡겨 둔 질문 보기" : "이번 주 바뀐 각주 보기"}</summary>
+      <summary>{saved ? "맡겨 둔 질문 보기" : "최근 바뀐 각주 보기"}</summary>
       <p data-testid="come-back">손님이 AI에게 물을 질문을 맡겨 두세요. 지난번 뒤 바뀐 각주를 보여 드려요. 다음은 {nextCheck(now.week)}이에요.</p>
       <div className="qw-row needs-js">
         {CHIPS.map(([slug, name]) => <button key={slug} type="button" className="ghost" aria-pressed={now.slug === slug} onClick={() => choose(slug)}>{name}</button>)}

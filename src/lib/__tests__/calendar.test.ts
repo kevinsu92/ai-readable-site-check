@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { fold, watchCalendar, watchHost } from "../footnotes/calendar.ts";
+import { reflectDay } from "../date.ts";
 
 const d = JSON.parse(fs.readFileSync("data/derived/footnotes.json", "utf8"));
 const weeks = JSON.parse(fs.readFileSync("data/derived/door-weeks.json", "utf8")).weeks;
@@ -25,4 +26,11 @@ test("달력 구독: 지난 주에 막아 둔 글이 실렸던 사이트는 그 
   const hit = old.cases.find((c: { modelId: string; doors: Record<string, string> }) => c.modelId.startsWith("anthropic/") && c.doors.claude === "shut");
   const host = watchHost(hit.domain)!;
   assert.ok(watchCalendar(d, weeks, host, "https://example.test").includes(`UID:${host}-${old.week}@`));
+});
+
+test("다음 반영일은 마감 뒤 휴지 기간을 건너뛴다", () => {
+  assert.equal(reflectDay("2026-12-27"), "2027-01-05");
+  assert.equal(reflectDay("2027-01-03"), "2027-01-26");
+  assert.equal(reflectDay("2027-01-10"), "2027-01-26");
+  assert.equal(reflectDay("2027-01-24"), "2027-02-02");
 });

@@ -26,7 +26,7 @@ export const PAGES = {
   },
   "/preview": {
     title: "robots.txt 이 줄을 올리면, AI 각주에 어떻게 보일까",
-    description: "검색용 AI 봇을 막는 줄을 켜고 끄면 이번 주 AI 답의 어느 각주에 '막았는데 실림' 도장이 찍히는지 바로 보여 줘요. 출처 GenRank.com.",
+    description: "검색용 AI 봇을 막는 줄을 켜고 끄면 최근 AI 답의 어느 각주에 '막았는데 실림' 도장이 찍히는지 바로 보여 줘요. 출처 GenRank.com.",
     image: "/card/preview",
   },
   "/footnotes": {

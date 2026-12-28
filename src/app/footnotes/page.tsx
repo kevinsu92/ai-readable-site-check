@@ -56,7 +56,7 @@ export default function FootnotesPage() {
       {shared.pages > 0 && <p data-testid="overlap">{d.weekStart} 주에 GenRank가 AI 여섯 곳에 물은 질문 {d.sheets.length}개를 하나씩 세면 각주 {shared.pages.toLocaleString("ko-KR")}건 가운데 {shared.single.toLocaleString("ko-KR")}건은 한 AI만 단 주소였어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>}
       {last?.diff && (
         <section aria-labelledby="week-h" data-testid="week-strip">
-          <h2 id="week-h">이번 주 명부</h2>
+          <h2 id="week-h">최신 주 명부</h2>
           <p>{weekLabel(last.week.week)}. 새로 실린 글 <b>{last.diff.fresh.length}</b>쪽, 계속 실린 글 {last.diff.kept.length}쪽, 빠진 글 {last.diff.gone.length}쪽. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
           <p>{[...issueList].reverse().map((i) => <Link key={i.week.week} href={`/footnotes/week/${i.week.week}`} style={{ marginRight: 16, display: "inline-block", whiteSpace: "nowrap" }}>{weekLabel(i.week.week)} 호</Link>)}</p>
           <p className="hint">{WEEK_NOTE(robotsReadOn)}</p>

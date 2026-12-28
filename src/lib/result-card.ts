@@ -15,7 +15,7 @@ export function resultCard(host: string, doors: Doors, mine?: Mine): ShareCard {
     title: host,
     rows: [],
     doors: families.map((f) => ({ label: FAMILIES[f].label, mark: MARK[doors[f]], shut: doors[f] === "shut" })),
-    sentence: mine?.answers ? `${sentence} 이번 주 AI 답의 각주에는 ${mine.hits.length}번 실렸어요.` : sentence,
+    sentence: mine?.answers ? `${sentence} AI 답의 각주 표본에는 ${mine.hits.length}번 실렸어요.` : sentence,
     foot: ["robots.txt의 첫 화면 규칙을 읽은 값이에요.", mine?.week ? `${mine.week} 주 표본, 출처 GenRank.com` : "출처 GenRank.com"],
   };
 }

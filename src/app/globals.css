@@ -864,3 +864,34 @@ label>.hint{display:block;font-weight:400}
 main>.empty{margin-top:var(--s5)}
 /* 넓은 화면에서 카테고리 목록을 위의 검색 칸, 카드와 같은 폭으로 */
 @media (min-width:720px){.grid{max-width:none}.gen .outputs pre{max-height:440px}}
+
+/* ---- 휴대폰 손질 2026-12-29 --------------------------------
+   빨강은 '닫힘' 한 뜻이다. 제목의 그 말, 닫힌 수, 덧문이 같은 색을 쓴다. */
+.hero h1 em{font-style:normal;color:var(--stamp)}
+.h1-src b{color:var(--stamp);font-weight:800}
+@media (max-width:520px){
+  /* 첫 화면: 큰 제목, 접힌 두 줄은 한 줄로, 건물은 화면 끝까지 */
+  .top{row-gap:0}
+  .hero{padding-top:var(--s3)}
+  .hero h1{font-size:clamp(25px,7.4vw,31px);line-height:1.26;letter-spacing:-.04em;margin-bottom:var(--s3)}
+  .homecheck.home .checkform{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s2)}
+  .homecheck.home .checkform>*{grid-column:1/-1;min-width:0}
+  .homecheck.home .checkform>.qw:not([open]){grid-column:1;align-self:center;margin-top:var(--s2)}
+  .homecheck.home .checkform>.qw:not([open])+.examples{grid-column:2;align-self:center;flex-wrap:nowrap;margin-top:var(--s2)}
+  .bld-lead{align-items:flex-end}.bld-lead b{font-size:72px;line-height:.9;letter-spacing:-.05em}
+  /* 결과: 도메인, 두 수, 도장을 크게 */
+  .cert .vhost{font-size:34px;letter-spacing:-.045em}
+  .cert-when{margin-left:0;font-size:12.5px}
+  .mine-num{gap:0;border-top:2px solid var(--ink)}
+  .mine-num div{padding:var(--s2) 0 var(--s3);border-radius:0}
+  .mine-num div+div{border-left:1px solid var(--rule);padding-left:var(--s3)}
+  .mine-num dd{font-size:60px;line-height:1.1;letter-spacing:-.05em}
+  .mine-num div:first-child dd{color:var(--ink)}
+  .cert .vgrade{justify-content:center;gap:var(--s4);padding:var(--s4) var(--s3)}
+  .cert .vscore{font-size:68px;border-width:4px}
+  .cert .gname{font-size:28px}
+}
+@media (min-width:360px) and (max-width:520px){
+  .homecheck.home .bld svg{width:calc(100% + 2 * var(--s3));max-width:none;margin-inline:calc(-1 * var(--s3));display:block}
+}
+@media (max-width:359px){.cert .vscore{font-size:48px}.cert .gname{font-size:22px}.cert .vgrade{gap:var(--s3)}.mine-num dd{font-size:48px}}
