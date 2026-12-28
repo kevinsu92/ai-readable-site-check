@@ -35,7 +35,7 @@ export function GeneratorForm({ pre = null, block = null, fix = null }: { pre?: 
         <label>
           사이트 주소
           <input placeholder="https://myshop.co.kr" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} inputMode="url" autoComplete="off" aria-invalid={!!siteUrl && !siteValid(siteUrl)} aria-describedby="site-err" />
-          <span id="site-err" className="errmsg" role="status">{!siteUrl || siteValid(siteUrl) ? "" : "http(s) 주소 형식이 아니에요. 예를 들면 https://example.com 입니다. 지금은 example.com 으로 만들어 둡니다."}</span>
+          <span id="site-err" className="errmsg" role="status">{!siteUrl || siteValid(siteUrl) ? "" : "http(s) 주소 형식이 아니에요. 예를 들면 https://example.com 입니다. 주소를 고치기 전에는 파일 속 주소가 example.com 이에요."}</span>
         </label>
         <label>
           사이트 이름
@@ -81,8 +81,8 @@ export function GeneratorForm({ pre = null, block = null, fix = null }: { pre?: 
 
       <div className="outputs">
         <p className="hint">새로 만드는 파일이에요. 이미 robots.txt가 있으면 덮어쓰지 말고 필요한 묶음만 옮겨 주세요.</p>
-        <CopyBlock name="robots.txt" text={robots} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "") || "https://내 도메인"}/robots.txt)에 올리세요.`} />
-        <CopyBlock name="llms.txt" text={llms} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "") || "https://내 도메인"}/llms.txt)에 올리세요.`} />
+        <CopyBlock name="robots.txt" text={robots} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "")}/robots.txt)에 올리세요.`} />
+        {siteUrl.trim() ? <CopyBlock name="llms.txt" text={llms} hint={`사이트 루트(${siteUrl.replace(/\/+$/, "")}/llms.txt)에 올리세요.`} /> : <p className="hint">사이트 주소를 적으면 llms.txt도 여기에 만들어져요.</p>}
       </div>
     </div>
   );

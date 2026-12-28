@@ -1,4 +1,5 @@
 "use client";
+import { parseHist } from "@/lib/history";
 import Link from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
 import { DoorSlot } from "./DoorSlot";
@@ -24,7 +25,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
   useEffect(() => {
     // 이 브라우저에서 마지막으로 점검한 주소를 옥상 창으로 단다
     try {
-      const last = Object.entries(JSON.parse(localStorage.getItem("aisite.check.v1") ?? "{}") as Record<string, { doors?: Mine["doors"] }[]>).at(-1);
+      const last = Object.entries(parseHist(localStorage.getItem("aisite.check.v1"))).at(-1);
       const doors = last?.[1].at(-1)?.doors;
       if (last && doors) setMine({ host: last[0], doors });
     } catch { /* 저장소를 못 쓰면 건너뛴다 */ }

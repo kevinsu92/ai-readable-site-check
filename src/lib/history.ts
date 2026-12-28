@@ -4,6 +4,19 @@ import { FAMILIES, type Door, type Doors, type Family } from "./footnotes/doors.
 
 export interface Snap { at: string; score: number | null; llms: boolean; sitemap: boolean; crawlers: Record<string, string | null>; botChars?: number | null; genrank?: { url: string; name: string; week: string | null } | null; doors?: Doors; cited?: string[] }
 
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** 저장돼 있던 글자를 점검 이력으로 읽는다. 다른 모양의 값은 버려, 화면이 저장값 때문에 멈추지 않게 한다. */
+export function parseHist(raw: string | null): Record<string, Snap[]> {
+  let all: unknown;
+  try { all = JSON.parse(raw ?? "{}"); } catch { return {}; }
+  if (!isObject(all)) return {};
+  return Object.fromEntries(Object.entries(all).flatMap(([host, v]) => {
+    const list = Array.isArray(v) ? v.filter((s): s is Snap => isObject(s) && typeof s.at === "string" && isObject(s.crawlers)) : [];
+    return list.length ? [[host, list]] : [];
+  }));
+}
+
 const sig = (s: Snap) => JSON.stringify([s.score, s.llms, s.sitemap, s.crawlers, s.botChars ?? null, s.doors ?? null, s.cited ?? null]);
 
 /**

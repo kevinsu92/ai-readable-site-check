@@ -29,20 +29,24 @@ function Hit({ g }: { g: ReturnType<typeof group>[number] }) {
   );
 }
 
-/** 결과 맨 위의 '이번 주 각주에 몇 번'. 0번이면 대신 실린 곳을 보여 준다. */
-export default function MyFootnotes({ m, fresh, host, watch = true }: { m: Mine; fresh: string[]; host: string; watch?: boolean }) {
-  if (!m.answers) return <EmptyState id="my-footnotes" />;
+/**
+ * 결과 맨 위의 '이번 주 각주에 몇 번'. 0번이면 대신 실린 곳을 보여 준다.
+ * 0번인 사이트는 횟수 두 줄(head)만 도장 위에 두고, 대신 실린 곳(rest)은 할 일 아래에 둔다.
+ */
+export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m: Mine; fresh: string[]; host: string; watch?: boolean; only?: "head" | "rest" }) {
+  if (!m.answers) return only === "head" ? null : <EmptyState id="my-footnotes" />;
   const rows = group(m.hits, fresh);
   const list = (items: typeof rows) => <ul>{items.map((g) => <Hit key={g.h.key} g={g} />)}</ul>;
   return (
-    <div className="mine" data-testid="my-footnotes">
-      <p className="mine-h">{m.week} 주 AI 답 {m.answers}개의 각주를 살펴봤어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
-      {m.hits.length === 0 ? <p className="mine-zero">이 사이트가 실린 횟수 <b data-testid="mine-hits">0번</b></p> : (
+    <div className="mine" data-testid={only === "rest" ? "my-footnotes-rest" : "my-footnotes"}>
+      {only !== "rest" && <p className="mine-h">{m.week} 주 AI 답 {m.answers}개의 각주를 살펴봤어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
+      {only === "rest" ? null : m.hits.length === 0 ? <p className="mine-zero">이 사이트가 실린 횟수 <b data-testid="mine-hits">0번</b></p> : (
         <dl className="mine-num">
           <div><dt>이 사이트가 실린 횟수</dt><dd data-testid="mine-hits">{m.hits.length}번</dd></div>
           <div><dt>그중 그 AI에게 막아 둔 글</dt><dd>{m.shut}번</dd></div>
         </dl>
       )}
+      {only !== "head" && <>
       {rows.length > 0 && list(rows.slice(0, SHOWN))}
       {rows.length > SHOWN && <details><summary>나머지 {rows.length - SHOWN}줄 더 보기</summary>{list(rows.slice(SHOWN))}</details>}
       {m.instead && !m.instead.top.length && <EmptyState id="instead-none" />}
@@ -53,7 +57,9 @@ export default function MyFootnotes({ m, fresh, host, watch = true }: { m: Mine;
         </>
       )}
       {watch && <WatchLinks host={host} />}
-      <p className="hint">질문 {m.questions}개만 뽑아 본 표본이에요.{m.hits.length === 0 && " AI가 이 사이트를 한 번도 안 썼다는 뜻은 아니에요."} <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
+      </>}
+      {/* 표본이라는 말은 횟수 곁에 둔다. 0번인 사이트는 위(head)에만 적는다 */}
+      {(m.hits.length ? only !== "head" : only !== "rest") && <p className="hint">질문 {m.questions}개만 뽑아 본 표본이에요.{m.hits.length === 0 && " AI가 이 사이트를 한 번도 안 썼다는 뜻은 아니에요."} <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>}
     </div>
   );
 }

@@ -66,7 +66,8 @@ export function buildRobots(o: GenOptions): string {
   }
   if (paths.length) paths.forEach((p) => lines.push(`Disallow: ${p.startsWith("/") ? p : `/${p}`}`));
   else lines.push("Allow: /");
-  lines.push("", `Sitemap: ${site}/sitemap.xml`, "");
+  if (o.siteUrl.trim()) lines.push("", `Sitemap: ${site}/sitemap.xml`);
+  lines.push("");
   return lines.join("\n");
 }
 

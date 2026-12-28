@@ -806,3 +806,21 @@ details.qw>.qw-row{margin-bottom:0}
   .homecheck.home .bldwrap>:not(.bld){max-width:none;break-inside:avoid}
   .homecheck.home .bldwrap>[data-testid=blog-find]{margin-top:var(--s4)}
 }
+
+/* 배포본 눈 확인 2026-12-28: 320~390px 메뉴 끝 글자가 잘렸다 */
+@media (max-width:520px){.top nav{gap:0;margin-left:-4px}.top nav a{padding:0 4px}}
+@media (max-width:359px){.top nav{margin-left:0;justify-content:space-between}.top nav a{padding:0;font-size:12.5px;letter-spacing:-.02em;min-width:var(--hit);justify-content:center}}
+/* 태블릿 폭: 건물 오른쪽이 비지 않게 입력창을 옆에 */
+@media (min-width:720px) and (max-width:899px){
+  .homecheck.home .bld:has(.checkform){max-width:none;display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto 1fr;gap:var(--s4);row-gap:var(--s3);align-items:start}
+  .homecheck.home .bld-face{grid-column:1;grid-row:1 / span 2;min-width:0}
+  .homecheck.home .bld-door-slot{grid-column:2;grid-row:1;min-width:0}
+  .homecheck.home .bld-side{grid-column:2;grid-row:2;min-width:0}
+  .homecheck.home .bld-door-slot .checkform{margin-top:0}
+  .homecheck.home .bld-door-slot .examples .btn{position:relative;min-height:var(--hit)}
+  .homecheck.home .bld-door-slot .examples .btn small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media (min-width:720px){
+  .gen:has([data-testid=write-make]):not(:has(>.outputs)){grid-template-columns:minmax(0,var(--read))}
+  main:has([data-testid=write-make])>p{max-width:var(--read)}
+}

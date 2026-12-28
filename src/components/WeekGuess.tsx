@@ -17,7 +17,7 @@ const plus = (w: string, days: number) => { let d = w; for (let i = 0; i < days;
 export default function WeekGuess({ weeks }: { weeks: WeekCount[] }) {
   const next = plus(weeks[weeks.length - 1].week, 7);
   const [saved, setSaved] = useState<Record<string, string>>({});
-  useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { /* 저장소를 못 쓰면 건너뛴다 */ } }, []);
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "{}"); if (v && typeof v === "object") setSaved(v); } catch { /* 저장소를 못 쓰면 건너뛴다 */ } }, []);
   function pick(id: string) {
     const all = { ...saved, [next]: id };
     setSaved(all);

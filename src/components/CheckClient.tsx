@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import CopyBlock from "./CopyBlock";
 import { addOneDay, addOneMonth, kstDate, kstDateTime } from "@/lib/date";
-import { doorChanges, mergeSnapshot, type Snap } from "@/lib/history";
+import { doorChanges, mergeSnapshot, parseHist, type Snap } from "@/lib/history";
 import MyFootnotes from "./MyFootnotes";
 import WatchLinks from "./WatchLinks";
 import PlatformRecord from "./PlatformRecord";
@@ -40,7 +40,7 @@ const pct1 = (x: number) => `${Math.round(x * 1000) / 10}%`;
 const weekText = (w?: string | null) => { const m = w?.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일 주` : w ?? ""; };
 const KEY = "aisite.check.v1"; // 브라우저 안에만 저장(서버로 보내지 않음)
 export const loadHist = (): Record<string, Snap[]> => {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; }
+  try { return parseHist(localStorage.getItem(KEY)); } catch { return {}; } // 저장소를 못 쓰는 브라우저
 };
 const NAME: Record<string, string> = Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, c.ua]));
 
@@ -261,7 +261,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
       state.kind === "idle" && (
         <p className="examples">
           {embedded ? "예시:" : "내 사이트 전에 결과부터 보려면:"}{" "}
-          {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["daangn.com", "당근"], ["genrank.com", "GenRank"]] as const).map(([d, n]) => (
+          {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["genrank.com", "GenRank"]] as const).map(([d, n]) => (
             <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}><span>{embedded ? n : `${n} 점검 결과 보기`}</span><small>{d}</small></a>
           ))}
         </p>
@@ -338,6 +338,8 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
                 {diff.lines.length ? <ul>{diff.lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p>네 문과 점검 항목, 실린 각주가 지난번 그대로예요.</p>}
               </aside>
             )}
+            {/* 점수 도장보다 이번 주 각주 횟수와 막아 둔 글을 먼저 보인다 */}
+            {r.mine && !platformOf(r.host) && (r.mine.hits.length ? <MyFootnotes m={r.mine} fresh={fresh} host={r.host} watch={false} /> : <MyFootnotes m={r.mine} fresh={fresh} host={r.host} only="head" />)}
             <div className={`vgrade ${rep!.grade}`} data-testid="grade">
               <span className="vscore">{r.score ?? "—"}</span>
               <span className="gtext"><b className="gname">{permitName(rep!.grade, rep!.blocked)}</b><span className="vlabel">{rep!.label}</span></span>
@@ -351,8 +353,6 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
               </div>
             )}
           </div>
-          {/* 이번 주 각주에 실린 사이트는 그 횟수를 할 일보다 먼저 보인다 */}
-          {!!r.mine?.hits.length && !platformOf(r.host) && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} watch={false} />}
           {platformOf(r.host) ? <PlatformRecord platform={platformOf(r.host)!} /> : (
             <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} changes={rep!.todo.file === "robots" && fix?.mode === "merged" ? { added: fix.added ?? "", removed: fix.removed ?? [] } : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
             onRecheck={() => run(r.host, { score: r.score })}
@@ -360,7 +360,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
           )}
           <section className="cert-more" aria-label="GenRank 각주에서 본 이 사이트">
             {!!r.mine?.hits.length && !platformOf(r.host) && <WatchLinks host={r.host} />}
-            {r.mine && !(r.mine.hits.length && !platformOf(r.host)) && !["naverblog", "youtube"].includes(platformOf(r.host) ?? "") && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} />}
+            {r.mine && !(r.mine.hits.length && !platformOf(r.host)) && !["naverblog", "youtube"].includes(platformOf(r.host) ?? "") && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} only={platformOf(r.host) ? undefined : "rest"} />}
             {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
             {(() => {
               const v = r.verdict;
