@@ -85,7 +85,7 @@ AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요
 예보는 채점에서 끝나지 않습니다. 새 주를 채점하는 실행이 그다음 주 범위를 바로 적고, 지난 예보는 맞았든 틀렸든 채점을 못 했든 [예보 장부](https://ai-readable-site-check.vercel.app/about#forecast)에 남깁니다. 범위는 사람이 고르지 않고 마지막으로 잰 값에서 3을 빼고 더합니다(`scripts/forecast.mjs`). 지난 값을 따라가는 쉬운 예보라서 적중이 이어져도 앞일을 잘 맞힌다는 뜻은 아닙니다.
 
 <p>
-<img src="public/screenshots/result-390.png" width="200" alt="genrank.com 점검 결과. 도메인 이름, 점수 도장, 아치 모양 네 문, 이번 주 각주에 실린 횟수와 막아 둔 글 수 두 칸이 차례로 보인다">
+<img src="public/screenshots/result-390.png" width="200" alt="genrank.com 점검 결과. 도메인 이름, 점수 도장, 아치 모양 네 문, 이번 주 각주에 실린 횟수와 막아 둔 글 수 두 수이 차례로 보인다">
 <img src="public/screenshots/blog-390.png" width="200" alt="티스토리 점검 결과. AI 여섯 곳을 실림과 없음으로 나눈 여섯 칸 아래에 AI별 각주 수 표와 출처">
 <img src="public/screenshots/footnotes-390.png" width="200" alt="AI 출입 명부. 막아 둔 글이 각주에 실린 쪽수를 붉게 적고, 질문 하나의 각주 네 줄 가운데 막힌 곳을 눌러 맞히는 표가 있다">
 <img src="public/screenshots/preview-390.png" width="200" alt="이 줄을 올리면 화면. 막을 봇을 고르는 칸과 robots.txt 두 줄, 그 아래 막은 봇의 각주에 붙는 막았는데 실림 도장">
