@@ -64,7 +64,7 @@ export default async function CategoryPage({ params }: P) {
           { "@type": "ListItem", position: 2, name: c.name, item: url } ] },
         { "@type": "Dataset", license: "https://www.genrank.com/terms#data-license", name: `${c.name} AI 추천 상위 브랜드의 AI 크롤러 준비도`, inLanguage: "ko", url,
           description: `AI 답변에서 ${c.name} 카테고리 상위로 추천된 ${rows.length}개 브랜드의 robots.txt와 llms.txt, sitemap 상태입니다.`,
-          creator: { "@type": "Organization", name: "GenRank.com", url: "https://www.genrank.com" }, isBasedOn: genrankCategoryUrl(key),
+          creator: { "@type": "Organization", name: "AI에게 읽히는 사이트인가", url: SITE_URL }, isBasedOn: genrankCategoryUrl(key),
           temporalCoverage: getDataset().meta.week_start, dateModified: getDataset().meta.generated_at },
         { "@type": "ItemList", name: `${c.name} AI 추천 순위`, url, numberOfItems: rows.length,
           itemListElement: rows.map((r) => ({ "@type": "ListItem", position: r.rank, name: r.brand.name, url: `${SITE_URL}/brand/${encodeURIComponent(r.brand.slug)}` })) },

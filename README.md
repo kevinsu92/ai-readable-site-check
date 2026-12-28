@@ -2,9 +2,18 @@
 
 [![CI](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml)
 
-**AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** GenRank API로 받은 2026-12-27 주 답 252개의 각주를 그 사이트의 robots.txt와 맞춰 보니 12개가 그랬습니다. 내 사이트 주소를 넣으면 각주에 몇 번 실렸는지, 어느 AI가 들어올 수 있는지 확인하고 고칠 robots.txt와 llms.txt를 받습니다. 읽었다는 뜻은 아닙니다.
+AI 답의 각주를 그 사이트의 robots.txt와 맞춰 보는 웹 서비스입니다(Next.js, MIT). 파일 하나만 받아 쓰는 점검 스크립트도 들어 있습니다.
 
-**[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write) / [가져다 쓸 코드](#가져다-쓸-수-있는-코드). 나중에 보려면 별을 눌러 두세요.
+**AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** GenRank API로 받은 2026-12-27 주 답 252개 가운데 12개가 그랬습니다. 읽었다는 뜻은 아닙니다.
+
+**[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write) / [가져다 쓸 코드](#가져다-쓸-수-있는-코드)
+
+설치와 키 없이 내 사이트가 AI 검색 봇에게 열렸는지 보려면 아래 두 줄이면 됩니다. CI에 넣어 두고 쓸 수 있으니 나중에 찾으려면 별을 눌러 두세요.
+
+```bash
+curl -O https://raw.githubusercontent.com/kevinsu92/ai-readable-site-check/main/examples/ai-bots.mjs
+node ai-bots.mjs example.com
+```
 
 <p>
 <img src="public/screenshots/home-390.png" width="240" alt="휴대폰 첫 화면. 위에서부터 AI가 자기에게 닫힌 글을 각주로 달았다는 제목, 다음 주 예보 한 줄, 주소 입력창과 확인 단추, 예시 주소, 봇별 닫힌 창 수를 고르는 다섯 칸, 노란 창과 붉은 덧문이 있는 건물">
@@ -13,12 +22,9 @@
 
 **다음 주를 먼저 적습니다.** 2026-12-27 주 각주의 28~34%가 2027-01-03 주에도 같은 질문, 같은 AI의 답에 달릴 것이라고 적어 두었습니다. 맞든 틀리든 [예보 장부](https://ai-readable-site-check.vercel.app/about#forecast)에 남깁니다.
 
-**내 차례.** 내 사이트 주소를 넣으면 그 각주에 내 글이 있는지 봅니다.
+**내 사이트 주소를 넣으면** 각주에 내 글이 몇 번 실렸는지와 어느 AI가 들어올 수 있는지 보여 주고 고칠 robots.txt와 llms.txt를 줍니다. 예를 들어 [genrank.com](https://ai-readable-site-check.vercel.app/check?domain=genrank.com)은 2026-12-27 주 각주에 34번 실렸습니다.
 
-- **나오는 것:** 이번 주 AI 답의 각주에 내 글이 실린 횟수와 그중 막아 둔 글, 검색 봇이 들어올 수 있는지, 고칠 robots.txt와 llms.txt
-- **예:** [genrank.com](https://ai-readable-site-check.vercel.app/check?domain=genrank.com)은 2026-12-27 주 답의 각주에 34번 실렸고 그중 막아 둔 글은 0번입니다. 링크를 열면 가장 최근에 받은 주의 수가 나옵니다.
-
-2026-12-06부터 4주 동안 Claude, GPT, Gemini의 답 504개에 네이버 블로그 각주는 0개였고 검색창 AI는 979개를 달았습니다. 데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
+데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
 
 ## 실행
 
@@ -57,7 +63,7 @@ AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요
 내 사이트 점검
 배포 전날, AI 각주에 내 글이 실렸는지 확인
 [ 내 사이트 주소                ] [확인]
-이번 주 바뀐 각주 보기 +
+최근 바뀐 각주 보기 +
 예시: [이 사이트] [GenRank]
 AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 봇별로 막아 둔 창
@@ -112,14 +118,7 @@ AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 | 각주 주소가 AI 검색 봇에게 열렸는지 판정 | [`src/lib/footnotes/doors.ts`](src/lib/footnotes/doors.ts) |
 | 다음 주 값을 먼저 적고 채점하기 | [`src/lib/footnotes/forecast.ts`](src/lib/footnotes/forecast.ts) |
 
-**파일 하나로 바로 쓰기.** [`examples/ai-bots.mjs`](examples/ai-bots.mjs) 는 설치도 API 키도 없이 도는 점검 스크립트입니다. 그 사이트의 `/robots.txt` 만 읽고 AI 검색 봇에게 열렸는지와 막은 줄을 보여 줍니다(Node 18 이상).
-
-```bash
-curl -O https://raw.githubusercontent.com/kevinsu92/ai-readable-site-check/main/examples/ai-bots.mjs
-node ai-bots.mjs example.com
-```
-
-배포 전에 파일을 검사할 수도 있습니다. 검색 봇이 막혀 있으면 1로 끝나므로 CI 단계에 `node ai-bots.mjs public/robots.txt` 한 줄을 넣으면 됩니다. 내 저장소에 복사해 두고 고쳐 쓰세요.
+**파일 하나로 바로 쓰기.** [`examples/ai-bots.mjs`](examples/ai-bots.mjs) 는 그 사이트의 `/robots.txt` 만 읽고 AI 검색 봇에게 열렸는지와 막은 줄을 보여 줍니다(Node 18 이상). 배포 전에 파일을 검사할 수도 있습니다. 검색 봇이 막혀 있으면 1로 끝나므로 CI 단계에 `node ai-bots.mjs public/robots.txt` 한 줄을 넣으면 됩니다.
 
 ## 색, 여백, 글꼴과 화면 사진
 
@@ -171,6 +170,8 @@ node ai-bots.mjs example.com
 [robots.txt](https://ai-readable-site-check.vercel.app/robots.txt)는 GPTBot, ClaudeBot 같은 AI 크롤러를 이름으로 허용하고 [llms.txt](https://ai-readable-site-check.vercel.app/llms.txt)에 주요 주소를 적었습니다.
 
 ## 블로그를 쓰는 사람에게
+
+2026-12-06부터 4주 동안 Claude, GPT, Gemini의 답 504개에 네이버 블로그 각주는 0개였고 검색창 AI는 979개를 달았습니다.
 
 네이버 블로그나 티스토리 주소를 점검하면 robots.txt 고치기 안내 대신 [AI별 각주 수](src/components/PlatformRecord.tsx)가 나옵니다. 글쓴이가 고칠 수 없는 파일이라서입니다. 12월 6일부터 4주 동안 티스토리는 Claude와 GPT 답에 0번, Gemini 답에 131번 실렸습니다. 각주가 적은 이유는 이 자료로 알 수 없습니다.
 

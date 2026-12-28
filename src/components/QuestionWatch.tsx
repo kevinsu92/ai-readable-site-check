@@ -64,13 +64,20 @@ export default function QuestionWatch({ first }: { first: QuestionWeek }) {
     try { writing = JSON.parse(localStorage.getItem("aisite.write.v1") ?? "{}").slug; } catch { /* 저장소를 못 쓰면 건너뛴다 */ }
     const slug = s?.slug ?? writing;
     if (slug) void choose(slug);
-    get().catch(() => { /* 목록 없이도 첫 질문은 보인다 */ });
+    // 화면이 켜지기 전에 손으로 펼쳐 둔 경우
+    if ((document.getElementById("question-watch") as HTMLDetailsElement | null)?.open) setOpen(true);
     const jump = () => { if (location.hash === "#question-watch") { setOpen(true); document.getElementById("question-watch")?.scrollIntoView(); } };
     jump();
     window.addEventListener("hashchange", jump);
     return () => window.removeEventListener("hashchange", jump);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 질문 목록(/api/questions)은 칸을 펼칠 때 받는다. 접어 둔 동안에는 쓰는 곳이 없다.
+  useEffect(() => {
+    if (open) get().catch(() => { /* 목록 없이도 첫 질문은 보인다 */ });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   function keep(on: boolean) {
     const v = on ? { slug: now.slug, week: now.week, urls: now.urls } : null;

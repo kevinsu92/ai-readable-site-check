@@ -1,11 +1,11 @@
-import { getBrands, getCategories, getDataset, categorySummary, isThinCategory } from "./data";
-import { getFootnotes } from "./footnotes/data";
-import { readiness } from "./readiness";
-import { HOME, homeHeadline } from "./home-headline";
+import { getBrands, getCategories, getDataset, categorySummary, isThinCategory } from "./data.ts";
+import { getFootnotes } from "./footnotes/data.ts";
+import { readiness } from "./readiness.ts";
+import { HOME, homeHeadline } from "./home-headline.ts";
 import fc from "../../data/derived/forecast.json";
 import log from "../../data/derived/forecast-ledger.json";
-import { verdict, type Round } from "./footnotes/forecast";
-import { SITE_URL, GENRANK_ORIGIN } from "./genrank";
+import { verdict, type Round } from "./footnotes/forecast.ts";
+import { SITE_URL, GENRANK_ORIGIN } from "./genrank.ts";
 
 const one = (s: string) => s.replace(/[\r\n\[\]()]+/g, " ").trim();
 

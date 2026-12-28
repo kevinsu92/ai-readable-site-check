@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { issues, type Week } from "./weekly";
+import { issues, type Week } from "./weekly.ts";
 
 /** scripts/footnotes.mjs 가 저장한 주별 사례. 파일이 없으면 빈 목록. */
 export function getIssues(): { robotsReadOn: string; list: ReturnType<typeof issues> } {

@@ -1,4 +1,4 @@
-import type { CrawlerState } from "./types";
+import type { CrawlerState } from "./types.ts";
 
 interface Group { agents: string[]; rules: { allow: boolean; path: string }[] }
 

@@ -1,10 +1,10 @@
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { GET as llmsGet } from "@/app/llms.txt/route";
-import { SITE_URL } from "./genrank";
-import { judge, parseRobots } from "./robots-parse";
-import { AI_CRAWLERS, fixes, readiness, stamps } from "./readiness";
-import type { CrawlerState, Reading } from "./types";
+import { SITE_URL } from "./genrank.ts";
+import { judge, parseRobots } from "./robots-parse.ts";
+import { AI_CRAWLERS, fixes, readiness, stamps } from "./readiness.ts";
+import type { CrawlerState, Reading } from "./types.ts";
 
 /** 이 사이트의 robots.txt·sitemap·llms.txt 를 /check 와 같은 판정 로직으로 빌드 때 점검한다. */
 export async function selfCheck() {

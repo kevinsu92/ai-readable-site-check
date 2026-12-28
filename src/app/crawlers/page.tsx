@@ -19,7 +19,7 @@ export default function Crawlers() {
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", license: "https://www.genrank.com/terms#data-license", name: "AI 크롤러별 허용과 차단 현황 (표본)", inLanguage: "ko", url: `${SITE_URL}/crawlers`,
         description: `GenRank.com이 읽은 ${n}개 브랜드 사이트의 robots.txt 기준 AI 크롤러 허용과 차단 집계입니다.`,
-        creator: { "@type": "Organization", name: "GenRank.com", url: GENRANK_ORIGIN }, isBasedOn: GENRANK_ORIGIN, temporalCoverage: m.week_start, dateModified: m.generated_at }} />
+        creator: { "@type": "Organization", name: "AI에게 읽히는 사이트인가", url: SITE_URL }, isBasedOn: GENRANK_ORIGIN, temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "크롤러별 현황" }]} />
       <h1>AI 크롤러별 허용과 차단 현황</h1>
       <h2 className="sr">브랜드 표본</h2>

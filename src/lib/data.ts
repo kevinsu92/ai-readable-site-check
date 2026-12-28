@@ -1,9 +1,9 @@
 import fs from "node:fs";
-import { tidyDeep } from "./prose";
+import { tidyDeep } from "./prose.ts";
 import path from "node:path";
-import sample from "@/data/sample.json";
-import type { Brand, Category, Dataset } from "./types";
-import { crawlerStateOf, readiness, robotsState } from "./readiness";
+import sample from "../data/sample.json" with { type: "json" };
+import type { Brand, Category, Dataset } from "./types.ts";
+import { crawlerStateOf, readiness, robotsState } from "./readiness.ts";
 
 // 저장본(주 1회 수집·분석) 읽기. 서버 컴포넌트에서만 실행된다. GenRank API 를 직접 읽는 코드는 live.ts·genrank-api.ts 이고,
 // 거기서 실패하면 이 저장본으로 되돌아간다.
@@ -80,7 +80,7 @@ export function findBrandByHost(host: string): Brand | undefined {
   return getBrands().find((b) => b.host && (bare(b.host) === h || h.endsWith("." + bare(b.host))));
 }
 
-import { statsFindings, type ShownFinding } from "./stats";
+import { statsFindings, type ShownFinding } from "./stats.ts";
 /** dataset.findings(있으면 우선) → 없으면 stats.json 으로 조립. 표본·신뢰구간·측정일을 basis 로 함께 돌려준다. */
 export function getFindings(): ShownFinding[] {
   const f = tidyDeep(getDataset().findings ?? []);

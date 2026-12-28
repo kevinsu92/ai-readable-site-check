@@ -1,4 +1,4 @@
-import type { CrawlerState, Reading } from "./types";
+import type { CrawlerState, Reading } from "./types.ts";
 
 /** 점검·생성기·표에서 쓰는 AI 크롤러 (GenRank crawlers 키와 같은 소문자 토큰) */
 export type CrawlerKind = "train" | "search" | "user"; // 학습용 · 검색(AI 답변 근거) · 사용자 요청 시 열람
