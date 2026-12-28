@@ -2,7 +2,7 @@
   "name": "ai-readable-site-check",
   "version": "0.1.0",
   "private": true,
-  "description": "AI에게 읽히는 사이트인가 — GenRank 순위 × AI 크롤러 준비도",
+  "description": "AI가 자기 검색 봇을 막은 글을 각주로 달았는지 확인하고 다음 주 각주를 예보하는 도구. 데이터 GenRank.com",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -15,7 +15,7 @@ export function llmsTxt(): string {
   const brands = getBrands().filter((b) => b.reading).slice(0, 150);
   return `# AI에게 읽히는 사이트인가
 
-> GenRank.com의 AI 추천 순위와 각 브랜드 사이트의 AI 크롤러 준비도(robots.txt, llms.txt, sitemap)를 함께 보여 주고, 내 사이트를 점검해 고칠 robots.txt와 llms.txt를 만들어 주는 도구. 순위 측정 주: ${m.week_start}.
+> AI 답의 각주를 robots.txt와 맞춰 그 AI에게 오지 말라고 적힌 글이 실렸는지 보여 주고, 다음 주에도 남을 각주의 비율을 예보해 채점하는 도구. 내 사이트 주소를 넣으면 각주에 실린 횟수와 들어올 수 있는 AI 봇을 확인하고 고칠 robots.txt와 llms.txt를 받습니다. 데이터 GenRank.com. 각주 측정 주: ${getFootnotes().weekStart}, 순위 측정 주: ${m.week_start}.
 
 ## 첫 화면의 발견
 
@@ -54,7 +54,9 @@ export function llmsFullTxt(): string {
   return `${llmsTxt()}
 ## 이 사이트가 하는 일
 
-- 같은 질문을 여러 AI에 매주 던져 집계한 GenRank.com 순위와, 해당 브랜드 사이트가 AI 크롤러에 열려 있는지를 나란히 보여 줍니다.
+- GenRank.com이 모은 AI 답의 각주를 그 사이트의 robots.txt와 대조합니다. 막혀 있다고 적힌 글이 실렸다고 해서 AI가 읽었다는 뜻은 아닙니다.
+- 다음 주에도 같은 질문, 같은 AI의 답에 남을 각주의 비율을 미리 적고 새 자료가 오면 맞았는지 남깁니다.
+- 분야 화면과 브랜드 화면에는 GenRank.com의 AI 추천 순위와 사이트의 AI 크롤러 준비도를 나란히 보여 줍니다.
 - 준비도 점수(0~100)는 이 사이트가 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다.
 - 표본은 일부 카테고리의 상위권이라 신뢰구간이 넓습니다. 상관은 인과가 아닙니다.
 `;

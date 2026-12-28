@@ -4,7 +4,7 @@
 
 **AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** GenRank API로 받은 2026-12-27 주 답 252개의 각주를 그 사이트의 robots.txt와 맞춰 보니 12개가 그랬습니다. 내 사이트 주소를 넣으면 각주에 몇 번 실렸는지, 어느 AI가 들어올 수 있는지 확인하고 고칠 robots.txt와 llms.txt를 받습니다. 읽었다는 뜻은 아닙니다.
 
-**[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write)
+**[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write) / [가져다 쓸 코드](#가져다-쓸-수-있는-코드). 나중에 보려면 별을 눌러 두세요.
 
 <p>
 <img src="public/screenshots/home-390.png" width="240" alt="휴대폰 첫 화면. 위에서부터 AI가 자기에게 닫힌 글을 각주로 달았다는 제목, 다음 주 예보 한 줄, 주소 입력창과 확인 단추, 예시 주소, 봇별 닫힌 창 수를 고르는 다섯 칸, 노란 창과 붉은 덧문이 있는 건물">
@@ -109,6 +109,8 @@ AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 | 남의 사이트에 요청할 때 robots.txt 지키기 | [`src/lib/robots-gate.ts`](src/lib/robots-gate.ts) |
 | 사용자가 넣은 주소로 안전하게 접속(SSRF 방어) | [`src/lib/safe-fetch.ts`](src/lib/safe-fetch.ts) |
 | llms.txt 검사 | [`src/lib/llms-validate.ts`](src/lib/llms-validate.ts) |
+| 각주 주소가 AI 검색 봇에게 열렸는지 판정 | [`src/lib/footnotes/doors.ts`](src/lib/footnotes/doors.ts) |
+| 다음 주 값을 먼저 적고 채점하기 | [`src/lib/footnotes/forecast.ts`](src/lib/footnotes/forecast.ts) |
 
 ## 색, 여백, 글꼴과 화면 사진
 

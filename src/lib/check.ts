@@ -25,6 +25,8 @@ import type { CrawlerState, Reading } from "./types";
 export interface CheckResult {
   host: string;
   checkedAt: string;
+  /** 저장해 둔 순위(dataset.json)의 측정 주. 저장본 순위를 보일 때만 쓴다. */
+  savedWeek: string;
   reading: Reading;
   perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null; allowPaths: string[] }[];
   robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[]; outcome: RobotsFetchOutcome; truncated: boolean; rfcNote?: string };
@@ -150,6 +152,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   return {
     host,
     checkedAt: new Date().toISOString(),
+    savedWeek: getDataset().meta.week_start,
     reading,
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, operator: c.operator, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua).slice(0, 6) : [] })),
     robots: { status: robots.status, found: robotsOk, missing: robotsMissing, unreadable: !robotsOk && !robotsMissing && !robotsDenied, sitemaps: parsed?.sitemaps.slice(0, 5) ?? [], outcome, truncated: parsed?.truncated ?? false, rfcNote: robotsDenied ? "robots.txt 가 5xx 를 돌려줘 RFC 9309 에 따라 크롤러는 전면 금지로 간주합니다" : robots.status !== null && robots.status >= 400 && robots.status < 500 ? `robots.txt 가 ${robots.status} 를 돌려줘 RFC 9309 에 따라 접근 가능으로 간주합니다(서버가 실제로 막고 있는지는 아래 봇 요청 결과 참고)` : undefined },

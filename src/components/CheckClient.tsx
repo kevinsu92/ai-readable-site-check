@@ -71,6 +71,7 @@ export function icsFor(host: string, origin: string, monthly: boolean): string {
 interface Result {
   host: string;
   checkedAt: string;
+  savedWeek?: string;
   perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null; allowPaths?: string[] }[];
   robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; rfcNote?: string; truncated?: boolean };
   llms: { found: boolean; status: number | null; exists?: boolean; links?: number; note?: string };
@@ -114,6 +115,8 @@ const SCOPE_TEXT = (d: CitedRow) =>
   d.scope === "full" ? `핵심 AI 크롤러 4종 중 ${d.core_blocked}종을 사이트 전체 차단${d.closed.length ? `(${d.closed.map((x) => CORE[x] ?? x).join(", ")})` : ""}`
   : d.scope === "partial" ? "전체 차단은 없고 일부 경로만 제한" : d.scope === "none" ? "AI 봇도 허용(robots.txt 가 없거나 차단 없음)" : "robots.txt 를 읽지 못해 확인 불가";
 const CORE: Record<string, string> = { gptbot: "GPTBot", claudebot: "ClaudeBot", "google-extended": "Google-Extended", perplexitybot: "PerplexityBot" };
+/** 허가증에 보이는 순위의 측정 주. 순위가 없는 사이트에는 주도 없다(인용 출처 집계 주를 대신 쓰지 않는다). */
+const rankWeek = (r: Result) => (r.verdict?.state !== "found" ? null : (r.verdict.source === "live" ? r.genrankLive?.week : r.savedWeek) ?? null);
 type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string; retryable: boolean } | { kind: "done"; r: Result };
 
 // 서버가 첫 HTML 에 입력창·예시 링크를 그대로 렌더링한다(useSearchParams 를 쓰지 않는다). JS 가 없으면 form 이 /check?domain= 으로 이동하고,
@@ -157,7 +160,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
     if (state.kind !== "done") return;
     const r = state.r;
     const h = loadHist();
-    const genrank = r.verdict?.state === "found" && r.verdict.url ? { url: r.verdict.url, name: r.verdict.name ?? r.host, week: r.genrankLive?.week ?? r.compare?.week ?? null } : null;
+    const genrank = r.verdict?.state === "found" && r.verdict.url ? { url: r.verdict.url, name: r.verdict.name ?? r.host, week: rankWeek(r) } : null;
     const merged = mergeSnapshot(h[r.host] ?? [], { at: r.checkedAt, genrank, score: r.score, llms: r.llms.found, botChars: r.botView?.state === "done" ? r.botView.view.textChars : null, sitemap: r.sitemap.found || r.sitemap.listedInRobots, doors: r.doors?.doors, cited: r.mine?.hits.map((x) => x.key), crawlers: Object.fromEntries(r.perCrawler.map((c) => [c.token, c.state])) });
     const was = merged.previous ? doorChanges(merged.previous, r.doors?.doors, r.mine?.hits.map((x) => x.key)) : null;
     const newHits = was?.fresh.length ? [`각주 ${was.fresh.length}곳이 새로 실렸어요`] : [];
@@ -254,7 +257,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
   const fix = r ? mergeRobots(r.robotsText ?? null, intent ? allowFor(intent) : Object.fromEntries(AI_CRAWLERS.filter((c) => c.kind !== "train").map((c) => [c.token, true])), { sitemap: rep && (rep.todo.key === "sitemap" || rep.items.some((i) => i.key === "sitemap" && i.tone === "ok")) ? `${site}/sitemap.xml` : undefined, contentSignal: intent && signal ? CONTENT_SIGNAL[intent] : undefined }) : null;
   const robotsFix = fix?.text ?? "";
   const robotsNote = !fix ? "" : fix.mode === "append" ? ROBOTS_NOTE.append : fix.mode === "new" ? ROBOTS_NOTE.new : ROBOTS_NOTE.merged;
-  const certWeek = r ? weekText(r.genrankLive?.week ?? r.compare?.week ?? r.cited?.week ?? null) : "";
+  const certWeek = r ? weekText(rankWeek(r)) : "";
   const serverBad = !!rep?.items.some((i) => i.key === "server" && i.tone === "bad");
 
   const examples = (
@@ -328,7 +331,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
           <div className="cert">
             <div className="cert-head">
               <span className="cert-tab">열람 허가증</span>
-              <span className="cert-when">{certWeek && <span>GenRank 측정 주 {certWeek}</span>}<span>점검 {kstDateTime(r.checkedAt)}</span></span>
+              <span className="cert-when">{certWeek && <span>GenRank 순위 측정 주 {certWeek}</span>}<span>점검 {kstDateTime(r.checkedAt)}</span></span>
             </div>
             <h2 className="vhost" id="res">{r.host}</h2>
             {again && <p className="since" role="status">방금 다시 읽었어요. 점수는 {again.score === r.score ? `${r.score ?? "—"}점 그대로예요.` : `${again.score ?? "—"}점에서 ${r.score ?? "—"}점이 됐어요.`}</p>}
