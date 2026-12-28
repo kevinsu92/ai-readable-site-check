@@ -17,3 +17,23 @@ export function scoreForecast(baseKeys: string[], next: Sheets): { kept: number;
   const kept = baseKeys.filter((k) => now.has(k)).length;
   return { kept, total: baseKeys.length, pct: Math.round((100 * kept) / baseKeys.length) };
 }
+
+type RawWeek = { slug: string; data: { responses: { model_id: string; citations?: { url: string }[] }[] } }[];
+
+/** 저장해 둔 그 주 원문(data/raw)을 채점할 수 있는 모양으로 바꾼다. 갱신이 늦어 그 주를 지난주로만 받은 때 쓴다. */
+export const fromRaw = (list: RawWeek): Sheets => ({
+  sheets: list.map((q) => ({ slug: q.slug, answers: q.data.responses.map((r) => ({ modelId: r.model_id, footnotes: (r.citations ?? []).map((c) => ({ url: c.url })) })) })),
+});
+
+/** 적어 둔 주의 AI 가 모두 있고 질문이 열에 아홉 넘게 남아 있어야 같은 잣대로 견줄 수 있다. */
+export function comparable(base: { models: string[]; slugs: string[] }, next: Sheets): boolean {
+  const models = new Set(next.sheets.flatMap((s) => s.answers.map((a) => a.modelId)));
+  const slugs = new Set(next.sheets.map((s) => s.slug));
+  return base.models.every((m) => models.has(m)) && base.slugs.filter((s) => slugs.has(s)).length >= base.slugs.length * 0.9;
+}
+
+/** 적어 둔 주의 AI 이름과 질문 */
+export const forecastScope = (d: Sheets) => ({
+  models: [...new Set(d.sheets.flatMap((s) => s.answers.map((a) => a.modelId)))].sort(),
+  slugs: d.sheets.map((s) => s.slug).sort(),
+});

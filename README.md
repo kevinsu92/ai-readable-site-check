@@ -1,23 +1,23 @@
 # AI에게 읽히는 사이트인가
 
-AI가 자기 검색용 봇에게 오지 말라고 robots.txt에 적어 둔 글을 답의 각주로 달았습니다. 2026-12-27 주 답 252개 중 12개입니다. 이 서비스는 AI의 답에 달린 각주를 그 사이트의 robots.txt와 맞춰 보고, 내 사이트에 어느 AI가 들어올 수 있는지 확인해 고칠 파일을 내줍니다. 블로그에 올리려던 글은 내 홈페이지용 파일로 한 벌 더 만듭니다(`/write`). 각주에 달렸다는 것이 AI가 그때 그 글을 읽었다는 뜻은 아닙니다.
+[![CI](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml)
 
-**다음 주를 먼저 적습니다.** 2026-12-27 주 각주 가운데 2027-01-03 주에도 같은 질문, 같은 AI의 답에 다시 달리는 것은 28~34%라고 예보합니다. 지난 세 번은 30%, 29%, 31%였습니다(뒤에 센 값이라 맞힌 것으로 치지 않습니다). 새 주 자료가 오면 주간 작업이 실제 값을 적고 홈의 같은 자리에 맞음이나 틀림을 남깁니다(`scripts/forecast.mjs`, `src/lib/footnotes/forecast.ts`). 적은 때는 이 저장소의 커밋 날짜로 확인할 수 있습니다.
+**AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** 2026-12-27 주 답 252개 중 12개입니다. 내 사이트 주소를 넣으면 각주에 몇 번 실렸는지, 어느 AI가 들어올 수 있는지 확인하고 고칠 robots.txt와 llms.txt를 받습니다. 읽었다는 뜻은 아닙니다.
+
+**[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write)
+
+<p>
+<img src="public/screenshots/home-390.png" width="240" alt="휴대폰 첫 화면. 위에서부터 AI가 자기에게 닫힌 글을 각주로 달았다는 제목, 다음 주 예보 한 줄, 주소 입력창과 확인 단추, 예시 주소, 봇별 닫힌 창 수를 고르는 다섯 칸, 노란 창과 붉은 덧문이 있는 건물">
+<img src="public/screenshots/write-390.png" width="240" alt="올리기 전에 한 벌 더 화면. 번호를 붙인 두 단계로 글 붙여 넣는 칸과 질문 고르기가 있고, 그 아래 질문에 Claude와 GPT가 각주로 단 글 제목이 보인다">
+</p>
+
+**다음 주를 먼저 적습니다.** 2026-12-27 주 각주 가운데 28~34%가 2027-01-03 주에도 같은 질문, 같은 AI의 답에 달릴 것이라고 적어 두었습니다. 맞든 틀리든 홈에 남기고, 적은 때는 커밋 날짜로 확인합니다. 지난 세 번은 30%, 29%, 31%였습니다(뒤에 센 값, `node scripts/forecast-past.mjs`).
 
 - **넣는 것:** 내 사이트 주소
 - **나오는 것:** 이번 주 AI 답의 각주에 내 글이 실린 횟수와 그중 막아 둔 글, 검색 봇이 들어올 수 있는지, 고칠 robots.txt와 llms.txt
 - **예:** [genrank.com](https://ai-readable-site-check.vercel.app/check?domain=genrank.com)은 2026-12-27 주 답의 각주에 34번 실렸고 그중 막아 둔 글은 0번입니다.
 
-**[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write)
-
-<p>
-<img src="public/screenshots/home-390.png" width="240" alt="휴대폰 첫 화면. AI가 자기에게 닫힌 글을 각주로 달았다는 제목, 주소 입력창, 창문이 가득한 건물">
-<img src="public/screenshots/write-390.png" width="240" alt="한 벌 더 화면. 글 붙여 넣는 칸과 고른 질문에 Claude와 GPT가 각주로 단 글 제목">
-</p>
-
-2026-12-06부터 4주 동안 Claude, GPT, Gemini의 답 504개에 네이버 블로그 각주는 0개였고 검색창 AI는 979개를 달았습니다. 2026-12-27 주 AI 답 252개 중 12개는 답한 AI의 검색용 봇에게 막혀 있다고 적힌 글을 각주로 달았습니다([출입 명부](https://ai-readable-site-check.vercel.app/footnotes)). 데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
-
-쓰는 사람은 쇼핑몰과 블로그 운영자입니다. 새 사이트를 배포하기 전날, 블로그에 새 글을 올리기 직전에 엽니다.
+2026-12-06부터 4주 동안 Claude, GPT, Gemini의 답 504개에 네이버 블로그 각주는 0개였고 검색창 AI는 979개를 달았습니다. 데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
 
 ## 실행
 
@@ -80,10 +80,10 @@ AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요
 ```
 
 <p>
-<img src="public/screenshots/result-390.png" width="200" alt="점검 결과에 판정 도장, 네 문, 지금 할 일이 차례로 보인다">
-<img src="public/screenshots/blog-390.png" width="200" alt="티스토리 점검 결과. AI 여섯 곳의 칸과 AI별 각주 수가 보인다">
-<img src="public/screenshots/footnotes-390.png" width="200" alt="AI 출입 명부. 각주 가운데 막힌 곳의 글을 맞히는 문제가 보인다">
-<img src="public/screenshots/preview-390.png" width="200" alt="robots.txt 한 줄을 켜자 각주에 막았는데 실림 도장이 찍혔다">
+<img src="public/screenshots/result-390.png" width="200" alt="genrank.com 점검 결과. 도메인 이름, 점수 도장, 아치 모양 네 문, 이번 주 각주에 실린 횟수와 막아 둔 글 수 두 칸이 차례로 보인다">
+<img src="public/screenshots/blog-390.png" width="200" alt="티스토리 점검 결과. AI 여섯 곳을 실림과 없음으로 나눈 여섯 칸 아래에 AI별 각주 수 표와 출처">
+<img src="public/screenshots/footnotes-390.png" width="200" alt="AI 출입 명부. 막아 둔 글이 각주에 실린 쪽수를 붉게 적고, 질문 하나의 각주 네 줄 가운데 막힌 곳을 눌러 맞히는 표가 있다">
+<img src="public/screenshots/preview-390.png" width="200" alt="이 줄을 올리면 화면. 막을 봇을 고르는 칸과 robots.txt 두 줄, 그 아래 각주마다 붙는 막았는데 실림 도장">
 </p>
 
 **디자인 결정**
