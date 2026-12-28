@@ -20,9 +20,9 @@ export default function ForecastLine() {
     <p className="h1-fc" data-testid="forecast">
       <b>{v === "hit" ? "적중." : v === "miss" ? "빗나감." : "채점 못 함."}</b>{" "}
       {last.actual
-        ? <><span className="nw">{last.low}~{last.high}%라고</span> 적었고 다시 달린 각주는 <span className="nw">{last.actual.pct}%였어요.</span></>
+        ? <>각주의 <span className="nw">{last.actual.pct}%가</span> 일주일 뒤 같은 질문에도 달렸어요. 예보는 <span className="nw">{last.low}~{last.high}%였고</span></>
         : last.missed === "changed" ? "질문이나 AI가 바뀌었어요." : "자료를 못 받았어요."}
-      {open && <>{" "}다음은 <span className="nw">{f.low}~{f.high}%예요.</span></>}{" "}
+      {open && <>{" "}{last.actual ? <>다음은 <span className="nw">{f.low}~{f.high}%예요.</span></> : <>다음은 각주의 <span className="nw">{f.low}~{f.high}%가</span> 일주일 뒤에도 달린다고 봐요.</>}</>}{" "}
       <a href="/about#forecast">예보 장부</a>
     </p>
   );
