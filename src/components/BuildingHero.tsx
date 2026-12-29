@@ -73,8 +73,8 @@ function BlogMore() {
             {run.length > 1 && <p className="hint">{`유튜브는 같은 ${run.length}주 동안 ${tube.map((t) => `${t.name}에 ${t.n}개`).join(", ")}였어요.`}</p>}
             {tries.length > 0 && <ul>{tries.map((q) => <li key={q.slug}><Link href={`/write?q=${q.slug}`} prefetch={false}>{`내 답을 써 볼 질문: ${q.text}`}</Link></li>)}</ul>}
             <ul>{blog.questions.map((q) => <li key={q.slug}><a href={genrankQuestionUrl(q.slug)} rel="noopener">{q.text}</a></li>)}</ul>
+            <p className="bld-try">AI별 기록: <a href="/check?domain=blog.naver.com">네이버 블로그</a> <a href="/check?domain=notice.tistory.com">티스토리</a> <a href="/check?domain=brunch.co.kr">브런치</a></p>
           </details>
-          <p className="bld-try">AI별 기록: <a href="/check?domain=blog.naver.com">네이버 블로그</a> <a href="/check?domain=notice.tistory.com">티스토리</a> <a href="/check?domain=brunch.co.kr">브런치</a></p>
     </div>
   );
 }
@@ -122,7 +122,7 @@ export default function BuildingHero() {
       )}
       <section className="ch ch-again" aria-labelledby="ch-again">
         <h3 id="ch-again">한 주로 끝나지 않았어요</h3>
-        {stayed > 0 && <p className="h1-src h1-again">{`막은 글을 단 ${last.answersWithShut}개 답 가운데 ${stayed}개는 같은 질문, 같은 AI가 `}<Link href="/again">{run}</Link>. <span className="tap nw">GenRank.com 질문{[...new Map(seats.map((s) => [s.slug, s])).values()].map((s, i) => <a key={s.slug} href={genrankQuestionUrl(s.slug)} rel="noopener" aria-label={`GenRank.com 질문: ${s.text}`} className="seat-src">{i + 1}</a>)}</span></p>}
+        {stayed > 0 && <p className="h1-src h1-again">{`막은 글을 단 ${last.answersWithShut}개 답 가운데 ${stayed}개는 같은 질문, 같은 AI가 `}<Link href="/again">{run}</Link>. <span className="tap">GenRank.com 질문{[...new Map(seats.map((s) => [s.slug, s])).values()].map((s, i) => <a key={s.slug} href={genrankQuestionUrl(s.slug)} rel="noopener" aria-label={`GenRank.com 질문: ${s.text}`} className="seat-src">{i + 1}</a>)}</span></p>}
         <p className="bld-second" data-testid="findline"><Link href="/footnotes" prefetch={false}>막힌 글 보기</Link><Link href="/kept">12월 개근 각주 {kept.items.length}개</Link><Link href="/lost" className="nw">{`분실물 ${lost.gone}개`}</Link><Link href="/shelf" prefetch={false}>내 책장</Link><Link href="/same" prefetch={false}>같은 글, 다른 1위</Link><Link href="/first" prefetch={false}>1위에 불 켜기</Link></p>
         <details className="src-fold" data-testid="lead-sources">
         <summary>답 원문: GenRank.com 질문 {asked.length}개</summary>

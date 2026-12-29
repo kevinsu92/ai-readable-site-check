@@ -19,9 +19,9 @@ export default function ForecastLine() {
     <p className="h1-fc" data-testid="forecast">
       <b>{v === "hit" ? "적중." : v === "miss" ? "빗나감." : "채점 못 함."}</b>{" "}
       {last.actual
-        ? <>각주의 <span className="nw">{`${last.low}~${last.high}%가`}</span> 일주일 뒤 같은 AI의 같은 질문에도 달린다고 먼저 적었{v === "hit" ? "고" : "는데"} <span className="nw">{`${last.actual.pct}%였어요.`}</span></>
+        ? <>각주의 <span className="nw">{`${last.low}~${last.high}%가`}</span> 다음 주 같은 AI, 같은 질문에도 남는다고 적었{v === "hit" ? "고" : "는데"} <span className="nw">{`${last.actual.pct}%였어요.`}</span></>
         : <>먼저 적은 <span className="nw">{`${last.low}~${last.high}%는`}</span> {last.missed === "changed" ? "질문이나 AI가 바뀌어" : "자료를 못 받아"} 견줄 수 없었어요.</>}
-      {open && <>{" "}다음은 <span className="nw">{`${f.low}~${f.high}%로`}</span> 적어 뒀어요.</>}{" "}
+      {open && <>{" "}다음은 <span className="nw">{`${f.low}~${f.high}%예요.`}</span></>}{" "}
       <a href="/about#forecast">공개 장부</a>. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a>
       <ForecastGuess target={open ? f.target : undefined} past={last.actual ? { target: last.target, hit: v === "hit" } : undefined} />
     </p>

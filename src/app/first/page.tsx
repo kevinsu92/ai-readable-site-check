@@ -43,7 +43,7 @@ export default async function FirstPage({ searchParams }: { searchParams: Promis
       <form className="checkform" action="/first" method="get">
         <label htmlFor="q">질문</label>
         <div className="row">
-          <select id="q" name="q" defaultValue={q.slug} key={q.slug}>{f.questions.map((x) => <option key={x.slug} value={x.slug}>{x.question}</option>)}</select>
+          <select id="q" name="q" autoComplete="off" defaultValue={q.slug} key={q.slug}>{f.questions.map((x) => <option key={x.slug} value={x.slug}>{x.question}</option>)}</select>
           <button type="submit">이 질문으로</button>
         </div>
       </form>

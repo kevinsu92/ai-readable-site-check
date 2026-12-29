@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { domainToUnicode } from "node:url";
 import raw from "../../../data/derived/same.json";
 import { Crumbs } from "@/components/ui";
 import { aiName } from "@/lib/ai-name";
@@ -48,7 +49,7 @@ export default async function SamePage({ searchParams }: { searchParams: Promise
       </form>
       {site && (
         <section id="mine" aria-labelledby="mine-h">
-          <h2 id="mine-h">{mine ? `${mine.host}의 글 ${mine.items.length}개` : "주소를 다시 확인해 주세요"}</h2>
+          <h2 id="mine-h">{mine ? `${domainToUnicode(mine.host)}의 글 ${mine.items.length}개` : "주소를 다시 확인해 주세요"}</h2>
           {mine && (mine.items.length
             ? <ul className="sm-list">{mine.items.map((i) => <Card key={`${i.slug} ${i.url}`} i={i} />)}</ul>
             : <p role="status">AI 둘 이상이 함께 단 글에는 이 주소가 없어요. AI 하나만 단 글은 여기에 없어요.</p>)}

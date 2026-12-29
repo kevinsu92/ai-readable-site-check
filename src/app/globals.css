@@ -1162,7 +1162,7 @@ table.bfront tr>:last-child>*{background:var(--card)}
 .ft-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#171512;color:#f7f1e6;margin:var(--s3) 0;font-size:13px;line-height:1.3}
 .ft-grid th{padding:6px 2px;font-weight:600;font-size:12px;background:none;border:0;color:inherit;text-align:center}
 .ft-grid tbody th{text-align:left;padding-left:6px}
-.ft-grid td{height:52px;padding:4px;border:1px solid #6b6455;text-align:center;overflow-wrap:anywhere;color:#cfc7b6;background:none}
+.ft-grid td{white-space:normal;height:52px;padding:4px;border:1px solid #6b6455;text-align:center;overflow-wrap:anywhere;color:#cfc7b6;background:none}
 .ft-grid td.on{background:#e8b84a;border-color:#e8b84a;color:#171512;font-weight:800}
 .ft-num{font-size:20px;line-height:1.5;font-weight:700}.ft-num b{font-size:40px;line-height:1.1;color:var(--stamp)}
 /* 적기 전의 한 줄 안내와 "누구에게 닫혔나"를 한 줄에 둔다 */

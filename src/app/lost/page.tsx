@@ -1,3 +1,4 @@
+import { domainToUnicode } from "node:url";
 import { aiName } from "@/lib/ai-name";
 import type { Metadata } from "next";
 import raw from "../../../data/derived/lost.json";
@@ -50,7 +51,7 @@ export default async function LostPage({ searchParams }: { searchParams: Promise
       </form>
       {site && (
         <section id="mine" aria-labelledby="mine-h">
-          <h2 id="mine-h">{mine ? `${mine.host}에서 맡아 둔 글 ${mine.items.length}개` : "주소를 다시 확인해 주세요"}</h2>
+          <h2 id="mine-h">{mine ? `${domainToUnicode(mine.host)}에서 맡아 둔 글 ${mine.items.length}개` : "주소를 다시 확인해 주세요"}</h2>
           {mine && (mine.items.length
             ? <ul className="lost-list">{mine.items.map((i) => <Item key={`${i.slug} ${i.host} ${i.title}`} i={i} />)}</ul>
             : <p role="status">이 주소의 글은 빠진 목록에 없어요. 지난주에 각주가 아니었을 수도 있어요.</p>)}
