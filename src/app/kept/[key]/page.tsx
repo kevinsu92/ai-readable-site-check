@@ -33,6 +33,7 @@ export default async function KeptOne({ params }: Props) {
           {kept.weeks.map((w) => <li key={w}><span>{day(w)} 주</span><b>출석</b></li>)}
         </ol>
         <p>&ldquo;{i.question}&rdquo; 질문에 <b>{i.ai}</b>가 네 번 모두 이 글을 각주로 달았어요.</p>
+        <p className="tap"><a href={genrankQuestionUrl(i.slug)} rel="noopener">{`GenRank.com 원문, ${day(kept.weeks[3])} 주`}</a></p>
         <p className="tap"><a href={i.url} rel="nofollow ugc noopener">{shortPath(i.url) === "/" ? i.domain : shortPath(i.url)}</a></p>
       </div>
       <CopyBlock name="내 글에 붙일 한 줄" text={line} download={false} hint="이 글의 주인이라면 글 끝에 붙여 보세요." />

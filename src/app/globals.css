@@ -572,7 +572,7 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .bld-who span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--hit);border:1.5px solid var(--ink);margin-left:-1.5px;font-size:13px;line-height:1.2}
 .bld-who b{font-size:17px}
 /* 첫 화면에는 수를 세우지 않는다(제목의 답 수 하나만). 봇을 고르면 그 칸의 수만 보인다 */
-.bld-who.quiet b,.bld-who input:not(:checked)+span b{display:none}
+.h1-src .h1-line{display:block}
 .bld-who input:checked+span{background:var(--ink);color:var(--paper)}
 .bld-who input:focus-visible+span{outline:3px solid var(--info);outline-offset:1px}
 .bld svg{display:block;width:100%;height:auto}
@@ -955,5 +955,22 @@ ul.kept a{display:block;padding:var(--s2) 0;color:var(--ink);text-decoration:non
 .homecheck.home .bld-after .h1-fc{margin:0 0 var(--s2);padding-top:var(--s3);border-top:1px solid var(--rule)}
 
 /* 메뉴 다섯 개: 좁은 화면에서도 잘리지 않게 한 줄에 고르게 놓는다 */
-@media (max-width:520px){.top nav{margin-left:0;justify-content:space-between;gap:0}.top nav a{padding:0;font-size:13px;letter-spacing:-.02em}}
-@media (max-width:359px){.top nav a{font-size:11.5px;min-width:0}}
+@media (max-width:520px){.top nav{margin-left:0;justify-content:space-between;gap:0}.top nav a{padding:0;font-size:14px;letter-spacing:-.02em}}
+@media (max-width:374px){.top nav{width:calc(100% + var(--s3));margin-inline:calc(-1*var(--s2))}.top nav a{font-size:12.5px;min-width:36px}}
+/* 새 화면 손질: 4주 개근의 질문 사이를 띄우고, PC 에서는 단추와 주 칸이 화면 폭을 다 쓰지 않게 */
+section:has(>ul.kept) h2{margin-top:var(--s5)}
+.glead em{white-space:nowrap}
+@media (min-width:700px){.gate .gpaste{width:auto;min-width:320px}.again ol{max-width:520px}}
+
+
+/* 홈의 작은 검문 칸 */
+.gmini{margin:0 0 var(--s3)}
+.gmini button{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);width:100%;min-height:52px;padding:var(--s2) var(--s3);background:var(--ink);color:var(--paper);border:0}
+.gmini button b{font-size:15px;white-space:nowrap}
+.gwins{display:flex;gap:4px}
+.gwins i{display:block;width:18px;height:28px;background:#e8b84a;position:relative;overflow:hidden}
+.gwins i.down::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px)}
+@media (prefers-reduced-motion:no-preference){.gwins i.down::after{animation:gdrop .35s ease-out backwards;animation-delay:inherit}}
+.gmini p{margin:var(--s2) 0 0;font-size:14px;line-height:1.55}.gmini p em{font-style:normal;font-weight:700;color:var(--stamp)}
+.gmini p span{display:flex;gap:var(--s3)}.gmini p a{display:inline-flex;align-items:center;min-height:var(--hit)}
+@media (max-width:360px){.gwins i{width:14px}}

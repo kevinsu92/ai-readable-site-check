@@ -20,7 +20,7 @@ export default function AgainPage() {
       <h1>또 그 자리에 막은 글</h1>
       {seats.length === 0 || !latest ? <p>지금은 {RUN}주 이상 이어진 곳이 없어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p> : (
         <>
-          <p className="door-num">같은 질문의 같은 AI 답 <b>{seats.length}곳</b>에 {RUN}주 이상 이어서, 그 AI의 검색 봇을 막아 둔 글이 각주로 달렸어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
+          <p className="door-num">같은 질문의 같은 AI 답 <b>{seats.length}개</b>에 {RUN}주 이상 이어서, 그 AI의 검색 봇을 막아 둔 글이 각주로 달렸어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
           <p className="hint">글은 주마다 달라질 수 있어요. 막은 글을 단 적 있는 질문과 AI의 짝은 {ever}곳이고 {monthDay(latest)} 주까지 이어진 것만 펴 놓았어요. 읽었다는 뜻이나 위반이라는 뜻은 아니에요.</p>
           {seats.map((s) => (
             <section key={`${s.slug}|${s.modelId}`} className="again">

@@ -57,8 +57,9 @@ console.log("ok  /check?domain=잘못된값 → 서버 렌더 오류 안내");
 ok(/AI 봇 접속은 robots.txt가 허용할 때만/.test(home) && /about#ua-simulation/.test(home), "홈: 시뮬레이션 요청 고지와 /about#ua-simulation 링크가 첫 HTML 에 없음");
 // UX: 홈은 짧아야 한다 — H2 3개 이하, 본문 310어절 이하(접힌 목록은 제목만 셈), 결과 영역(aria-live)과 근거 한 줄이 있어야 한다.
 const h2s = (home.match(/<h2[ >]/g) ?? []).length;
-const bodyText = home.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<header[\s\S]*?<\/header>/g, " ").replace(/<footer[\s\S]*?<\/footer>/g, " ").replace(/<details[^>]*>\s*(<summary[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g, "$1").replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-const words = bodyText.split(" ").length;
+const bodyText = home.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<header[\s\S]*?<\/header>/g, " ").replace(/<footer[\s\S]*?<\/footer>/g, " ").replace(/<details[^>]*>\s*(<summary[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g, "$1").replace(/<!--[\s\S]*?-->/g, "").replace(/<\/?(?:b|em)(?: [^>]*)?>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+// 굵은 글씨 뒤의 조사("12개"+"가")는 한 말이고, 태그 사이에 남은 마침표 하나는 말이 아니다.
+const words = bodyText.split(" ").filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 ok(h2s <= 3, `홈: h2 ${h2s}개 (3개 이하여야 함)`);
 ok(words <= 310, `홈: 본문 ${words}어절 (310어절 이하여야 함)`);
 ok(/data-testid="result-region"/.test(home) && /aria-live="polite"/.test(home), "홈: 결과 영역(aria-live)이 첫 HTML 에 없음");

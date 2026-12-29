@@ -34,7 +34,7 @@ export function MyStrip({ host, lit, classOf, shutNow, week }: { host: string; l
       <p role="status">
         {host && (lit.length
           ? <><b>{host}</b>의 글 {lit.length}쪽이 건물에 있어요. 지금 고른 봇에게 닫힌 글은 <b>{shutNow}쪽</b>이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>, {week} 주.</>
-          : whyDark(host) === "shared" ? <><b>{host}</b> 주소는 여러 사람이 함께 써서 내 글만 골라 켤 수 없어요. 확인을 누르면 직접 점검해요.</>
+          : whyDark(host) === "shared" ? <><b>{host}</b> 주소는 여러 사람이 함께 써서 내 글만 골라 켤 수 없어요. 내이름.{host}처럼 내 주소를 적어 주세요. 확인을 누르면 직접 점검해요.</>
           : whyDark(host) === "left" ? <>구글, 네이버, 유튜브, 레딧 글은 이 건물에서 뺐어요. 확인을 누르면 직접 점검해요.</>
           : <><b>{host}</b> 창은 이 건물에 없어요. 확인을 누르면 직접 점검해요.</>)}
       </p>

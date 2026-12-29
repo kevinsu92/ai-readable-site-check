@@ -3,6 +3,9 @@
 import { excludedReason, judgeAll, type Doors, type Excluded, type Family } from "./footnotes/doors.ts";
 
 export const MAX_LINKS = 20;
+/** 남이 적은 robots.txt 를 맞춰 보는 비용의 상한: 경로는 앞 1,024자만 보고, 한 요청의 계산이 이 시간을 넘으면 나머지는 모름. */
+export const MAX_PATH = 1024;
+export const JUDGE_BUDGET_MS = 1500;
 
 /** 흔한 추적 꼬리표는 떼고, 같은 주소는 한 번만. */
 export function cleanUrl(raw: string): string | null {
@@ -41,8 +44,9 @@ export type RobotsGet = (host: string, scheme: "http" | "https") => Promise<{ st
 export const robotsText = (status: number | null, text: string): string | null =>
   status === 200 ? (/<html[\s>]/i.test(text.slice(0, 500)) ? "" : text) : status !== null && status >= 400 && status < 500 && status !== 429 ? "" : null;
 
-export async function judgeLinks(urls: string[], get: RobotsGet): Promise<Verdict[]> {
+export async function judgeLinks(urls: string[], get: RobotsGet, budget = JUDGE_BUDGET_MS): Promise<Verdict[]> {
   const cache = new Map<string, Promise<string | null>>();
+  let spent = 0;
   return Promise.all(urls.map(async (url) => {
     const u = new URL(url);
     let robots = cache.get(u.origin);
@@ -52,6 +56,10 @@ export async function judgeLinks(urls: string[], get: RobotsGet): Promise<Verdic
       const why = excludedReason(u.hostname, f);
       if (why) excluded[f] = why;
     }
-    return { url, host: u.hostname.replace(/^www\./, ""), doors: judgeAll(await robots, u.pathname + u.search), excluded };
+    const text = await robots;
+    const t = Date.now();
+    const doors = judgeAll(spent < budget ? text : null, (u.pathname + u.search).slice(0, MAX_PATH));
+    spent += Date.now() - t;
+    return { url, host: u.hostname.replace(/^www\./, ""), doors, excluded };
   }));
 }

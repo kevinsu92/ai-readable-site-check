@@ -57,19 +57,21 @@ export function parseRobots(input: string): { groups: Group[]; sitemaps: string[
 
 const MAX_PATTERN = 4096; // 이보다 긴 규칙은 비정상으로 보고 무시한다(처리 시간 상한)
 
-/** `*`(임의 문자열)와 끝의 `$`(경로 끝)만 지원하는 글롭 매칭. 정규식을 쓰지 않아 길고 별이 많은 규칙에도 역추적 폭주가 없다. */
+/** `*`(임의 문자열)와 끝의 `$`(경로 끝)만 지원하는 글롭 매칭. `*` 사이 조각을 앞에서부터 차례로 찾는다.
+ *  글자 하나씩 되돌아가는 방식은 `*aaa…b` 같은 규칙 수백 줄과 긴 경로에서 서버를 수십 초 멈췄다. */
 function globMatch(pat: string, s: string): boolean {
   const anchored = pat.endsWith("$");
-  const p = anchored ? pat.slice(0, -1) : pat + "*"; // 끝에 $ 가 없으면 접두 일치
-  let i = 0, j = 0, star = -1, mark = 0;
-  while (i < s.length) {
-    if (j < p.length && p[j] === "*") { star = j++; mark = i; }
-    else if (j < p.length && p[j] === s[i]) { i++; j++; }
-    else if (star >= 0) { j = star + 1; i = ++mark; }
-    else return false;
+  const parts = (anchored ? pat.slice(0, -1) : pat).split("*");
+  if (parts.length === 1) return anchored ? s === parts[0] : s.startsWith(parts[0]);
+  if (!s.startsWith(parts[0])) return false;
+  const end = anchored ? parts.pop()! : "";
+  let i = parts[0].length;
+  for (const p of parts.slice(1)) {
+    const at = s.indexOf(p, i);
+    if (at < 0) return false;
+    i = at + p.length;
   }
-  while (j < p.length && p[j] === "*") j++;
-  return j === p.length;
+  return !anchored || (s.length - end.length >= i && s.endsWith(end));
 }
 
 export function matches(pattern: string, path: string): number {

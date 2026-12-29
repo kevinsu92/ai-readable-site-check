@@ -26,3 +26,13 @@ test("답 검문: 대화 공유 링크는 세지 않고, https 없이 적은 줄
   assert.equal(isShareLink("https://chatgpt.com/g/abc"), false);
   assert.deepEqual(extractLinks("https://claude.ai/share/x\nwww.a.kr/news/1\nb.co.kr\n값은 3.5배예요."), ["https://www.a.kr/news/1", "https://b.co.kr/"]);
 });
+
+test("답 검문: 악의적인 robots.txt 와 긴 주소 스무 개도 몇 초 안에 끝낸다", async () => {
+  const rule = `Disallow: /*${"a".repeat(1000)}b\n`;
+  const robots = `User-agent: *\n${rule.repeat(490)}`;
+  const urls = Array.from({ length: 20 }, (_, i) => `https://s${i}.example.com/${"a".repeat(1900)}`);
+  const t = Date.now();
+  const got = await judgeLinks(urls, async () => ({ status: 200, text: robots }));
+  assert.equal(got.length, 20);
+  assert.ok(Date.now() - t < 5000, `${Date.now() - t}ms`);
+});

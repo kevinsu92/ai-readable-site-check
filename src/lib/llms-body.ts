@@ -8,7 +8,7 @@ import doorWeeks from "../../data/derived/door-weeks.json";
 import { verdict, type Round } from "./footnotes/forecast.ts";
 import { SITE_URL, GENRANK_ORIGIN } from "./genrank.ts";
 
-const one = (s: string) => s.replace(/[\r\n\[\]()]+/g, " ").trim();
+const one = (s: string) => s.replace(/[\r\n\[\]]+/g, " ").trim();
 
 export function llmsTxt(): string {
   const door = doorWeeks.weeks[doorWeeks.weeks.length - 1];

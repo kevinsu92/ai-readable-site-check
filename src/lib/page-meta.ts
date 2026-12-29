@@ -40,7 +40,7 @@ export const PAGES = {
     image: "/card/kept",
   },
   "/again": {
-    title: "4주째 막은 글이 달린 자리",
+    title: "4주 넘게 이어서 막은 글이 달린 자리",
     description: "같은 질문의 같은 AI 답에 4주 이상 이어서, 그 AI의 검색 봇을 막아 둔 글이 각주로 달린 곳을 보여 줘요. 글은 주마다 달라질 수 있어요. 출처 GenRank.com.",
     image: "/card/again",
   },
