@@ -8,7 +8,7 @@ const RAW_KEY: Record<string, "robots" | "llms" | "sitemap" | "home" | undefined
 const FILE: Record<string, string> = { robots: "/robots.txt", crawlers: "/robots.txt", sitemap: "/sitemap.xml", llms: "/llms.txt", https: "/" };
 
 /** 점검 항목 하나의 ‘왜 중요한가 · 이렇게 고치기 · 원 응답 보기’ (접힘) */
-export default function FindingDetail({ k, raw, serverRows }: { k: string; raw?: Partial<Record<string, RawResp>>; serverRows?: string[] }) {
+export default function FindingDetail({ k, title, raw, serverRows }: { k: string; title: string; raw?: Partial<Record<string, RawResp>>; serverRows?: string[] }) {
   const [open, setOpen] = useState(false);
   const g = GUIDE[k];
   if (!g) return null;
@@ -16,7 +16,7 @@ export default function FindingDetail({ k, raw, serverRows }: { k: string; raw?:
   const r = rk ? raw?.[rk] : undefined;
   return (
     <span className="finding" style={{ display: "block", marginTop: 4 }} data-testid={`finding-${k}`}>
-      <button type="button" className="linkbtn" style={{ fontSize: 14 }} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "접기" : "왜 중요하고 어떻게 고치나요"}</button>
+      <button type="button" className="linkbtn" style={{ fontSize: 14 }} aria-expanded={open} aria-label={`${open ? "접기" : "왜 중요하고 어떻게 고치나요"}: ${title}`} onClick={() => setOpen(!open)}>{open ? "접기" : "왜 중요하고 어떻게 고치나요"}</button>
       {open && <span style={{ display: "block" }}>
       <span style={{ display: "block", margin: "6px 0" }}><b>왜 중요한가요?</b> {g.why}</span>
       <span style={{ display: "block", margin: "6px 0" }}><b>이렇게 고치세요.</b> {g.how}</span>

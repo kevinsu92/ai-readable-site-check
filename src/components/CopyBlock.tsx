@@ -25,7 +25,7 @@ export default function CopyBlock({ name, text, hint, download: canDownload = tr
       <div className="outhead">
         <h3>{name}</h3>
         <div>
-          <button type="button" data-testid={`copy-${name.replace(/\W+/g, "-")}`} onClick={copy}>복사</button> {canDownload && <button type="button" className="ghost" onClick={download}>다운로드</button>}
+          <button type="button" data-testid={`copy-${name.replace(/\W+/g, "-")}`} aria-label={`${name} 복사`} onClick={copy}>복사</button> {canDownload && <button type="button" className="ghost" aria-label={`${name} 다운로드`} onClick={download}>다운로드</button>}
         </div>
       </div>
       <pre tabIndex={0} aria-label={`${name} 내용`}>{text}</pre>

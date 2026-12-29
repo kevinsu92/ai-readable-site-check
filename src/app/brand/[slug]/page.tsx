@@ -55,20 +55,31 @@ export default async function BrandPage({ params }: P) {
   const lo = await liveOverview(b.id, getDataset().meta.week_start);
   const ov = lo.data;
   const reading = toReading(ov?.entity.site?.reading) ?? b.reading;
+  const savedWeek = getDataset().meta.week_start;
+  const liveRanked = !!ov?.categories?.length;
+  // 새로 읽은 순위의 전주는 같은 응답의 추세에서만 가져온다. 저장본의 전주 순위는 다른 주의 값이다.
+  const lastWeekRank = (key: string) => {
+    const points = ov?.trend?.find((t) => t.category.key === key)?.points;
+    return points && points.at(-1)?.week_start === lo.status.week ? (points.at(-2)?.rank ?? null) : null;
+  };
   const categories = bestFirst(ov?.categories?.length
-    ? ov.categories.map((c) => ({ key: c.key, name: c.name_ko as string | undefined, rank: c.rank, total: c.total, previous_rank: b.categories.find((x) => x.key === c.key)?.previous_rank ?? null }))
+    ? ov.categories.map((c) => ({ key: c.key, name: c.name_ko as string | undefined, rank: c.rank, total: c.total, previous_rank: lastWeekRank(c.key) }))
     : b.categories.map((c) => ({ ...c, name: undefined as string | undefined })));
   const score = readiness(reading);
   const todo = fixes(reading);
   const url = `${SITE_URL}/brand/${encodeURIComponent(b.slug)}`;
   const top = categories[0];
-  const week = lo.status.week ?? getDataset().meta.week_start;
+  const week = lo.status.week ?? savedWeek;
+  const rankWeek = liveRanked ? week : savedWeek;
+  const liveReading = !!toReading(ov?.entity.site?.reading);
   const topCat = top ? getCategory(top.key) : undefined;
   // noindex 인 카테고리 화면은 구조화 데이터의 경로에 넣지 않는다
   const crumbCat = topCat && !isThinCategory(topCat.key) ? topCat : undefined;
   // 같은 카테고리의 앞뒤 순위 브랜드로 내부 링크
-  const peers = topCat
-    ? topCat.rankings.filter((r) => Math.abs(r.rank - top.rank) <= 2 && r.id !== b.id).map((r) => brandById(r.id)).filter((x): x is NonNullable<typeof x> => !!x)
+  // 앞뒤 순위는 저장 조사 안에서만 견준다
+  const savedRank = topCat?.rankings.find((r) => r.id === b.id)?.rank;
+  const peers = topCat && savedRank !== undefined
+    ? topCat.rankings.filter((r) => Math.abs(r.rank - savedRank) <= 2 && r.id !== b.id).map((r) => brandById(r.id)).filter((x): x is NonNullable<typeof x> => !!x)
     : [];
   return (
     <>
@@ -85,7 +96,7 @@ export default async function BrandPage({ params }: P) {
         <header>
           <p className="eyebrow">{topCat?.name ?? "브랜드"}{b.host ? `, ${b.host}` : ""}</p>
           <h1>{b.name}</h1>
-          {top && <p className="lead">AI 추천 {top.rank}위 / {top.total}곳{top.previous_rank ? ` (전주 ${top.previous_rank}위)` : ""} <span className="source"><a href={genrankBrandUrl(b.slug)} rel="noopener">GenRank.com 원문</a>, {week} 주</span></p>}
+          {top && <p className="lead">AI 추천 {top.rank}위 / {top.total}곳{top.previous_rank ? ` (전주 ${top.previous_rank}위)` : ""} <span className="source"><a href={genrankBrandUrl(b.slug)} rel="noopener">GenRank.com 원문</a>, {rankWeek} 주</span></p>}
         </header>
         <SampleBanner />
         {!reading ? (
@@ -130,7 +141,7 @@ export default async function BrandPage({ params }: P) {
           </>
         )}
         <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="순위와 사이트 읽기 결과" />
-        <SourceNote what="reading" href={genrankBrandUrl(b.slug)} linkText={`원문: GenRank.com ${b.name} 순위와 사이트 읽기`} />
+        <SourceNote what="reading" read={liveReading ? (ov?.entity.site?.reading?.read_at?.slice(0, 10) ?? null) : undefined} href={genrankBrandUrl(b.slug)} linkText={`원문: GenRank.com ${b.name} 순위와 사이트 읽기`} />
       </article>
       {ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0) && (
         <section aria-labelledby="ov">
@@ -168,17 +179,18 @@ export default async function BrandPage({ params }: P) {
                 ? <Link href={`/category/${c.key}`}>{categoryLabel(c.name, getCategory(c.key)?.name)}</Link>
                 : <span>{categoryLabel(c.name)}</span>}
               <span className="rk2">{c.rank}위 <small>/ {c.total}곳{c.previous_rank ? `, 전주 ${c.previous_rank}위` : ""}</small></span>
-              <span className="source"><a className="src-link" href={genrankCategoryUrl(c.key)} rel="noopener" aria-label={`원문: GenRank.com ${categoryLabel(c.name, getCategory(c.key)?.name)} 순위, ${week} 주`}>GenRank.com 원문</a>, {week} 주</span>
+              <span className="source"><a className="src-link" href={genrankCategoryUrl(c.key)} rel="noopener" aria-label={`원문: GenRank.com ${categoryLabel(c.name, getCategory(c.key)?.name)} 순위, ${rankWeek} 주`}>GenRank.com 원문</a>, {rankWeek} 주</span>
             </li>
           ))}
         </ul>
         {peers.length > 0 && (
           <>
             <h2>같은 카테고리 앞뒤 순위</h2>
+            <p className="source">{savedWeek} 주에 저장한 조사의 순위예요.</p>
             <ul className="inline">{peers.map((p) => <li key={p.id}><Link href={`/brand/${encodeURIComponent(p.slug)}`}>{p.name}</Link></li>)}</ul>
           </>
         )}
-        <SourceNote week={week} href={genrankBrandUrl(b.slug)} linkText={`원문: GenRank.com ${b.name} 인용 출처와 추세`} />
+        <SourceNote week={rankWeek} href={genrankBrandUrl(b.slug)} linkText={`원문: GenRank.com ${b.name} 인용 출처와 추세`} />
       </section>
     </>
   );

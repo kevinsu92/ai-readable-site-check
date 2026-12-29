@@ -24,10 +24,12 @@ type P = { params: Promise<{ key: string }> };
 async function rankedRows(key: string) {
   // 순위는 GenRank API(/categories/{key}/rankings)에서 읽고, 실패하면 저장본을 쓴다. 사이트 읽기(도장)는 저장본.
   const lr = await liveRanks(key, getDataset().meta.week_start);
+  // 새 주 순위를 읽었으면 그 주에 순위가 있는 곳만 남긴다. 저장본 순위를 새 주 제목 아래에 섞지 않는다.
   const rows = categoryRows(key)
-    .map((r) => {
-      const l = lr.ranks?.get(r.id);
-      return l ? { ...r, rank: l.rank, score: l.score, previous_rank: l.previous_rank } : r;
+    .flatMap((r) => {
+      if (!lr.ranks) return [r];
+      const l = lr.ranks.get(r.id);
+      return l ? [{ ...r, rank: l.rank, score: l.score, previous_rank: l.previous_rank }] : [];
     })
     .sort((a, b) => a.rank - b.rank);
   return { lr, rows };
@@ -65,7 +67,7 @@ export default async function CategoryPage({ params }: P) {
         { "@type": "Dataset", license: "https://www.genrank.com/terms#data-license", name: `${c.name} AI 추천 상위 브랜드의 AI 크롤러 준비도`, inLanguage: "ko", url,
           description: `AI 답변에서 ${c.name} 카테고리 상위로 추천된 ${rows.length}개 브랜드의 robots.txt와 llms.txt, sitemap 상태입니다.`,
           creator: { "@type": "Organization", name: "AI에게 읽히는 사이트인가", url: SITE_URL }, isBasedOn: genrankCategoryUrl(key),
-          temporalCoverage: getDataset().meta.week_start, dateModified: getDataset().meta.generated_at },
+          temporalCoverage: week, dateModified: getDataset().meta.generated_at },
         { "@type": "ItemList", name: `${c.name} AI 추천 순위`, url, numberOfItems: rows.length,
           itemListElement: rows.map((r) => ({ "@type": "ListItem", position: r.rank, name: r.brand.name, url: `${SITE_URL}/brand/${encodeURIComponent(r.brand.slug)}` })) },
       ] }} />
@@ -101,7 +103,7 @@ export default async function CategoryPage({ params }: P) {
         </>
       )}
       <StatusLine s={lr.status} every="6시간" href={genrankCategoryUrl(key)} what={`${c.name} 순위${lr.total ? ` (전체 ${lr.total}곳 중)` : ""}`} />
-      <SourceNote href={genrankCategoryUrl(key)} linkText={`원문: GenRank.com ${c.name} 순위`} label="순위 원본 보기" />
+      <SourceNote week={week} href={genrankCategoryUrl(key)} linkText={`원문: GenRank.com ${c.name} 순위`} label="순위 원본 보기" />
       <p className="after-source"><Link className="btn" href="/check">내 사이트도 점검하기</Link></p>
       <h2>다른 카테고리</h2>
       <ul className="inline">{others.map((o) => <li key={o.key}><Link href={`/category/${o.key}`}>{o.name}</Link></li>)}</ul>

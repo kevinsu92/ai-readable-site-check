@@ -52,7 +52,7 @@ export default function TodoActions({ text, file, fileText, prompt, needsInput =
           )}
           <div className="actions">
             <button type="button" data-testid="todo-copy" onClick={() => copy(fileText, "복사했어요.")}>{name} 복사</button>{" "}
-            <button type="button" className="ghost" onClick={save}>다운로드</button>
+            <button type="button" className="ghost" aria-label={`지금 할 일의 ${name} 다운로드`} onClick={save}>다운로드</button>
           </div>
           {onRecheck && (
             <div className="actions" data-testid="recheck">

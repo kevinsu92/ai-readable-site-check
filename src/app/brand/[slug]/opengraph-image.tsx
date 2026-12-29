@@ -1,5 +1,5 @@
 import { ogImage, ogSize } from "@/lib/og";
-import { getBrand, getBrands, getCategory } from "@/lib/data";
+import { getBrand, getBrands, getCategory, getDataset } from "@/lib/data";
 import { readiness, stamps } from "@/lib/readiness";
 
 export const size = ogSize;
@@ -15,7 +15,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const L = { ok: "열림", partial: "일부", denied: "차단", blank: "없음", unknown: "미확인" } as const;
   const top = [...b.categories].sort((a, c) => a.rank - c.rank)[0];
   return ogImage({
-    kicker: `${getCategory(top?.key ?? "")?.name ?? "브랜드"}${top ? `, AI 추천 ${top.rank}위` : ""}`,
+    kicker: `${getCategory(top?.key ?? "")?.name ?? "브랜드"}${top ? `, ${getDataset().meta.week_start} 주 AI 추천 ${top.rank}위` : ""}`,
     title: b.name,
     note: b.reading ? "GenRank가 읽은 값으로 계산한 준비도" : "사이트 읽기 측정 전",
     big: r === null ? undefined : String(r),

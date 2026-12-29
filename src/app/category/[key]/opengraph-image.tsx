@@ -1,5 +1,5 @@
 import { ogImage, ogSize } from "@/lib/og";
-import { categorySummary, getCategories, getCategory } from "@/lib/data";
+import { categorySummary, getCategories, getCategory, getDataset } from "@/lib/data";
 
 export const size = ogSize;
 export const contentType = "image/png";
@@ -14,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ key: string 
   return ogImage({
     kicker: `AI 추천 브랜드 ${s.rows}곳 중 ${s.measured}곳 측정`,
     title: c.name,
-    note: `상위권 평균 ${s.topAvg ?? "—"}점, 하위권 평균 ${s.bottomAvg ?? "—"}점`,
+    note: `상위권 평균 ${s.topAvg ?? "—"}점, 하위권 평균 ${s.bottomAvg ?? "—"}점 (${getDataset().meta.week_start} 주 조사)`,
     big: s.topAvg === null ? undefined : String(s.topAvg),
     stamps: "상위권 준비도",
   });

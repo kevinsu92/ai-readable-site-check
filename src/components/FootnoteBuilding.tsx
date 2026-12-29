@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useContext, useEffect, useRef, useState, useMemo } from "react";
 import { DoorSlot } from "./DoorSlot";
 import { MyStrip, useTyped } from "./BuildingLive";
-import { isMine } from "@/lib/footnotes/typed";
+import { isMine, whyDark } from "@/lib/footnotes/typed";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { layout, PREV_BIT, UNKNOWN_BIT, type View } from "@/lib/footnotes/building-view";
 import type { Door, Family } from "@/lib/footnotes/doors";
@@ -46,7 +46,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
   const bit = who === "any" ? ANY : 1 << VISIT.findIndex(([f]) => f === who);
   const host = mine?.host.replace(/^www\./, "");
   const closed = v.floors.flatMap((f) => f.windows).filter((w) => w[2] >= 0 && w[1] & bit && (!only || w[1] & PREV_BIT)).map((w) => w[2]);
-  const myWindows = host ? v.floors.flatMap((f) => f.windows).filter((w) => w[0] === host).length : 0;
+  const myWindows = host ? v.floors.flatMap((f) => f.windows).filter((w) => isMine(w[0], host)).length : 0;
   const d = open === null ? null : v.details[open];
   // 옥상 창: 고른 방문객에게 닫혔으면 덧문, 모르면 점선. 다른 AI 를 몰라도 닫힘은 그대로 보인다
   const shutBits = mine ? VISIT.reduce((n, [f], i) => (mine.doors[f] === "shut" ? n | (1 << i) : n), 0) : 0;
@@ -94,7 +94,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         {v.floors.map((f, n) => (
           <g key={f.name}>
             {f.windows.map((w, i) => (
-              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && w[0] === host ? " mine" : ""}${isMine(w[0], typed.host) ? " lit" : ""}`} />
+              <rect key={i} x={g.floors[n].at[i][0].toFixed(1)} y={g.floors[n].at[i][1]} width="7" height="8" className={`${shutClass(w[1])}${w[1] & PREV_BIT ? " kept" : ""}${host && isMine(w[0], host) ? " mine" : ""}${isMine(w[0], typed.host) ? " lit" : ""}`} />
             ))}
             {f.windows.map((w, i) => open !== null && w[2] === open && <rect key={`sel${i}`} data-testid="picked" x={(g.floors[n].at[i][0] - 2).toFixed(1)} y={g.floors[n].at[i][1] - 2} width="11" height="12" className="win-pick" />)}
             <line x1="1" x2="359" y1={g.floors[n].line} y2={g.floors[n].line} className="bld-floor" />
@@ -105,7 +105,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
       <p className="bld-key bld-legend"><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>, {week} 주</p>
       </div>
       <div className="bld-side">
-      {mine && <p className="bld-mine" role="status">옥상이 내 창이에요. {mine.host}의 글이 꽂힌 창 {myWindows}개. {week} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
+      {mine && <p className="bld-mine" role="status">옥상이 내 창이에요.{host && !whyDark(host) && ` ${mine.host}의 글이 꽂힌 창 ${myWindows}개.`} {week} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
       <div className="bld-btns">
         <button type="button" className="ghost needs-js" data-testid="open-window" onClick={next}>{open === null ? "닫힌 창 열어 보기" : "다음 닫힌 창"}</button>
         <button type="button" className="ghost needs-js" data-testid="only-kept" onClick={() => { setOnly(!only); setOpen(null); }}>{only ? "모든 창 켜기" : "지난주 창만 남기기"}</button>
