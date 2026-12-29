@@ -79,7 +79,7 @@ main>.empty{margin-top:var(--s5)}
   .cert .vhost{font-size:34px;letter-spacing:-.045em}
   .cert-when{margin-left:0;font-size:12.5px}
   .cert .vgrade{justify-content:center;gap:var(--s4);padding:var(--s4) var(--s3)}
-  .cert .vscore{font-size:68px;border-width:4px}
+  
   .cert .gname{font-size:28px}
 }
 /* 좁은 화면에서는 새 각주 접기와 예시를 한 줄에 눌러 담지 않고 두 줄로 */
@@ -87,7 +87,7 @@ main>.empty{margin-top:var(--s5)}
 @media (min-width:360px) and (max-width:520px){
   .homecheck.home .bld svg{width:calc(100% + 2 * var(--s3));max-width:none;margin-inline:calc(-1 * var(--s3));display:block}
 }
-@media (max-width:359px){.cert .vscore{font-size:48px}.cert .gname{font-size:22px}.cert .vgrade{gap:var(--s3)}}
+@media (max-width:359px){.cert .gname{font-size:22px}.cert .vgrade{gap:var(--s3)}}
 /* 주소를 적는 동안 내 창만 켠다 */
 .bld svg.bld-typed .win:not(.lit){opacity:.14}
 .bld svg.bld-typed .win.lit{stroke:#fff;stroke-width:1.4}

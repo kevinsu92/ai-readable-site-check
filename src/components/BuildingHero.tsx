@@ -5,7 +5,6 @@ import lost from "../../data/derived/lost.json";
 import { kept } from "@/lib/footnotes/kept";
 import doorWeeks from "../../data/derived/door-weeks.json";
 import FootnoteBuilding from "./FootnoteBuilding";
-import ForecastLine from "./ForecastLine";
 import GateMini from "./GateMini";
 import { examplesOf } from "@/lib/gate-examples";
 import { blogFinding, streak } from "@/lib/footnotes/blog-finding";
@@ -43,7 +42,6 @@ export function BuildingTitle() {
       {/* 닫힘의 색을 제목의 그 말에도 */}
       <h1>{homeHeadline.split("오지 말라고").flatMap((t, i) => (i ? [<em key={i}>오지 말라고</em>, t] : [t]))}</h1>
       <p className="h1-src">{monthDay(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener" className="nw">GenRank.com 원문</a> : <a href={genrankSourcesUrl()} rel="noopener" className="nw">GenRank.com 원문</a>}</p>
-      <ForecastLine />
     </>
   );
 }
@@ -123,7 +121,11 @@ export default function BuildingHero() {
       <section className="ch ch-again" aria-labelledby="ch-again">
         <h3 id="ch-again">한 주로 끝나지 않았어요</h3>
         {stayed > 0 && <p className="h1-src h1-again">{`막은 글을 단 ${last.answersWithShut}개 답 가운데 ${stayed}개는 같은 질문, 같은 AI가 `}<Link href="/again">{run}</Link>. <span className="tap">GenRank.com 질문{[...new Map(seats.map((s) => [s.slug, s])).values()].map((s, i) => <a key={s.slug} href={genrankQuestionUrl(s.slug)} rel="noopener" aria-label={`GenRank.com 질문: ${s.text}`} className="seat-src">{i + 1}</a>)}</span></p>}
-        <p className="bld-second" data-testid="findline"><Link href="/footnotes" prefetch={false}>막힌 글 보기</Link><Link href="/kept">12월 개근 각주 {kept.items.length}개</Link><Link href="/lost" className="nw">{`분실물 ${lost.gone}개`}</Link><Link href="/shelf" prefetch={false}>내 책장</Link><Link href="/same" prefetch={false}>같은 글, 다른 1위</Link><Link href="/first" prefetch={false}>1위에 불 켜기</Link><Link href="/draw" prefetch={false}>출처 수명 그리기</Link><Link href="/guard" prefetch={false}>하루 문지기</Link></p>
+        <p className="bld-second" data-testid="findline"><Link href="/footnotes" prefetch={false}>막힌 글 보기</Link><Link href="/kept">12월 개근 각주 {kept.items.length}개</Link></p>
+        <details className="src-fold" data-testid="more-records">
+        <summary>지난 기록과 놀이 6개 더</summary>
+        <p className="bld-second"><Link href="/lost" className="nw">{`분실물 ${lost.gone}개`}</Link><Link href="/shelf" prefetch={false}>내 책장</Link><Link href="/same" prefetch={false}>같은 글, 다른 1위</Link><Link href="/first" prefetch={false}>1위에 불 켜기</Link><Link href="/draw" prefetch={false}>출처 수명 그리기</Link><Link href="/guard" prefetch={false}>하루 문지기</Link></p>
+        </details>
         <details className="src-fold" data-testid="lead-sources">
         <summary>답 원문: GenRank.com 질문 {asked.length}개</summary>
         <p className="hint">{monthDay(last.week)} 주 답</p>

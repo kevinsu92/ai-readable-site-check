@@ -303,8 +303,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
             {/* 점수 도장보다 이번 주 각주 횟수와 막아 둔 글을 먼저 보인다 */}
             {r.mine && !platformOf(r.host) && (r.mine.hits.length ? <MyFootnotes m={r.mine} fresh={fresh} host={r.host} watch={false} /> : <MyFootnotes m={r.mine} fresh={fresh} host={r.host} only="head" />)}
             <div className={`vgrade ${rep!.grade}`} data-testid="grade">
-              <span className="vscore">{r.score ?? "—"}</span>
-              <span className="gtext"><b className="gname">{permitName(rep!.grade, rep!.blocked)}</b><span className="vlabel">{rep!.label}</span></span>
+              <span className="gtext"><b className="gname">{permitName(rep!.grade, rep!.blocked)}</b><span className="vlabel">{rep!.label} <small className="vscore">{r.score ?? "—"}점</small></span></span>
             </div>
             {r.doors && (
               <div data-testid="check-doors">
@@ -341,13 +340,13 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
                 </p>
               );
             })()}
+          </section>
+          <details className="evidence">
+            <summary>이렇게 판정한 근거</summary>
             <div className="cert-right" data-testid="summary-genrank"><CertRank v={r.verdict} week={certWeek} footnoted={!!r.mine?.hits.length} /></div>
             {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && r.genrankReading.score !== r.score && (
               <p className="hint" data-testid="cert-reading">브랜드 페이지의 {r.genrankReading.score}점은 GenRank가 {r.genrankReading.readAt ? `${kstDate(r.genrankReading.readAt)}에 ` : "따로 "}읽은 값이고, 위 {r.score}점은 방금 직접 읽은 값이에요.</p>
             )}
-          </section>
-          <details className="evidence">
-            <summary>이렇게 판정한 근거</summary>
             <div className="cert-stamps"><Stamp3 stamps={r.stamps} labels /></div>
           <ul className="sumlines" data-testid="summary-lines">
             <li data-testid="summary-compare"><CompareLine c={r.compare} score={r.score} verdict={r.verdict} onOpen={() => openMore("compare-card")} /></li>

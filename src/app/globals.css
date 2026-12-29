@@ -112,7 +112,7 @@ main>section>h2:first-child{margin-top:0}
 .vhost::before{display:none}
 .vgrade{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3) var(--s4);margin:0 0 var(--s4);color:var(--warn)}
 .vgrade.good{color:var(--ok)}.vgrade.fair{color:var(--warn)}.vgrade.poor{color:var(--stamp)}
-.vscore{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.05em;padding:var(--s2) var(--s3);border:3px solid currentColor;border-radius:10px;transform:rotate(-2deg);background:var(--card)}
+.vscore{font-size:var(--t-small);font-weight:700;margin-left:var(--s2)}
 .vlabel{font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--fg)}
 .vgrade .stamps{margin-left:auto}
 .checklist{list-style:none;margin:0 0 var(--s4);padding:0;border-top:1px solid var(--ink)}
@@ -218,7 +218,7 @@ details>:not(summary){margin-bottom:var(--s3)}
 .faqitem{position:relative;padding:var(--s3) 0 var(--s1) 40px;border-top:1px solid var(--rule)}
 .faqitem:last-child{border-bottom:1px solid var(--rule)}
 .faqitem::before{content:"Q";position:absolute;left:0;top:18px;width:26px;height:26px;display:grid;place-items:center;border:1.5px solid var(--stamp);border-radius:50%;color:var(--stamp);font:700 13px/1 var(--mono);transform:rotate(-6deg)}
-.faqitem h3{margin:0 0 6px;line-height:1.45}.faqitem p{margin:0 0 12px;color:var(--mute);max-width:62ch}
+.faqitem summary{min-height:var(--hit);display:flex;align-items:center;font-weight:700;line-height:1.45;cursor:pointer}.faqitem p{margin:0 0 12px;color:var(--mute);max-width:62ch}
 .refs{padding-left:20px}
 
 /* ---- 7. 폼·버튼 ---------------------------------------------- */
@@ -318,7 +318,7 @@ fieldset.intent legend{font-weight:700;font-size:15px}
 .bookcard .st{min-width:0}
 @media (max-width:359px){.bookcard .nm small,.bookcard .nm small a{white-space:normal}.bookcard .sc{font-size:16px}}
 @media (max-width:359px){.top nav{flex-wrap:nowrap;width:100%;margin-left:0;justify-content:space-between;overflow-x:auto}.top nav a{padding:0 2px;font-size:13px;min-height:var(--hit)}}
-@media (max-width:359px){.vscore{font-size:52px;padding:6px 12px}.vlabel{font-size:20px}}
+@media (max-width:359px){.vlabel{font-size:20px}}
 .examples .btn small{display:block;font-size:12px;font-weight:400;color:var(--mute);overflow-wrap:anywhere}
 .examples .btn span{display:block}
 
@@ -343,7 +343,7 @@ p>button.linkbtn{margin-bottom:calc(var(--s2) - 12px)}
 .cert-when{display:flex;flex-wrap:wrap;gap:0 var(--s3);font-size:var(--t-small);color:var(--mute);margin-left:auto}.cert-when span{white-space:nowrap}
 .cert .vhost{font-size:clamp(24px,6.5vw,32px);line-height:1.2;font-weight:800;letter-spacing:-.03em;margin:0 0 var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--rule)}
 .cert .vgrade{display:flex;align-items:center;flex-wrap:nowrap;gap:var(--s3);margin:0 0 var(--s3)}
-.cert .vscore{flex:none;font-size:56px}
+
 .cert .gtext{display:grid;gap:2px;min-width:0}
 .cert .gname{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.03em;color:currentColor}
 .cert .vlabel{font-size:16px;font-weight:500;color:var(--mute);letter-spacing:-.01em}
@@ -362,9 +362,9 @@ p>button.linkbtn{margin-bottom:calc(var(--s2) - 12px)}
 .cr-none{font-size:15px;color:var(--mute)}
 @media (min-width:720px){
   .cert{padding:var(--s4)}
-  .cert .vscore{font-size:64px}
+  
 }
-@media (max-width:359px){.cert .vscore{font-size:44px}.cert .gname{font-size:20px}}
+@media (max-width:359px){.cert .gname{font-size:20px}}
 .sumlines{margin-top:0}
 .h1-compact{font-size:15px;line-height:1.4;font-weight:600;color:var(--mute);letter-spacing:-.01em;margin:0 0 var(--s2)}
 .recheck{margin:var(--s4) 0}

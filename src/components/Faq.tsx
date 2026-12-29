@@ -10,10 +10,10 @@ export function Faq({ id = "faq", title = "점검 전에 많이 묻는 것", ite
       <h2 id={id}>{title}</h2>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "ko", mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })) }} />
       {items.map((i) => (
-        <div key={i.q} className="faqitem">
-          <h3>{i.q}</h3>
+        <details key={i.q} className="faqitem">
+          <summary>{i.q}</summary>
           <p>{i.a}</p>
-        </div>
+        </details>
       ))}
     </section>
   );
