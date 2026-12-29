@@ -78,7 +78,7 @@ const ROBOTS_NOTE = {
   append: "원문을 읽지 못해 합치지 못했어요. 파일을 덮어쓰지 말고 아래 줄만 덧붙이세요. 모든 봇(*)에게 막아 둔 경로가 있으면 이 묶음에도 같은 Disallow를 적어 주세요.",
 };
 
-export default function CheckClient({ watch, embedded = false, initialDomain = "", initialQuery = "", initialResult = null, initialError = null, selfHost = "", building = null }: { watch?: React.ReactNode; building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialQuery?: string; initialResult?: CheckResult | null; initialError?: string | null; selfHost?: string; }) {
+export default function CheckClient({ watch, embedded = false, initialDomain = "", initialQuery = "", initialResult = null, initialError = null, selfHost = "", building = null, below = null }: { watch?: React.ReactNode; building?: React.ReactNode; below?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialQuery?: string; initialResult?: CheckResult | null; initialError?: string | null; selfHost?: string; }) {
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
   const ran = useRef(initialResult || initialError ? initialDomain : "");
@@ -273,7 +273,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
     <>
       {r || inBuilding ? null : formEl}
       {/* 각주 건물: 결과가 없으면 입력창을 품고 먼저 나오고, 결과가 있으면 결과 뒤에 둔다 */}
-      {!r && (inBuilding ? <DoorSlot.Provider value={<>{formEl}{status}</>}>{building}</DoorSlot.Provider> : building)}
+      {!r && (inBuilding ? <DoorSlot.Provider value={<>{formEl}{status}{below}</>}>{building}</DoorSlot.Provider> : building)}
 
       {!embedded && recent.length > 0 && state.kind === "idle" && (
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>

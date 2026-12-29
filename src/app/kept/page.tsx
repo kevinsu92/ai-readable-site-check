@@ -19,7 +19,7 @@ export default function KeptPage() {
       <Crumbs items={[{ href: "/", label: "홈" }, { label: title }]} />
       <h1>12월에 4주 내내 안 빠진 각주</h1>
       <p>{description} {day(kept.weeks[3])} 주 각주 {kept.total.toLocaleString("ko-KR")}개 가운데 남은 것이에요.</p>
-      <p className="hint">AI의 답은 주마다 바뀌어요. 여기 있다고 더 좋은 글이라는 뜻은 아니고 순서도 순위가 아니에요. 질문 42개만 본 표본이에요. 원문: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
+      <p className="hint">AI의 답은 주마다 바뀌어요. 여기 있다고 더 좋은 글이라는 뜻은 아니고 순서도 순위가 아니에요. 질문 42개만 본 표본이에요. 12월 27일 주에서 멈춘 기록이라 새 주가 와도 바뀌지 않아요. 원문: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
       {[...by.values()].map((items) => (
         <section key={items[0].slug}>
           <h2>{items[0].question}</h2>

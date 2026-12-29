@@ -36,13 +36,11 @@ const run = seats.every((s) => s.weeks.length === seats[0].weeks.length) ? `${se
 
 /** 홈 첫 화면의 제목과 수치 문장. 서버 HTML 에 글로 적는다. */
 export function BuildingTitle() {
-  const gate = examplesOf().find((x) => x.family === "claude");
   return (
     <>
       {/* 닫힘의 색을 제목의 그 말에도 */}
       <h1>{homeHeadline.split("오지 말라고").flatMap((t, i) => (i ? [<em key={i}>오지 말라고</em>, t] : [t]))}</h1>
-      <p className="h1-src">{monthDay(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 원문</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>} {stayed > 0 && <span className="h1-line">{`${stayed}개는 같은 질문, 같은 AI가 `}<Link href="/again">{run}</Link>.</span>}<span className="h1-line"><a href="#forecast">{"missed" in forecast || forecast.actual ? "각주 예보 채점 결과 보기" : `다음 주에도 남을 각주 ${forecast.low}~${forecast.high}%, ${monthDay(reflectDay(forecast.base))} 채점`}</a>. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></span></p>
-      {gate && <GateMini shut={gate.items.map((v) => v.doors.claude === "shut")} question={gate.question} source={gate.source} week={gate.week} />}
+      <p className="h1-src">{monthDay(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 원문</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>}</p>
     </>
   );
 }
@@ -89,6 +87,17 @@ function BlogFind() {
   );
 }
 
+/** 입력창 바로 아래: 작은 검문 칸과 다시 올 때 */
+export function HomeBelow() {
+  const gate = examplesOf().find((x) => x.family === "claude");
+  return (
+    <>
+      {gate && <GateMini shut={gate.items.map((v) => v.doors.claude === "shut")} question={brief(gate.question, 6)} source={gate.source} week={gate.week} />}
+      <p className="h1-src h1-again">{stayed > 0 && <span className="h1-line">{`${stayed}개는 같은 질문, 같은 AI가 `}<Link href="/again">{run}</Link>. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></span>}<span className="h1-line"><a href="#forecast">{`${monthDay(reflectDay(forecast.base))} 각주 예보 채점`}</a></span></p>
+    </>
+  );
+}
+
 export default function BuildingHero({ watch }: { watch?: React.ReactNode }) {
   return (
     <div className="bldwrap">
@@ -101,7 +110,7 @@ export default function BuildingHero({ watch }: { watch?: React.ReactNode }) {
       <BlogFind />
       <BlogMore />
       <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {monthDay(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
-      {example && <p className="bld-case" data-testid="example-case">{monthDay(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{brief(example.text)}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
+      {example && <p className="bld-case" data-testid="example-case">{monthDay(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{brief(example.text, 6)}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
       <p className="bld-note">robots.txt와 맞춰 본 결과예요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 몰라요.</p>
       <p className="bld-second" data-testid="findline"><Link href="/footnotes">그 {last.answersWithShut}개 답과 막힌 글 보기</Link>. <Link href="/kept">12월 개근 각주 {kept.items.length}개</Link></p>
       <details className="src-fold" data-testid="lead-sources">

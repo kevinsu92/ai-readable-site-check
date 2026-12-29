@@ -1,0 +1,28 @@
+// 한 곳으로 몰리는 요청의 상한. 하위 도메인 스무 개나 리다이렉트로 우리 서버가 남의 사이트를 두드리지 못하게
+// 등록 도메인 단위로 센다. 요청 직전(리다이렉트의 매 홉)에 묻는다.
+import { allow } from "./rate-limit.ts";
+
+export const PER_CALL = 8;
+export const PER_MINUTE = 30;
+
+// 두 마디가 함께 끝이 되는 나라(co.kr 같은 것). 목록 밖은 끝 두 마디로 묶는데, 넓게 묶일 뿐 빠져나가지는 않는다.
+const CC = /^(kr|jp|uk|cn|au|nz|br|tw|hk|sg|za|in|id|th|vn|il)$/;
+const SECOND = /^(co|or|ne|ac|go|re|pe|com|net|org|gov|edu|mil|gr|ed|ad|lg|hs|ms|es|kg|sc|seoul|busan|daegu|incheon|gwangju|daejeon|ulsan|gyeonggi|gangwon|chungbuk|chungnam|jeonbuk|jeonnam|gyeongbuk|gyeongnam|jeju)$/;
+
+/** 등록 도메인. blog.naver.com → naver.com, www.a.co.kr → a.co.kr. tistory.com, github.io 처럼 한 회사가 받는 곳은 한 덩어리로 센다. */
+export function siteOf(host: string): string {
+  const l = host.toLowerCase().replace(/\.+$/, "").split(".");
+  return l.slice(l.length > 2 && CC.test(l[l.length - 1]) && SECOND.test(l[l.length - 2]) ? -3 : -2).join(".");
+}
+
+/** 이용자 요청 하나마다 새로 만든다. safeGet 의 beforeHop 에 넘긴다. */
+export function siteCap(perCall = PER_CALL, perMinute = PER_MINUTE) {
+  const used = new Map<string, number>();
+  return async (url: URL) => {
+    const site = siteOf(url.hostname);
+    const n = used.get(site) ?? 0;
+    if (n >= perCall) return false;
+    used.set(site, n + 1);
+    return allow(`answer-site:${site}`, perMinute);
+  };
+}

@@ -974,3 +974,4 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .gmini p{margin:var(--s2) 0 0;font-size:14px;line-height:1.55}.gmini p em{font-style:normal;font-weight:700;color:var(--stamp)}
 .gmini p span{display:flex;gap:var(--s3)}.gmini p a{display:inline-flex;align-items:center;min-height:var(--hit)}
 @media (max-width:360px){.gwins i{width:14px}}
+.h1-src.h1-again{margin-top:0}

@@ -62,7 +62,7 @@ export async function compareWithCategory(args: { score: number | null; youId?: 
   const t = await topTen(args.category.key);
   if ("error" in t) return { state: "unavailable", message: t.error, category: args.category, rows: [], sample };
   const rows: CompareRow[] = t.rows.filter((r) => r.id !== args.youId);
-  const youRow: CompareRow = { id: args.youId ?? null, name: "내 사이트", rank: null, ready: args.score, you: true };
+  const youRow: CompareRow = { id: args.youId ?? null, name: "내 사이트", rank: t.rows.find((r) => r.id === args.youId)?.rank ?? null, ready: args.score, you: true };
   const all = [...rows, youRow];
   return { state: "ok", category: { ...args.category, total: t.total }, week: t.week, rows: all, sentence: buildSentence(args.score, all, args.category.name), sample };
 }

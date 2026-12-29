@@ -59,9 +59,11 @@ export function mergeRobots(original: string | null, desired: Record<string, boo
     const block = [`User-agent: ${c.ua}`];
     if (desired[c.token]) {
       // 홈을 막는 줄만 빼고 나머지 경로 규칙은 그대로 옮긴다.
-      for (const r of mine.flatMap((g) => g.rules)) {
-        if (r.path && (r.allow || matches(r.path, "/") < 0)) block.push(`${r.allow ? "Allow" : "Disallow"}: ${r.path}`);
-      }
+      const keep = (r: Group["rules"][number]) => r.path !== "" && (r.allow || matches(r.path, "/") < 0);
+      let rules = mine.flatMap((g) => g.rules);
+      // 통째로 막던 봇은 남길 금지 줄이 없다. 그대로 열면 '*' 가 막던 경로(/admin 등)까지 열리므로 이어받는다.
+      if (!rules.some((r) => !r.allow && keep(r))) rules = [...rules, ...groups.filter((g) => g.agents.some((a) => a.name === "*")).flatMap((g) => g.rules)];
+      for (const r of rules.filter(keep)) block.push(`${r.allow ? "Allow" : "Disallow"}: ${r.path}`);
       block.push("Allow: /");
     } else block.push("Disallow: /");
     for (const g of mine) for (const i of g.delays) block.push(lines[i].trim());

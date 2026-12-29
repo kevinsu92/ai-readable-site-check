@@ -47,7 +47,7 @@ export function CompareCard({ c, score, verdict }: { c?: Compare; score: number 
               <tbody>
                 {[...c.rows].sort((a, b) => (a.you ? 0 : 1) - (b.you ? 0 : 1) || (a.rank ?? 99) - (b.rank ?? 99)).map((r) => (
                   <tr key={r.id ?? "you"} className={r.you ? "self" : undefined}>
-                    <td>{r.you ? "나" : r.rank}</td>
+                    <td>{r.rank ?? "나"}</td>
                     <th scope="row">{r.name}{r.you ? " (점검한 사이트)" : ""}</th>
                     <td>{r.ready === null ? "측정 전" : `${r.ready}점`}</td>
                   </tr>

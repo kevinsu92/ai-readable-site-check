@@ -53,6 +53,13 @@ test("의도대로 막기, 규칙 없이 끝난 묶음, Content-Signal", () => {
 test("달라지는 줄만 따로 돌려준다", () => {
   const m = mergeRobots("User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin\n", { gptbot: true });
   assert.deepEqual(m.removed, ["User-agent: GPTBot", "Disallow: /"]);
-  assert.match(m.added!, /User-agent: GPTBot\nAllow: \//);
-  assert.ok(!m.added!.includes("/admin"));
+  assert.match(m.added!, /User-agent: GPTBot\nDisallow: \/admin\nAllow: \//);
+  assert.ok(!m.added!.includes("User-agent: *")); // 손대지 않은 묶음은 달라진 줄에 없다
+});
+
+test("통째로 막던 봇을 열 때 '*' 가 막던 경로는 이어받는다", () => {
+  const m = mergeRobots("User-agent: OAI-SearchBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin\n", { "oai-searchbot": true });
+  const groups = parseRobots(m.text).groups;
+  assert.equal(pathAllowed(groups, "OAI-SearchBot", "/"), true);
+  assert.equal(pathAllowed(groups, "OAI-SearchBot", "/admin"), false);
 });
