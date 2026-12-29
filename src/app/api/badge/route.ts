@@ -4,6 +4,7 @@ import { permitName } from "@/lib/report";
 import { parseDomain } from "@/lib/safe-fetch";
 import { runCheck } from "@/lib/check";
 import { allow, clientIp } from "@/lib/rate-limit";
+import { allowCheck } from "@/lib/outbound-cap";
 
 // 블로그·README 에 붙이는 배지. 서버가 직접 다시 점검해 그리며(AI 봇 흉내 요청 없음: robots·llms·sitemap 만),
 // 도메인당 6시간 메모리 캐시 + CDN 6시간(이후 최대 24시간은 이전 그림을 보이며 갱신) 이다. 결과는 저장하지 않는다.
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
   const hit = memo.get(host);
   if (hit && Date.now() - hit.at < TTL) return svg(hit.svg, OK_CACHE);
   const ip = clientIp(req.headers);
-  if (!allow(`badge-ip:${ip}`, 30) || !allow(`host:${host}`, 5)) return pending("잠시 뒤 확인");
+  if (!allow(`badge-ip:${ip}`, 30) || !allow(`host:${host}`, 5) || !allowCheck(host)) return pending("잠시 뒤 확인");
   try {
     const r = await runCheck(host, { withGenrank: false, withProbe: false });
     if ("error" in r) return pending("점검 못 함");

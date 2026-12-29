@@ -13,19 +13,34 @@ const clean = (s: string, max: number) => oneLine(decode(s)).replace(/[\[\]()<>]
 export function parseHome(html: string, host: string): HomeMeta {
   const head = boundTags(html.slice(0, 200_000));
   const title = clean((head.match(/<title[^>]*>([^<]{1,300})<\/title>/i) ?? [])[1] ?? "", 80);
-  const meta = (re: RegExp) => clean((head.match(re) ?? [])[1] ?? "", 200);
-  const description = meta(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']{10,400})["']/i) || meta(/<meta[^>]+content=["']([^"']{10,400})["'][^>]*name=["']description["']/i) || meta(/<meta[^>]+property=["']og:description["'][^>]*content=["']([^"']{10,400})["']/i);
-  const siteName = meta(/<meta[^>]+property=["']og:site_name["'][^>]*content=["']([^"']{1,80})["']/i);
+  // 태그를 먼저 하나씩 잘라 그 안에서만 속성을 찾는다. 정규식 하나로 속성까지 맞추면 같은 말만 되풀이한 홈에서 수십 초가 걸린다.
+  const metas = [...head.matchAll(/<meta\b[^>]*>/gi)].map((t) => t[0]);
+  const meta = (attr: string, val: string, min: number, max: number) => {
+    const key = new RegExp(`\\s${attr}=["']${val}["']`, "i");
+    const content = new RegExp(`\\scontent=["']([^"']{${min},${max}})["']`, "i");
+    for (const tag of metas) {
+      const c = key.test(tag) && tag.match(content);
+      if (c) return clean(c[1], 200);
+    }
+    return "";
+  };
+  const description = meta("name", "description", 10, 400) || meta("property", "og:description", 10, 400);
+  const siteName = meta("property", "og:site_name", 1, 80);
   const links: { text: string; href: string }[] = [];
   const seen = new Set<string>();
-  const re = /<a\s[^>]*href=["']([^"']{1,120})["'][^>]*>([^<]{2,40})<\/a>/gi;
+  const re = /<a\s[^>]*>/gi;
+  const label = /([^<]{2,40})<\/a>/iy;
   let m: RegExpExecArray | null;
   while ((m = re.exec(head)) && links.length < 5) {
-    let path = m[1];
+    const href = m[0].match(/\shref=["']([^"']{1,120})["']/i);
+    label.lastIndex = re.lastIndex;
+    const inner = href && label.exec(head);
+    if (!href || !inner) continue;
+    let path = href[1];
     const abs = path.match(/^https?:\/\/([^/]+)(\/.*)?$/i);
     if (abs) { if (abs[1].toLowerCase().replace(/^www\./, "") !== host.replace(/^www\./, "")) continue; path = abs[2] ?? "/"; }
     if (!path.startsWith("/") || path === "/" || path.startsWith("//") || /[?#]/.test(path)) continue;
-    const text = clean(m[2], 30);
+    const text = clean(inner[1], 30);
     if (!text || /^(로그인|회원가입|login|sign ?in|cart|장바구니)$/i.test(text) || seen.has(path)) continue;
     seen.add(path);
     links.push({ text, href: path });

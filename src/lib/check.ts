@@ -1,5 +1,5 @@
 import { AI_CRAWLERS, fixes, readiness, stamps, type Stamps } from "./readiness.ts";
-import { safeGet } from "./safe-fetch.ts";
+import { checkGet } from "./outbound-cap.ts";
 import { createGate, robotsGroups } from "./robots-gate.ts";
 import { getFootnotes } from "./footnotes/data.ts";
 import { doorRow, type DoorRow } from "./footnotes/own.ts";
@@ -72,13 +72,15 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   // GenRank 조회는 사이트 읽기와 동시에 시작한다(둘 다 네트워크 대기). 공유 카드(OG)는 조회를 생략한다.
   const lookup: Promise<DomainLookup> = opts.withGenrank === false ? Promise.resolve({ state: "unavailable", reason: "skipped" }) : lookupDomain(host).catch(() => ({ state: "unavailable", reason: "network", message: "GenRank에 연결하지 못했습니다." }));
   // robots.txt 를 먼저 읽고, 그것이 우리에게 허용한 경로만 요청한다.
-  const robots = await safeGet(host, "/robots.txt");
+  const get = checkGet(host);
+  const robots = await get(host, "/robots.txt");
+  if (robots.error === "robots") return { error: "unreachable", message: "이 주소가 넘겨 보내는 곳에 요청이 몰렸어요. 1분 뒤에 다시 시도해 주세요." };
   if (robots.error === "blocked" || robots.status === null) {
     const timeout = robots.error === "timeout";
     return { error: timeout ? "timeout" : "unreachable", message: timeout ? "사이트가 8초 안에 응답하지 않았어요." : "사이트에 연결하지 못했어요. 주소를 확인해 주세요." };
   }
 
-  const gate = createGate();
+  const gate = createGate(get);
   gate.seed(`https://${host}`, robots);
   const [llms, sitemap, home] = await Promise.all([gate.get(host, "/llms.txt"), gate.get(host, "/sitemap.xml"), gate.get(host, "/", { maxBytes: 200_000, totalMs: 6000 })]);
   const skipped = { llms: llms.error === "robots", sitemap: sitemap.error === "robots", home: home.error === "robots" };
@@ -121,7 +123,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
       }, (): CheckResult["botView"] => ({ state: "unavailable", status: null, note: "홈페이지를 AI 봇 요청으로 읽지 못했어요." }));
   const probe: ProbeSummary = opts.withProbe === false
     ? { state: "skipped", rows: [] }
-    : await probeAgents(host, SITE_URL, { gptbot: crawlers?.["gptbot"] ?? null, claudebot: crawlers?.["claudebot"] ?? null, "oai-searchbot": crawlers?.["oai-searchbot"] ?? null, perplexitybot: crawlers?.["perplexitybot"] ?? null });
+    : await probeAgents(host, SITE_URL, { gptbot: crawlers?.["gptbot"] ?? null, claudebot: crawlers?.["claudebot"] ?? null, "oai-searchbot": crawlers?.["oai-searchbot"] ?? null, perplexitybot: crawlers?.["perplexitybot"] ?? null }, (h, p, o, bots) => gate.get(h, p, o, bots));
 
   const botView = await botViewP;
   const half = outcome !== "unreachable"; // 5xx 는 크롤러에게도 닫힌 것으로 본다

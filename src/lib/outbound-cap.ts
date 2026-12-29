@@ -1,9 +1,14 @@
 // 한 곳으로 몰리는 요청의 상한. 하위 도메인 스무 개나 리다이렉트로 우리 서버가 남의 사이트를 두드리지 못하게
 // 등록 도메인 단위로 센다. 요청 직전(리다이렉트의 매 홉)에 묻는다.
 import { allow } from "./rate-limit.ts";
+import { safeGet, type SafeGetOptions } from "./safe-fetch.ts";
 
 export const PER_CALL = 8;
 export const PER_MINUTE = 30;
+/** 점검 요청: 한 등록 도메인은 1분에 15번까지 */
+export const CHECKS_PER_MINUTE = 15;
+/** 다른 곳으로 넘겨져 도착하는 요청: 한 등록 도메인은 1분에 40번까지 */
+export const AWAY_PER_MINUTE = 40;
 
 // 두 마디가 함께 끝이 되는 나라(co.kr 같은 것). 목록 밖은 끝 두 마디로 묶는데, 넓게 묶일 뿐 빠져나가지는 않는다.
 const CC = /^(kr|jp|uk|cn|au|nz|br|tw|hk|sg|za|in|id|th|vn|il)$/;
@@ -25,4 +30,20 @@ export function siteCap(perCall = PER_CALL, perMinute = PER_MINUTE) {
     used.set(site, n + 1);
     return allow(`answer-site:${site}`, perMinute);
   };
+}
+
+/** 점검을 시작하기 전에 묻는다. 하위 도메인을 바꿔 가며 한 곳을 두드리지 못하게. */
+export const allowCheck = (host: string) => allow(`check-site:${siteOf(host)}`, CHECKS_PER_MINUTE);
+
+/** 점검이 쓰는 safeGet. 입력한 곳이 아닌 등록 도메인으로 리다이렉트되면 그 도메인 몫으로 센다. */
+export function checkGet(host: string, get: typeof safeGet = safeGet) {
+  const home = siteOf(host);
+  return (h: string, path: string, o: SafeGetOptions = {}) => get(h, path, {
+    ...o,
+    beforeHop: async (url: URL) => {
+      const site = siteOf(url.hostname);
+      if (site !== home && !allow(`check-away:${site}`, AWAY_PER_MINUTE)) return false;
+      return o.beforeHop ? o.beforeHop(url) : true;
+    },
+  });
 }

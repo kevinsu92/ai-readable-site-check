@@ -8,16 +8,13 @@ AI 답의 각주를 그 사이트의 robots.txt와 맞춰 보는 웹 서비스�
 
 **[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write) / [가져다 쓸 코드](#가져다-쓸-수-있는-코드)
 
-설치와 키 없이 내 사이트가 AI 검색 봇에게 열렸는지 보려면 아래 두 줄이면 됩니다. CI에 넣어 두고 쓸 수 있으니 나중에 찾으려면 별을 눌러 두세요.
-
-```bash
-curl -O https://raw.githubusercontent.com/kevinsu92/ai-readable-site-check/main/examples/ai-bots.mjs
-node ai-bots.mjs example.com
-```
+- [답 검문](https://ai-readable-site-check.vercel.app/gate): AI 답을 붙이면 그 AI에게 막아 둔 출처에 덧문이 내려옵니다.
+- [또 그 자리](https://ai-readable-site-check.vercel.app/again): 2026-12-27 주까지 4주 이어서 막은 글을 단 답은 3개(같은 질문, 같은 AI)입니다.
+- [4주 개근](https://ai-readable-site-check.vercel.app/kept): 네 주 내내 달린 글은 1,337개 중 142개입니다.
 
 <p>
-<img src="public/screenshots/home-390.png" width="240" alt="휴대폰 첫 화면. 위에서부터 AI가 자기에게 닫힌 글을 각주로 달았다는 제목, AI 답 검문 칸, 주소 입력창과 확인 단추, 예시 주소, 어느 봇에게 닫혔는지 고르는 다섯 칸, 노란 창과 붉은 덧문이 있는 건물">
-<img src="public/screenshots/write-390.png" width="240" alt="올리기 전에 한 벌 더 화면. 번호를 붙인 두 단계로 글 붙여 넣는 칸과 질문 고르기가 있고, 그 아래 질문에 Claude와 GPT가 각주로 단 글 제목이 보인다">
+<img src="public/screenshots/home-390.png" width="240" alt="휴대폰 첫 화면. 제목, 예보 한 줄, 주소 입력창, 봇별 다섯 칸, 건물">
+<img src="public/screenshots/write-390.png" width="240" alt="올리기 전에 한 벌 더 화면">
 </p>
 
 **다음 주를 먼저 적습니다.** 2026-12-27 주 각주의 28~34%가 2027-01-03 주에도 같은 질문, 같은 AI의 답에 달릴 것이라고 적어 두었습니다. 맞든 틀리든 [예보 장부](https://ai-readable-site-check.vercel.app/about#forecast)에 남깁니다.
@@ -54,23 +51,22 @@ npm run typecheck && npm test
 
 ## 휴대폰 첫 화면 (390px)
 
-위에서부터 발견 제목, 근거 수와 원문 링크, 주소 입력창, 작은 검문 칸, 다시 올 때 두 줄, 건물 순서의 한 단입니다. 예보는 건물 아래에 있고 "1월 5일 각주 예보 채점"을 누르면 그 자리로 갑니다. 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이고 320px에서는 제목, 입력창, 확인 단추가 640px 안에 듭니다. 좌우 여백 16px, 입력칸과 확인 단추 52px 이상, 누르는 곳 44px 이상입니다. 18개 화면을 320px과 390px에서 재면 가로 넘침 0, 44px 미만 0입니다(2026-12-29, 사람이 올리는 push마다 `src/lib/__tests__/mobile.check.mjs`). 아래 그림의 수는 2026-12-27 주 값입니다.
+위에서부터 발견 제목, 근거 수와 원문 링크, 예보 한 줄, 주소 입력창, 건물 순서의 한 단입니다. 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이고 320px에서는 제목, 입력창, 확인 단추가 640px 안에 듭니다. 좌우 여백 16px, 입력칸과 확인 단추 52px 이상, 누르는 곳 44px 이상입니다. 18개 화면을 320px과 390px에서 재면 가로 넘침 0, 44px 미만 0입니다(2026-12-29, 사람이 올리는 push마다 `src/lib/__tests__/mobile.check.mjs`). 아래 그림의 수는 2026-12-27 주 값입니다.
 
 ```text
 AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요
 12월 27일 주 답 252개 중 12개가 그랬어요. 읽었다는 뜻은 아니에요. GenRank.com 원문
+예보. 12월 27일 주 각주의 28~34%가 다음 주 같은 AI의 같은 질문에도 달릴 거예요. 1월 5일 채점. 맞을까요? 네 아니요
 내 사이트 점검
 배포 전날, AI 각주에 내 글이 실렸는지 확인
 [ 내 사이트 주소                ] [확인]
+최근 바뀐 각주 보기 +
 예시: [이 사이트] [GenRank]
 AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
-[창 7개                AI 답 검문해 보기]
-"모임통장 만들기 좋은 은행 추천해 줘"
-3개는 같은 질문, 같은 AI가 4주째예요. GenRank.com
-1월 5일 각주 예보 채점
-창 하나가 글 하나. 누구에게 닫혔나
-[하나라도][구글][네이버][GPT][Claude]
+봇별로 막아 둔 창
+[하나라도 59][구글 2][네이버 12][GPT 56][Claude 56]
 ▟ 창 765개짜리 건물. 켜진 창은 열림, 붉은 덧문은 닫힘 ▙
+[AI 답 검문해 보기] 작은 칸
 0개   4주 동안 Claude, GPT, Gemini 답 504개에 달린 네이버 블로그 각주
 블로그에 올리기 전에 한 벌 더
 ```
@@ -125,6 +121,13 @@ AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 | 다음 주 값을 먼저 적고 채점하기 | [`src/lib/footnotes/forecast.ts`](src/lib/footnotes/forecast.ts) |
 
 **파일 하나로 바로 쓰기.** [`examples/ai-bots.mjs`](examples/ai-bots.mjs) 는 그 사이트의 `/robots.txt` 만 읽고 AI 검색 봇에게 열렸는지와 막은 줄을 보여 줍니다(Node 18 이상). 배포 전에 파일을 검사할 수도 있습니다. 검색 봇이 막혀 있으면 1로 끝나므로 CI 단계에 `node ai-bots.mjs public/robots.txt` 한 줄을 넣으면 됩니다.
+
+설치와 키 없이 내 사이트가 AI 검색 봇에게 열렸는지 보려면 아래 두 줄이면 됩니다. CI에도 넣을 수 있습니다.
+
+```bash
+curl -O https://raw.githubusercontent.com/kevinsu92/ai-readable-site-check/main/examples/ai-bots.mjs
+node ai-bots.mjs example.com
+```
 
 ## 색, 여백, 글꼴과 화면 사진
 

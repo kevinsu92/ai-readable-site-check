@@ -1,4 +1,6 @@
 // 검표나 점검 결과를 그림 한 장(1080×1350)으로 그린다. 브라우저 안에서만 그리고 어디에도 보내지 않는다.
+export type WindowState = "shut" | "open" | "unknown" | "skip";
+
 export interface ShareCard {
   kicker: string;
   title: string;
@@ -6,6 +8,8 @@ export interface ShareCard {
   /** 있으면 네 문을 나란히 그리고 아래에 한 문장을 크게 적는다 */
   doors?: { label: string; mark: string; shut: boolean }[];
   sentence?: string;
+  /** 출처 하나가 창 하나. 닫아 둔 글의 창에는 덧문 */
+  windows?: WindowState[];
   foot: string[];
 }
 
@@ -76,6 +80,20 @@ export function drawCard(canvas: HTMLCanvasElement, card: ShareCard, family: str
       c.textAlign = "left";
     });
     y += dh + 56;
+  }
+  if (card.windows) {
+    const per = Math.min(Math.max(card.windows.length, 4), 7), gap = 20, ww = (W - 208 - gap * (per - 1)) / per, wh = [460, 240, 170][Math.ceil(card.windows.length / per) - 1] ?? 130;
+    card.windows.forEach((s, i) => {
+      const x = 104 + (i % per) * (ww + gap), top = y + Math.floor(i / per) * (wh + gap);
+      c.fillStyle = s === "shut" ? STAMP : s === "open" ? "#E8B84A" : CARD;
+      c.fillRect(x, top, ww, wh);
+      if (s === "shut") { c.fillStyle = INK; for (let l = 26; l < wh; l += 26) c.fillRect(x, top + l, ww, 4); }
+      c.strokeStyle = INK; c.lineWidth = 4;
+      c.setLineDash(s === "unknown" ? [12, 10] : []);
+      c.strokeRect(x, top, ww, wh);
+      c.setLineDash([]);
+    });
+    y += Math.ceil(card.windows.length / per) * (wh + gap) + 36;
   }
   if (card.sentence) y = block(card.sentence, 104, y, 46, W - 208);
   let fy = H - 110 - card.foot.length * 44;

@@ -3,6 +3,7 @@ import { ogImage } from "@/lib/og";
 import { parseDomain } from "@/lib/safe-fetch";
 import { runCheck } from "@/lib/check";
 import { allow, clientIp } from "@/lib/rate-limit";
+import { allowCheck } from "@/lib/outbound-cap";
 import { sampleStanding } from "@/lib/compare";
 import { permitName } from "@/lib/report";
 
@@ -15,7 +16,7 @@ export async function GET(req: NextRequest) {
   try {
     const host = parseDomain(req.nextUrl.searchParams.get("domain") ?? "");
     const ip = clientIp(req.headers);
-    if (!allow(`og-ip:${ip}`, 20) || !allow(`host:${host}`, 5)) return fallback();
+    if (!allow(`og-ip:${ip}`, 20) || !allow(`host:${host}`, 5) || !allowCheck(host)) return fallback();
     const r = await runCheck(host, { withGenrank: false, withProbe: false, withBotView: req.nextUrl.searchParams.get("probe") === "1" });
     if ("error" in r) return fallback();
     const img = ogImage({

@@ -13,8 +13,7 @@ import { view } from "@/lib/footnotes/building-view";
 import { homeHeadline } from "@/lib/home-headline";
 import type { Building } from "@/lib/footnotes/building";
 import {genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
-import { monthDay, reflectDay } from "@/lib/date";
-import forecast from "../../data/derived/forecast.json";
+import { monthDay } from "@/lib/date";
 import { brief } from "@/lib/footnotes/brief";
 import { again, RUN } from "@/lib/footnotes/again";
 import type { Week } from "@/lib/footnotes/weekly";
@@ -41,6 +40,7 @@ export function BuildingTitle() {
       {/* 닫힘의 색을 제목의 그 말에도 */}
       <h1>{homeHeadline.split("오지 말라고").flatMap((t, i) => (i ? [<em key={i}>오지 말라고</em>, t] : [t]))}</h1>
       <p className="h1-src">{monthDay(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 원문</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>}</p>
+      <ForecastLine />
     </>
   );
 }
@@ -87,26 +87,13 @@ function BlogFind() {
   );
 }
 
-/** 입력창 바로 아래: 작은 검문 칸과 다시 올 때 */
-export function HomeBelow() {
+export default function BuildingHero() {
   const gate = examplesOf().find((x) => x.family === "claude");
-  return (
-    <>
-      {gate && <GateMini shut={gate.items.map((v) => v.doors.claude === "shut")} question={brief(gate.question, 6)} source={gate.source} week={gate.week} />}
-      <p className="h1-src h1-again">{stayed > 0 && <span className="h1-line">{`${stayed}개는 같은 질문, 같은 AI가 `}<Link href="/again">{run}</Link>. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></span>}<span className="h1-line"><a href="#forecast">{`${monthDay(reflectDay(forecast.base))} 각주 예보 채점`}</a></span></p>
-    </>
-  );
-}
-
-export default function BuildingHero({ watch }: { watch?: React.ReactNode }) {
   return (
     <div className="bldwrap">
       <FootnoteBuilding week={monthDay(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
-      {/* 첫 화면은 발견, 입력, 건물만. 예보와 다시 올 거리는 건물을 본 다음에 */}
-      <div className="bld-after" id="forecast">
-        <ForecastLine />
-        {watch}
-      </div>
+      {gate && <GateMini shut={gate.items.map((v) => v.doors.claude === "shut")} question={brief(gate.question, 6)} source={gate.source} week={gate.week} />}
+      {stayed > 0 && <p className="h1-src h1-again">{`막은 글을 단 ${last.answersWithShut}개 답 가운데 ${stayed}개는 같은 질문, 같은 AI가 `}<Link href="/again">{run}</Link>. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}
       <BlogFind />
       <BlogMore />
       <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {monthDay(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>

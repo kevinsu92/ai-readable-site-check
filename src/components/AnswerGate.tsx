@@ -2,6 +2,7 @@
 import { Fragment, useRef, useState, type ClipboardEvent } from "react";
 import { cleanUrl, extractLinks, guessFamily, isShareLink, normalize, URL_IN_TEXT, type Verdict } from "@/lib/answer";
 import { FAMILIES, type Family } from "@/lib/footnotes/doors";
+import GateShare from "./GateShare";
 
 export interface Example { items: Verdict[]; family: Family; week: string; question: string; source: string; readOn: string; weeks: number; shutWeeks: number }
 
@@ -96,6 +97,7 @@ export default function AnswerGate({ examples }: { examples: Example[] }) {
         </fieldset>
         <p className="gsum">출처 {shown.items.length}곳 중 <b>{shut}곳</b>은 {FAMILIES[family].label}의 검색 봇에게 오지 말라고 적어 둔 글이에요.{unknown > 0 && ` ${unknown}곳은 확인하지 못했어요.`}</p>
         <div className="gtext" key={shown.turn}>{shown.example ? shown.items.map((v, i) => chip(v.url, i)) : parts.map((p, i) => (i % 2 ? chip(p, i) : <Fragment key={i}>{p}</Fragment>))}</div>
+        <GateShare states={shown.items.map((v) => state(v, family))} ai={FAMILIES[family].label} week={shown.example?.week} />
         <p className="tap"><a href="/check">내 사이트도 닫혀 있는지 점검하기</a></p>
         {shown.example && family === shown.example.family && <p className="gweeks">저장한 {shown.example.weeks}주 가운데 <b>{shown.example.shutWeeks}주</b>에 이 질문의 {FAMILIES[family].label} 답에 닫아 둔 글이 있었어요.</p>}
         <p className="hint">{shown.example ? `robots.txt는 ${shown.example.readOn}에 읽었어요.` : "robots.txt는 방금 읽었어요."} 그 AI가 글을 읽었다는 뜻도, 위반이라는 뜻도 아니에요.</p>

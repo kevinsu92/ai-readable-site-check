@@ -948,11 +948,6 @@ ul.kept a{display:block;padding:var(--s2) 0;color:var(--ink);text-decoration:non
 .gchip.g-shut>*{background:var(--stamp);padding:2px var(--s1)}
 @media (prefers-reduced-motion:no-preference){.gchip{animation:gdrop .35s ease-out backwards}@keyframes gdrop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}}
 .gchip.g-unknown{border-style:dashed}.gchip.g-skip{color:var(--mute);border-color:var(--rule)}
-/* 첫 화면 덜어내기: 접이 선을 없애고, 예보는 건물 아래에서 제 줄을 갖는다 */
-.homecheck.home .checkform .simnote,.homecheck.home .checkform .simnote>summary{border:0}
-.homecheck.home .checkform .simnote>summary{font-weight:400}
-.homecheck.home .bld-after{margin-top:var(--s4)}
-.homecheck.home .bld-after .h1-fc{margin:0 0 var(--s2);padding-top:var(--s3);border-top:1px solid var(--rule)}
 
 /* 메뉴 다섯 개: 좁은 화면에서도 잘리지 않게 한 줄에 고르게 놓는다 */
 @media (max-width:520px){.top nav{margin-left:0;justify-content:space-between;gap:0}.top nav a{padding:0;font-size:14px;letter-spacing:-.02em}}
@@ -975,3 +970,15 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .gmini p span{display:flex;gap:var(--s3)}.gmini p a{display:inline-flex;align-items:center;min-height:var(--hit)}
 @media (max-width:360px){.gwins i{width:14px}}
 .h1-src.h1-again{margin-top:0}
+
+.gshare{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s3) 0}.gshare p.hint{flex-basis:100%;margin:0;white-space:pre-wrap}.gshare .hint:empty{display:none}.gshare span.hint{align-self:center}
+/* 첫 화면 위계: 확인 단추가 첫째, 검문 칸은 테두리 단추, 다시 올 거리는 선 아래 */
+.gmini{margin-top:var(--s3)}
+.gmini button,.gmini button:hover{background:var(--card);color:var(--ink);border:1.5px solid var(--ink);padding:var(--s2) var(--s3) var(--s2) var(--s2)}
+.gmini button:hover{border-color:var(--stamp)}
+.gwins{background:var(--night);padding:5px;border-radius:var(--r-ctl)}
+.gwins i{height:24px}
+.gmini>p{margin-top:var(--s1);font-size:13px;color:var(--mute)}
+.h1-src.h1-again{border-top:1px solid var(--rule);padding-top:var(--s2)}
+.homecheck.home .bld-live{margin-bottom:var(--s2)}
+@media (prefers-color-scheme:dark){.gwins i.down::after{background:repeating-linear-gradient(var(--shutter) 0 5px,var(--night) 5px 6px)}}
