@@ -5,7 +5,7 @@ import { Crumbs } from "@/components/ui";
 import { aiName } from "@/lib/ai-name";
 import { monthDay } from "@/lib/date";
 import { tally, type Firsts, type FirstQuestion } from "@/lib/footnotes/picks";
-import { genrankQuestionUrl } from "@/lib/genrank";
+import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { pageMeta } from "@/lib/page-meta";
 
 export const metadata: Metadata = pageMeta("/first");
@@ -39,7 +39,7 @@ export default async function FirstPage({ searchParams }: { searchParams: Promis
     <>
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "1위에 불 켜기" }]} />
       <h1>내가 믿는 곳, AI는 <span className="nw">몇 번</span> 1위로 불렀을까요</h1>
-      <p>같은 질문을 같은 AI에게 한 주 뒤 다시 물은 {f.pairs}번 가운데 <b>{f.pairs - f.stayed}번</b>은 맨 앞에 부른 이름이 바뀌었어요.</p>
+      <p>같은 질문을 같은 AI에게 한 주 뒤 다시 물은 {f.pairs}번 가운데 <b>{f.pairs - f.stayed}번</b>은 맨 앞에 부른 이름이 바뀌었어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>, {monthDay(f.weeks[0])}~{monthDay(f.weeks[f.weeks.length - 1])} 주</p>
       <form className="checkform" action="/first" method="get">
         <label htmlFor="q">질문</label>
         <div className="row">
