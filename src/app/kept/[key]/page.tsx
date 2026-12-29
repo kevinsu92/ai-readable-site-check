@@ -28,6 +28,7 @@ export default async function KeptOne({ params }: Props) {
     <>
       <Crumbs items={[{ href: "/", label: "홈" }, { href: "/kept", label: "4주 개근 AI 각주" }, { label: i.domain }]} />
       <h1>{i.domain} 글, 4주 개근</h1>
+      <p className="who">블로그나 쇼핑몰 홈페이지 배포 전날이라면, 이 글이 내 글인지부터 보세요.</p>
       <div className="kept-cert">
         <ol aria-label="잰 주">
           {kept.weeks.map((w) => <li key={w}><span>{day(w)} 주</span><b>출석</b></li>)}

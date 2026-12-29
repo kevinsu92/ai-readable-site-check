@@ -1021,3 +1021,5 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .shelf .sempty{margin-top:var(--s3)}
 
 .swall tbody th a{display:inline-flex;align-items:center;min-height:var(--hit);font-size:12px;font-weight:400}
+/* 새 화면 머리말: 홈과 같은 사람에게 말하는 한 줄 */
+.who{margin:0 0 var(--s2);font-size:15px;line-height:1.55;font-weight:700}

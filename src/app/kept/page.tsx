@@ -18,6 +18,7 @@ export default function KeptPage() {
     <>
       <Crumbs items={[{ href: "/", label: "홈" }, { label: title }]} />
       <h1>12월에 4주 내내 안 빠진 각주</h1>
+      <p className="who">블로그나 쇼핑몰 홈페이지 배포 전날이라면, 내 글이 아래에 있는지 찾아보세요.</p>
       <p>{description} {day(kept.weeks[3])} 주 각주 {kept.total.toLocaleString("ko-KR")}개 가운데 남은 것이에요.</p>
       <p className="hint">AI의 답은 주마다 바뀌어요. 여기 있다고 더 좋은 글이라는 뜻은 아니고 순위도 아니에요. 질문 42개만 본 표본이에요. 이번 주 상태는 <Link href="/">첫 화면</Link>에서 봐요. 원문: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
       {[...by.values()].map((items) => (
