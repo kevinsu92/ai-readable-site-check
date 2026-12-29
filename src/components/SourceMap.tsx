@@ -120,8 +120,8 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
       )}
 
       <p className="hint">
-        인용 횟수로 가중하면 {top.citation_weighted?.closed_core_share_of_probed !== undefined ? pct(top.citation_weighted.closed_core_share_of_probed) : "—"}입니다(가중 비율은 신뢰구간 미산출, 네이버 계열 비중이 큼).
-        {nf ? ` 네이버 계열을 빼면 가중 ${pct(nf.weighted.share)}(인용 응답 ${nf.weighted.answers_closed.toLocaleString("ko-KR")}/${nf.weighted.answers_total.toLocaleString("ko-KR")}건), 비가중 ${nf.unweighted.k}/${nf.unweighted.n}곳(${pct(nf.unweighted.rate)}, 95% 신뢰구간 ${ciText(nf.unweighted)})입니다.` : ""} 인용은 검색형 AI 응답 기준이고 크롤링 허용과는 별개 개념입니다.
+        인용 횟수로 가중하면 {top.citation_weighted?.closed_core_share_of_probed !== undefined ? pct(top.citation_weighted.closed_core_share_of_probed) : "—"}입니다(가중 비율은 신뢰구간 미산출, 국내 포털 도메인 비중이 큼).
+        {nf ? ` 네이버, 다음·카카오, 네이트 도메인을 빼면 가중 ${pct(nf.weighted.share)}(인용 응답 ${nf.weighted.answers_closed.toLocaleString("ko-KR")}/${nf.weighted.answers_total.toLocaleString("ko-KR")}건), 비가중 ${nf.unweighted.k}/${nf.unweighted.n}곳(${pct(nf.unweighted.rate)}, 95% 신뢰구간 ${ciText(nf.unweighted)})입니다.` : ""} 인용은 검색형 AI 응답 기준이고 크롤링 허용과는 별개 개념입니다.
       </p>
       {nf?.family_definition && <p className="hint">{nf.family_definition} {nf.method}</p>}
       {compact && <p><Link className="btn ghost" href="/crawlers">출처 사이트 지도 전체 보기</Link></p>}

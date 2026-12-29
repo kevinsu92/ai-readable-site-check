@@ -3007,7 +3007,7 @@
     ],
     "scope_definition": "scope: full=핵심 AI 크롤러 4종(gptbot·claudebot·google-extended·perplexitybot) 중 하나 이상이 'Disallow: /'(루트 전체 차단, Allow: / 없음); partial=전체 차단은 없으나 4종 중 하나 이상에 특정 경로만 Disallow; none=robots.txt 없음(404) 또는 4종 모두 차단 없음; unknown=robots.txt를 읽지 못함(403/429/연결실패). core_blocked=4종 중 'full'로 막힌 수.",
     "closed_core_share_excluding_naver": {
-      "family_definition": "네이버 계열 = 호스트가 naver.com, naver.net, nate.com, daum.net, kakao.com 이거나 그 하위 도메인(blog/cafe/map/kin/product.shopping.naver.com 포함). tistory.com은 제외.",
+      "family_definition": "뺀 곳(서로 다른 회사의 국내 포털) = 호스트가 naver.com, naver.net, nate.com, daum.net, kakao.com 이거나 그 하위 도메인(blog/cafe/map/kin/product.shopping.naver.com 포함). tistory.com은 제외.",
       "excluded_domains": 10,
       "weighted": {
         "share": 0.321,

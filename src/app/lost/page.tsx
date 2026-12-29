@@ -1,3 +1,4 @@
+import { monthDay as day } from "@/lib/date";
 import { domainToUnicode } from "node:url";
 import { aiName } from "@/lib/ai-name";
 import type { Metadata } from "next";
@@ -10,7 +11,6 @@ import { pageMeta, PAGES } from "@/lib/page-meta";
 export const metadata: Metadata = pageMeta("/lost");
 
 const l = raw as unknown as Lost;
-const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))}일`;
 /** 처음 보이는 목록: 질문마다 여러 AI 가 함께 달았던 글 하나 */
 const shelf = [...new Map(l.items.filter(readable).reverse().map((i) => [i.slug, i])).values()].reverse();
 

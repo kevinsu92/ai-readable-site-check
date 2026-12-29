@@ -23,3 +23,14 @@ test("실패는 저장해 두지 않아 다음에 다시 부른다", async () =>
   assert.ok("error" in (await topTen("b")));
   assert.equal(calls.length, 2);
 });
+
+test("topTen: 200 인데 순위 칸이 없으면 던지지 않고 이유를 돌려준다", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } }));
+  const key = process.env.GENRANK_API_KEY;
+  process.env.GENRANK_API_KEY = "grk_test_only";
+  try {
+    assert.ok("error" in (await topTen("odd-shape")));
+  } finally {
+    if (key === undefined) delete process.env.GENRANK_API_KEY; else process.env.GENRANK_API_KEY = key;
+  }
+});

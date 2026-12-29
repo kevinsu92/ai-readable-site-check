@@ -7,7 +7,7 @@
   },
   {
     "id": "llms-no-gap",
-    "label": "llms.txt·sitemap 보유율은 순위권과 무관해 보인다",
+    "label": "llms.txt·sitemap 보유율은 순위권에 따른 차이가 확인되지 않았다",
     "value": "llms.txt 42% vs 48%",
     "detail": "1~10위 16/38곳(42%, CI 28~58%) vs 11~100위 53/111곳(48%, CI 39~57%); sitemap.xml은 63% vs 74%. 두 집단 모두 신뢰구간이 크게 겹쳐 차이 없음. llms.txt 판정은 GenRank 자체 판독과 2건(status 200 기준) 불일치. 표본 156곳, 2026-12-22 KST."
   },

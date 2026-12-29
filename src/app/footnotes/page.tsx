@@ -93,6 +93,7 @@ export default function FootnotesPage() {
         <div className="fn-main">
           <h2>이런 곳이었어요</h2>
           <p data-testid="door-split">막았는데 실린 {s.shutPages}쪽 가운데 {s.shutButGoogleOpen}쪽은 구글의 검색용 봇에게는 열려 있었어요. Claude, GPT, 구글, 네이버 모두에게 닫혀 있던 글은 {s.shutForAll}쪽이에요. {monthDay(d.weekStart)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
+          {s.answersWithShut > 0 && <p data-testid="named-split">그 {s.answersWithShut}개 답 가운데 {s.answersNamed}개에는 답한 AI의 검색 봇을 이름으로 적어 막은 글이 있어요. 나머지 {s.answersWithShut - s.answersNamed}개는 모든 봇(*)에게 적은 줄에 걸린 주소이고, 상품 화면이나 연결 주소처럼 글이 아닌 곳이 섞일 수 있어요.</p>}
           <p className="hint">{DOORS_NOTE}</p>
           <ol className="fn-rows" data-testid="door-cases">{cases(d).slice(0, 1).map(caseItem)}</ol>
           {cases(d).length > 1 && (

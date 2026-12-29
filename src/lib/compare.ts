@@ -27,6 +27,8 @@ export async function topTen(key: string): Promise<{ rows: CompareRow[]; week: s
   if (hit && Date.now() - hit.at < DAY) return hit.v;
   const r = await getRankings(key);
   if (!r.ok) return { error: describeFailure(r) }; // 실패는 캐시하지 않는다
+  // 200 인데 모양이 다르면 비교만 빼고 점검 결과는 보여 준다.
+  if (!Array.isArray(r.data?.rankings)) return { error: "GenRank 순위의 모양이 달라 비교를 뺐어요." };
   const top = r.data.rankings.slice(0, 10);
   let budget = MAX_OVERVIEW;
   const rows = await Promise.all(
@@ -36,7 +38,7 @@ export async function topTen(key: string): Promise<{ rows: CompareRow[]; week: s
       if (!reading && budget > 0) {
         budget--;
         const o = await getOverview(t.id);
-        if (o.ok) reading = toReading(o.data.entity.site?.reading);
+        if (o.ok) reading = toReading(o.data.entity?.site?.reading);
       }
       return { id: t.id, name: t.name, rank: t.rank, ready: readiness(reading) };
     }),

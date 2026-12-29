@@ -54,7 +54,7 @@ export default async function FirstPage({ searchParams }: { searchParams: Promis
         ? <div role="status"><p className="ft-num">{q.names[n]}, 답 {t.total}개 중 <b>{t.hit}개</b></p><Grid q={q} name={n} /></div>
         : <details className="src-fold"><summary>고르지 않고 표만 보기</summary><Grid q={q} name={null} /></details>}
       <p className="tap"><a href={genrankQuestionUrl(q.slug)} rel="noopener">GenRank.com 이 질문</a></p>
-      <p className="hint">{monthDay(f.weeks[0])} 주부터 {monthDay(f.weeks[f.weeks.length - 1])} 주까지, 한 주에 AI마다 한 번 받은 답이에요. 맨 앞에 부른 이름은 GenRank가 답에서 뽑아 1위로 적은 것이고, 같은 회사의 다른 제품은 다른 이름으로 셌어요. 1위가 더 좋은 곳이라는 뜻은 아니에요. {f.weeks.length}주 내내 같은 이름을 맨 앞에 부른 자리는 {f.runs}곳 중 {f.steady}곳이에요.</p>
+      <p className="hint">{monthDay(f.weeks[0])} 주부터 {monthDay(f.weeks[f.weeks.length - 1])} 주까지, 한 주에 AI마다 한 번 받은 답이에요. 맨 앞에 부른 이름은 GenRank가 답에서 뽑아 1위로 적은 것이고, 같은 회사의 다른 제품은 다른 이름으로 셌어요. 1위가 더 좋은 곳이라는 뜻은 아니에요. 그 사이 GenRank의 측정 방법 버전도 바뀌었을 수 있어서, 이름이 바뀐 까닭이 AI인지는 몰라요. {f.weeks.length}주 내내 같은 이름을 맨 앞에 부른 자리는 {f.runs}곳 중 {f.steady}곳이에요.</p>
     </>
   );
 }

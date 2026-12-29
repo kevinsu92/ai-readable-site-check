@@ -62,11 +62,17 @@ export function compareDeclared(declared: CrawlerState | null, actual: ProbeResu
 type Getter = (host: string, path: string, o: SafeGetOptions, bots: string[]) => Promise<FetchResult>;
 const memo = new Map<string, { at: number; rows: { token: string; res: ProbeResult }[] }>();
 const DAY = 86_400_000;
+// 기준(일반 브라우저) 응답이 허용도 차단도 아니면 일시 장애일 수 있어 1분만 기억한다.
+const RETRY_MS = 60_000;
+const keepFor = (rows: { token: string; res: ProbeResult }[]) => {
+  const kind = rows.find((r) => r.token === "browser")?.res.kind;
+  return kind === "allowed" || kind === "blocked" ? DAY : RETRY_MS;
+};
 
 /** 많아야 5회(브라우저 1 + 봇 4) 병렬 실측. 도메인당 3회/분·전체 30회/분 제한, 24시간 캐시. */
 export async function probeAgents(host: string, site: string, declared: Record<string, CrawlerState | null>, get?: Getter, now = Date.now()): Promise<ProbeSummary> {
   let hit = memo.get(host);
-  if (!hit || now - hit.at > DAY) {
+  if (!hit || now - hit.at > keepFor(hit.rows)) {
     if (!allow(`probe:${host}`, 3) || !allow("probe:all", 30)) return { state: "rate_limited", rows: [], note: "요청이 많아 UA 실측을 건너뛰었습니다. 잠시 뒤 다시 점검해 주세요." };
     const gate = createGate();
     const send: Getter = get ?? ((h, p, o, bots) => gate.get(h, p, o, bots));

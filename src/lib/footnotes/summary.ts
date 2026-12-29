@@ -36,6 +36,8 @@ export function summarize(sheets: QuestionSheet[]) {
     questions: sheets.length,
     answers: answers.length,
     answersWithShut: answers.filter(hasShut).length,
+    // 그중 막은 줄의 User-agent 가 * 이 아니라 그 검색 봇의 이름인 것이 하나라도 있는 답
+    answersNamed: answers.filter((a) => a.footnotes.some((f) => isShut(f) && !!f.rule && !/^user-agent\s*:\s*\*/i.test(f.rule))).length,
     questionsWithShut: sheets.filter((s) => shutAnswers(s) > 0).length,
     pages: uniq(() => true),
     shutPages: uniq(isShut),

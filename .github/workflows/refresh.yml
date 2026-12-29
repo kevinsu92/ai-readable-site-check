@@ -15,7 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
       NEXT_PUBLIC_SITE_URL: https://ai-readable-site-check.vercel.app
     steps:
       - uses: actions/checkout@v4
@@ -33,14 +32,17 @@ jobs:
           path: data/raw/footnotes
           key: footnotes-raw-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: footnotes-raw-
+      # 설치 스크립트와 시험에는 키를 주지 않는다. 키는 수집 단계에만 넣는다.
+      - run: npm ci
       - name: Collect new week
         id: collect
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: |
           # 마감(2027-01-11) 뒤부터 발표(01-19)까지는 배포 화면을 그대로 둔다.
           today=$(TZ=Asia/Seoul date +%F)
           if [[ "$today" > "2027-01-11" && "$today" < "2027-01-20" ]]; then echo "::notice::정해 둔 휴지 기간이라 갱신을 쉽니다"; exit 0; fi
           if [ -z "$GENRANK_API_KEY" ]; then echo "::notice::GENRANK_API_KEY secret 이 없어 건너뜁니다"; exit 0; fi
-          npm ci
           node scripts/footnotes.mjs --weekly
           if git diff --quiet -- data/derived; then exit 0; fi
           node scripts/building.mjs
@@ -57,7 +59,7 @@ jobs:
         run: |
           npm run typecheck
           npm test
-          GENRANK_API_KEY= npm run build
+          npm run build
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/derived

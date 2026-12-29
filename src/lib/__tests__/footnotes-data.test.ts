@@ -29,3 +29,13 @@ test("장부: 막힌 채 실은 AI 칸만 도장, 레딧은 뺀다", () => {
   assert.deepEqual(rows[0].cited, ["GPT"]);
   assert.equal(cases(d).length, 1);
 });
+
+test("답한 AI의 검색 봇을 이름으로 적어 막은 답과 모든 봇(*) 줄에만 걸린 답을 나눠 센다", () => {
+  const note = (rule: string) => ({ url: "https://a.example/x", domain: "a.example", door: "shut_but_cited" as const, rule });
+  const sheet = { slug: "q", text: "q", categoryKey: "c", categoryName: "c", answers: [
+    { modelId: "anthropic/x", footnotes: [note("User-agent: Claude-SearchBot\nDisallow: /"), note("User-agent: *\nDisallow: /")] },
+    { modelId: "openai/x", footnotes: [note("User-agent: *\nDisallow: /")] },
+  ] };
+  const s = summarize([sheet]);
+  assert.deepEqual([s.answersWithShut, s.answersNamed], [2, 1]);
+});

@@ -20,7 +20,7 @@ const isHtml = (r) => /html/i.test(r.contentType) || /^\s*<(!doctype|html)/i.tes
 // robots.txt 파싱: 토큰별 open|closed|partial (해당 그룹이 없으면 * 그룹, 없으면 open)
 export function parseRobots(text) {
   const groups = []; let cur = null, lastWasUA = false;
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of text.split(/\r\n|\r|\n/)) {
     const line = raw.replace(/#.*/, '').trim();
     const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
     if (!m) continue;

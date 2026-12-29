@@ -32,18 +32,26 @@ export const looksHtml = (text: string) => /<html[\s>]/i.test(text.slice(0, 500)
 export const robotsText = (status: number | null, text: string): string | null =>
   status === 200 ? (looksHtml(text) ? "" : text) : status !== null && status >= 400 && status < 500 && status !== 429 ? "" : null;
 
+// 남의 서버가 보낸 글이라 한 줄이 수십만 자일 수 있다. 정규식 `#.*$` 는 U+2028 이 섞인 긴 줄에서
+// 길이의 제곱만큼 걸리므로 주석은 indexOf 로 자르고, 값은 무엇이든 한 번에 받는 [\s\S]* 를 쓴다.
+const LINE_BREAK = /\r\n|\r|\n/; // RFC 9309: CR, LF, CRLF
+export const robotsLines = (text: string): string[] => text.split(LINE_BREAK);
+export function robotsField(raw: string): { key: string; value: string } | null {
+  const hash = raw.indexOf("#");
+  const m = (hash < 0 ? raw : raw.slice(0, hash)).trim().match(/^([A-Za-z-]+)\s*:([\s\S]*)$/);
+  return m ? { key: m[1].toLowerCase(), value: m[2].trim() } : null;
+}
+
 export function parseRobots(input: string): { groups: Group[]; sitemaps: string[]; truncated: boolean } {
   const { text, truncated } = truncateForParse(input);
   const groups: Group[] = [];
   const sitemaps: string[] = [];
   let cur: Group | null = null;
   let lastWasAgent = false;
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/#.*$/, "").trim();
-    const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
-    if (!m) continue;
-    const k = m[1].toLowerCase();
-    const v = m[2].trim();
+  for (const raw of robotsLines(text)) {
+    const field = robotsField(raw);
+    if (!field) continue;
+    const { key: k, value: v } = field;
     if (k === "user-agent") {
       if (!cur || !lastWasAgent) {
         cur = { agents: [], rules: [] };

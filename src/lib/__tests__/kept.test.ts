@@ -11,3 +11,10 @@ test("4주 개근: 모든 기록이 저장한 네 주의 짧은 값에 다 있�
   assert.deepEqual(k.items.map((i: { id: string }) => i.id).sort(), [...new Set(all)].sort());
   assert.equal(Object.values(read("kept-domains") as Record<string, number>).reduce((a, b) => a + b, 0), k.items.length);
 });
+
+test("shortPath: 네이버 중계 링크는 상품 번호로, 깨진 인코딩은 그대로, 긴 경로는 줄인다", async () => {
+  const { shortPath } = await import("../footnotes/kept.ts");
+  assert.equal(shortPath("https://m.shopping.naver.com/inflow/outlink.nhn?p=123"), "네이버 쇼핑 중계 링크, 상품 번호 123");
+  assert.equal(shortPath("https://a.test/%E0%A4%A"), "/%E0%A4%A");
+  assert.equal(shortPath("https://a.test/" + "x".repeat(60)).length, 36);
+});

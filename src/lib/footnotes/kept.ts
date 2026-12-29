@@ -1,8 +1,8 @@
-import data from "../../../data/derived/kept.json";
+import data from "../../../data/derived/kept.json" with { type: "json" };
 
 export const kept = data;
 export type Kept = (typeof data.items)[number];
-export const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
+export { monthDay as day } from "../date.ts";
 
 /** 주소를 읽을 수 있게 줄인다. 도메인은 따로 보여 주므로 경로만 남긴다. */
 export function shortPath(url: string) {

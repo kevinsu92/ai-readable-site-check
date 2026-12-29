@@ -1,6 +1,6 @@
 // AI 출입 명부: 각주로 쓰인 주소를 그 AI의 검색용 봇에게 robots.txt 가 열어 두었는지 판정한다.
 // 규칙을 '지금' 읽은 것이라 AI 가 글을 읽은 때와 다를 수 있고, 막혀 있는데 실린 것이 규칙 위반이라는 뜻은 아니다.
-import { matches, parseRobots, pathAllowed } from "../robots-parse.ts";
+import { matches, parseRobots, pathAllowed, robotsField, robotsLines } from "../robots-parse.ts";
 
 export type Family = "claude" | "gpt" | "google" | "naver";
 export const FAMILIES: Record<Family, { label: string; search: string[]; training?: string }> = {
@@ -34,10 +34,10 @@ export function findRule(text: string, bot: string, path: string): string | null
   const groups: G[] = [];
   let cur: G | null = null;
   let lastWasAgent = false;
-  for (const line of text.split(/\r?\n/)) {
-    const m = line.replace(/#.*$/, "").trim().match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
-    if (!m) continue;
-    const k = m[1].toLowerCase(), v = m[2].trim();
+  for (const line of robotsLines(text)) {
+    const field = robotsField(line);
+    if (!field) continue;
+    const { key: k, value: v } = field;
     if (k === "user-agent") {
       if (!cur || !lastWasAgent) groups.push((cur = { agents: [], lines: [], rules: [] }));
       cur.agents.push(v.toLowerCase());

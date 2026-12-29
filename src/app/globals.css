@@ -182,7 +182,6 @@ tbody tr:hover td{background:color-mix(in srgb,var(--rule) 30%,transparent)}
 @media (min-width:720px){.grid{max-width:760px}}
 .bar{display:block;height:8px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%),color-mix(in srgb,var(--rule) 55%,transparent)}
 .bar>i{display:block;height:100%;width:calc(var(--v)*1%);background:var(--ink)}
-.mine-num dd.mine-pages{order:1;font-size:var(--t-small);font-weight:400;line-height:1.4;color:var(--mute)}
 .kept-find{margin:var(--s3) 0}.kept-find label{display:block;font-weight:700;margin-bottom:var(--s1)}.kept-find input{width:100%}
 .seat-src{min-width:var(--hit);justify-content:center}
 .stats{list-style:none;margin:var(--s3) 0;padding:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"a b" "a c";border-top:3px double var(--ink)}
@@ -496,10 +495,6 @@ details.simnote{margin:var(--s2) 0 0;border:0}
 .watch{margin:var(--s3) 0 0}.watch .btn,.watch button{display:flex;justify-content:center;width:100%}.watch button{margin-top:var(--s2)}.watch summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font-size:14px;color:var(--mute)}.watch a[href^="http"]{overflow-wrap:anywhere}
 .mine{margin:0 0 var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--rule)}
 .mine-h{margin:0 0 var(--s2);font-size:16px;font-weight:700;line-height:1.5}
-.mine-num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:0}
-.mine-num div{display:flex;flex-direction:column;padding:8px 10px;border:1.5px solid var(--ink);border-radius:var(--r)}
-.mine-num dt{font-size:13px;line-height:1.4;color:var(--mute)}
-.mine-num dd{order:-1;margin:0;font-size:32px;font-weight:800;line-height:1.2;color:var(--stamp)}
 .mine ul{list-style:none;margin:var(--s2) 0 0;padding:0;font-size:15px;line-height:1.5}
 .mine li{padding:6px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
 .mine li small{display:block;color:var(--mute)}
@@ -804,7 +799,6 @@ details.qw>.qw-row{margin-bottom:0}
 
 /* 전체 점검 2026-12-28 */
 /* 점검 결과의 두 수는 상자 없이 큰 수만 */
-.mine-num div{border:0;padding:4px 0}
 /* 순위가 아닌 목록에는 앞 번호 칸을 두지 않는다 */
 .bookcard.norank{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm sc" "st st"}
 .norank>.rk{display:none}
@@ -904,11 +898,6 @@ main>.empty{margin-top:var(--s5)}
   /* 결과: 도메인, 두 수, 도장을 크게 */
   .cert .vhost{font-size:34px;letter-spacing:-.045em}
   .cert-when{margin-left:0;font-size:12.5px}
-  .mine-num{gap:0;border-top:2px solid var(--ink)}
-  .mine-num div{padding:var(--s2) 0 var(--s3);border-radius:0}
-  .mine-num div+div{border-left:1px solid var(--rule);padding-left:var(--s3)}
-  .mine-num dd{font-size:60px;line-height:1.1;letter-spacing:-.05em}
-  .mine-num div:first-child dd{color:var(--ink)}
   .cert .vgrade{justify-content:center;gap:var(--s4);padding:var(--s4) var(--s3)}
   .cert .vscore{font-size:68px;border-width:4px}
   .cert .gname{font-size:28px}
@@ -918,7 +907,7 @@ main>.empty{margin-top:var(--s5)}
 @media (min-width:360px) and (max-width:520px){
   .homecheck.home .bld svg{width:calc(100% + 2 * var(--s3));max-width:none;margin-inline:calc(-1 * var(--s3));display:block}
 }
-@media (max-width:359px){.cert .vscore{font-size:48px}.cert .gname{font-size:22px}.cert .vgrade{gap:var(--s3)}.mine-num dd{font-size:48px}}
+@media (max-width:359px){.cert .vscore{font-size:48px}.cert .gname{font-size:22px}.cert .vgrade{gap:var(--s3)}}
 /* 주소를 적는 동안 내 창만 켠다 */
 .bld svg.bld-typed .win:not(.lit){opacity:.14}
 .bld svg.bld-typed .win.lit{stroke:#fff;stroke-width:1.4}

@@ -71,15 +71,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 |---|---|---|
 | ![홈 390px](../public/screenshots/home-390.png) | ![결과 390px](../public/screenshots/result-390.png) | ![한 벌 더 390px](../public/screenshots/write-390.png) |
 
-640px 이하의 좁은 화면에서는 점검이 끝나면 점수와 판정이 담긴 결과 도장이 맨 위에 오도록 자동으로 스크롤합니다. `scripts/mobile-shots.mjs`는 이 위치가 위에서 80px 안쪽인지도 검사합니다.
-
-같은 스크립트는 화면을 다시 찍으면서 홈과 점검 결과, `/categories`, `/crawlers`, `/generate`, `/about`, 카테고리 페이지, 출입 명부 화면의 `document.documentElement.scrollWidth - 390`을 잽니다. 1px이라도 넘치면 종료 코드 1로 끝납니다.
-
-```bash
-npm i --no-save playwright-core && npx playwright-core install chromium
-npm run build && npm run start -- -p 3000     # 다른 터미널
-BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
-```
+640px 이하의 좁은 화면에서는 점검이 끝나면 점수와 판정이 담긴 결과 도장이 맨 위에 오도록 자동으로 스크롤합니다.
 
 44px 터치 영역과 화면 순서 같은 규칙은 [DESIGN.md](../DESIGN.md)에 있습니다.
 
@@ -251,7 +243,7 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 
 페이지별 title, description, canonical, og:image가 서로 다른지는 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:meta`로 확인하며 CI에도 들어 있습니다.
 
-`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 301건을 실행합니다(2026-12-29 기준 300건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다. 주간 갱신 작업이 올리는 커밋에는 CI가 돌지 않고 typecheck, test, build만 거칩니다.
+`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 310건을 실행합니다(2026-12-30 기준 309건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다. 주간 갱신 작업이 올리는 커밋에는 CI가 돌지 않고 typecheck, test, build만 거칩니다.
 
 `.github/workflows/refresh.yml`은 월요일과 화요일 12:00 KST에, 또는 수동으로 새 측정 주를 확인합니다. 새 주가 있으면 각주와 robots.txt를 다시 읽고 시험과 빌드를 통과할 때만 `data/derived`를 `main`에 커밋합니다. API 키는 저장소 secrets의 `GENRANK_API_KEY`를 쓰고 없으면 건너뜁니다. 2027-01-12부터 19일까지는 갱신을 멈춥니다.
 

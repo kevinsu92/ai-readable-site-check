@@ -8,7 +8,7 @@ import { genrankQuestionUrl, genrankSourcesUrl, SITE_URL, GENRANK_ORIGIN } from 
 import { day, kept, shortPath, type Kept } from "@/lib/footnotes/kept";
 
 const title = "4주 개근 AI 각주";
-const description = `${day(kept.weeks[0])}부터 ${day(kept.weeks[3])} 주까지 네 번 모두 같은 질문의 같은 AI 답에 달린 글 ${kept.items.length}개의 기록이에요.`;
+const description = `${day(kept.weeks[0])}부터 ${day(kept.weeks[3])} 주까지 네 번 모두 같은 질문의 같은 AI 답에 달린 각주 ${kept.items.length}개의 기록이에요.`;
 export const metadata: Metadata = pageMeta("/kept");
 
 export default function KeptPage() {

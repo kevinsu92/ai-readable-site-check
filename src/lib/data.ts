@@ -1,23 +1,18 @@
 import fs from "node:fs";
 import { tidyDeep } from "./prose.ts";
 import path from "node:path";
-import sample from "../data/sample.json" with { type: "json" };
 import type { Brand, Category, Dataset } from "./types.ts";
 import { crawlerStateOf, readiness, robotsState } from "./readiness.ts";
 
 // 저장본(주 1회 수집·분석) 읽기. 서버 컴포넌트에서만 실행된다. GenRank API 를 직접 읽는 코드는 live.ts·genrank-api.ts 이고,
 // 거기서 실패하면 이 저장본으로 되돌아간다.
-// 우선순위: data/derived/dataset.json → src/data/sample.json(가상 샘플)
+// 저장본은 data/derived/dataset.json 하나이고 저장소에 함께 들어 있다.
 let cache: Dataset | null = null;
 
 export function getDataset(): Dataset {
   if (cache) return cache;
   const p = path.join(process.cwd(), "data", "derived", "dataset.json");
-  if (fs.existsSync(p)) {
-    cache = JSON.parse(fs.readFileSync(p, "utf8")) as Dataset;
-  } else {
-    cache = sample as unknown as Dataset;
-  }
+  cache = JSON.parse(fs.readFileSync(p, "utf8")) as Dataset;
   // 변환 규칙: 읽지 못하거나 없으면 crawlers={} 로 온다 → null. 구분은 reading.robots_state
   for (const b of cache.brands) {
     const r = b.reading;

@@ -1,5 +1,4 @@
 // data/derived/dataset.json 의 계약(contract). 수집·분석 담당이 이 모양으로 내보내면 UI는 그대로 동작한다.
-// 없으면 src/data/sample.json(가상 데이터)으로 동작한다.
 
 export type CrawlerState = "open" | "closed" | "partial";
 

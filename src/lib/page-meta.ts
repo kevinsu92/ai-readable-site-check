@@ -11,7 +11,7 @@ export interface PageMeta { title: string; description: string; image: string }
 export const PAGES = {
   "/": {
     title: homeHeadline,
-    description: `내 사이트를 AI 검색 봇이 읽을 수 있는지 점검해 고칠 파일을 받아 가세요. ${HOME.week} 주 AI 답이 각주로 든 ${HOME.total}쪽 중 ${HOME.shut}쪽은 구글, 네이버, GPT, Claude 검색 봇 중 하나 이상에게 닫혀 있었어요. 데이터 GenRank.com.`,
+    description: `내 사이트를 AI 검색 봇이 읽을 수 있는지 점검해 고칠 파일을 받아 가세요. ${HOME.week} 주 AI 답 각주에서 구글, 네이버, 유튜브, 레딧 글을 뺀 ${HOME.total}쪽 중 ${HOME.shut}쪽은 구글, 네이버, GPT, Claude 검색 봇 중 하나 이상에게 닫혀 있었어요. 데이터 GenRank.com.`,
     image: "/opengraph-image",
   },
   "/check": {
@@ -36,7 +36,7 @@ export const PAGES = {
   },
   "/kept": {
     title: "4주 개근 AI 각주, 네 번 모두 남은 글",
-    description: "12월 6일부터 27일 주까지 같은 질문의 같은 AI 답에 네 번 모두 각주로 달린 글의 기록이에요. 내 글이 있으면 기록 주소를 복사해 가세요. 출처 GenRank.com.",
+    description: "12월 6일부터 27일 주까지 같은 질문의 같은 AI 답에 네 번 모두 달린 각주의 기록이에요. 내 글이 있으면 기록 주소를 복사해 가세요. 출처 GenRank.com.",
     image: "/card/kept",
   },
   "/again": {

@@ -65,3 +65,16 @@ test("probeAgents: 도메인당 속도 제한(분당 3회)", async () => {
   }
   assert.ok(limited >= 1);
 });
+
+test("probeAgents: 일시 장애 결과는 1분만, 정상 결과는 하루 기억한다", async () => {
+  let status = 503, calls = 0;
+  const get = async () => { calls++; return { status, text: "", contentType: "", finalHost: "", truncated: false }; };
+  const first = await probeAgents("retry.test", "https://s.example", {}, get as never, 0);
+  assert.equal(first.baseline?.kind, "unknown");
+  status = 200;
+  const later = await probeAgents("retry.test", "https://s.example", {}, get as never, 61_000);
+  assert.equal(later.baseline?.kind, "allowed");
+  const before = calls;
+  await probeAgents("retry.test", "https://s.example", {}, get as never, 3_600_000);
+  assert.equal(calls, before);
+});

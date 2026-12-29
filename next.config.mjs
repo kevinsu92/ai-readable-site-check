@@ -47,7 +47,7 @@ const nextConfig = {
     ];
   },
   // 요청 때 서버에서 도는 경로가 파일을 읽을 수 있게 데이터를 함께 번들한다.
-  outputFileTracingIncludes: { "/api/check": ["./data/derived/dataset.json", "./data/derived/stats.json", "./src/data/sample.json"],
-    "/api/og": ["./data/derived/dataset.json", "./data/derived/stats.json", "./src/data/sample.json", "./src/fonts/Pretendard-Bold.otf"] },
+  outputFileTracingIncludes: { "/api/check": ["./data/derived/dataset.json", "./data/derived/stats.json"],
+    "/api/og": ["./data/derived/dataset.json", "./data/derived/stats.json", "./src/fonts/Pretendard-Bold.otf"] },
 };
 export default nextConfig;

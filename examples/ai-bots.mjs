@@ -20,7 +20,7 @@ export const BOTS = [
 function parse(text) {
   const groups = [];
   let cur = null, lastWasAgent = false;
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of text.split(/\r\n|\r|\n/)) {
     const m = raw.replace(/#.*$/, "").trim().match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
     if (!m) continue;
     const key = m[1].toLowerCase(), value = m[2].trim();

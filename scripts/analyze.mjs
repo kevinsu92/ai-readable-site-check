@@ -203,7 +203,7 @@ if (fs.existsSync(SRCDIR)) {
       const found = rows.filter((x) => x.probe.robots.found);
       const wTot = rows.reduce((a, x) => a + x.responses, 0), wCl = rows.filter(isClosed).reduce((a, x) => a + x.responses, 0);
       return {
-        family_definition: '네이버 계열 = 호스트가 naver.com, naver.net, nate.com, daum.net, kakao.com 이거나 그 하위 도메인(blog/cafe/map/kin/product.shopping.naver.com 포함). tistory.com은 제외.',
+        family_definition: '뺀 곳(서로 다른 회사의 국내 포털) = 호스트가 naver.com, naver.net, nate.com, daum.net, kakao.com 이거나 그 하위 도메인(blog/cafe/map/kin/product.shopping.naver.com 포함). tistory.com은 제외.',
         excluded_domains: weighted.filter((x) => FAM.test(x.host)).length,
         weighted: { share: wTot ? +(wCl / wTot).toFixed(3) : null, domains: rows.length, closed_domains: rows.filter(isClosed).length, answers_closed: wCl, answers_total: wTot },
         unweighted: rate(found, isClosed),

@@ -18,6 +18,7 @@ const pending = (value: string, status = 200) => {
   const r = svg(badgeSvg(value, "na"), "public, max-age=60, s-maxage=60");
   return status === 200 ? r : new Response(r.body, { status, headers: r.headers });
 };
+const isTransient = (status: number | null) => status === null || status === 429 || status >= 500;
 const OK_CACHE = "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400";
 
 export async function GET(req: NextRequest) {
@@ -34,6 +35,8 @@ export async function GET(req: NextRequest) {
   try {
     const r = await runCheck(host, { withGenrank: false, withProbe: false });
     if ("error" in r) return pending("점검 못 함");
+    // robots.txt 를 잠깐 못 읽은 값(5xx, 429)을 판정처럼 몇 시간 붙들지 않는다.
+    if (isTransient(r.robots.status)) return pending("잠시 뒤 확인");
     const out = badgeSvg(`${permitName(r.report.grade, r.report.blocked)}${r.score === null ? "" : ` ${r.score}`}`, r.report.grade);
     memo.set(host, { at: Date.now(), svg: out });
     if (memo.size > 500) memo.delete(memo.keys().next().value as string);

@@ -72,3 +72,10 @@ test("/watch: 도메인이면 달력을, 아니면 404", async () => {
   assert.match(await ok.text(), /^BEGIN:VCALENDAR/);
   assert.equal((await get("127.0.0.1")).status, 404);
 });
+
+test("/api/badge: robots.txt 를 잠깐 못 읽은 값은 판정처럼 오래 붙들지 않는다", async () => {
+  fakeSites({ "busy.test/robots.txt": { status: 503 } });
+  const r = await badge.GET(req("/api/badge?domain=busy.test", "203.0.113.9"));
+  assert.match(r.headers.get("cache-control")!, /s-maxage=60$/);
+  assert.match(await r.text(), /잠시 뒤 확인/);
+});

@@ -1,6 +1,6 @@
 // 지금 쓰는 robots.txt 를 살리고 바꿔야 하는 AI 봇의 묶음만 갈아 끼운다.
 // 자기 묶음이 생긴 봇은 '*' 묶음을 더는 따르지 않으므로, 막아 두었던 경로를 새 묶음에 옮겨 적는다.
-import { matches, parseRobots, pathAllowed } from "./robots-parse.ts";
+import { matches, parseRobots, pathAllowed, robotsField } from "./robots-parse.ts";
 import { AI_CRAWLERS } from "./readiness.ts";
 
 export type MergeMode = "merged" | "new" | "append";
@@ -9,16 +9,14 @@ export interface MergeOptions { sitemap?: string; contentSignal?: string }
 
 interface Group { agents: { name: string; line: number }[]; rules: { line: number; allow: boolean; path: string }[]; delays: number[] }
 
-const field = (line: string) => line.replace(/#.*$/, "").trim().match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
-
 function parseLines(lines: string[]): Group[] {
   const groups: Group[] = [];
   let cur: Group | null = null;
   let lastWasAgent = false;
   lines.forEach((line, i) => {
-    const m = field(line);
-    if (!m) return;
-    const k = m[1].toLowerCase(), v = m[2].trim();
+    const field = robotsField(line);
+    if (!field) return;
+    const { key: k, value: v } = field;
     if (k === "user-agent") {
       if (!cur || !lastWasAgent) groups.push((cur = { agents: [], rules: [], delays: [] }));
       cur.agents.push({ name: v.toLowerCase(), line: i });
