@@ -7,6 +7,8 @@ export const PER_CALL = 8;
 export const PER_MINUTE = 30;
 /** 점검 요청: 한 등록 도메인은 1분에 15번까지 */
 export const CHECKS_PER_MINUTE = 15;
+/** 점검 요청: 정확히 같은 호스트는 1분에 5번까지 */
+export const HOST_PER_MINUTE = 5;
 /** 다른 곳으로 넘겨져 도착하는 요청: 한 등록 도메인은 1분에 40번까지 */
 export const AWAY_PER_MINUTE = 40;
 
@@ -32,8 +34,8 @@ export function siteCap(perCall = PER_CALL, perMinute = PER_MINUTE) {
   };
 }
 
-/** 점검을 시작하기 전에 묻는다. 하위 도메인을 바꿔 가며 한 곳을 두드리지 못하게. */
-export const allowCheck = (host: string) => allow(`check-site:${siteOf(host)}`, CHECKS_PER_MINUTE);
+/** 점검을 시작하기 전에 묻는다. 같은 호스트를 거듭 묻거나, 하위 도메인을 바꿔 가며 한 곳을 두드리지 못하게. */
+export const allowCheck = (host: string) => allow(`host:${host}`, HOST_PER_MINUTE) && allow(`check-site:${siteOf(host)}`, CHECKS_PER_MINUTE);
 
 /** 점검이 쓰는 safeGet. 입력한 곳이 아닌 등록 도메인으로 리다이렉트되면 그 도메인 몫으로 센다. */
 export function checkGet(host: string, get: typeof safeGet = safeGet) {

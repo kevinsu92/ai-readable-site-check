@@ -1,6 +1,6 @@
 // 우리가 보내는 모든 요청의 문지기. 남의 사이트의 경로를 요청하기 전에 그 사이트의 robots.txt 를 읽고,
 // 우리 이름(GenRankCheck, 전용 그룹이 없으면 *)이 허용된 경로만 연다. 봇 이름을 붙여 요청할 때는 그 봇도 허용돼야 한다.
-import { parseRobots, pathAllowed } from "./robots-parse.ts";
+import { parseRobots, pathAllowed, robotsText } from "./robots-parse.ts";
 import { safeGet, type FetchResult, type SafeGetOptions } from "./safe-fetch.ts";
 
 export const OUR_BOT = "GenRankCheck";
@@ -9,8 +9,8 @@ type Groups = ReturnType<typeof parseRobots>["groups"];
 
 /** null = 읽지 못함(5xx, 429, 연결 실패)이라 아무것도 요청하지 않는다. 4xx 와 HTML 응답은 규칙 없음(RFC 9309). */
 export function robotsGroups(status: number | null, text: string): Groups | null {
-  if (status === 200) return /<html[\s>]/i.test(text.slice(0, 500)) ? [] : parseRobots(text).groups;
-  return status !== null && status >= 400 && status < 500 && status !== 429 ? [] : null;
+  const rules = robotsText(status, text);
+  return rules === null ? null : parseRobots(rules).groups;
 }
 
 export function accessOf(groups: Groups | null, path: string, bots: string[] = []): Access {

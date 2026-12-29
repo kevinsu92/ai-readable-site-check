@@ -92,24 +92,25 @@ export default function BuildingHero() {
   return (
     <div className="bldwrap">
       <FootnoteBuilding week={monthDay(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
-      {gate && <GateMini shut={gate.items.map((v) => v.doors.claude === "shut")} question={brief(gate.question, 6)} source={gate.source} week={gate.week} />}
-      {stayed > 0 && <p className="h1-src h1-again">{`막은 글을 단 ${last.answersWithShut}개 답 가운데 ${stayed}개는 같은 질문, 같은 AI가 `}<Link href="/again">{run}</Link>. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}
-      <BlogFind />
-      <BlogMore />
+      {/* 건물 이야기, 12개 답, 내 답 검문, 블로그 순서 */}
       <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {monthDay(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
       {example && <p className="bld-case" data-testid="example-case">{monthDay(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{brief(example.text, 6)}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
       <p className="bld-note">robots.txt와 맞춰 본 결과예요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 몰라요.</p>
+      <details className="src-fold" data-testid="origins">
+        <summary>분야별 원문: GenRank.com 순위 {b.floors.length}곳</summary>
+        <p className="hint">{monthDay(b.week)} 주 각주</p>
+        <ul className="src-row">{b.floors.map((f) => <li key={f.key}><a href={genrankCategoryUrl(f.key)} rel="noopener">{f.name}</a></li>)}</ul>
+      </details>
+      {stayed > 0 && <p className="h1-src h1-again">{`막은 글을 단 ${last.answersWithShut}개 답 가운데 ${stayed}개는 같은 질문, 같은 AI가 `}<Link href="/again">{run}</Link>. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}
       <p className="bld-second" data-testid="findline"><Link href="/footnotes">그 {last.answersWithShut}개 답과 막힌 글 보기</Link>. <Link href="/kept">12월 개근 각주 {kept.items.length}개</Link></p>
       <details className="src-fold" data-testid="lead-sources">
         <summary>{last.answersWithShut}개 답의 원문: GenRank.com 질문 {asked.length}개</summary>
         <p className="hint">{monthDay(last.week)} 주 답</p>
         <ul>{asked.map(([slug, text]) => <li key={slug}><a href={genrankQuestionUrl(slug)} rel="noopener">{text}</a></li>)}</ul>
       </details>
-      <details className="src-fold" data-testid="origins">
-        <summary>분야별 원문: GenRank.com 순위 {b.floors.length}곳</summary>
-        <p className="hint">{monthDay(b.week)} 주 각주</p>
-        <ul className="src-row">{b.floors.map((f) => <li key={f.key}><a href={genrankCategoryUrl(f.key)} rel="noopener">{f.name}</a></li>)}</ul>
-      </details>
+      {gate && <GateMini shut={gate.items.map((v) => v.doors.claude === "shut")} question={brief(gate.question, 6)} source={gate.source} week={gate.week} />}
+      <BlogFind />
+      <BlogMore />
     </div>
   );
 }

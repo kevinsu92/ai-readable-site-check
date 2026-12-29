@@ -18,7 +18,7 @@ export interface Mine {
 export const bareHost = (h: string) => h.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#].*$/, "").replace(/^www\./, "");
 /** 네이버 블로그의 휴대폰 주소는 같은 곳으로 센다. */
 const canon = (domain: string) => (domain === "m.blog.naver.com" ? "blog.naver.com" : domain);
-const pathOf = (url: string) => { const u = new URL(url); return u.pathname + u.search; };
+export const pathOf = (url: string) => { const u = new URL(url); return u.pathname + u.search; };
 
 /** robots: 방금 읽은 원문(없으면 ""), 읽지 못했으면 null 이고 이때는 명부를 만들 때의 판정을 쓴다. */
 export function mineFor(d: Footnotes, host: string, opts: { categoryKey?: string; robots?: string | null } = {}): Mine {

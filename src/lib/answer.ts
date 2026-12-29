@@ -1,5 +1,6 @@
 // AI 답 검문소: 붙여넣은 답에서 링크를 뽑고, 그 사이트의 robots.txt 만 읽어 AI 네 곳의 검색 봇에게 열렸는지 본다.
 // 답의 글은 브라우저 밖으로 나가지 않는다. 서버에는 주소만 보내고 글 쪽은 받지 않는다.
+import { robotsText } from "./robots-parse.ts";
 import { excludedReason, judgeAll, type Doors, type Excluded, type Family } from "./footnotes/doors.ts";
 
 export const MAX_LINKS = 20;
@@ -39,10 +40,6 @@ export const guessFamily = (text: string): Family | null => (/utm_source=chatgpt
 
 export interface Verdict { url: string; host: string; doors: Doors; excluded: Partial<Record<Family, Excluded>> }
 export type RobotsGet = (host: string, scheme: "http" | "https") => Promise<{ status: number | null; text: string }>;
-
-/** 4xx 와 HTML 응답은 규칙 없음, 5xx, 429, 연결 실패는 확인 못 함(각주를 받을 때와 같은 규칙). */
-export const robotsText = (status: number | null, text: string): string | null =>
-  status === 200 ? (/<html[\s>]/i.test(text.slice(0, 500)) ? "" : text) : status !== null && status >= 400 && status < 500 && status !== 429 ? "" : null;
 
 export async function judgeLinks(urls: string[], get: RobotsGet, budget = JUDGE_BUDGET_MS): Promise<Verdict[]> {
   const cache = new Map<string, Promise<string | null>>();

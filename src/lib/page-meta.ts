@@ -44,6 +44,11 @@ export const PAGES = {
     description: "같은 질문의 같은 AI 답에 4주 이상 이어서, 그 AI의 검색 봇을 막아 둔 글이 각주로 달린 곳을 보여 줘요. 글은 주마다 달라질 수 있어요. 출처 GenRank.com.",
     image: "/card/again",
   },
+  "/shelf": {
+    title: "내 책장: AI가 못 오는 칸",
+    description: "자주 보는 곳을 고르면 이번 주 AI 답의 각주에 실린 그곳의 글이 AI 네 곳의 검색 봇에게 닫혀 있는지 덧문으로 보여 줘요. 고른 곳은 브라우저에만 남아요. 출처 GenRank.com.",
+    image: "/card/shelf",
+  },
   "/gate": {
     title: "AI 답 검문소: 출처의 문부터 확인해요",
     description: "복사한 AI 답을 붙이면 그 AI의 검색 봇에게 오지 말라고 적어 둔 글을 출처로 댔는지 보여 줘요. 답의 글은 브라우저에 남고 주소의 robots.txt만 읽어요. 견본 출처 GenRank.com.",

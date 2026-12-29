@@ -572,7 +572,6 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .bld-who span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--hit);border:1.5px solid var(--ink);margin-left:-1.5px;font-size:13px;line-height:1.2}
 .bld-who b{font-size:17px}
 /* 첫 화면에는 수를 세우지 않는다(제목의 답 수 하나만). 봇을 고르면 그 칸의 수만 보인다 */
-.h1-src .h1-line{display:block}
 .bld-who input:checked+span{background:var(--ink);color:var(--paper)}
 .bld-who input:focus-visible+span{outline:3px solid var(--info);outline-offset:1px}
 .bld svg{display:block;width:100%;height:auto}
@@ -918,7 +917,8 @@ ul.kept a{display:block;padding:var(--s2) 0;color:var(--ink);text-decoration:non
 /* 또 그 자리: 덧문 네 칸 */
 .again ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:var(--s2);margin:var(--s3) 0;padding:0;text-align:center}
 .again li span{display:block;font-size:var(--t-small);color:var(--mute)}
-.again ol b{display:grid;place-items:center;height:56px;border:1.5px solid var(--ink);color:var(--paper);background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px);font-size:20px}
+.again ol li{align-self:end}
+.again ol b{display:grid;place-items:center;border:1.5px solid var(--ink);color:var(--paper);background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px);font-size:20px}
 .again .src-fold li a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
 /* AI 답 검문소 */
 .glead{font-size:17px;line-height:1.5;margin:0 0 var(--s3)}.glead em{font-style:normal;color:var(--stamp);font-weight:700}
@@ -982,3 +982,25 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .h1-src.h1-again{border-top:1px solid var(--rule);padding-top:var(--s2)}
 .homecheck.home .bld-live{margin-bottom:var(--s2)}
 @media (prefers-color-scheme:dark){.gwins i.down::after{background:repeating-linear-gradient(var(--shutter) 0 5px,var(--night) 5px 6px)}}
+/* 건물 아래: 건물 이야기, 12개 답, 내 답 검문, 블로그. 접이에 이미 선이 있으니 묶음 사이는 여백으로 가른다 */
+.bldwrap>.h1-src.h1-again{margin:var(--s5) 0 var(--s2);padding-top:0;border-top:0;font-size:15px;color:var(--fg)}
+.bldwrap>.h1-again+.bld-second{border-top:0;padding-top:0}
+.bldwrap>.gmini{margin-top:var(--s5)}
+
+/* 내 책장 */
+.spicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1);margin-bottom:var(--s2)}
+.spicks button{min-width:0;min-height:var(--hit);padding:0 var(--s1);background:var(--card);color:var(--ink);border:1.5px solid var(--ink);font-size:14px;white-space:normal}
+.spicks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.shelf form{display:flex;gap:var(--s2)}.shelf form input{flex:1;min-width:0;font-size:16px}
+.shelf [role=status]:empty{margin:0}.sempty{border:1.5px dashed var(--rule);padding:var(--s4) var(--s3);text-align:center;color:var(--mute)}
+.swall{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:var(--s3)}
+.swall caption{text-align:left;font-size:18px;font-weight:700;line-height:1.45;margin-bottom:var(--s2)}.swall caption b{color:var(--stamp);font-size:28px}
+.swall th,.swall td,.swall td:not(:first-child),.swall th:not(:first-child){padding:var(--s1) 2px;text-align:center;white-space:normal;font-size:12px;border-bottom:1px solid var(--rule)}
+.swall thead th:first-child,.swall tbody th,.swall tfoot th{width:32%;text-align:left;font-size:13px;overflow-wrap:anywhere}
+.swall th small{display:block;font-weight:400;color:var(--mute)}.swall tfoot td{font-size:16px;font-weight:700}
+.swin{display:grid;place-items:center;height:44px;margin:0 auto;max-width:44px;font-style:normal;background:#e8b84a;border:1.5px solid var(--ink);color:var(--ink)}
+.swin span{font-size:11px;font-weight:700;line-height:1;padding:2px;background:inherit}
+.swin.s-shut{background:repeating-linear-gradient(var(--stamp) 0 6px,var(--ink) 6px 7px)}.swin.s-shut span{background:var(--stamp);color:var(--paper)}
+.swin.s-part{background:linear-gradient(var(--stamp) 50%,#e8b84a 50%)}.swin.s-part span{background:var(--paper)}
+.swin.s-skip,.swin.s-unknown{background:var(--card);border-style:dashed}
+@media (prefers-reduced-motion:no-preference){.swin.s-shut,.swin.s-part{animation:gdrop .35s ease-out backwards}}

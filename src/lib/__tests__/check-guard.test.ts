@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseHome } from "../llms-draft.ts";
-import { allowCheck, checkGet, AWAY_PER_MINUTE, CHECKS_PER_MINUTE } from "../outbound-cap.ts";
+import { allowCheck, checkGet, AWAY_PER_MINUTE, CHECKS_PER_MINUTE, HOST_PER_MINUTE } from "../outbound-cap.ts";
 
 const fill = (u: string, n: number) => u.repeat(Math.ceil(n / u.length)).slice(0, n);
 const block = (u: string) => fill(fill(u, 7900) + ">", 200_000);
@@ -27,6 +27,14 @@ test("한 등록 도메인의 점검은 하위 도메인을 바꿔도 1분에 �
   for (let i = 0; i < CHECKS_PER_MINUTE + 10; i++) if (allowCheck(`s${i}.flood.example`)) ok++;
   assert.equal(ok, CHECKS_PER_MINUTE);
   assert.ok(allowCheck("other.example"));
+});
+
+test("같은 호스트의 점검은 1분에 정해진 수까지이고, 거절된 요청은 등록 도메인 몫을 쓰지 않는다", () => {
+  let ok = 0;
+  for (let i = 0; i < 40; i++) if (allowCheck("one.repeat.example")) ok++;
+  assert.equal(ok, HOST_PER_MINUTE);
+  for (let i = 0; i < CHECKS_PER_MINUTE - HOST_PER_MINUTE; i++) assert.ok(allowCheck(`t${i}.repeat.example`));
+  assert.equal(allowCheck("last.repeat.example"), false);
 });
 
 test("다른 곳으로 넘기는 리다이렉트는 도착하는 쪽 몫으로 센다", async () => {

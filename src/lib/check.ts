@@ -5,7 +5,7 @@ import { getFootnotes } from "./footnotes/data.ts";
 import { doorRow, type DoorRow } from "./footnotes/own.ts";
 import { previewFor, type Preview } from "./footnotes/preview.ts";
 import { mineFor, type Mine } from "./footnotes/mine.ts";
-import { allowedPaths, judge, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse.ts";
+import { allowedPaths, judge, looksHtml, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse.ts";
 import { validateLlms } from "./llms-validate.ts";
 import { buildLlmsDraft, parseHome } from "./llms-draft.ts";
 import { buildReport, type Report } from "./report.ts";
@@ -86,7 +86,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const skipped = { llms: llms.error === "robots", sitemap: sitemap.error === "robots", home: home.error === "robots" };
 
   // robots.txt 처리는 RFC 9309 를 따른다: 2xx 파싱 · 4xx 는 아무 곳이나 접근 가능 · 5xx 는 전면 금지로 간주 · 우리 쪽 시간 초과는 판정 불가.
-  const outcome: RobotsFetchOutcome = robots.status === 429 ? "unknown" : robots.status === 200 && /<html[\s>]/i.test(robots.text.slice(0, 500)) ? "unavailable" : robotsOutcome(robots.status, robots.error);
+  const outcome: RobotsFetchOutcome = robots.status === 429 ? "unknown" : robots.status === 200 && looksHtml(robots.text) ? "unavailable" : robotsOutcome(robots.status, robots.error);
   const robotsOk = outcome === "ok";
   const robotsMissing = outcome === "unavailable";
   const robotsDenied = outcome === "unreachable";

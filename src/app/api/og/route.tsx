@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   try {
     const host = parseDomain(req.nextUrl.searchParams.get("domain") ?? "");
     const ip = clientIp(req.headers);
-    if (!allow(`og-ip:${ip}`, 20) || !allow(`host:${host}`, 5) || !allowCheck(host)) return fallback();
+    if (!allow(`og-ip:${ip}`, 20) || !allowCheck(host)) return fallback();
     const r = await runCheck(host, { withGenrank: false, withProbe: false, withBotView: req.nextUrl.searchParams.get("probe") === "1" });
     if ("error" in r) return fallback();
     const img = ogImage({

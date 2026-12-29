@@ -26,6 +26,12 @@ export function robotsOutcome(status: number | null, error?: string): RobotsFetc
   return "unknown";
 }
 
+export const looksHtml = (text: string) => /<html[\s>]/i.test(text.slice(0, 500));
+
+/** 응답에서 규칙으로 읽을 글. 4xx 와 HTML 응답은 규칙 없음(""), 읽지 못함(5xx, 429, 연결 실패)은 null. */
+export const robotsText = (status: number | null, text: string): string | null =>
+  status === 200 ? (looksHtml(text) ? "" : text) : status !== null && status >= 400 && status < 500 && status !== 429 ? "" : null;
+
 export function parseRobots(input: string): { groups: Group[]; sitemaps: string[]; truncated: boolean } {
   const { text, truncated } = truncateForParse(input);
   const groups: Group[] = [];

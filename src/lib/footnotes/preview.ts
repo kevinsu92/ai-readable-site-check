@@ -1,6 +1,7 @@
 // '이 줄을 올리면' 미리보기: 이번 주에 실린 각주 주소에 robots.txt 규칙을 대 보면 어디에 '막았는데 실림' 도장이 찍히는지 계산한다.
 // AI 가 그 파일을 읽고 각주를 뺀다는 뜻이 아니다.
 import { familyOf, judgeDoor, type Family } from "./doors.ts";
+import { bareHost, pathOf } from "./mine.ts";
 import type { Footnotes } from "./summary.ts";
 
 export interface PreviewRow { slug: string; question: string; categoryKey: string; categoryName: string; modelId: string; family: Family; url: string; already: boolean }
@@ -14,9 +15,6 @@ export const PREVIEW_LINES: { id: Family | "train"; name: string; text: string }
   { id: "naver", name: "네이버 검색 봇 막기", text: "User-agent: Yeti\nDisallow: /" },
   { id: "train", name: "AI 학습 봇만 막기", text: "User-agent: GPTBot\nUser-agent: ClaudeBot\nUser-agent: Google-Extended\nDisallow: /" },
 ];
-
-const bareHost = (h: string) => h.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#].*$/, "").replace(/^www\./, "");
-const pathOf = (url: string) => { const u = new URL(url); return u.pathname + u.search; };
 
 /** 도메인별 각주. 회사 자신의 글과 레딧처럼 명부에서 뺀 것은 넣지 않는다. */
 export function citedHosts(d: Footnotes): Map<string, PreviewRow[]> {

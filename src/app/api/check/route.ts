@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   } catch (e) {
     return json({ error: "bad_domain", message: e instanceof BlockedError ? e.message : "올바른 도메인이 아니에요. 예: myshop.co.kr" }, 400);
   }
-  if (!allow(`ip:${ip}`, 10) || !allow(`host:${host}`, 5) || !allowCheck(host)) {
+  if (!allow(`ip:${ip}`, 10) || !allowCheck(host)) {
     return json({ error: "rate_limited", message: "요청이 많아요. 1분 뒤에 다시 시도해 주세요." }, 429, { "retry-after": "60" });
   }
   const r = await runCheck(host, { withProbe: req.nextUrl.searchParams.get("probe") !== "0" });

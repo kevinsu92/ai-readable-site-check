@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
   const hit = memo.get(host);
   if (hit && Date.now() - hit.at < TTL) return svg(hit.svg, OK_CACHE);
   const ip = clientIp(req.headers);
-  if (!allow(`badge-ip:${ip}`, 30) || !allow(`host:${host}`, 5) || !allowCheck(host)) return pending("잠시 뒤 확인");
+  if (!allow(`badge-ip:${ip}`, 30) || !allowCheck(host)) return pending("잠시 뒤 확인");
   try {
     const r = await runCheck(host, { withGenrank: false, withProbe: false });
     if ("error" in r) return pending("점검 못 함");

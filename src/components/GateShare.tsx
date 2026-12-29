@@ -17,7 +17,7 @@ export default function GateShare(props: { states: WindowState[]; ai: string; we
   }
   return (
     <div className="gshare needs-js">
-      <ShareImage key={key} name="answer-gate" label="결과를 그림으로 보내기" card={card} />
+      <ShareImage key={key} name="answer-gate" label="결과를 그림으로 공유" card={card} />
       <button type="button" className="ghost" data-testid="gate-copy" onClick={copy}>결과 글 복사</button>
       <p className="hint" role="status">{msg}</p>
       <p className="hint">개수만 담겨요. 답의 글과 주소는 빠져요.</p>

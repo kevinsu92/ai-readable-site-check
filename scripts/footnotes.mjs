@@ -7,6 +7,7 @@ import { writeTitles } from "./write-titles.mjs";
 import { questionWeeks } from "../src/lib/footnotes/question-weeks.ts";
 import fs from "node:fs";
 import { safeGet } from "../src/lib/safe-fetch.ts";
+import { robotsText } from "../src/lib/robots-parse.ts";
 import { excludedReason, familyOf, FAMILIES, judgeAll, judgeDoor, namedAllowed } from "../src/lib/footnotes/doors.ts";
 
 const DIR = "data/raw/footnotes";
@@ -117,7 +118,7 @@ await Promise.all(Array.from({ length: 8 }, async () => {
     const origin = missing[next++];
     const u = new URL(origin);
     const r = u.port ? { status: null, text: "" } : await safeGet(u.hostname, "/robots.txt", { scheme: u.protocol.slice(0, -1), maxBytes: 512 * 1024, anyCharset: true });
-    const text = r.status === 200 ? (/<html[\s>]/i.test(r.text.slice(0, 500)) ? "" : r.text) : r.status !== null && r.status >= 400 && r.status < 500 && r.status !== 429 ? "" : null;
+    const text = robotsText(r.status, r.text);
     robots[origin] = { text, status: r.status, readAt: new Date().toISOString() };
   }
 }));

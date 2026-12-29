@@ -27,7 +27,7 @@ export default function AgainPage() {
               <h2>{s.text}</h2>
               <p>{shortName(s.modelId).replace("\n", " ")}, {s.weeks.length}주째. <a href={genrankQuestionUrl(s.slug)} rel="noopener">GenRank.com 이 질문</a></p>
               <ol aria-label="주마다 달린 막은 글 수">
-                {s.weeks.map((w) => <li key={w.week}><span>{monthDay(w.week)}</span><b>{w.cases.length}개</b></li>)}
+                {s.weeks.map((w) => <li key={w.week}><span>{monthDay(w.week)}</span><b style={{ height: 24 + 14 * Math.min(w.cases.length, 8) }}>{w.cases.length}개</b></li>)}
               </ol>
               <details className="src-fold">
                 <summary>주마다 어떤 글이었는지</summary>
