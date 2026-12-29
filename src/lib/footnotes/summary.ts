@@ -44,3 +44,9 @@ export function summarize(sheets: QuestionSheet[]) {
     redditPages: uniq((f) => f.excluded === "reddit"),
   };
 }
+
+/** 질문 하나의 각주 수. 주소 기준 한 번씩 세고, shut 은 답한 AI 의 검색 봇에게 막혀 있다고 적힌 글이다. */
+export function sheetPages(s: QuestionSheet) {
+  const all = s.answers.flatMap((a) => a.footnotes);
+  return { urls: [...new Set(all.map((f) => f.url))], shut: new Set(all.filter(isShut).map((f) => f.url)).size };
+}

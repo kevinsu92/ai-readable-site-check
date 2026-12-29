@@ -6,6 +6,7 @@ import { blogWeek } from "./blog-count.mjs";
 import { writeTitles } from "./write-titles.mjs";
 import { questionWeeks } from "../src/lib/footnotes/question-weeks.ts";
 import { lost } from "../src/lib/footnotes/lost.ts";
+import { firsts, same } from "../src/lib/footnotes/picks.ts";
 import { forecastKeys, fromRaw } from "../src/lib/footnotes/forecast.ts";
 import fs from "node:fs";
 import { safeGet } from "../src/lib/safe-fetch.ts";
@@ -193,7 +194,9 @@ if (past.length) {
   fs.writeFileSync("data/derived/prev-week.json", JSON.stringify({ week: past.at(-1)[0].data.week_start, keys: forecastKeys(fromRaw(past.at(-1))) }) + "\n");
   const { robotsReadOn } = JSON.parse(fs.readFileSync("data/derived/footnotes.json", "utf8"));
   fs.writeFileSync("data/derived/lost.json", JSON.stringify(lost(past.at(-1), questions, robots, robotsReadOn)));
+  fs.writeFileSync("data/derived/firsts.json", JSON.stringify(firsts([...past, questions])) + "\n");
 }
+fs.writeFileSync("data/derived/same.json", JSON.stringify(same(questions)) + "\n");
 console.log(weeks.map((w) => `${w.week} v${w.methodology} 답 ${w.answersWithShut}/${w.answers}, 쪽 ${new Set(w.cases.map((c) => c.url)).size}, 질문 ${w.questions}`).join("\n"));
 
 const answers = sheets.flatMap((s) => s.answers.map((a) => ({ ...a, slug: s.slug })));

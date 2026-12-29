@@ -1,10 +1,10 @@
 import { aiName } from "@/lib/ai-name";
 import type { Metadata } from "next";
 import raw from "../../../data/derived/lost.json";
-import { Crumbs } from "@/components/ui";
-import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
+import { Crumbs, JsonLd } from "@/components/ui";
+import { genrankQuestionUrl, genrankSourcesUrl, SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
 import { lostFor, readable, type Lost, type LostItem } from "@/lib/footnotes/lost";
-import { pageMeta } from "@/lib/page-meta";
+import { pageMeta, PAGES } from "@/lib/page-meta";
 
 export const metadata: Metadata = pageMeta("/lost");
 
@@ -13,9 +13,14 @@ const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8, 10))
 /** 처음 보이는 목록: 질문마다 여러 AI 가 함께 달았던 글 하나 */
 const shelf = [...new Map(l.items.filter(readable).reverse().map((i) => [i.slug, i])).values()].reverse();
 
+const DOORS = [["Claude", "C"], ["GPT", "G"], ["구글", "구"], ["네이버", "네"]] as const;
+
 function Item({ i }: { i: LostItem }) {
   return (
     <li className="lost-item">
+      {(i.open || i.shut) && (
+        <span className="lost-panes" aria-hidden="true">{DOORS.map(([name, short]) => <i key={name} data-shut={i.shut?.includes(name) || undefined}><b>{short}</b></i>)}</span>
+      )}
       <b>{readable(i) ? i.title : "제목이 없는 글"}</b> <span className="hint">({i.host})</span>
       <br />마지막으로 본 곳: {i.models.map(aiName).join(", ")}의 <a href={genrankQuestionUrl(i.slug)} rel="noopener">&ldquo;{i.question}&rdquo;</a> 답, <span className="nw">{day(l.prevWeek)} 주</span>
       {i.open && <><br />문: 네 곳 다 열려 있었어요</>}
@@ -30,6 +35,7 @@ export default async function LostPage({ searchParams }: { searchParams: Promise
   const mine = site ? lostFor(l.items, site) : null;
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: PAGES["/lost"].title, description: PAGES["/lost"].description, inLanguage: "ko", url: `${SITE_URL}/lost`, isBasedOn: GENRANK_ORIGIN }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "분실물 보관소" }]} />
       <h1>AI 각주에서 한 주 만에 빠진 글을 맡아 두고 있어요</h1>
       <p>{day(l.prevWeek)} 주에 달렸던 글 {l.total.toLocaleString("ko-KR")}개 중 <b>{l.gone.toLocaleString("ko-KR")}개</b>는 {day(l.week)} 주 같은 질문의 답에 없었어요.</p>

@@ -11,7 +11,7 @@ const short = (w: QuestionWeek) => CHIPS.find(([s]) => s === w.slug)?.[1] ?? w.t
 const load = (): Saved | null => {
   try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as Saved | null; return s?.slug && Array.isArray(s.urls) ? s : null; } catch { return null; }
 };
-const fetchAll = async (): Promise<QuestionWeek[]> => { const r = await fetch("/api/questions"); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
+const fetchAll = async (): Promise<QuestionWeek[]> => { const r = await fetch("/api/questions"); if (!r.ok) throw new Error(String(r.status)); const list = await r.json(); if (!Array.isArray(list)) throw new Error("shape"); return list; };
 
 /** 다시 온 사람에게 첫 화면 맨 위에서 맡겨 둔 질문의 변화를 말한다. */
 export function QuestionBack() {

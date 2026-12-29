@@ -13,7 +13,8 @@ export default function ResultCopy({ host, doors, day }: { host: string; doors: 
   const url = () => `${location.origin}/check?domain=${encodeURIComponent(host)}`;
   const cells = () => `${host} AI 검색 봇 네 문 (${day})\n${families.map((f) => `${FAMILIES[f].label} ${MARK[doors[f]]}`).join(" ")}\n🟩 열림 ⬛ 닫힘 ⬜ 모름\n${url()}`;
   const note = () => `${host}의 robots.txt를 확인해 주세요.\n${day}에 점검해 보니 ${shut.join(", ")} 검색 봇에게 첫 화면이 닫혀 있다고 적혀 있었어요.\n일부러 막은 것이 아니면 아래에서 지금 파일과 비교해 고칠 수 있어요.\n${url()}`;
-  const copy = (text: string, done: string) => navigator.clipboard.writeText(text).then(() => setMsg(done), () => setMsg("복사하지 못했어요."));
+  // http 화면처럼 클립보드가 없는 곳에서는 writeText 를 부르기 전에 던진다
+  const copy = async (text: string, done: string) => { try { await navigator.clipboard.writeText(text); setMsg(done); } catch { setMsg("복사하지 못했어요."); } };
   return (
     <p className="share-row needs-js">
       <button type="button" className="ghost" data-testid="cells-copy" onClick={() => copy(cells(), "네 칸 글을 복사했어요.")}>네 칸 글로 복사</button>

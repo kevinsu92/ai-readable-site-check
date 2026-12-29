@@ -1,6 +1,7 @@
 import { doorOg, ogImage, ogSize } from "@/lib/og";
 import { getFootnotes } from "@/lib/footnotes/data";
-import { shutAnswers } from "@/lib/footnotes/summary";
+import { monthDay } from "@/lib/date";
+import { sheetPages, shutAnswers } from "@/lib/footnotes/summary";
 
 export const size = ogSize;
 export const contentType = "image/png";
@@ -12,6 +13,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const q = getFootnotes().sheets.find((s) => s.slug === slug);
   if (!q) return ogImage({ kicker: "AI 출입 명부", title: "질문을 찾을 수 없습니다" });
   const n = shutAnswers(q);
-  if (!n) return ogImage({ kicker: "AI 출입 명부", title: q.text, note: "각주를 사이트의 robots.txt와 대조했어요" });
+  // 막힌 글이 없는 질문에는 붉은 표시를 두지 않고 그 질문의 각주 수를 적는다
+  if (!n) return ogImage({ kicker: "AI 출입 명부", title: q.text, big: String(sheetPages(q).urls.length), stamps: "각주", note: `${monthDay(getFootnotes().weekStart)} 주, 막힌 글은 확인되지 않았어요` });
   return doorOg({ say: "라고 적힌 글이 AI의 각주에", small: "AI 출입 명부", title: q.text, lines: [`AI ${q.answers.length}곳 중 ${n}곳의 답`], seal: "실림" });
 }

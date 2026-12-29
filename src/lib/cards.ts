@@ -6,6 +6,8 @@ export const CARDS: Record<string, { kicker: string; title: string; note: string
   again: { kicker: "AI 각주", title: "또 그 자리에 막은 글", note: "같은 질문, 같은 AI의 답에 4주 이상 이어서", big: "4주", stamps: "또 막은 글" },
   shelf: { kicker: "내 책장", title: "AI에게 닫아 둔 칸", note: "자주 보는 곳을 고르면 덧문이 내려와요" },
   gate: { kicker: "AI 답 검문소", title: "출처의 문부터", note: "복사한 AI 답을 붙이면 닫아 둔 글이 보여요" },
+  same: { kicker: "같은 글, 다른 1위", title: "각주는 같고 1위는 달랐어요", note: "두 AI가 함께 단 글과 맨 앞에 부른 이름" },
+  first: { kicker: "1위에 불 켜기", title: "내가 믿는 곳, AI도 1위일까", note: "이름을 고르면 맨 앞에 부른 답에 불이 켜져요" },
   lost: { kicker: "분실물 보관소", title: "각주에서 빠진 글", note: "한 주 만에 AI 각주에서 빠진 글을 맡아 둬요" },
   preview: { kicker: "미리보기", title: "이 줄을 올리면", note: "robots.txt 한 줄에 각주의 도장이 바뀌어요" },
   generate: { kicker: "생성기", title: "robots.txt 만들기", note: "허용할 AI 봇을 고르면 llms.txt까지" },

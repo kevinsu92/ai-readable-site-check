@@ -12,6 +12,7 @@ import { liveRanks } from "@/lib/live";
 import { StatusLine } from "@/components/StatusLine";
 import { genrankBrandUrl, genrankCategoryUrl, SITE_URL } from "@/lib/genrank";
 import { OG } from "@/lib/page-meta";
+import { getFootnotes } from "@/lib/footnotes/data";
 
 export const dynamicParams = false;
 // ISR: GenRank 순위는 주 1회 바뀐다. 6시간마다 API 에서 다시 읽는다(src/lib/genrank-api.ts REVALIDATE.rankings 와 같은 값).
@@ -57,13 +58,11 @@ export default async function CategoryPage({ params }: P) {
   const others = getCategories().filter((x) => x.key !== key).slice(0, 6);
   const url = `${SITE_URL}/category/${key}`;
   const pts = rows.filter((r) => r.brand.reading).map((r) => ({ rank: r.rank, name: r.brand.name, stamps: stamps(r.brand.reading) }));
+  const asked = getFootnotes().sheets.filter((q) => q.categoryKey === key);
   const gap = s.topAvg !== null && s.bottomAvg !== null ? s.topAvg - s.bottomAvg : null;
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
-        { "@type": "BreadcrumbList", itemListElement: [
-          { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: c.name, item: url } ] },
         { "@type": "Dataset", license: "https://www.genrank.com/terms#data-license", name: `${c.name} AI 추천 상위 브랜드의 AI 크롤러 준비도`, inLanguage: "ko", url,
           description: `AI 답변에서 ${c.name} 카테고리 상위로 추천된 ${rows.length}개 브랜드의 robots.txt와 llms.txt, sitemap 상태입니다.`,
           creator: { "@type": "Organization", name: "AI에게 읽히는 사이트인가", url: SITE_URL }, isBasedOn: genrankCategoryUrl(key),
@@ -88,7 +87,7 @@ export default async function CategoryPage({ params }: P) {
         <>
           <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 열림 표시가 많나? (측정 ${pts.length}곳)`} />
           <p className="source"><a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>, {week} 주</p>
-          <p className="hint">동그라미 세 개는 차례로 robots.txt, sitemap, llms.txt예요. 초록은 열림, 빈 원은 파일 없음이고 다른 표시는 일부만 막았거나 확인하지 못한 곳이에요.</p>
+          <p className="hint">창 세 칸은 차례로 robots.txt, sitemap, llms.txt예요. 켜진 창은 열림, 빈 창틀은 파일 없음이고 다른 표시는 일부만 막았거나 확인하지 못한 곳이에요.</p>
           <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나와요. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페나 스포츠 브랜드)가 낮은 순위에 올라 있을 수 있어요.</p>
           <ol className="cards">
             {rows.map((r) => (
@@ -105,6 +104,12 @@ export default async function CategoryPage({ params }: P) {
       <StatusLine s={lr.status} every="6시간" href={genrankCategoryUrl(key)} what={`${c.name} 순위${lr.total ? ` (전체 ${lr.total}곳 중)` : ""}`} />
       <SourceNote week={week} href={genrankCategoryUrl(key)} linkText={`원문: GenRank.com ${c.name} 순위`} label="순위 원본 보기" />
       <p className="after-source"><Link className="btn" href="/check">내 사이트도 점검하기</Link></p>
+      {asked.length > 0 && (
+        <>
+          <h2>이 분야에서 AI에게 물은 질문</h2>
+          <ul>{asked.map((q) => <li key={q.slug} className="tap"><Link href={`/footnotes/${q.slug}`} prefetch={false}>{q.text}</Link></li>)}</ul>
+        </>
+      )}
       <h2>다른 카테고리</h2>
       <ul className="inline">{others.map((o) => <li key={o.key}><Link href={`/category/${o.key}`}>{o.name}</Link></li>)}</ul>
     </>

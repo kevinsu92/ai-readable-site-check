@@ -5,7 +5,7 @@ import { chromium } from "playwright-core";
 const fn = JSON.parse((await import("node:fs")).readFileSync(new URL("../../../data/derived/footnotes.json", import.meta.url), "utf8")).sheets[0].slug;
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const PATHS = ["/", "/check", "/check?domain=patagonia.co.kr&probe=0", "/preview", "/lost", "/lost?site=blog.naver.com", "/gate", "/shelf", "/again", "/kept", "/kept/115de1da8cb7", "/write", "/footnotes", "/footnotes/week/2026-12-20", `/footnotes/${fn}`, "/generate", "/crawlers", "/categories", "/category/products-fashion-bags", "/about"];
+const PATHS = ["/", "/check", "/check?domain=patagonia.co.kr&probe=0", "/preview", "/lost", "/lost?site=blog.naver.com", "/same", "/same?site=blog.naver.com", "/first", "/first?q=fashion-bags-best-general&n=0", "/gate", "/shelf", "/again", "/kept", "/kept/115de1da8cb7", "/write", "/footnotes", "/footnotes/week/2026-12-20", `/footnotes/${fn}`, "/generate", "/crawlers", "/categories", "/category/products-fashion-bags", "/about"];
 const sitemap = await (await fetch(BASE + "/sitemap.xml")).text();
 const brand = sitemap.match(/\/brand\/([^<]+)</)?.[1];
 if (brand) PATHS.push(`/brand/${brand}`);

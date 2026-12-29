@@ -2,7 +2,7 @@ import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { brandById, isThinCategory, getBrand, getCategory } from "@/lib/data";
+import { brandById, getBrand, getCategory } from "@/lib/data";
 import { AI_CRAWLERS, CRAWLER_LABEL, crawlerCounts, crawlerStateOf, fixes, grade, joinFiles, missingFiles, readiness, stamps } from "@/lib/readiness";
 import { Badge, Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { Stamp3 } from "@/components/Stamp";
@@ -14,6 +14,9 @@ import { getDataset } from "@/lib/data";
 import { genrankBrandUrl, genrankCategoryUrl, SITE_URL } from "@/lib/genrank";
 import { brandTitle } from "@/lib/brand-meta";
 import { OG } from "@/lib/page-meta";
+import { getFootnotes } from "@/lib/footnotes/data";
+import { hostKey } from "@/lib/shelf";
+import { monthDay } from "@/lib/date";
 
 // 브랜드 페이지는 빌드 때 미리 만들지 않고 첫 방문 때 GenRank API 로 읽어 만든다(on-demand ISR). 모르는 slug 는 404.
 export const dynamicParams = true;
@@ -73,8 +76,10 @@ export default async function BrandPage({ params }: P) {
   const rankWeek = liveRanked ? week : savedWeek;
   const liveReading = !!toReading(ov?.entity.site?.reading);
   const topCat = top ? getCategory(top.key) : undefined;
-  // noindex 인 카테고리 화면은 구조화 데이터의 경로에 넣지 않는다
-  const crumbCat = topCat && !isThinCategory(topCat.key) ? topCat : undefined;
+  // 이 브랜드 사이트의 글이 각주에 실린 질문. 주소의 호스트가 같을 때만 센다.
+  const notes = getFootnotes();
+  const host = b.host ? hostKey(b.host) : "";
+  const citedIn = host ? notes.sheets.filter((q) => q.answers.some((x) => x.footnotes.some((f) => hostKey(f.domain) === host))) : [];
   // 같은 카테고리의 앞뒤 순위 브랜드로 내부 링크
   // 앞뒤 순위는 저장 조사 안에서만 견준다
   const savedRank = topCat?.rankings.find((r) => r.id === b.id)?.rank;
@@ -84,10 +89,6 @@ export default async function BrandPage({ params }: P) {
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
-        { "@type": "BreadcrumbList", itemListElement: [
-          { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
-          ...(crumbCat ? [{ "@type": "ListItem", position: 2, name: crumbCat.name, item: `${SITE_URL}/category/${crumbCat.key}` }] : []),
-          { "@type": "ListItem", position: crumbCat ? 3 : 2, name: b.name, item: url } ] },
         { "@type": "WebPage", name: `${b.name}의 AI 크롤러 준비도`, url, inLanguage: "ko", dateModified: getDataset().meta.generated_at,
           about: { "@type": "Brand", name: b.name, ...(b.host ? { url: `https://${b.host}` } : {}) }, isBasedOn: genrankBrandUrl(b.slug) },
       ] }} />
@@ -112,7 +113,7 @@ export default async function BrandPage({ params }: P) {
               열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트의 robots.txt와 llms.txt, sitemap으로 AI 크롤러 9종을 따진 값이에요. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 때와 방법이 달라 다를 수 있어요.
             </p>
             <div className="tablewrap">
-              <table className="crawltable">
+              <table className="crawltable bfront">
                 <caption className="sr">AI 크롤러별 허용 상태</caption>
                 <thead><tr><th scope="col">크롤러</th><th scope="col" className="hide-s">운영</th><th scope="col">상태</th></tr></thead>
                 <tbody>
@@ -168,6 +169,13 @@ export default async function BrandPage({ params }: P) {
       )}
       {!(ov && (ov.sources?.length > 0 || ov.co_mentions?.length > 0 || ov.trend?.length > 0)) && (
         <EmptyState id={ov ? "brand-citations" : "brand-citations-unread"}><a href={genrankBrandUrl(b.slug)} rel="noopener">원문: GenRank.com {b.name}</a></EmptyState>
+      )}
+      {citedIn.length > 0 && (
+        <section aria-labelledby="cited">
+          <h2 id="cited">{host}의 글이 각주에 실린 질문</h2>
+          <p className="source">{monthDay(notes.weekStart)} 주, 질문 {notes.sheets.length}개 표본에서 찾았어요. 출처: GenRank.com</p>
+          <ul>{citedIn.map((q) => <li key={q.slug} className="tap"><Link href={`/footnotes/${q.slug}`} prefetch={false}>{q.text}</Link></li>)}</ul>
+        </section>
       )}
       <section aria-labelledby="k">
         <h2 id="k">카테고리 순위</h2>

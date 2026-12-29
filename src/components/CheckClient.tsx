@@ -4,7 +4,7 @@ import { genrankSourcesUrl } from "@/lib/genrank";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import CopyBlock from "./CopyBlock";
-import { addOneDay, addOneMonth, kstDate, kstDateTime } from "@/lib/date";
+import { addOneDay, addOneMonth, kstDate, kstDateTime, monthDay } from "@/lib/date";
 import { doorChanges, mergeSnapshot, parseHist, type Snap } from "@/lib/history";
 import MyFootnotes from "./MyFootnotes";
 import WatchLinks from "./WatchLinks";
@@ -99,10 +99,12 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
     setAgain(before);
     setState({ kind: "loading" });
     try {
-      const res = await fetch(`/api/check?domain=${encodeURIComponent(d)}${off ? "&probe=0" : ""}`);
+      // 서버 한도(40초)를 넘겨도 답이 없으면 끊고 다시 시도를 내놓는다
+      const res = await fetch(`/api/check?domain=${encodeURIComponent(d)}${off ? "&probe=0" : ""}`, { signal: AbortSignal.timeout(45_000) });
       const j = await res.json().catch(() => null);
       if (my !== seq.current) return;
-      if (!res.ok || !j) setState({ kind: "error", message: j?.message ?? "점검하지 못했어요.", retryable: res.status >= 429 || res.status === 0 });
+      // 중간 장비가 200 으로 다른 것을 돌려주는 경우까지 결과 모양으로 가린다
+      if (!res.ok || !Array.isArray(j?.perCrawler)) setState({ kind: "error", message: j?.message ?? "점검하지 못했어요.", retryable: res.ok || res.status >= 429 });
       else setState({ kind: "done", r: j });
     } catch {
       if (my === seq.current) setState({ kind: "error", message: "네트워크 문제로 점검하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", retryable: true });
@@ -323,7 +325,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
             {r.mine && !(r.mine.hits.length && !platformOf(r.host)) && !["naverblog", "youtube"].includes(platformOf(r.host) ?? "") && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} only={platformOf(r.host) ? undefined : "rest"} />}
             {r.doors && <h3 className="ch-h">결과 보내기</h3>}
             {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
-            {r.doors && <ResultCopy key={r.host} host={r.host} doors={r.doors.doors} day={kstDate(r.checkedAt)} />}
+            {r.doors && <ResultCopy key={r.host} host={r.host} doors={r.doors.doors} day={monthDay(kstDate(r.checkedAt))} />}
             {(() => {
               const v = r.verdict;
               const h = buildHeadline({

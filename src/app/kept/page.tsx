@@ -1,10 +1,10 @@
 import { aiName } from "@/lib/ai-name";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Crumbs } from "@/components/ui";
+import { Crumbs, JsonLd } from "@/components/ui";
 import KeptFilter from "@/components/KeptFilter";
-import { pageMeta } from "@/lib/page-meta";
-import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
+import { pageMeta, PAGES } from "@/lib/page-meta";
+import { genrankQuestionUrl, genrankSourcesUrl, SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
 import { day, kept, shortPath, type Kept } from "@/lib/footnotes/kept";
 
 const title = "4주 개근 AI 각주";
@@ -18,6 +18,7 @@ export default function KeptPage() {
   const anchor = (i: Kept) => (anchored.has(i.domain) ? undefined : (anchored.add(i.domain), `d-${i.domain}`));
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: PAGES["/kept"].title, description: PAGES["/kept"].description, inLanguage: "ko", url: `${SITE_URL}/kept`, isBasedOn: GENRANK_ORIGIN }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: title }]} />
       <h1>12월에 4주 내내 안 빠진 각주</h1>
       <p className="who">블로그나 쇼핑몰 홈페이지 배포 전날이라면, 내 글이 아래에 있는지 찾아보세요.</p>

@@ -54,6 +54,16 @@ export const PAGES = {
     description: "복사한 AI 답을 붙이면 그 AI의 검색 봇에게 오지 말라고 적어 둔 글을 출처로 댔는지 보여 줘요. 답의 글은 브라우저에 남고 주소의 robots.txt만 읽어요. 견본 출처 GenRank.com.",
     image: "/card/gate",
   },
+  "/same": {
+    title: "같은 글을 각주로 달고도 1위가 갈린 AI 답",
+    description: "AI 둘 이상이 함께 각주로 단 글을 놓고, 그 답들이 맨 앞에 부른 이름을 하나씩 열어 봐요. 내 사이트 주소로 내 글도 찾을 수 있어요. 출처 GenRank.com.",
+    image: "/card/same",
+  },
+  "/first": {
+    title: "내가 믿는 곳, AI는 몇 번 1위로 불렀을까",
+    description: "질문에서 이름 하나를 고르면 여섯 AI가 주마다 맨 앞에 그 이름을 부른 답에만 불이 켜져요. 같은 AI도 다음 주에는 자주 바꿔 불러요. 출처 GenRank.com.",
+    image: "/card/first",
+  },
   "/lost": {
     title: "AI 각주 분실물 보관소: 한 주 만에 빠진 글",
     description: "지난주 AI 답의 각주였다가 이번 주 같은 질문에는 다시 달리지 않은 글을 맡아 두고, 내 사이트 주소로 찾을 수 있어요. 출처 GenRank.com.",

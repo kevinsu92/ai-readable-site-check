@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   description: PAGES["/"].description,
   openGraph: OG,
   twitter: { card: "summary_large_image" },
+  robots: { "max-image-preview": "large", "max-snippet": -1 },
   // 검색 도구의 소유 확인 값. 환경 변수가 없으면 태그를 넣지 않는다.
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION,

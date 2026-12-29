@@ -3,16 +3,17 @@ import type { Stamps, StampState } from "@/lib/readiness";
 const LABEL: Record<StampState, string> = { ok: "열림", partial: "일부", denied: "차단", blank: "없음", unknown: "미확인" };
 const NAME = { robots: "robots", sitemap: "sitemap", llms: "llms.txt" } as const;
 
-/** 도장 한 칸: 색뿐 아니라 모양(✓ / 반원 / ✕ / 빈 원 / 점선 ?)과 글자로 구분 */
+/** 창 한 칸: 켜진 창(창살) / 반 덧문 / 덧문(✕) / 빈 틀 / 점선(?). 색을 빼도 모양과 글자로 구분된다 */
 function Mark({ state }: { state: StampState }) {
-  const c = { stroke: "currentColor", strokeWidth: 1.8, fill: "none", strokeLinecap: "round" as const };
+  const slats = (to: number) => Array.from({ length: Math.floor((to - 3) / 3.5) }, (_, i) => `M5 ${6.5 + i * 3.5}h14`).join("");
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-      {state === "ok" && (<><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" strokeWidth="1" /><circle cx="12" cy="12" r="8.6" fill="currentColor" stroke="none" /><path d="M8 12.5l2.8 2.8L16.4 9.4" {...c} stroke="var(--paper)" strokeWidth="2.2" /></>)}
-      {state === "partial" && (<><circle cx="12" cy="12" r="10" {...c} /><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor" /></>)}
-      {state === "denied" && (<><circle cx="12" cy="12" r="10" {...c} /><path d="M8 8l8 8M16 8l-8 8" {...c} /></>)}
-      {state === "blank" && <circle cx="12" cy="12" r="10" {...c} />}
-      {state === "unknown" && (<><circle cx="12" cy="12" r="10" {...c} strokeDasharray="3 3" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17v.1" {...c} /></>)}
+    <svg className={`pmark pm-${state}`} viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      {(state === "ok" || state === "partial") && <path className="pm-glass" d="M5 3h14v18H5z" />}
+      {(state === "denied" || state === "partial") && (<><path className="pm-lid" d={state === "denied" ? "M5 3h14v18H5z" : "M5 3h14v9H5z"} /><path className="pm-line" d={slats(state === "denied" ? 21 : 12)} /></>)}
+      <path className="pm-frame" d="M5 3h14v18H5zM3 22h18" />
+      {state === "ok" && <path className="pm-mullion" d="M12 3v18M5 11h14" />}
+      {state === "denied" && <path className="pm-sign pm-on-shut" d="M8.5 8.5l7 7M15.5 8.5l-7 7" />}
+      {state === "unknown" && <path className="pm-sign" d="M9.8 9.5a2.3 2.3 0 1 1 3.3 2.1c-.7.3-1.1.8-1.1 1.6M12 16.4v.1" />}
     </svg>
   );
 }

@@ -83,7 +83,7 @@ export default function Writer({ data }: { data: WriteData }) {
   }
   // 담당자가 왜 올리는지 알 수 있게 고른 질문의 사실을 쪽지에 붙인다.
   const note = () => [
-    q ? `손님 질문: ${q.text}\n${data.from}부터 ${data.week} 주까지 이 질문에 Claude와 GPT가 단 각주는 ${q.n}건이고, 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 각주는 ${q.rented}건이었어요.\n원문: ${genrankQuestionUrl(q.slug)} (출처: GenRank.com)` : "",
+    q ? `손님 질문: ${q.text}\n${monthDay(data.from)}부터 ${monthDay(data.week)} 주까지 이 질문에 Claude와 GPT가 단 각주는 ${q.n}건이고, 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 각주는 ${q.rented}건이었어요.\n원문: ${genrankQuestionUrl(q.slug)} (출처: GenRank.com)` : "",
     made?.url ? `이 파일이 ${made.url.href} 주소로 열리게 올리고, 홈페이지에서 이 글로 가는 링크를 하나 걸어 주세요.` : "이 파일을 홈페이지에 올리고, 홈페이지에서 이 글로 가는 링크를 하나 걸어 주세요.",
     "robots.txt는 덮어쓰지 말고, 점검에서 닫혀 있을 때만 아래 줄을 더해 주세요.\n" + ROBOTS_LINES,
     made?.url ? `sitemap.xml은 덮어쓰지 말고 urlset 안에 한 줄만 더해 주세요.\n${sitemapLine(made.url, made.date)}` : "",

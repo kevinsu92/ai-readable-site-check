@@ -2,42 +2,38 @@
 
 [![CI](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinsu92/ai-readable-site-check/actions/workflows/ci.yml)
 
-AI 답의 각주를 그 사이트의 robots.txt와 맞춰 보는 웹 서비스입니다(Next.js, MIT). 파일 하나만 받아 쓰는 점검 스크립트도 들어 있습니다.
+홈페이지가 있는 쇼핑몰과 블로그 운영자가 새 글을 배포하기 전날 여는 웹 서비스입니다. AI 답의 각주를 그 사이트의 robots.txt와 맞춰 봅니다(Next.js, MIT).
 
 **AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** GenRank API로 받은 2026-12-27 주 답 252개 가운데 12개가 그랬습니다. 읽었다는 뜻은 아닙니다.
 
-받은 AI 답을 그대로 붙여 보세요. 답에 달린 출처 가운데 그 AI에게 오지 말라고 적어 둔 곳에 덧문이 내려옵니다. 답의 글은 브라우저에 남고 서버에는 주소만 갑니다.
+**[바로 써 보기][app]** (가입 없음)
 
-**[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write) / [가져다 쓸 코드](#가져다-쓸-수-있는-코드)
-
-- [답 검문](https://ai-readable-site-check.vercel.app/gate): AI 답을 붙이면 그 AI에게 막아 둔 출처에 덧문이 내려옵니다.
-- [또 그 자리](https://ai-readable-site-check.vercel.app/again): 2026-12-27 주까지 4주 이어서 막은 글을 단 답은 3개(같은 질문, 같은 AI)입니다.
-- [4주 개근](https://ai-readable-site-check.vercel.app/kept): 네 주 내내 달린 글은 1,337개 중 142개입니다.
-- [내 책장](https://ai-readable-site-check.vercel.app/shelf): 자주 보는 곳을 고르면 AI의 검색 봇에게 닫아 둔 글이 있는 곳에 덧문이 내려옵니다.
+- 첫 화면의 창 하나가 AI가 각주로 든 글 하나입니다. 봇을 고르면 그 봇에게 닫힌 창에 덧문이 내려옵니다.
+- [내 주소 점검][check]: 각주에 실린 횟수와 봇별 열림을 보고 고칠 robots.txt와 llms.txt를 받습니다.
+- [답 검문][gate]: 받은 AI 답을 붙이면 그 AI에게 오지 말라고 적어 둔 출처에 덧문이 내려옵니다. 답의 글은 브라우저에 남고 서버에는 주소만 갑니다.
+- 지난 기록: [막아 둔 글의 명부][footnotes], [4주째 이어진 자리][again], [4주 개근][kept], [빠진 각주의 분실물][lost]
+- 글 올리는 사람: [내 책장][shelf]에서 자주 보는 곳의 출입을 보고, [올리기 전에 한 벌 더][write]로 홈페이지용 파일을 만듭니다.
+- 코드만 쓰려면 [가져다 쓸 코드](#가져다-쓸-수-있는-코드)를 보세요.
 
 <p>
 <img src="public/screenshots/home-390.png" width="240" alt="휴대폰 첫 화면. 제목, 예보 한 줄, 주소 입력창, 봇별 다섯 칸, 건물">
 <img src="public/screenshots/write-390.png" width="240" alt="올리기 전에 한 벌 더 화면">
 </p>
 
-**내 사이트 주소를 넣으면** 각주에 내 글이 몇 번 실렸는지와 어느 AI가 들어올 수 있는지 보여 주고 고칠 robots.txt와 llms.txt를 줍니다. 예를 들어 [genrank.com](https://ai-readable-site-check.vercel.app/check?domain=genrank.com)은 2026-12-27 주 각주에 34번 실렸습니다.
-
-데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위입니다.
-
 ## 실행
 
-Node 22.18 이상이 필요하고 API 키가 없어도 켜집니다.
+Node 22.18 이상이 필요하고 API 키가 없어도 저장본으로 켜집니다.
 
 ```bash
 git clone https://github.com/kevinsu92/ai-readable-site-check.git
 cd ai-readable-site-check
-npm ci && npm run dev        # http://localhost:3000, 키가 없으면 저장본으로 동작
+npm ci && npm run dev        # http://localhost:3000
 npm run typecheck && npm test
 ```
 
 ## 쓴 GenRank API 경로
 
-기준 주소는 `https://www.genrank.com/api/v2`입니다. 화면을 그리는 호출은 서버 코드 `src/lib/genrank-api.ts`에만 있고 키 `GENRANK_API_KEY`는 브라우저, 로그, 응답에 넣지 않습니다.
+데이터는 [GenRank.com](https://www.genrank.com)의 AI 답과 순위이고 기준 주소는 `https://www.genrank.com/api/v2`입니다. 키 `GENRANK_API_KEY`는 서버에서만 읽고 브라우저, 로그, 응답에 넣지 않습니다.
 
 | 경로 | 화면에 쓰는 곳 | 부르는 코드 |
 |---|---|---|
@@ -98,7 +94,7 @@ AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 |---|---|---|
 | [`/footnotes`](https://ai-readable-site-check.vercel.app/footnotes) | AI 출입 명부, 막아 둔 글이 AI 각주에 있었어요 | AI 답변 252개가 단 각주를 사이트의 robots.txt와 대조했어요 |
 | [`/generate`](https://ai-readable-site-check.vercel.app/generate) | llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기 | AI 크롤러(GPTBot, ClaudeBot, Google-Extended 등)를 허용하는 |
-| [`/footnotes/{질문}`](https://ai-readable-site-check.vercel.app/footnotes/baby-nursery-best-kids-desk-chair) | "바른 자세 잡아주는 유아 책상 의자 추천해 줘" AI 출입 명부 | "바른 자세 잡아주는 유아 책상 의자 추천해 줘" 질문이에요. AI 6곳 중 1곳의 답이 |
+| [`/footnotes/{질문}`](https://ai-readable-site-check.vercel.app/footnotes/baby-nursery-best-kids-desk-chair) | "바른 자세 잡아주는 유아 책상 의자 추천해 줘" AI 답의 각주 N개 | 12월 27일 주 AI 6곳이 "바른 자세 잡아주는 유아 책상 의자 추천해 줘"에 답하며 |
 | [`/brand/{브랜드}`](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | {브랜드} AI 추천 {분야} {순위}위, 사이트는 AI에 열려 있을까 | Patagonia 사이트의 robots.txt, AI 크롤러 허용 여부 |
 
 결과가 없으면 빈칸 대신 이유와 다음 할 일을 화면에 적고 `role="status"`로 읽어 줍니다. 각주에 실린 적이 없는 사이트에는 0번이라고 씁니다. 점검하는 동안에는 자리 표시가 보이고 실패하면 이유와, 다시 해 볼 수 있는 경우 다시 시도 단추가 나옵니다(`src/components/CheckClient.tsx`). 실제로 나오는 말의 예입니다.
@@ -307,3 +303,13 @@ Claude (Claude Code)로 코드를 작성하고 검토했습니다.
 - 헷갈린 곳이나 판정이 이상한 주소는 [이슈](https://github.com/kevinsu92/ai-readable-site-check/issues/new?template=feedback.md)로 알려 주세요.
 - 쓸 만했다면 별을 남겨 주세요. 나중에 다시 찾기 쉽습니다.
 - 남에게 알려 줄 글과 그림은 [소개 자료](docs/INTRO.md)에, robots.txt를 읽을 때 헷갈렸던 것은 [따로](docs/ROBOTS_TXT.md) 적었습니다.
+
+[app]: https://ai-readable-site-check.vercel.app
+[check]: https://ai-readable-site-check.vercel.app/check
+[gate]: https://ai-readable-site-check.vercel.app/gate
+[footnotes]: https://ai-readable-site-check.vercel.app/footnotes
+[again]: https://ai-readable-site-check.vercel.app/again
+[kept]: https://ai-readable-site-check.vercel.app/kept
+[lost]: https://ai-readable-site-check.vercel.app/lost
+[shelf]: https://ai-readable-site-check.vercel.app/shelf
+[write]: https://ai-readable-site-check.vercel.app/write

@@ -537,7 +537,7 @@ details.simnote{margin:var(--s2) 0 0;border:0}
   .ticket[data-stamped] .tk-stamp{animation:thud .3s cubic-bezier(.2,.8,.3,1) both}
   @keyframes thud{from{opacity:0;transform:rotate(-14deg) scale(1.9)}to{opacity:1;transform:rotate(-6deg) scale(1)}}
 }
-@media (scripting:none){.needs-js{display:none}}
+@media (scripting:none){.needs-js{display:none!important}}
 .empty-note{margin:var(--s2) 0;padding:var(--s3);border:1px dashed var(--ctl);border-radius:var(--r-ctl)}
 .empty-note p{margin:0}
 /* 누르는 곳은 44px 이상. 문장 속 링크가 아닌 홀로 선 링크와 입력칸에 적용한다(mobile.check.mjs 가 잰다). */
@@ -1087,3 +1087,81 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .guess{border-top-width:2px}
 .cert-more>.ch-h{margin:var(--s5) 0 var(--s2);border-top:2px solid var(--ink);padding-top:var(--s2);font-size:18px;line-height:1.4}
 .cert-more .share-row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s2)}
+
+/* ---- 건물의 말: 창, 덧문, 문 --------------------------------
+   첫 화면 건물의 벽과 창을 다른 화면의 수치와 표식에도 쓴다. 벽은 --night, 켜진 창은 --pane, 덧문은 --shutter */
+.facade{display:block;width:100%;height:auto;max-width:520px;shape-rendering:crispEdges}
+.facade-big{max-width:400px}
+.f-wall{fill:var(--night)}.f-lit{fill:var(--pane)}.f-shut{fill:var(--shutter)}.f-slat{stroke:var(--night);stroke-width:.7;fill:none}
+.f-unknown{fill:none;stroke:#B5AE9F;stroke-width:1;stroke-dasharray:2 1.4}
+.bookcard>.fc{grid-column:1/-1;margin-top:var(--s2)}
+.pane{display:inline-block;width:10px;height:14px;vertical-align:-2px;margin-right:2px;background:var(--pane);border:1.5px solid var(--night)}
+.pane-shut{background:repeating-linear-gradient(var(--shutter) 0 3px,var(--night) 3px 4px)}
+.pane-half{background:linear-gradient(var(--shutter) 50%,var(--pane) 50%)}
+.pane-unknown{background:none;border-style:dashed;border-color:var(--ink-2)}
+/* 자체 점검, 브랜드, 카테고리의 세 표식 */
+.stamps .stamp svg.pmark{transform:none}
+.pm-glass{fill:var(--pane)}.pm-lid{fill:var(--shutter)}.pm-line{stroke:var(--night);stroke-width:1;fill:none}
+.pm-frame{fill:none;stroke:var(--ink);stroke-width:1.8}
+.pm-sign{fill:none;stroke:#1B1A17;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pm-on-shut{stroke:#fff}
+.pm-mullion{fill:none;stroke:var(--ink);stroke-width:1.4}
+@media (prefers-color-scheme:dark){.pm-mullion{stroke:#1B1A17}}
+.pm-blank .pm-frame{stroke:var(--ink-2)}
+.pm-unknown .pm-frame{stroke:var(--ink-2);stroke-dasharray:3 2}.pm-unknown .pm-sign{stroke:var(--ink-2);stroke-width:1.8}
+/* 네 문의 닫힘은 덧문. 글자는 덧문 위 명패에 */
+.door-shut{background:repeating-linear-gradient(var(--stamp) 0 6px,var(--ink) 6px 7px);border-color:var(--ink);color:var(--paper)}
+.door-shut>span:not(.dicon):not(.sr),.door-shut>b{background:var(--stamp);padding:0 4px;border-radius:2px}
+.door-shut>.dicon{background:var(--stamp);border-radius:2px;display:inline-flex}
+@media (prefers-color-scheme:dark){.door-shut{background:repeating-linear-gradient(var(--shutter) 0 6px,var(--night) 6px 7px);color:#fff}.door-shut>span:not(.sr),.door-shut>b,.door-shut>.dicon{background:var(--night)}}
+/* 분실물: 글마다 네 칸 창 */
+.lost-panes{display:flex;gap:3px;margin:0 0 var(--s2);width:max-content;padding:4px;background:var(--night)}
+.lost-panes i{display:grid;place-items:center;width:20px;height:24px;background:var(--pane);font:800 11px/1 var(--font);font-style:normal;color:#1B1A17}
+.lost-panes i[data-shut]{background:repeating-linear-gradient(var(--shutter) 0 5px,var(--night) 5px 6px)}
+.lost-panes i[data-shut] b{background:var(--night);color:#fff;padding:2px}
+/* 4주 개근: 네 주 모두 켜진 창 */
+ul.kept li{position:relative;padding-right:52px}
+ul.kept li::after{content:"";position:absolute;right:0;top:var(--s3);width:44px;height:18px;background:repeating-linear-gradient(90deg,var(--night) 0 3px,var(--pane) 3px 11px);border-block:3px solid var(--night);border-right:3px solid var(--night);box-sizing:content-box;width:41px;height:14px}
+/* 빈 화면: 덧문 내린 창 */
+.empty::before{width:44px;height:56px;border-radius:0;border:4px solid var(--night);background:repeating-linear-gradient(var(--shutter) 0 7px,var(--night) 7px 8px)}
+/* 브랜드의 크롤러 아홉: 표를 창 아홉 개의 벽으로 */
+table.bfront,table.bfront tbody{display:block;width:100%;min-width:0}
+table.bfront thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+table.bfront tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;background:var(--night)}
+table.bfront tr{display:flex;flex-direction:column;background:var(--card);min-width:0}
+table.bfront td,table.bfront th{display:block;border:0;padding:6px 4px;text-align:center;font-size:12px;overflow-wrap:anywhere}
+table.bfront td.hide-s{display:none}
+table.crawltable.bfront tbody th,table.crawltable.bfront tbody td{white-space:normal;overflow-wrap:anywhere;word-break:break-word;letter-spacing:-.03em;padding-inline:2px;min-width:0}
+@media (max-width:359px){table.crawltable.bfront tbody th,table.crawltable.bfront tbody td{font-size:11px}}
+table.bfront tr>:last-child{order:-1;flex:1;display:grid;place-items:center;min-height:64px;background:var(--card);color:var(--ink)}
+table.bfront tr:has(.pill-open)>:last-child{background:var(--pane)}
+table.bfront tr:has(.pill-closed)>:last-child{background:repeating-linear-gradient(var(--shutter) 0 8px,var(--night) 8px 9px)}
+table.bfront tr:has(.pill-partial)>:last-child{background:linear-gradient(var(--shutter) 50%,var(--pane) 50%)}
+table.bfront tr>:last-child>*{background:var(--card)}
+@media (min-width:640px){table.bfront tbody{grid-template-columns:repeat(9,minmax(0,1fr))}table.bfront td,table.bfront th{font-size:11px}}
+/* 머리의 표식은 창 넷(하나는 덧문), 발치는 건물의 바닥과 문 */
+.brand::before{width:18px;height:22px;border-radius:0;border:0;box-shadow:none;transform:none;background:linear-gradient(var(--shutter),var(--shutter)) 10px 3px/5px 7px no-repeat,linear-gradient(var(--pane),var(--pane)) 3px 3px/5px 7px no-repeat,linear-gradient(var(--pane),var(--pane)) 3px 12px/5px 7px no-repeat,linear-gradient(var(--pane),var(--pane)) 10px 12px/5px 7px no-repeat,var(--night)}
+.foot::before{height:18px;border-top:0;background:radial-gradient(circle at 50% 100%,var(--pane) 0 11px,transparent 11.5px),var(--night)}
+/* 같은 글, 다른 1위: 글 하나 아래 AI 마다 봉투 하나 */
+.sm-list{list-style:none;margin:var(--s3) 0;padding:0}
+.sm{margin:0 0 var(--s4);padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r)}
+.sm-q{margin:0;font-size:14px;color:var(--mute)}
+.sm-t{margin:0 0 var(--s2);font-weight:800;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.sm-t a,.sm-q a{display:inline-block;padding:12px 0}
+.sm-env{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2)}
+.sm-env details{margin:0;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);min-width:0}
+.sm-env summary{display:flex;align-items:center;justify-content:center;min-height:64px;padding:var(--s2);cursor:pointer;list-style:none;text-align:center;font-size:14px;font-weight:700;line-height:1.35;color:inherit}
+.sm-env summary::-webkit-details-marker{display:none}.sm-env details>summary::after,.sm-env details[open]>summary::after,.src-fold .sm-env details>summary::after{content:none}.sm-env summary:hover{color:inherit;text-decoration:underline}
+.sm-env details[open]{background:#e8b84a;color:#171512}
+.sm-env details[open] summary{min-height:44px;font-weight:600}
+.sm-env details>p{margin:0;padding:0 var(--s2) var(--s3);text-align:center;font-weight:800;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+/* 1위에 불 켜기: 여섯 AI, 주마다 창 하나 */
+.ft-names{display:flex;flex-wrap:wrap;gap:var(--s2);list-style:none;margin:var(--s3) 0;padding:0}
+.ft-names a{display:flex;align-items:center;min-height:var(--hit);padding:var(--s1) var(--s3);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);color:var(--fg);font-weight:700;font-size:15px;line-height:1.35;text-decoration:none}
+.ft-names a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.ft-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#171512;color:#f7f1e6;margin:var(--s3) 0;font-size:13px;line-height:1.3}
+.ft-grid th{padding:6px 2px;font-weight:600;font-size:12px;background:none;border:0;color:inherit;text-align:center}
+.ft-grid tbody th{text-align:left;padding-left:6px}
+.ft-grid td{height:52px;padding:4px;border:1px solid #6b6455;text-align:center;overflow-wrap:anywhere;color:#cfc7b6;background:none}
+.ft-grid td.on{background:#e8b84a;border-color:#e8b84a;color:#171512;font-weight:800}
+.ft-num{font-size:20px;line-height:1.5;font-weight:700}.ft-num b{font-size:40px;line-height:1.1;color:var(--stamp)}

@@ -6,6 +6,7 @@ import { AI_CRAWLERS } from "@/lib/readiness";
 import { Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
 import { SITE_URL, GENRANK_ORIGIN, genrankCategoryUrl, genrankSourcesUrl } from "@/lib/genrank";
 import SourceMap from "@/components/SourceMap";
+import Facade from "@/components/Facade";
 import { pct, wilson } from "@/lib/stats";
 
 export const metadata: Metadata = pageMeta("/crawlers");
@@ -25,6 +26,7 @@ export default function Crawlers() {
       <h2 className="sr">브랜드 표본</h2>
       <p className="lead">AI 크롤러는 robots.txt 의 User-agent 규칙에 따라 허용되거나 차단됩니다. 아래는 GenRank.com 이 사이트를 읽은 브랜드 {n}곳 표본에서 크롤러별로 집계한 값입니다. 사이트를 읽었어도 robots.txt를 읽지 못한 곳은 여기서 뺐습니다.</p>
       <SampleBanner />
+      {n > 0 && <p className="hint">아래 그림의 창 하나가 사이트 한 곳이에요. 덧문은 차단, 반 덧문은 일부, 켜진 창은 허용입니다.</p>}
       {n === 0 ? (
         <EmptyState id="crawler-stats" />
       ) : (
@@ -41,6 +43,7 @@ export default function Crawlers() {
                   <span className="nm"><strong>{c.ua}</strong><small>{c.operator}, {c.purpose}</small></span>
                   <span className="st">확인 {read}곳 중 허용 {r.open}, 일부 {r.partial}, 차단 {r.closed}{read ? ` (95% 신뢰구간 ${Math.round(lo * 100)}~${Math.round(hi * 100)}%)` : ""}</span>
                   <span className="sc">{read ? pct(r.closed / read) : "—"}</span>
+                  <span className="fc"><Facade cols={50} parts={[["shut", r.closed], ["half", r.partial], ["lit", r.open]]} /></span>
                 </li>
               );
             })}

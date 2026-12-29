@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AnswerGate from "@/components/AnswerGate";
-import { pageMeta } from "@/lib/page-meta";
+import { PAGES, pageMeta } from "@/lib/page-meta";
+import { JsonLd } from "@/components/ui";
 import { examplesOf } from "@/lib/gate-examples";
-import { genrankSourcesUrl } from "@/lib/genrank";
+import { SITE_URL, genrankSourcesUrl } from "@/lib/genrank";
 
 export const metadata: Metadata = pageMeta("/gate");
 
@@ -11,6 +12,7 @@ export default function GatePage() {
   const examples = examplesOf();
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: PAGES["/gate"].title, description: PAGES["/gate"].description, inLanguage: "ko", url: `${SITE_URL}/gate`, applicationCategory: "UtilitiesApplication", operatingSystem: "Web", offers: { "@type": "Offer", price: 0, priceCurrency: "KRW" } }} />
       <h1>AI가 준 답, 출처의 문부터 확인해요</h1>
       <p className="who">블로그나 쇼핑몰 홈페이지 배포 전날이라면, 손님이 물을 질문의 AI 답부터 붙여 보세요.</p>
       <p className="glead">AI 답을 복사해 붙이면, 그 AI에게 <em>오지 말라고</em> 적어 둔 글을 출처로 댔는지 그 자리에서 보여 줘요.</p>

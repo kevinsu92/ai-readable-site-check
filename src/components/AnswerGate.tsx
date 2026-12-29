@@ -31,9 +31,9 @@ export default function AnswerGate({ examples }: { examples: Example[] }) {
     if (!urls.length) return setMsg(shared ? "공유 링크는 열어 보지 않아요. 대화 안의 출처를 눌러 그 글의 주소를 복사해 한 줄씩 붙여 주세요." : "글에 주소가 없어요. 답의 출처를 눌러 주소를 복사한 뒤 한 줄에 하나씩 붙여 주세요.");
     setMsg(`주소 ${urls.length}개의 robots.txt를 읽는 중이에요.`);
     try {
-      const r = await fetch("/api/answer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ urls }) });
+      const r = await fetch("/api/answer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ urls }), signal: AbortSignal.timeout(45_000) });
       const body = await r.json();
-      if (!r.ok) return setMsg(body.message);
+      if (!r.ok || !Array.isArray(body?.items)) return setMsg(body?.message ?? "읽지 못했어요. 잠시 뒤 다시 눌러 주세요.");
       const guess = guessFamily(input);
       if (guess) setFamily(guess);
       setShown((p) => ({ text: input, items: body.items, example: null, turn: p.turn + 1 }));

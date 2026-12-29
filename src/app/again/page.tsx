@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Crumbs } from "@/components/ui";
+import { Crumbs, JsonLd } from "@/components/ui";
 import { shortName } from "@/components/FootnoteMarks";
-import { pageMeta } from "@/lib/page-meta";
+import { pageMeta, PAGES } from "@/lib/page-meta";
 import WeekWindows from "@/components/WeekWindows";
 import { again, seatRows, shutStayed, RUN } from "@/lib/footnotes/again";
 import { getIssues } from "@/lib/footnotes/weeks-data";
-import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
+import { genrankQuestionUrl, genrankSourcesUrl, SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
 import { monthDay } from "@/lib/date";
 
 export const metadata: Metadata = pageMeta("/again");
@@ -19,6 +19,7 @@ export default function AgainPage() {
   const stayed = shutStayed(list.map((i) => i.week));
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: PAGES["/again"].title, description: PAGES["/again"].description, inLanguage: "ko", url: `${SITE_URL}/again`, isBasedOn: GENRANK_ORIGIN }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { href: "/footnotes", label: "AI 출입 명부" }, { label: "또 그 자리" }]} />
       <h1>또 그 자리에 막은 글</h1>
       <p className="who">블로그나 쇼핑몰 홈페이지 배포 전날이라면, 내 사이트가 아래에 있는지 찾아보세요.</p>

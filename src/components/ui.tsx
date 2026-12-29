@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/genrank";
 import { fmtReadRange } from "@/lib/date";
 import Link from "next/link";
 import { SOURCE_LABEL, formatWeek, genrankSourcesUrl } from "@/lib/genrank";
@@ -39,9 +40,10 @@ export function JsonLd({ data }: { data: object }) {
 export function Crumbs({ items }: { items: { href?: string; label: string }[] }) {
   return (
     <nav aria-label="현재 위치" className="crumbs">
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.label, ...(it.href ? { item: it.href === "/" ? SITE_URL : `${SITE_URL}${it.href}` } : {}) })) }} />
       {items.map((it, i) => (
         <span key={i}>
-          {it.href ? <Link href={it.href}>{it.label}</Link> : it.label}
+          {it.href ? <Link prefetch={false} href={it.href}>{it.label}</Link> : it.label}
           {i < items.length - 1 ? " / " : ""}
         </span>
       ))}

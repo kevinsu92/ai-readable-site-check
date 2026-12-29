@@ -37,6 +37,7 @@ export default async function KeptOne({ params }: Props) {
         <p className="hint">원문 링크는 마지막으로 잰 주의 것이에요.</p>
         <p className="tap"><a href={i.url} rel="nofollow ugc noopener">{shortPath(i.url) === "/" ? i.domain : shortPath(i.url)}</a></p>
       </div>
+      <h2 className="sr">이 글의 주인에게</h2>
       <CopyBlock name="내 글에 붙일 한 줄" text={line} download={false} hint="이 글의 주인이라면 글 끝에 붙여 보세요." />
       <p className="hint">{day(kept.weeks[3])} 주까지의 기록이고 그 뒤에도 달리는지는 말하지 않아요. GenRank.com 자료를 이 서비스가 맞춰 본 것이며 GenRank.com의 인증도, 글이 좋다는 평가도 아니에요.</p>
       <p className="tap"><a href={genrankQuestionUrl(i.slug)} rel="noopener">원문: GenRank.com의 이 질문 답변</a></p>

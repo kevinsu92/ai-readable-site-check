@@ -20,7 +20,7 @@ export default function DoorBench({ checked }: { checked?: { host: string; robot
     <section aria-labelledby="bench-h" className="bench" data-testid="door-bench">
       <h2 id="bench-h">robots.txt 붙여 넣어 보기</h2>
       <p>robots.txt를 고치면 네 문이 바로 바뀌어요. 붙여 넣은 내용은 어디에도 보내지 않아요.</p>
-      <div className="bench-presets" role="group" aria-label="예시 규칙">
+      <div className="bench-presets needs-js" role="group" aria-label="예시 규칙">
         {PRESETS.map((p) => <button key={p.name} type="button" className="ghost" aria-pressed={text === p.text} onClick={() => edit(p.text)}>{p.name}</button>)}
       </div>
       {mine && <p><button type="button" className="ghost" data-testid="bench-mine" onClick={() => edit(mine.robots)}>방금 점검한 {mine.host}의 robots.txt 불러오기</button></p>}
@@ -39,7 +39,7 @@ export default function DoorBench({ checked }: { checked?: { host: string; robot
         ))}
         {r.cut && <p>500KiB를 넘어서 앞부분만 읽었어요.</p>}
       </div>
-      <button type="button" className="ghost" onClick={() => navigator.clipboard.writeText(text).then(() => setCopied(true))}>{copied ? "복사했어요" : "고친 파일 복사"}</button>
+      <button type="button" className="ghost needs-js" onClick={() => { navigator.clipboard?.writeText(text).then(() => setCopied(true), () => {}); }}>{copied ? "복사했어요" : "고친 파일 복사"}</button>
       <p className="hint">문이 열려 있어도 AI가 실어 준다는 뜻은 아니에요. 닫아도 빠진다고 장담할 수 없어요. <a href="/footnotes">출입 명부</a>가 그 예예요.</p>
     </section>
   );

@@ -53,7 +53,7 @@ export default function FootnoteRoster({ rows, week }: { rows: LedgerRow[]; week
   return (
     <section aria-labelledby="roster-h" ref={section}>
       <h2 id="roster-h">출입 장부</h2>
-      <div className="ltools" role="group" aria-label="명부 거르기">
+      <div className="ltools needs-js" role="group" aria-label="명부 거르기">
         <button type="button" aria-pressed={onlyShut} onClick={() => pick(true)}>막았는데 실린 글만</button>
         <button type="button" aria-pressed={!onlyShut} onClick={() => pick(false)}>전체</button>
       </div>

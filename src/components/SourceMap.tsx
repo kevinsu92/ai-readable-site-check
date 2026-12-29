@@ -3,10 +3,12 @@ import { citedFact, factLead, factWhy } from "@/lib/cited-fact";
 import { citedDomains, getStats, probeDate, naverFree, pct, scopeCounts, SCOPE_LABEL, SCOPE_ORDER, TYPE_LABEL, CORE_LABEL } from "@/lib/stats";
 import { SourceNote } from "./ui";
 import ShareLink from "./ShareLink";
+import Facade, { type Pane } from "./Facade";
 import CitedList, { type CitedRowView } from "./CitedList";
 import { genrankBrandUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { findBrandByHost } from "@/lib/data";
 
+const PANE: Record<string, Pane> = { full: "shut", partial: "half", none: "lit", unknown: "unknown" };
 const ciText = (r: { ci95: [number, number] }) => `${Math.round(r.ci95[0] * 100)}~${Math.round(r.ci95[1] * 100)}%`;
 const SEG: Record<string, { color: string; mark: string; meaning: string }> = {
   full: { color: "var(--stamp)", mark: "✕", meaning: "핵심 AI 크롤러 4종 중 하나 이상이 robots.txt 에서 사이트 전체(Disallow: /)를 막음" },
@@ -22,7 +24,6 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
   if (!c || !top) return null;
   const { list, complete } = citedDomains();
   const counts = scopeCounts(list);
-  const total = list.length || 1;
   const probed = probeDate();
   const types = Object.entries(c.by_type_top100 ?? {}).sort((a, b) => b[1].domains - a[1].domains);
   const r = top.any_core_ai_crawler_closed_of_robots_found;
@@ -41,22 +42,18 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
         <p data-testid="cited-fact"><b>{factLead(fact)}</b> <small style={{ display: "block", color: "var(--mute)" }}>{factWhy(fact)}</small></p>
       )}
       <p className="lead">
-        GenRank.com 에서 AI 답변이 가장 많이 인용한 국내 도메인 {top.domains}곳 가운데 robots.txt 파일이 있는 {r.n}곳 중 <b className="num">{r.k}곳({pct(r.rate)}, 95% 신뢰구간 {ciText(r)})</b>이 핵심 AI 크롤러 4종 중 하나 이상을 <b>사이트 전체(Disallow: /)</b>로 막았습니다. 이 숫자가 아래 막대의 ‘전체 차단’입니다. robots.txt 가 없는 곳은 막대에서 ‘차단 없음’에 넣었고 이 {r.n}곳에는 들지 않아요. 차단 여부는 <b>robots.txt 기준</b>이며 학습이나 검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
+        GenRank.com 에서 AI 답변이 가장 많이 인용한 국내 도메인 {top.domains}곳 가운데 robots.txt 파일이 있는 {r.n}곳 중 <b className="num">{r.k}곳({pct(r.rate)}, 95% 신뢰구간 {ciText(r)})</b>이 핵심 AI 크롤러 4종 중 하나 이상을 <b>사이트 전체(Disallow: /)</b>로 막았습니다. 이 숫자가 아래 그림의 ‘전체 차단’입니다. robots.txt 가 없는 곳은 그림에서 ‘차단 없음’에 넣었고 이 {r.n}곳에는 들지 않아요. 차단 여부는 <b>robots.txt 기준</b>이며 학습이나 검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
       </p>
       <p className="hint">도메인 이름은 인터넷에 공개된 사이트의 주소라 그대로 표시하며, 특정 사이트를 평가하려는 것이 아닙니다. robots.txt 확인일 {probed} KST.</p>
 
       {complete && (
         <figure className="chart">
           <figcaption>인용 상위 {list.length}개 도메인의 robots.txt 범위</figcaption>
-          <div role="img" aria-label={SCOPE_ORDER.map((k) => `${SCOPE_LABEL[k]} ${counts[k]}곳`).join(", ")} style={{ display: "flex", height: 28, borderRadius: 4, overflow: "hidden", border: "1px solid var(--rule)" }}>
-            {SCOPE_ORDER.filter((k) => counts[k] > 0).map((k) => (
-              <span key={k} style={{ width: `${(counts[k] / total) * 100}%`, background: SEG[k].color, color: "var(--paper)", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", minWidth: "max-content", padding: "0 3px", whiteSpace: "nowrap" }}>
-                {counts[k] >= 6 ? `${SEG[k].mark} ${counts[k]}` : ""}
-              </span>
-            ))}
+          <div role="img" aria-label={SCOPE_ORDER.map((k) => `${SCOPE_LABEL[k]} ${counts[k]}곳`).join(", ")}>
+            <Facade big cols={20} parts={SCOPE_ORDER.map((k) => [PANE[k], counts[k]] as [Pane, number])} />
           </div>
           <ul className="legend" aria-label="범례">
-            {SCOPE_ORDER.map((k) => <li key={k}><span style={{ color: SEG[k].color }}>{SEG[k].mark}</span> {SCOPE_LABEL[k]} {counts[k]}곳</li>)}
+            {SCOPE_ORDER.map((k) => <li key={k}><i className={`pane pane-${PANE[k]}`} aria-hidden="true" /> {SCOPE_LABEL[k]} {counts[k]}곳</li>)}
           </ul>
           <details>
             <summary>표로 보기</summary>
@@ -81,6 +78,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
                 <span className="nm"><strong>{CORE_LABEL[k]}</strong><small>{v.k}/{v.n}곳 차단</small><small>95% 신뢰구간 {ciText(v)}</small></span>
                 <span className="st" />
                 <span className="sc">{pct(v.rate)}</span>
+                <span className="fc"><Facade cols={46} parts={[["shut", v.k], ["lit", v.n - v.k]]} /></span>
               </li>
             ))}
           </ul>
@@ -96,6 +94,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
                 </span>
                 <span className="st">{v.citation_weighted?.closed_core_share_of_probed !== undefined ? `인용 횟수 가중 ${pct(v.citation_weighted.closed_core_share_of_probed)}` : ""}</span>
                 <span className="sc">{v.any_core_ai_crawler_closed_of_robots_found.n ? pct(v.any_core_ai_crawler_closed_of_robots_found.rate) : "—"}</span>
+                <span className="fc"><Facade cols={40} parts={[["shut", v.any_core_ai_crawler_closed_of_robots_found.k], ["lit", v.any_core_ai_crawler_closed_of_robots_found.n - v.any_core_ai_crawler_closed_of_robots_found.k]]} /></span>
               </li>
             ))}
           </ul>
