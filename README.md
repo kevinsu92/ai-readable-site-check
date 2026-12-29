@@ -6,6 +6,8 @@ AI 답의 각주를 그 사이트의 robots.txt와 맞춰 보는 웹 서비스�
 
 **AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** GenRank API로 받은 2026-12-27 주 답 252개 가운데 12개가 그랬습니다. 읽었다는 뜻은 아닙니다.
 
+여기서 알려 주는 것은 "내 글이 AI 답에 실렸다"에서 끝나지 않습니다. 실린 글 주소를 그 답을 쓴 AI의 검색 봇 규칙에 하나씩 대 보고, 막아 두었는데도 실린 글에는 덧문을 내립니다. 명부를 펴면 막는 robots.txt 줄이 원문 그대로 나옵니다.
+
 **[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write) / [가져다 쓸 코드](#가져다-쓸-수-있는-코드)
 
 - [답 검문](https://ai-readable-site-check.vercel.app/gate): AI 답을 붙이면 그 AI에게 막아 둔 출처에 덧문이 내려옵니다.
@@ -16,8 +18,6 @@ AI 답의 각주를 그 사이트의 robots.txt와 맞춰 보는 웹 서비스�
 <img src="public/screenshots/home-390.png" width="240" alt="휴대폰 첫 화면. 제목, 예보 한 줄, 주소 입력창, 봇별 다섯 칸, 건물">
 <img src="public/screenshots/write-390.png" width="240" alt="올리기 전에 한 벌 더 화면">
 </p>
-
-**다음 주를 먼저 적습니다.** 2026-12-27 주 각주의 28~34%가 2027-01-03 주에도 같은 질문, 같은 AI의 답에 달릴 것이라고 적어 두었습니다. 맞든 틀리든 [예보 장부](https://ai-readable-site-check.vercel.app/about#forecast)에 남깁니다.
 
 **내 사이트 주소를 넣으면** 각주에 내 글이 몇 번 실렸는지와 어느 AI가 들어올 수 있는지 보여 주고 고칠 robots.txt와 llms.txt를 줍니다. 예를 들어 [genrank.com](https://ai-readable-site-check.vercel.app/check?domain=genrank.com)은 2026-12-27 주 각주에 34번 실렸습니다.
 
@@ -48,6 +48,8 @@ npm run typecheck && npm test
 | `/sources`, `/categories/{key}/citations` | 인용 출처 집계 | `scripts/sources.mjs` |
 
 서버는 순위와 측정 주 정보를 6시간마다, 브랜드 정보와 도메인 검색을 24시간마다 다시 읽고 점검 화면에 측정 주를 적습니다. 호출에 실패하면 `data/derived` 저장본을 쓰고 그렇다고 알립니다. 각주 자료는 `.github/workflows/refresh.yml`이 월요일과 화요일에 새 측정 주를 확인해 다시 읽고, 시험과 빌드를 통과하면 `main`에 올려 배포합니다(저장소 secret `GENRANK_API_KEY`가 있을 때). 2027-01-12부터 19일까지는 이 작업을 멈춥니다.
+
+**다음 주를 먼저 적습니다.** 2026-12-27 주 각주의 28~34%가 2027-01-03 주에도 같은 질문, 같은 AI의 답에 달릴 것이라고 적어 두었습니다. 맞든 틀리든 [예보 장부](https://ai-readable-site-check.vercel.app/about#forecast)에 남깁니다.
 
 ## 휴대폰 첫 화면 (390px)
 
@@ -168,7 +170,7 @@ node ai-bots.mjs example.com
 
 ## 검색에 열리는 주소
 
-질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-29 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 231개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 231개 주소 어디에도 noindex가 없고 질문과 분야 화면은 빌드할 때, 브랜드 화면은 처음 방문할 때 서버에서 HTML을 만듭니다.
+질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-29 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 232개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 232개 주소 어디에도 noindex가 없고 질문과 분야 화면은 빌드할 때, 브랜드 화면은 처음 방문할 때 서버에서 HTML을 만듭니다.
 
 | 주소 | 수 | 열어 보기 | title을 만드는 코드 |
 |---|---|---|---|
@@ -176,7 +178,7 @@ node ai-bots.mjs example.com
 | `/footnotes/week/{주}` | 4 | [12월 27일 주](https://ai-readable-site-check.vercel.app/footnotes/week/2026-12-27) | `src/app/footnotes/week/[week]/page.tsx` |
 | `/category/{분야}` | 8 | [패션 잡화](https://ai-readable-site-check.vercel.app/category/products-fashion-accessories) | `src/app/category/[key]/page.tsx` |
 | `/brand/{브랜드}` | 165 | [Patagonia](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | `src/app/brand/[slug]/page.tsx` |
-| 고정 화면 | 12 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate), [답 검문소](https://ai-readable-site-check.vercel.app/gate) | `src/lib/page-meta.ts` |
+| 고정 화면 | 13 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate), [답 검문소](https://ai-readable-site-check.vercel.app/gate) | `src/lib/page-meta.ts` |
 
 [robots.txt](https://ai-readable-site-check.vercel.app/robots.txt)는 GPTBot, ClaudeBot 같은 AI 크롤러를 이름으로 허용하고 [llms.txt](https://ai-readable-site-check.vercel.app/llms.txt)에 주요 주소를 적었습니다.
 

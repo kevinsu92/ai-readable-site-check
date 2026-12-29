@@ -915,7 +915,7 @@ ul.kept a{display:block;padding:var(--s2) 0;color:var(--ink);text-decoration:non
 .kept-cert li b{justify-self:center;color:var(--stamp);border:2px solid var(--stamp);border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-size:14px;transform:rotate(-8deg)}
 
 /* 또 그 자리: 덧문 네 칸 */
-.again ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:var(--s2);margin:var(--s3) 0;padding:0;text-align:center}
+.again ol{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s1);word-break:keep-all;margin:var(--s3) 0;padding:0;text-align:center}
 .again li span{display:block;font-size:var(--t-small);color:var(--mute)}
 .again ol li{align-self:end}
 .again ol b{display:grid;place-items:center;border:1.5px solid var(--ink);color:var(--paper);background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px);font-size:20px}
@@ -1004,3 +1004,20 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .swin.s-part{background:linear-gradient(var(--stamp) 50%,#e8b84a 50%)}.swin.s-part span{background:var(--paper)}
 .swin.s-skip,.swin.s-unknown{background:var(--card);border-style:dashed}
 @media (prefers-reduced-motion:no-preference){.swin.s-shut,.swin.s-part{animation:gdrop .35s ease-out backwards}}
+/* 내 책장과 또 그 자리의 창을 첫 화면 건물과 같은 색으로. 어두운 화면에서도 노란 창에는 어두운 글씨 */
+.swin{background:var(--pane);border-color:var(--night);color:var(--night)}
+.swin.s-part{background:linear-gradient(var(--stamp) 50%,var(--pane) 50%)}
+.swin.s-skip,.swin.s-unknown{background:var(--card);border-color:var(--ctl);color:var(--ink)}
+.swin.s-part span{color:var(--ink)}
+@media (prefers-color-scheme:dark){
+  .swin.s-shut,.again ol b{background:repeating-linear-gradient(var(--shutter) 0 6px,var(--night) 6px 7px)}
+  .swin.s-shut span{background:var(--shutter);color:#fff}
+  .swin.s-part{background:linear-gradient(var(--shutter) 50%,var(--pane) 50%)}
+  .again ol b{color:#fff;border-color:var(--night);text-shadow:0 0 3px var(--night),0 0 3px var(--night)}
+}
+/* 책장 칸은 읽는 폭까지만, 왼쪽은 다른 화면과 같은 선. 입력칸과 '넣기' 높이를 맞추고 빈 책장과는 띄운다 */
+.shelf{max-width:var(--read)}
+.shelf form{align-items:stretch}.shelf form #shelf-host{margin:0;height:auto;align-self:stretch}
+.shelf .sempty{margin-top:var(--s3)}
+
+.swall tbody th a{display:inline-flex;align-items:center;min-height:var(--hit);font-size:12px;font-weight:400}

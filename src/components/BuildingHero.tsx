@@ -80,7 +80,7 @@ function BlogFind() {
       {blog && (
         <div data-testid="blog-find">
           <p className="bld-lead"><b>0개</b><span>{run.length > 1 ? `${run.length}주 동안` : `${monthDay(blog.week)} 주`} Claude, GPT, Gemini 답 {run.length > 1 ? sum("chatAnswers") : blog.chatAnswers}개에 달린 네이버 블로그 각주</span></p>
-          <p className="bld-src tap">{blog.questions[0] && <span><a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">예시 질문의 GenRank.com 원문</a>({monthDay(blog.week)} 주)</span>} <Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
+          <p className="bld-src tap">{blog.questions[0] && <span><a href={genrankQuestionUrl(blog.questions[0].slug)} rel="noopener">예시 질문의 GenRank.com 원문</a></span>} <Link href="/write">블로그에 올리기 전에 한 벌 더</Link></p>
         </div>
       )}
     </>
@@ -93,7 +93,7 @@ export default function BuildingHero() {
     <div className="bldwrap">
       <FootnoteBuilding week={monthDay(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
       {/* 건물 이야기, 12개 답, 내 답 검문, 블로그 순서 */}
-      <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {monthDay(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
+      <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
       {example && <p className="bld-case" data-testid="example-case">{monthDay(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{brief(example.text, 6)}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
       <p className="bld-note">robots.txt와 맞춰 본 결과예요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 몰라요.</p>
       <details className="src-fold" data-testid="origins">

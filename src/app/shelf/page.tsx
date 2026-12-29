@@ -15,7 +15,7 @@ export default function ShelfPage() {
       <h1>자주 보는 곳을 고르면, AI가 못 오는 내 책장이 돼요</h1>
       <p>AI 네 곳의 검색 봇에게 닫아 둔 글이 있는 곳에는 덧문이 내려와요.</p>
       <Shelf books={shelfOf(d)} week={monthDay(d.weekStart)} />
-      <p className="hint">{monthDay(d.weekStart)} 주 AI 답의 각주에 실린 글만 셌어요. 그곳 전체가 아니에요. robots.txt는 {monthDay(d.robotsReadOn)}에 읽었어요. 위반이라는 뜻은 아니에요. 고른 곳은 이 브라우저에만 남아요. 출처 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
+      <p className="hint">{monthDay(d.weekStart)} 주 AI 답의 각주에 실린 글만 셌어요. 그곳 전체가 아니에요. ‘일부’는 그중 몇 편만 닫힌 곳이고 ‘자기 곳’은 그 AI 회사의 글이라 세지 않은 칸이에요. robots.txt는 {monthDay(d.robotsReadOn)}에 읽었어요. 위반이라는 뜻은 아니에요. 고른 곳은 이 브라우저에만 남아요. 출처 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
     </>
   );
 }

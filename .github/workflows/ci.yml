@@ -7,7 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # next.config.mjs 는 주소 없이 CI 에서 빌드·실행하면 중단한다. build 와 start 단계 모두에 필요하므로 job 전체에 둔다.
-      NEXT_PUBLIC_SITE_URL: https://example.com
+      # example.com 이면 홈의 "이 사이트" 예시가 빠져 배포 화면보다 어절이 적게 세어진다.
+      NEXT_PUBLIC_SITE_URL: https://site.test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
