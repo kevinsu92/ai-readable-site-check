@@ -1,4 +1,7 @@
+import { JsonLd } from "@/components/ui";
+import { SITE_URL, GENRANK_ORIGIN, genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import Ticket from "@/components/Ticket";
+import { monthDay } from "@/lib/date";
 import { pageMeta } from "@/lib/page-meta";
 import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
@@ -21,7 +24,6 @@ import { overlap } from "@/lib/footnotes/overlap";
 // 검표 문제는 2026-12-20 주 답으로 고정한다. 새 주가 들어와도 문제가 사라지지 않는다.
 import frozen from "../../../data/derived/ticket.json";
 import building from "../../../data/derived/building.json";
-import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 
 export function generateMetadata(): Metadata {
   const s = summarize(getFootnotes().sheets);
@@ -37,7 +39,7 @@ export default function FootnotesPage() {
   const caseItem = (c: ReturnType<typeof cases>[number]) => (
               <li key={c.footnote.url}>
                 <a href={c.footnote.url} rel="nofollow noopener"><b>{c.footnote.domain}</b></a>
-                <p>{shortName(c.modelId).replace("\n", " ")}의 &lsquo;<Link href={`/footnotes/${c.slug}`}>{c.question}</Link>&rsquo; 답에 실렸어요(<a href={genrankQuestionUrl(c.slug)} rel="noopener">GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(c.categoryKey)} rel="noopener">{c.categoryName} 순위</a>, {d.weekStart} 주). 이 사이트의 robots.txt에는 이렇게 적혀 있어요.</p>
+                <p>{shortName(c.modelId).replace("\n", " ")}의 &lsquo;<Link href={`/footnotes/${c.slug}`}>{c.question}</Link>&rsquo; 답에 실렸어요(<a href={genrankQuestionUrl(c.slug)} rel="noopener">GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(c.categoryKey)} rel="noopener">{c.categoryName} 순위</a>, {monthDay(d.weekStart)} 주). 이 사이트의 robots.txt에는 이렇게 적혀 있어요.</p>
                 <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "var(--s1) 0 0", fontSize: 13 }}>{c.footnote.rule}</pre>
                 {c.footnote.doors && <FourDoors doors={c.footnote.doors} by={familyOf(c.modelId)} />}
               </li>
@@ -50,10 +52,11 @@ export default function FootnotesPage() {
   return (
     <>
       <h1>AI 출입 명부</h1>
-      <p className="door-num">{d.weekStart} 주 답 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 자기 검색 봇에게 &ldquo;들어오지 마세요&rdquo;라고 적어 둔 글을 각주로 달았어요. 그 글을 아래 장부에 적었어요. robots.txt는 {d.robotsReadOn}에 읽었어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "AI 출입 명부", inLanguage: "ko", url: `${SITE_URL}/footnotes`, isBasedOn: GENRANK_ORIGIN }} />
+      <p className="door-num">{monthDay(d.weekStart)} 주 답 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 자기 검색 봇에게 &ldquo;들어오지 마세요&rdquo;라고 적어 둔 글을 각주로 달았어요. 그 글을 아래 장부에 적었어요. robots.txt는 {monthDay(d.robotsReadOn)}에 읽었어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
       {quiz && <Ticket t={quiz} names={quiz.week === d.weekStart} />}
       {building.week === d.weekStart && building.anyShut > s.shutPages && <p className="hint" data-testid="home-count">{s.shutPages}쪽은 그 {s.answersWithShut}개 답에 달린, 답한 AI의 봇에게 막힌 글을 센 수예요. 첫 화면 건물의 {building.anyShut}쪽은 누가 달았든 Claude, GPT, 구글, 네이버 중 하나에게라도 닫힌 글이라 더 많아요.</p>}
-      {shared.pages > 0 && <p data-testid="overlap">{d.weekStart} 주에 GenRank가 AI 여섯 곳에 물은 질문 {d.sheets.length}개를 하나씩 세면 각주 {shared.pages.toLocaleString("ko-KR")}건 가운데 {shared.single.toLocaleString("ko-KR")}건은 한 AI만 단 주소였어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>}
+      {shared.pages > 0 && <p data-testid="overlap">{monthDay(d.weekStart)} 주에 GenRank가 AI 여섯 곳에 물은 질문 {d.sheets.length}개를 하나씩 세면 각주 {shared.pages.toLocaleString("ko-KR")}건 가운데 {shared.single.toLocaleString("ko-KR")}건은 한 AI만 단 주소였어요. <a href="#roster-h">질문별 장부 보기</a>. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>}
       {last?.diff && (
         <section aria-labelledby="week-h" data-testid="week-strip">
           <h2 id="week-h">최신 주 명부</h2>
@@ -67,7 +70,7 @@ export default function FootnotesPage() {
         <div className="fn-side">
           <div className="fn-slip">
             <span className="fn-tab">이번 집계</span>
-            <p className="fn-lead">{d.weekStart} 주 AI 답변 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 그 AI의 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요.</p>
+            <p className="fn-lead">{monthDay(d.weekStart)} 주 AI 답변 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 그 AI의 검색용 봇에게 막혀 있다고 적힌 주소를 각주로 달았어요.</p>
             <p className="fn-src"><a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
             <details className="benchfold"><summary>살핀 범위와 AI별 수 보기</summary>
             <dl className="fn-dl">
@@ -77,8 +80,8 @@ export default function FootnotesPage() {
               <dt>robots.txt를 확인 못 한 곳</dt><dd>{s.unknownPages}쪽</dd>
               <dt>명부에서 뺀 회사 자신의 글</dt><dd>{s.platformPages}쪽</dd>
               <dt>명부에서 뺀 레딧</dt><dd>{s.redditPages}쪽</dd>
-              <dt>답변 주</dt><dd>{d.weekStart}</dd>
-              <dt>robots.txt를 읽은 날</dt><dd>{d.robotsReadOn}</dd>
+              <dt>답변 주</dt><dd>{monthDay(d.weekStart)}</dd>
+              <dt>robots.txt를 읽은 날</dt><dd>{monthDay(d.robotsReadOn)}</dd>
             </dl>
             <dl className="fn-dl" data-testid="by-family">
               {byFamily(d).map((f) => <Fragment key={f.family}><dt>{f.label} 답</dt><dd>{f.answers}개 중 {f.withShut}개</dd></Fragment>)}
@@ -89,7 +92,7 @@ export default function FootnotesPage() {
         </div>
         <div className="fn-main">
           <h2>이런 곳이었어요</h2>
-          <p data-testid="door-split">막았는데 실린 {s.shutPages}쪽 가운데 {s.shutButGoogleOpen}쪽은 구글의 검색용 봇에게는 열려 있었어요. Claude, GPT, 구글, 네이버 모두에게 닫혀 있던 글은 {s.shutForAll}쪽이에요. {d.weekStart} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
+          <p data-testid="door-split">막았는데 실린 {s.shutPages}쪽 가운데 {s.shutButGoogleOpen}쪽은 구글의 검색용 봇에게는 열려 있었어요. Claude, GPT, 구글, 네이버 모두에게 닫혀 있던 글은 {s.shutForAll}쪽이에요. {monthDay(d.weekStart)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
           <p className="hint">{DOORS_NOTE}</p>
           <ol className="fn-rows" data-testid="door-cases">{cases(d).slice(0, 1).map(caseItem)}</ol>
           {cases(d).length > 1 && (
@@ -99,6 +102,7 @@ export default function FootnotesPage() {
             </details>
           )}
           <p className="tap"><Link href="/check">내 사이트의 문은 누구에게 열려 있는지 확인하기</Link></p>
+          <p className="tap"><a href="/feed.xml">새 측정 주를 RSS로 받기</a></p>
           <h2 className="sr">질문별로 보기</h2>
           <details className="benchfold"><summary>질문별로 보기</summary><FootnoteList rows={rows} week={d.weekStart} /></details>
           <details className="benchfold"><summary>내 robots.txt를 붙여 넣어 네 문 바꿔 보기</summary><DoorBench /></details>
@@ -113,7 +117,7 @@ function Limits({ readOn, questions }: { readOn: string; questions: number }) {
   return (
     <section className="hint" data-testid="door-limits">
       <h2>읽기 전에 알아 둘 것</h2>
-      <p>robots.txt는 {readOn}에 읽었어요. AI가 그 글을 읽은 때와 다를 수 있고, 왜 실렸는지는 알 수 없어요.</p>
+      <p>robots.txt는 {monthDay(readOn)}에 읽었어요. AI가 그 글을 읽은 때와 다를 수 있고, 왜 실렸는지는 알 수 없어요.</p>
       <p>&lsquo;막았는데 실림&rsquo;은 규칙을 어겼다는 뜻이 아니에요. 검색 엔진에 저장된 내용이나 제휴 계약, 막기 전에 읽어 둔 사본으로 알았을 수도 있는데 저희는 어느 쪽인지 알 수 없어요.</p>
       <p>robots.txt는 들어오지 말라는 부탁일 뿐 자물쇠는 아니에요. 그래서 사용자가 시켜서 글을 읽으러 오는 봇은 따르지 않을 수 있어요.</p>
       <p>살펴본 질문은 {questions}개뿐이고 무작위로 고른 것이 아니에요. 각주에 걸린 글은 열어 보지 않았어요.</p>

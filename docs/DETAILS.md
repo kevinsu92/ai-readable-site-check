@@ -33,7 +33,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 ## 흔한 AI 디자인을 피한 점
 
-디자인 값은 모두 `src/app/globals.css`의 `:root`에 있습니다. 색은 `--paper #F6F2EA`, `--ink #1B1A17`, `--stamp #B42318`이고 상태색은 `--ok #1F6B4A`와 `--warn #8A5A00`, 링크색은 `--info #1F4E79`입니다. 여백은 `--s1`부터 `--s6`까지 4, 8, 16, 24, 40, 64px이며 누르는 영역은 `--hit 44px`입니다. 글꼴은 Pretendard이고 제목 `clamp(28px,7vw,40px)`(홈 제목은 `clamp(21px,5.6vw,30px)`), 본문 16px, 보조 13.5px의 세 단계가 기본이고 표와 표식은 더 작게 씁니다. 정보 순서는 홈에서 수치 문장, 입력창, 각주 건물 순이고, 결과에서 판정 도장, 네 문, 지금 할 일, 근거 순이고 점검표는 접혀 있습니다.
+디자인 값은 모두 `src/app/globals.css`의 `:root`에 있습니다. 색은 `--paper #F6F2EA`, `--ink #1B1A17`, `--stamp #B42318`이고 상태색은 `--ok #1F6B4A`와 `--warn #8A5A00`, 링크색은 `--info #1F4E79`입니다. 여백은 `--s1`부터 `--s6`까지 4, 8, 16, 24, 40, 64px이며 누르는 영역은 `--hit 44px`입니다. 글꼴은 Pretendard이고 제목 `clamp(28px,7vw,40px)`(홈 제목은 `clamp(21px,5.6vw,30px)`, 900px 이상 40px), 본문 16px, 보조 13.5px의 세 단계가 기본이고 표와 표식은 더 작게 씁니다. 정보 순서는 홈에서 수치 문장, 예보 한 줄, 입력창, 각주 건물 순이고, 결과에서 판정 도장, 네 문, 지금 할 일, 근거 순이고 점검표는 접혀 있습니다.
 
 | 피한 것 | 이 앱의 선택 | 확인할 곳 |
 |---|---|---|
@@ -104,7 +104,7 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 
 | 화면 | 링크 위치 | 대상 |
 |---|---|---|
-| 홈 | 제목 아래 '답 252개 중' 문장, 건물 아래 질문 목록, 창 수 문장 옆, 건물 아래 분야 목록 | `/ko-kr/q/{slug}` 15곳, `/ko-kr/c/{key}` 14곳, `/ko-kr/sources` |
+| 홈 | 제목 아래 '답 252개 중' 문장, 건물 아래 질문 목록, 창 수 문장 옆, 건물 아래 분야 목록 | `/ko-kr/q/{slug}` 10곳, `/ko-kr/c/{key}` 14곳, `/ko-kr/sources` |
 | `/check` | 요약의 GenRank 순위와 인용 줄, 비교표 아래, GenRank 정보 블록 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
 | `/categories` | 카테고리 타일마다 | `/ko-kr/c/{key}` |
 | `/category/[key]` | 브랜드 행마다, 그리고 표 아래 | `/ko-kr/e/{slug}`, `/ko-kr/c/{key}` |
@@ -246,7 +246,7 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 
 페이지별 title, description, canonical, og:image가 서로 다른지는 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:meta`로 확인하며 CI에도 들어 있습니다.
 
-`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 225건을 실행합니다(2026-12-28 기준 224건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다. 주간 갱신 작업이 올리는 커밋에는 CI가 돌지 않고 typecheck, test, build만 거칩니다.
+`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 279건을 실행합니다(2026-12-29 기준 278건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다. 주간 갱신 작업이 올리는 커밋에는 CI가 돌지 않고 typecheck, test, build만 거칩니다.
 
 `.github/workflows/refresh.yml`은 월요일과 화요일 12:00 KST에, 또는 수동으로 새 측정 주를 확인합니다. 새 주가 있으면 각주와 robots.txt를 다시 읽고 시험과 빌드를 통과할 때만 `data/derived`를 `main`에 커밋합니다. API 키는 저장소 secrets의 `GENRANK_API_KEY`를 쓰고 없으면 건너뜁니다. 2027-01-12부터 19일까지는 갱신을 멈춥니다.
 

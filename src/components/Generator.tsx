@@ -46,8 +46,10 @@ export function GeneratorForm({ pre = null, block = null, fix = null }: { pre?: 
           <textarea rows={2} placeholder="무엇을 파는지, 누구를 위한 곳인지 한 문장" value={summary} onChange={(e) => setSummary(e.target.value)} />
         </label>
         <IntentPicker intent={intent} onIntent={(i) => { setIntent(i); setAllow(allowFor(i)); }} signal={signal} onSignal={setSignal} />
+        <details open={!!block || undefined}>
+          <summary>AI 크롤러별로 직접 고르기</summary>
         <fieldset>
-          <legend>AI 크롤러별 허용(직접 고르기)</legend>
+          <legend className="sr">AI 크롤러별 허용(직접 고르기)</legend>
           {AI_CRAWLERS.map((c) => (
             <label key={c.token} className="check">
               <input type="checkbox" checked={allow[c.token]} onChange={(e) => { setIntent(null); setAllow({ ...allow, [c.token]: e.target.checked }); }} />
@@ -57,26 +59,30 @@ export function GeneratorForm({ pre = null, block = null, fix = null }: { pre?: 
             </label>
           ))}
         </fieldset>
+        </details>
         <label>
           막을 경로 (한 줄에 하나)
           <textarea rows={3} placeholder="/admin" value={disallow} onChange={(e) => setDisallow(e.target.value)} />
         </label>
+        <details>
+          <summary>llms.txt에 주요 페이지 넣기</summary>
         <fieldset>
-          <legend>llms.txt 에 적을 주요 페이지</legend>
+          <legend className="sr">llms.txt 에 적을 주요 페이지</legend>
           <ol className="pagelist">
             {pages.map((p, i) => (
               <li className="pagerow" key={i} aria-label={`주요 페이지 ${i + 1}`}>
                 <label><span className="sr">{i + 1}번 제목</span><input placeholder="제목" value={p.title} onChange={(e) => setPages(pages.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} /></label>
                 <label><span className="sr">{i + 1}번 주소</span><input placeholder="/경로" value={p.url} onChange={(e) => setPages(pages.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))} /></label>
                 <label><span className="sr">{i + 1}번 설명(선택)</span><input placeholder="설명(선택)" value={p.note} onChange={(e) => setPages(pages.map((x, j) => (j === i ? { ...x, note: e.target.value } : x)))} /></label>
-                <button type="button" className="ghost" onClick={() => setPages(pages.filter((_, j) => j !== i))} aria-label={`${i + 1}번 페이지 삭제`}>삭제</button>
+                <button type="button" className="ghost needs-js" onClick={() => setPages(pages.filter((_, j) => j !== i))} aria-label={`${i + 1}번 페이지 삭제`}>삭제</button>
               </li>
             ))}
           </ol>
-          <button type="button" className="ghost" onClick={() => setPages([...pages, { title: "", url: "", note: "" }])} disabled={pages.length >= 12}>
+          <button type="button" className="ghost needs-js" onClick={() => setPages([...pages, { title: "", url: "", note: "" }])} disabled={pages.length >= 12}>
             + 페이지 추가
           </button>
         </fieldset>
+        </details>
       </form>
 
       <div className="outputs">

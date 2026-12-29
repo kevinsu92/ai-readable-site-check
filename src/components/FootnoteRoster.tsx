@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { monthDay } from "@/lib/date";
 import DoorIcon from "./DoorIcon";
 import { genrankQuestionUrl } from "@/lib/genrank";
 import { CELL_TEXT, FAMILY_IDS, type CellState, type LedgerRow } from "@/lib/footnotes/ledger";
@@ -15,6 +16,9 @@ export default function FootnoteRoster({ rows, week }: { rows: LedgerRow[]; week
   const [limit, setLimit] = useState(FIRST);
   const shown = onlyShut ? rows.filter((r) => r.rule) : rows;
   const pick = (v: boolean) => { setOnlyShut(v); setLimit(FIRST); };
+  const section = useRef<HTMLElement>(null);
+  // 마지막 묶음을 펴면 단추가 사라지므로 새로 편 첫 줄로 초점을 옮긴다
+  const more = () => { setLimit(limit + PAGE); setTimeout(() => section.current?.querySelectorAll("tbody")[limit]?.querySelector("a")?.focus(), 0); };
   const table = (list: LedgerRow[], from: number, caption: string) => (
     <table className="ledger">
       <caption className="sr">{caption}</caption>
@@ -26,7 +30,7 @@ export default function FootnoteRoster({ rows, week }: { rows: LedgerRow[]; week
               <span className="no" aria-hidden="true">{String(from + i + 1).padStart(2, "0")}</span>
               <a href={r.url ?? r.robotsUrl} rel="nofollow noopener"><b>{r.domain}</b></a>
               <small>{r.path}</small>
-              <small>{r.cited.join(", ")} 답에 실림, {week} 주</small>
+              <small>{r.cited.join(", ")} 답에 실림, {monthDay(week)} 주</small>
               <small><a href={genrankQuestionUrl(r.slug)} rel="noopener">GenRank.com 질문: {r.question}</a></small>
             </th>
           </tr>
@@ -37,7 +41,7 @@ export default function FootnoteRoster({ rows, week }: { rows: LedgerRow[]; week
                 <details>
                   <summary>robots.txt의 근거 줄</summary>
                   <pre>{r.rule}</pre>
-                  <p>{r.blockedBots?.join(", ")}에게 막혀 있다고 적혀 있어요. {r.readAt?.slice(0, 10)}에 읽었어요. <a href={r.robotsUrl} target="_blank" rel="nofollow noopener">robots.txt 열기</a></p>
+                  <p>{r.blockedBots?.join(", ")}에게 막혀 있다고 적혀 있어요. {r.readAt ? monthDay(r.readAt) : ""}에 읽었어요. <a href={r.robotsUrl} target="_blank" rel="nofollow noopener">robots.txt 열기</a></p>
                 </details>
               </td>
             </tr>
@@ -47,7 +51,7 @@ export default function FootnoteRoster({ rows, week }: { rows: LedgerRow[]; week
     </table>
   );
   return (
-    <section aria-labelledby="roster-h">
+    <section aria-labelledby="roster-h" ref={section}>
       <h2 id="roster-h">출입 장부</h2>
       <div className="ltools" role="group" aria-label="명부 거르기">
         <button type="button" aria-pressed={onlyShut} onClick={() => pick(true)}>막았는데 실린 글만</button>
@@ -62,7 +66,7 @@ export default function FootnoteRoster({ rows, week }: { rows: LedgerRow[]; week
           <summary>나머지 {shown.length - limit}쪽 더 보기</summary>
           {table(shown.slice(limit), limit, "막았는데 실린 글 가운데 나머지")}
         </details>
-      ) : <button type="button" className="ghost" onClick={() => setLimit(limit + PAGE)}>나머지 {shown.length - limit}줄 더 보기</button>)}
+      ) : <button type="button" className="ghost" onClick={more}>나머지 {shown.length - limit}줄 더 보기</button>)}
     </section>
   );
 }

@@ -9,7 +9,7 @@ export default function ShareImage({ card, name, label = "그림으로 공유" }
     const canvas = document.createElement("canvas");
     const family = getComputedStyle(document.body).fontFamily;
     // 화면에 아직 안 쓴 글자 조각까지 받은 뒤에 그린다
-    await document.fonts.load(`700 40px ${family}`, [card.kicker, card.title, card.sentence ?? "", ...card.rows.flatMap((r) => [r.label, r.mark]), ...card.foot].join("")).catch(() => {});
+    await document.fonts.load(`700 40px ${family}`, [card.kicker, card.title, card.sentence ?? "", ...card.rows.flatMap((r) => [r.label, r.mark]), ...(card.doors?.flatMap((d) => [d.label, d.mark]) ?? []), ...card.foot].join("")).catch(() => {});
     drawCard(canvas, card, family);
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
     if (!blob) return setMsg("그림을 만들지 못했어요.");

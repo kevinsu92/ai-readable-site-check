@@ -18,6 +18,7 @@ import { CONTENT_SIGNAL, allowFor, type Intent } from "@/lib/generate";
 import { mergeRobots } from "@/lib/robots-merge";
 import IntentPicker from "./IntentPicker";
 import TodoActions from "./TodoActions";
+import ResultCopy from "./ResultCopy";
 import FourDoors, { DOORS_NOTE } from "./FourDoors";
 import LinePreview from "./LinePreview";
 import BadgeEmbed from "./BadgeEmbed";
@@ -118,7 +119,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
     const was = merged.previous ? doorChanges(merged.previous, r.doors?.doors, r.mine?.hits.map((x) => x.key)) : null;
     const newHits = was?.fresh.length ? [`각주 ${was.fresh.length}곳이 새로 실렸어요`] : [];
     setFresh(was?.fresh ?? []);
-    window.dispatchEvent(new CustomEvent("aisite:checked", { detail: { host: r.host, doors: r.doors?.doors } }));
+    window.dispatchEvent(new CustomEvent("aisite:checked", { detail: { host: r.host, doors: r.doors?.doors, robots: r.robotsText } }));
     setDiff(merged.previous ? { at: merged.previous.at, lines: [...(was?.lines ?? []), ...newHits, ...diffText(merged.previous, r)] } : null);
     const list = merged.list;
     delete h[r.host];
@@ -154,7 +155,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
   }
   const [monthly, setMonthly] = useState(false);
   const moreRef = useRef<HTMLDetailsElement>(null);
-  /** 접힌 '자세히 보기'를 열고 해당 항목으로 이동(요약 줄의 링크용) */
+  /** 접힌 '봇별 판정' 접이를 열고 해당 항목으로 이동(요약 줄의 링크용) */
   function openMore(id: string) {
     if (moreRef.current) moreRef.current.open = true;
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -279,7 +280,6 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
       )}
       {!embedded && examples}
-      {embedded && state.kind === "idle" && <p className="lp-entry"><Link href="/preview">robots.txt 한 줄 켜 보기</Link></p>}
       {!inBuilding && status}
       <p className="sr" role="status">{state.kind === "done" ? `${state.r.host} 점검이 끝났어요. 아래에 결과가 있어요.` : ""}</p>
       <div data-testid="result-region">
@@ -319,14 +319,16 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
             prompt={rep!.fixesNeeded ? buildAgentPrompt({ host: r.host, score: r.score, label: rep!.label, items: rep!.items, todo: rep!.todo.text, robotsFix, robotsMode: fix?.mode, llmsFix, needsLlmsInput: r.llmsDraft.needsInput }) : null} />
           )}
           <section className="cert-more" aria-label="GenRank 각주에서 본 이 사이트">
-            {!!r.mine?.hits.length && !platformOf(r.host) && <WatchLinks host={r.host} />}
+            {!!r.mine?.hits.length && !platformOf(r.host) && <><h3 className="ch-h">다음 주에 다시 받기</h3><WatchLinks host={r.host} /></>}
             {r.mine && !(r.mine.hits.length && !platformOf(r.host)) && !["naverblog", "youtube"].includes(platformOf(r.host) ?? "") && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} only={platformOf(r.host) ? undefined : "rest"} />}
+            {r.doors && <h3 className="ch-h">결과 보내기</h3>}
             {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
+            {r.doors && <ResultCopy key={r.host} host={r.host} doors={r.doors.doors} day={kstDate(r.checkedAt)} />}
             {(() => {
               const v = r.verdict;
               const h = buildHeadline({
                 closed: r.perCrawler.filter((c) => c.state === "closed").length, total: r.perCrawler.length, judged: r.perCrawler.some((c) => c.state !== null),
-                serverBlocked: serverBad, partial: r.perCrawler.filter((c) => c.state === "partial").length,
+                serverBlocked: serverBad, homeUnread: r.raw.home.status === null || r.raw.home.status >= 400, partial: r.perCrawler.filter((c) => c.state === "partial").length,
                 state: v?.state ?? "unknown", footnotes: r.mine?.hits.length, live: v?.source === "live", liveAnswers: v?.source === "live" ? v.citedAnswers : null,
                 saved: r.cited?.exact ? { responses: r.cited.exact.responses, week: r.cited.week } : null,
               });
@@ -364,7 +366,6 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
               <LinePreview key={r.host} p={r.preview} />
             </details>
           )}
-          {!platformOf(r.host) && <BadgeEmbed host={r.host} />}
           {!platformOf(r.host) && (
           <details className="fixcode">
             <summary>고칠 파일(robots.txt, llms.txt) 모두 보기</summary>
@@ -379,7 +380,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
           <p className="vmeta">점검 {kstDateTime(r.checkedAt)} <button type="button" className="linkbtn" data-testid="share-link" onClick={() => share(r.host)}>결과 링크 복사</button> {shareMsg || "결과는 서버에 남기지 않고 점검 이력만 이 브라우저에 저장해요."}</p>
 
           <details className="more" ref={moreRef}>
-            <summary>자세히 보기 (봇별 판정, GenRank 정보, 공유 카드)</summary>
+            <summary>봇별 판정, GenRank 정보, 공유 카드, 배지</summary>
             <div className="tablewrap">
               <table>
                 <caption className="sr">AI 크롤러별 판정</caption>
@@ -396,6 +397,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
             </div>
             {r.robots.rfcNote && <p className="hint" data-testid="rfc-note">{r.robots.rfcNote}.</p>}
             {r.robots.truncated && <p className="hint">robots.txt 가 500KiB 를 넘어 앞부분만 해석했습니다.</p>}
+            {!platformOf(r.host) && <BadgeEmbed host={r.host} />}
             <BotViewSection b={r.botView} />
             <ProbeSection p={r.probe} />
             {r.portalBots && r.portalBots.length > 0 && (
@@ -408,7 +410,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
             <CompareCard c={r.compare} score={r.score} verdict={r.verdict} />
             <aside className="card" aria-label="GenRank 연결" data-testid="genrank-card">
               <h3>{r.verdict?.state === "found" ? `GenRank.com에서 찾은 ${r.host}` : "GenRank.com 연결"}</h3>
-              <VerdictBody v={r.verdict} g={r.genrankLive} host={r.host} />
+              <VerdictBody v={r.verdict} g={r.genrankLive} host={r.host} savedWeek={r.savedWeek} />
               {r.verdict?.state === "found" && r.genrankReading && r.genrankReading.score !== null && (
                 <p className="hint" data-testid="score-basis">
                   지금 이 서버가 직접 읽은 점수는 {r.score}점이고, GenRank가 {r.genrankReading.readAt ? `${kstDate(r.genrankReading.readAt)}에 ` : ""}읽은 사이트 기준으로는 {r.genrankReading.score}점이에요.
@@ -417,8 +419,8 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
               )}
               {r.cited?.exact ? (
                 <p>
-                  <b>AI 답변에서 많이 인용되는 상위 출처입니다.</b> {r.cited.exact.host}: 인용 응답 {r.cited.exact.responses.toLocaleString("ko-KR")}건{r.cited.week ? `(${r.cited.week} 주 집계)` : ""}.{" "}
-                  {r.cited.exact.scope === "none" ? "인용되며 " : ""}robots.txt 기준 {SCOPE_TEXT(r.cited.exact)}{r.cited.exact.probed_at ? ` (${r.cited.exact.probed_at} KST 확인)` : ""}.
+                  <b>AI 답변에서 많이 인용되는 상위 출처입니다.</b> {r.cited.exact.host}: 인용 응답 {r.cited.exact.responses.toLocaleString("ko-KR")}건{r.cited.week ? `(${r.cited.week} 주 집계)` : ""}. 위의 각주 횟수와는 따로 센 GenRank 집계예요.{" "}
+                  {r.cited.exact.scope === "none" ? "인용되며 " : ""}{r.cited.exact.scope === "unknown" ? "" : "robots.txt 기준 "}{SCOPE_TEXT(r.cited.exact)}{r.cited.exact.probed_at ? ` (${r.cited.exact.probed_at} KST 확인)` : ""}. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a>
                 </p>
               ) : r.cited?.related.length ? (
                 <p>이 도메인의 하위 주소가 인용 상위 출처에 있습니다: {r.cited.related.map((d) => `${d.host}(인용 ${d.responses.toLocaleString("ko-KR")}건${d.scope === "full" ? ", AI 크롤러 전체 차단" : ""})`).join(", ")}. robots.txt 기준.</p>

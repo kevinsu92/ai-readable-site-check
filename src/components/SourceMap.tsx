@@ -62,6 +62,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
             <summary>표로 보기</summary>
             <div className="tablewrap" tabIndex={0} role="region" aria-label="출처 사이트 표">
               <table>
+                <caption className="sr">robots.txt 로 AI 크롤러를 닫은 범위별 곳 수</caption>
                 <thead><tr><th scope="col">범위</th><th scope="col">곳 수</th><th scope="col">뜻</th></tr></thead>
                 <tbody>{SCOPE_ORDER.map((k) => <tr key={k}><th scope="row">{SCOPE_LABEL[k]}</th><td>{counts[k]}</td><td>{SEG[k].meaning}</td></tr>)}</tbody>
               </table>

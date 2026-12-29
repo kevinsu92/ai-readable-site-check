@@ -9,7 +9,8 @@
      720px~  생성기 두 단, 720~899px 홈은 건물 옆에 입력창
      900px~  홈 발견 두 단, 생성기의 페이지 입력 네 칸 한 줄
    여백: 양옆 16px(--s3), 덩어리 사이 40px(--s5), 덩어리 안 8px(--s2)과 16px.
-   글자: 제목 28~40px, 본문 16px, 보조 13.5px 세 단. 누르는 곳은 44px(--hit) 이상.
+   글자: 바탕은 제목 28~40px, 본문 16px, 보조 13.5px. 좁은 표와 표식은 11~15px, 큰 수는 따로 키운다.
+         누르는 곳은 44px(--hit) 이상.
    ============================================================= */
 
 /* ---- 1. 토큰 -------------------------------------------------
@@ -63,7 +64,7 @@ main{padding-bottom:var(--s5)}
 main>section+section,main>section+div,main>div+section{margin-top:var(--s5)}
 main>section>h2:first-child{margin-top:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap;padding:var(--s3) max(var(--s3),calc((100vw - var(--max))/2 + var(--s3)));border-bottom:3px double var(--ink)}
-.brand{display:inline-flex;align-items:center;gap:var(--s2);font-weight:800;font-size:17px;color:var(--fg);text-decoration:none;letter-spacing:-.02em}
+.brand{display:inline-flex;align-items:center;gap:var(--s2);font-weight:800;font-size:16px;color:var(--fg);text-decoration:none;letter-spacing:-.02em}
 .brand::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--stamp);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5px var(--stamp);transform:rotate(-8deg);flex:none}
 .top nav{display:flex;gap:var(--s1);margin-left:calc(-1*var(--s2))}
 .top nav a{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s2);font-size:15px;color:var(--fg);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
@@ -89,7 +90,7 @@ main>section>h2:first-child{margin-top:0}
 .checkform label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 .checkform .row{display:flex;gap:var(--s2)}
 .checkform .row input{flex:1;min-width:0;min-height:56px;font-size:20px;padding:0 var(--s3);border:2px solid var(--ink);margin:0}
-.checkform .row button{flex:none;min-height:56px;padding:0 var(--s4);font-size:17px;background:var(--stamp);border-color:var(--stamp);color:var(--card)}
+.checkform .row button{flex:none;min-height:56px;padding:0 var(--s4);font-size:16px;background:var(--stamp);border-color:var(--stamp);color:var(--card)}
 .checkform .row button:not(:disabled):hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 @media (max-width:520px){.checkform .row{flex-direction:column}.checkform .row button{width:100%}.checkform .row input,.checkform .row button{min-height:52px}}
 .homecheck .hint{margin:var(--s2) 0 0}
@@ -173,7 +174,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--rule) 30%,transparent)}
 @media (min-width:640px){.bookcard{grid-template-columns:minmax(56px,max-content) minmax(0,1fr) minmax(120px,max-content) 72px;grid-template-areas:"rk nm st sc"}.bookcard .st{text-align:right}}
 .grid{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .tile{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r" "i r" "b b";gap:2px var(--s3);align-items:baseline;padding:14px 0 12px;border-bottom:1px solid var(--rule);color:var(--fg);text-decoration:none}
-.tile strong{grid-area:n;font-size:17px}
+.tile strong{grid-area:n;font-size:16px}
 .tile>span:nth-of-type(1){grid-area:i;font-size:var(--t-small);color:var(--mute)}
 .tile>span:nth-of-type(3){grid-area:r;text-align:right;font-size:var(--t-small);color:var(--mute);line-height:1.5}
 .tile .bar{grid-area:b;margin:var(--s2) 0 0;height:6px}
@@ -181,6 +182,9 @@ tbody tr:hover td{background:color-mix(in srgb,var(--rule) 30%,transparent)}
 @media (min-width:720px){.grid{max-width:760px}}
 .bar{display:block;height:8px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%),color-mix(in srgb,var(--rule) 55%,transparent)}
 .bar>i{display:block;height:100%;width:calc(var(--v)*1%);background:var(--ink)}
+.mine-num dd.mine-pages{font-size:var(--t-small);font-weight:400;line-height:1.4;color:var(--mute)}
+.kept-find{margin:var(--s3) 0}.kept-find label{display:block;font-weight:700;margin-bottom:var(--s1)}.kept-find input{width:100%}
+.seat-src{min-width:var(--hit);justify-content:center}
 .stats{list-style:none;margin:var(--s3) 0;padding:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"a b" "a c";border-top:3px double var(--ink)}
 .stats li{padding:14px 0 14px var(--s3)}
 .stats li:nth-child(1){grid-area:a;padding-left:0;display:flex;flex-direction:column;justify-content:center}
@@ -262,12 +266,12 @@ pre{margin:0;padding:var(--s3);background:var(--code-bg);color:var(--code-fg);bo
 .intent{border:0;padding:0}
 
 /* ---- 8. 상태: 빈 · 오류 · 로딩 -------------------------------- */
-.banner{padding:var(--s2) 12px;background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--warn);border-radius:var(--r-ctl);font-size:14px}
+.banner{padding:var(--s2) 12px;background:var(--card);border:1px solid var(--warn);border-radius:var(--r-ctl);font-size:14px}
 .empty{padding:var(--s5) var(--s3);text-align:center;border:1px dashed var(--ctl);border-radius:var(--r-ctl)}
 .empty::before{content:"";display:block;width:40px;height:40px;margin:0 auto 12px;border:2px dashed var(--ink-2);border-radius:50%}
 .homecheck .empty,.result .empty{margin-top:var(--s3);padding:var(--s4) var(--s3);text-align:left}
 .homecheck .empty::before,.result .empty::before{display:none}
-.errmsg{color:var(--stamp);font-size:14px;margin:6px 0 0}.errmsg::before{content:"! ";font-weight:800}.errmsg:empty{display:none}
+.errmsg{color:var(--stamp);font-size:14px;margin:6px 0 0}.errmsg::before{content:"! ";font-weight:800}.errmsg:empty{margin:0}.errmsg:empty::before{content:none}
 .skel{display:grid;gap:0;margin:var(--s3) 0}
 .skel i{display:block;height:44px;border-bottom:1px solid var(--rule);background:linear-gradient(90deg,transparent 0,color-mix(in srgb,var(--rule) 50%,transparent) 50%,transparent 100%) 0 0/200% 100%}
 @media (prefers-reduced-motion:no-preference){.skel i{animation:skel 1.4s linear infinite}@keyframes skel{to{background-position:-200% 0}}}
@@ -326,6 +330,9 @@ fieldset.intent legend{font-weight:700;font-size:15px}
 /* 문장 끝 버튼: 줄바꿈돼도 눌리는 영역을 44px 로 넓힘(보이는 크기는 그대로) */
 button.linkbtn{position:relative}
 button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+/* 상자 높이도 44px 이상으로. 위아래 음수 여백이 같아 줄 높이는 그대로다 */
+button.linkbtn{padding-block:12px;margin-block:-12px}
+p>button.linkbtn{margin-bottom:calc(var(--s2) - 12px)}
 .sumlines{border-bottom:0;margin-bottom:var(--s3);padding-bottom:0}
 
 /* ---- 10. design-v3: 열람 허가증(결과 한 장) · 홈 리드 · 접힘 폼 ----------------
@@ -358,13 +365,13 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
   .cert{padding:var(--s4)}
   .cert .vscore{font-size:64px}
 }
-@media (max-width:359px){.cert .vscore{font-size:44px}.cert .gname{font-size:21px}}
+@media (max-width:359px){.cert .vscore{font-size:44px}.cert .gname{font-size:20px}}
 .sumlines{margin-top:0}
 .h1-compact{font-size:15px;line-height:1.4;font-weight:600;color:var(--mute);letter-spacing:-.01em;margin:0 0 var(--s2)}
 .recheck{margin:var(--s4) 0}
 .recheck>summary{min-height:var(--hit);display:flex;align-items:center;cursor:pointer;font-weight:600}
-.simnote{margin:var(--s2) 0 0}
-.simnote>summary{cursor:pointer;font-size:var(--t-small);color:var(--mute);min-height:var(--hit);display:flex;align-items:center}
+details.simnote{margin:var(--s2) 0 0;border:0}
+.simnote>summary{font-weight:400;cursor:pointer;font-size:var(--t-small);color:var(--mute);min-height:var(--hit);display:flex;align-items:center}
 .simnote .probe-notice{margin:0 0 var(--s2)}
 /* 홈: 발견 한 문장이 H1 바로 아래 큰 리드 */
 /* 점검 항목 안의 '왜 중요하고…' 접힘: 홈의 .finding(굵은 위 괘선) 스타일이 새어 들어오지 않게 한다 */
@@ -424,9 +431,9 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .door-cell[data-by]{outline:2px solid var(--stamp);outline-offset:1px}
 .doors-big{max-width:480px;gap:8px;margin-top:var(--s3)}
 .doors-big .door-cell{border-width:2px;border-radius:44px 44px 3px 3px;padding:14px 2px 10px;gap:4px;font-size:14px}
-.doors-big .door-cell b{font-size:17px}.doors-big .door-cell svg{width:34px;height:auto}
+.doors-big .door-cell b{font-size:16px}.doors-big .door-cell svg{width:34px;height:auto}
 
-/* ---- 13. 홈의 문과 쪽지 (design-v4) ------------------------------------ */
+/* ---- 13. 문과 쪽지 (design-v4) ------------------------------------ */
 :root{--door:#1B1A17;--door-fg:#F6F2EA;--door-line:#4A463C;--door-knob:#C9C2B1;--door-stamp:#FF8F7A;--plate:#F6F2EA}
 @media (prefers-color-scheme:dark){:root{--door:#0B0A08;--door-line:#7C7667;--plate:#EDE8DC}}
 .door{position:relative;background:var(--door);color:var(--door-fg);border:2px solid var(--door-line);border-bottom:0;border-radius:180px 180px 0 0/70px 70px 0 0;padding:10px 10px 0;margin-top:var(--s2)}
@@ -438,8 +445,8 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .revisit-top .btn{min-height:var(--hit);padding:6px 14px}
 .revisit-top details,.revisit-top summary{border:0;margin:0;font-size:var(--t-small)}
 .homecheck.home::before{content:none}
-.homecheck.home .checkform label[for=dom]{font-size:19px;font-weight:800;margin-bottom:8px}
-@media (max-width:520px){.homecheck.home .checkform .row{flex-direction:row;gap:0}.homecheck.home .checkform .row button{width:auto}.homecheck.home .checkform .row input{font-size:17px}}
+.homecheck.home .checkform label[for=dom]{font-size:18px;font-weight:800;margin-bottom:8px}
+@media (max-width:520px){.homecheck.home .checkform .row{flex-direction:row;gap:0}.homecheck.home .checkform .row button{width:auto}.homecheck.home .checkform .row input{font-size:16px}}
 
 /* ---- 14. 명부 장부 ------------------------------------------------------ */
 .ltools{display:flex;border:1.5px solid var(--ink)}.ltools button{flex:1;min-height:44px;border:0;border-radius:0;background:none;color:var(--ink);font-weight:700}.ltools button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
@@ -472,7 +479,7 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .lp-lines label[data-on]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .lp-lines label small{display:block;font-weight:400;color:var(--mute)}
 .lp-text{margin:6px 0 0;padding:6px 8px;background:var(--card);color:var(--ink);border:1px solid var(--rule);font:600 12px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.lp-count{font-size:18px}.lp-count b{color:var(--stamp);font-size:26px}
+.lp-count{font-size:18px}.lp-count b{color:var(--stamp);font-size:24px}
 .lp-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .lp-list li{margin:0;padding:var(--s2) 0;border-bottom:1px solid var(--rule)}
 .lp-list small{display:block;color:var(--mute);margin-top:4px}
@@ -488,7 +495,7 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .since h3,.since p,.since ul{margin:0}.since h3{font-size:15px}.since ul{padding-left:18px}
 .watch{margin:var(--s3) 0 0}.watch .btn,.watch button{display:flex;justify-content:center;width:100%}.watch button{margin-top:var(--s2)}.watch summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font-size:14px;color:var(--mute)}.watch a[href^="http"]{overflow-wrap:anywhere}
 .mine{margin:0 0 var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--rule)}
-.mine-h{margin:0 0 var(--s2);font-size:17px;font-weight:700;line-height:1.5}
+.mine-h{margin:0 0 var(--s2);font-size:16px;font-weight:700;line-height:1.5}
 .mine-num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:0}
 .mine-num div{display:flex;flex-direction:column;padding:8px 10px;border:1.5px solid var(--ink);border-radius:var(--r)}
 .mine-num dt{font-size:13px;line-height:1.4;color:var(--mute)}
@@ -502,9 +509,9 @@ button.linkbtn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;
 .mine-top{display:flex;flex-wrap:wrap;gap:6px;margin:0;font-size:14px}
 .mine-top span{padding:4px 8px;border:1px solid var(--ctl);border-radius:var(--r);min-width:0;overflow-wrap:anywhere}
 
-/* 홈의 검표: 절취선이 있는 표 한 장 */
+/* 검표: 절취선이 있는 표 한 장 */
 .ticket{margin:var(--s3) 0 0;padding:var(--s3) 0 0;border-top:2px dashed var(--ink)}
-.ticket h3{margin:2px 0 var(--s2);font-size:19px;line-height:1.45;letter-spacing:-.02em}
+.ticket h3{margin:2px 0 var(--s2);font-size:18px;line-height:1.45;letter-spacing:-.02em}
 .tk-kicker{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
 .tk-go{width:100%;font-size:15px}
 .tk-ask{margin:0;font-size:15px;line-height:1.5;font-weight:600}
@@ -570,9 +577,10 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .bld-who label{position:relative;display:flex;margin:0}
 .bld-who input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .bld-who span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--hit);border:1.5px solid var(--ink);margin-left:-1.5px;font-size:13px;line-height:1.2}
-.bld-who b{font-size:17px}
+.bld-who b{font-size:16px}
 /* 첫 화면에는 수를 세우지 않는다(제목의 답 수 하나만). 봇을 고르면 그 칸의 수만 보인다 */
-.bld-who input:checked+span{background:var(--ink);color:var(--paper)}
+.bld-who span{border-width:0 0 2px;border-color:var(--rule);margin-left:0}
+.bld-who input:checked+span{border-color:var(--ink);border-bottom-width:4px;font-weight:800}
 .bld-who input:focus-visible+span{outline:3px solid var(--info);outline-offset:1px}
 .bld svg{display:block;width:100%;height:auto}
 .bld-wall{fill:var(--night);stroke:var(--night);stroke-width:1.5}
@@ -637,7 +645,6 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 .platform table{width:100%;border-collapse:collapse}
 .platform th,.platform td{padding:8px 0;border-bottom:1px solid var(--rule);text-align:left;font-size:15px}
 .platform td{text-align:right;font-weight:700}
-.platform tr.zero td{color:var(--seal,#b3231a)}
 .bld-try a{display:inline-flex;align-items:center;min-height:var(--hit);margin-right:var(--s3)}
 .what{margin:var(--s2) 0 0;font-size:14px;line-height:1.5}
 .bld-src{margin:var(--s1) 0 var(--s2);font-size:13px}
@@ -657,6 +664,8 @@ h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
 .cells6+table,.cells6 button{margin-bottom:var(--s3)}
 .platform thead th:last-child{text-align:right}
 .platform tr.zero td{color:var(--stamp)}
+.platform tbody th{width:7.5em;font-weight:400}.pf-cell{display:flex;align-items:center;justify-content:flex-end;gap:var(--s2)}
+.pf-bar{display:block;height:10px;background:var(--ink);margin-right:auto;flex:0 1 auto;max-width:calc(100% - 4.5em)}
 .pf-q li+li{margin-top:var(--s2)}
 .outputs{display:grid;gap:var(--s3);align-content:start}
 fieldset.intent legend{float:left;width:100%;padding:0;margin-bottom:var(--s2)}
@@ -716,7 +725,7 @@ fieldset.intent label small{display:block}
 .homecheck.home .checkform{margin-top:var(--s2)}
 .bldwrap [data-testid=blog-find]{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--rule)}
 .bld-legend{margin:var(--s1) 0 0}
-@media (max-width:359px){.bld svg{width:240px;margin-inline:auto}.bld .bld-legend{font-size:11.5px;white-space:nowrap;letter-spacing:-.02em}.bld .bld-legend i{margin:0 2px 0 5px}}
+@media (max-width:359px){.bld svg{width:240px;margin-inline:auto}.bld .bld-legend{font-size:11.5px;letter-spacing:-.02em}.bld .bld-legend i{margin:0 2px 0 5px}}
 @media (min-width:900px){
   .homecheck.home:has(>.bldwrap){display:block}
   .homecheck.home .bld:has(.checkform){max-width:none;display:grid;grid-template-columns:500px minmax(0,1fr);grid-template-rows:auto 1fr;gap:var(--s5);row-gap:var(--s3);align-items:start}
@@ -760,7 +769,7 @@ details.qw>.qw-row{margin-bottom:0}
 .qw-list{margin:var(--s1) 0 0;padding-left:1.2em;overflow-wrap:anywhere}
 
 /* 제목의 수치 바로 곁에 원문 링크(누르는 곳 44px) */
-.h1-src{margin:calc(-1 * var(--s2)) 0 var(--s4);font-size:13.5px;color:var(--mute);line-height:1.6}
+.h1-src{margin:calc(-1 * var(--s2)) 0 var(--s4);font-size:var(--t-small);color:var(--mute);line-height:1.6}
 /* 휴대폰 홈: 입력칸과 단추 높이 맞춤, 제목 아래 라벨은 한 단 작게, 붙어 있던 문단 띄움, 끝 여백 줄임 */
 .homecheck.home .checkform .row input{margin-top:0}
 .homecheck.home .checkform label[for=dom]{font-size:var(--t-body)}
@@ -776,7 +785,7 @@ details.qw>.qw-row{margin-bottom:0}
 .fn-slip .fn-lead{margin-bottom:0}
 .fn-slip .benchfold{margin-bottom:0}
 /* 다음 주 예보 한 줄 */
-.h1-fc{margin:calc(-1 * var(--s2)) 0 var(--s4);font-size:13.5px;line-height:1.6;border-top:1px dashed currentColor;padding-top:var(--s2)}
+.h1-fc{margin:calc(-1 * var(--s2)) 0 var(--s4);font-size:var(--t-small);line-height:1.6;border-top:1px dashed currentColor;padding-top:var(--s2)}
 .h1-fc b{color:var(--stamp,#B42318)}
 /* 예보는 제목 밑 덧붙임: 글과 점선을 한 단 흐리게, 점선 위아래 8px */
 .h1-src{margin-bottom:var(--s3)}
@@ -789,7 +798,7 @@ details.qw>.qw-row{margin-bottom:0}
 /* 인용 도메인 목록은 도장 폭이 달라 가장 긴 도장에 맞춘다. */
 @media (min-width:640px){.bookcard>.sc:has(>.pill){min-width:116px}}
 /* 예보 줄의 숫자와 조사, 맞히기 질문은 가운데서 갈라지지 않게 한다. */
-.h1-fc .nw{white-space:nowrap}
+.nw{white-space:nowrap}
 .guess p>b{display:block}
 .h1-fc a{white-space:nowrap}
 
@@ -815,6 +824,18 @@ details.qw>.qw-row{margin-bottom:0}
   .homecheck.home .bldwrap>.bld{column-span:all}
   .homecheck.home .bldwrap>:not(.bld){max-width:none;break-inside:avoid}
   .homecheck.home .bldwrap>[data-testid=blog-find]{margin-top:var(--s4)}
+}
+/* 점검 전 PC 홈: 입력창 아래의 빈 칸을 검문 묶음과 블로그 묶음으로 채운다. 입력창 자리는 그대로다.
+   창 카드나 입력창 쪽 접힌 목록을 펴면 오른쪽이 길어지므로 원래 두 단으로 돌아간다. */
+@media (min-width:900px){
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open])){columns:auto;display:grid;grid-template-columns:500px minmax(0,1fr);grid-template-rows:repeat(3,auto) 1fr repeat(8,auto);column-gap:var(--s5);align-items:start}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open]))>.bld{display:contents}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open]))>*{grid-column:1;min-width:0}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open])) .bld-face{grid-column:1;grid-row:1 / 5}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open])) .bld-door-slot{grid-column:2;grid-row:1}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open])) .bld-side{grid-column:2;grid-row:2;margin-top:var(--s3)}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open]))>.ch-gate{grid-column:2;grid-row:3;margin-top:var(--s4)}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open]))>.ch-blog{grid-column:2;grid-row:4 / 13}
 }
 
 /* 배포본 눈 확인 2026-12-28: 320~390px 메뉴 끝 글자가 잘렸다 */
@@ -910,9 +931,7 @@ ul.kept li{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 ul.kept a{display:block;padding:var(--s2) 0;color:var(--ink);text-decoration:none}ul.kept small{display:block;text-decoration:underline;color:var(--mute)}
 .kept-src{margin:calc(-1 * var(--s2)) 0 0;font-size:var(--t-small)}
 .kept-cert{margin:var(--s4) 0;padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);overflow-wrap:anywhere}
-.kept-cert ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2);margin:0 0 var(--s3);padding:0;text-align:center}
-.kept-cert li{display:grid;gap:var(--s1);font-size:var(--t-small);color:var(--mute)}
-.kept-cert li b{justify-self:center;color:var(--stamp);border:2px solid var(--stamp);border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-size:14px;transform:rotate(-8deg)}
+.kept-all{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:0}.kept-all b{color:var(--stamp);border:2px solid var(--stamp);border-radius:var(--r-ctl);padding:2px 10px;transform:rotate(-4deg)}.kept-all span{font-size:var(--t-small);color:var(--mute)}
 
 /* 또 그 자리: 덧문 네 칸 */
 .again ol{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s1);word-break:keep-all;margin:var(--s3) 0;padding:0;text-align:center}
@@ -921,8 +940,8 @@ ul.kept a{display:block;padding:var(--s2) 0;color:var(--ink);text-decoration:non
 .again ol b{display:grid;place-items:center;border:1.5px solid var(--ink);color:var(--paper);background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px);font-size:20px}
 .again .src-fold li a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
 /* AI 답 검문소 */
-.glead{font-size:17px;line-height:1.5;margin:0 0 var(--s3)}.glead em{font-style:normal;color:var(--stamp);font-weight:700}
-.gate .gpaste{width:100%;min-height:56px;font-size:19px}
+.glead{font-size:16px;line-height:1.5;margin:0 0 var(--s3)}.glead em{font-style:normal;color:var(--stamp);font-weight:700}
+.gate .gpaste{width:100%;min-height:56px;font-size:18px}
 .gate textarea{width:100%;margin-top:var(--s2);box-sizing:border-box;font-size:16px}
 .gate .hint[role=status]:empty{margin:0}
 .gwho{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:0;margin:var(--s3) 0;padding:0}
@@ -1023,3 +1042,46 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .swall tbody th a{display:inline-flex;align-items:center;min-height:var(--hit);font-size:12px;font-weight:400}
 /* 새 화면 머리말: 홈과 같은 사람에게 말하는 한 줄 */
 .who{margin:0 0 var(--s2);font-size:15px;line-height:1.55;font-weight:700}
+/* 해 볼 두 가지(답 검문, 점검)는 메뉴에서 색으로 구분한다. 폭은 그대로 */
+.top nav a.do{color:var(--stamp)}
+
+.lost-list{list-style:none;padding:0;margin:var(--s3) 0;overflow-wrap:anywhere}
+.lost-item{padding:var(--s3) 0;border-top:1px solid var(--rule);line-height:1.6}
+.lost-item a{display:inline-block;padding:10px 0}
+#mine>h2:first-child{margin-top:var(--s4)}
+#shelf-h{margin-top:var(--s5)}
+.ex-rule{white-space:pre-wrap;overflow-wrap:anywhere;margin:var(--s1) 0;font-size:13px}
+.bld-second .nw{white-space:nowrap}
+/* 또 그 자리: 4주 돌려 보기 */
+.weekwin fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1);max-width:520px}
+.weekwin .ww{display:contents}
+.weekwin label{grid-row:1;position:relative;display:grid;min-height:var(--hit);cursor:pointer;font-size:var(--t-small)}
+.weekwin input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.weekwin label span{display:grid;place-items:center;border:1.5px solid var(--ink);pointer-events:none}
+.weekwin input:checked+span{background:var(--ink);color:var(--paper)}
+.weekwin input:focus-visible+span{outline:2px solid var(--stamp);outline-offset:2px}
+.weekwin .ww-pane{display:none;grid-row:2;grid-column:1/-1}
+.weekwin .ww:has(input:checked) .ww-pane{display:block}
+.ww-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--s1)}
+.ww-grid span{aspect-ratio:3/4;border:1.5px solid var(--ink);transition:background-color .2s}
+.ww-grid span.shut,.ww-cells b.shut{background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px);color:var(--paper)}
+.ww-list{list-style:none;margin:0;padding:0}
+.ww-list li{display:grid;gap:var(--s1);border-top:1px solid var(--rule);padding:var(--s2) 0}
+.ww-list a{display:inline-block;min-height:var(--hit);line-height:1.5;padding-block:10px}
+.ww-cells{display:grid;grid-template-columns:repeat(4,44px);gap:var(--s1)}
+.ww-cells b{display:grid;place-items:center;min-height:28px;border:1.5px solid var(--ink);text-shadow:none}
+@media (prefers-color-scheme:dark){.ww-grid span.shut,.ww-cells b.shut{background:repeating-linear-gradient(var(--shutter) 0 6px,var(--night) 6px 7px);color:#fff}}
+
+/* 첫 화면 건물 아래의 묶음: 굵은 줄과 작은 제목 하나씩 */
+.bldwrap .ch{margin-top:var(--s5);border-top:2px solid var(--ink);padding-top:var(--s2)}
+.ch>h3,.guess>h3{margin:0 0 var(--s3);font-size:18px;line-height:1.4;font-weight:800;letter-spacing:-.02em}
+.bldwrap .ch>.h1-again{margin:0 0 var(--s2);padding-top:0;border-top:0;font-size:16px;color:var(--fg)}
+.bldwrap .ch>.bld-case{margin-top:0}
+.bldwrap .ch>.gmini{margin:0}
+.bldwrap .ch>[data-testid=blog-find]{margin-top:0;padding-top:0;border-top:0}
+.bldwrap .ch>.bld-second{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);border:0;padding:0;margin:var(--s2) 0}
+.bldwrap .ch>.bld-second a{display:flex;align-items:center;min-height:var(--hit);padding:var(--s2);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);text-decoration:none;font-weight:700;font-size:14px;line-height:1.4;white-space:normal}
+.bldwrap .ch>.bld-second a:hover{border-color:var(--stamp)}
+.guess{border-top-width:2px}
+.cert-more>.ch-h{margin:var(--s5) 0 var(--s2);border-top:2px solid var(--ink);padding-top:var(--s2);font-size:18px;line-height:1.4}
+.cert-more .share-row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s2)}

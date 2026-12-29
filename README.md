@@ -6,13 +6,14 @@ AI 답의 각주를 그 사이트의 robots.txt와 맞춰 보는 웹 서비스�
 
 **AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** GenRank API로 받은 2026-12-27 주 답 252개 가운데 12개가 그랬습니다. 읽었다는 뜻은 아닙니다.
 
-여기서 알려 주는 것은 "내 글이 AI 답에 실렸다"에서 끝나지 않습니다. 실린 글 주소를 그 답을 쓴 AI의 검색 봇 규칙에 하나씩 대 보고, 막아 두었는데도 실린 글에는 덧문을 내립니다. 명부를 펴면 막는 robots.txt 줄이 원문 그대로 나옵니다.
+받은 AI 답을 그대로 붙여 보세요. 답에 달린 출처 가운데 그 AI에게 오지 말라고 적어 둔 곳에 덧문이 내려옵니다. 답의 글은 브라우저에 남고 서버에는 주소만 갑니다.
 
 **[바로 써 보기](https://ai-readable-site-check.vercel.app)** (가입 없음) / [막아 둔 글이 실린 명부](https://ai-readable-site-check.vercel.app/footnotes) / [블로그에 올리기 전에 한 벌 더](https://ai-readable-site-check.vercel.app/write) / [가져다 쓸 코드](#가져다-쓸-수-있는-코드)
 
 - [답 검문](https://ai-readable-site-check.vercel.app/gate): AI 답을 붙이면 그 AI에게 막아 둔 출처에 덧문이 내려옵니다.
 - [또 그 자리](https://ai-readable-site-check.vercel.app/again): 2026-12-27 주까지 4주 이어서 막은 글을 단 답은 3개(같은 질문, 같은 AI)입니다.
 - [4주 개근](https://ai-readable-site-check.vercel.app/kept): 네 주 내내 달린 글은 1,337개 중 142개입니다.
+- [내 책장](https://ai-readable-site-check.vercel.app/shelf): 자주 보는 곳을 고르면 AI의 검색 봇에게 닫아 둔 글이 있는 곳에 덧문이 내려옵니다.
 
 <p>
 <img src="public/screenshots/home-390.png" width="240" alt="휴대폰 첫 화면. 제목, 예보 한 줄, 주소 입력창, 봇별 다섯 칸, 건물">
@@ -49,11 +50,17 @@ npm run typecheck && npm test
 
 서버는 순위와 측정 주 정보를 6시간마다, 브랜드 정보와 도메인 검색을 24시간마다 다시 읽고 점검 화면에 측정 주를 적습니다. 호출에 실패하면 `data/derived` 저장본을 쓰고 그렇다고 알립니다. 각주 자료는 `.github/workflows/refresh.yml`이 월요일과 화요일에 새 측정 주를 확인해 다시 읽고, 시험과 빌드를 통과하면 `main`에 올려 배포합니다(저장소 secret `GENRANK_API_KEY`가 있을 때). 2027-01-12부터 19일까지는 이 작업을 멈춥니다.
 
-**다음 주를 먼저 적습니다.** 2026-12-27 주 각주의 28~34%가 2027-01-03 주에도 같은 질문, 같은 AI의 답에 달릴 것이라고 적어 두었습니다. 맞든 틀리든 [예보 장부](https://ai-readable-site-check.vercel.app/about#forecast)에 남깁니다.
+여기서 알려 주는 것은 "내 글이 AI 답에 실렸다"에서 끝나지 않습니다. 실린 글 주소를 그 답을 쓴 AI의 검색 봇 규칙에 하나씩 대 보고, 막아 두었는데도 실린 글에는 덧문을 내립니다. 명부를 펴면 막는 robots.txt 줄이 원문 그대로 나옵니다.
+
+키가 있으면 `./setup-key.sh`로 넣습니다. 입력은 화면에 보이지 않고 `.env`에만 저장합니다.
 
 ## 휴대폰 첫 화면 (390px)
 
 위에서부터 발견 제목, 근거 수와 원문 링크, 예보 한 줄, 주소 입력창, 건물 순서의 한 단입니다. 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이고 320px에서는 제목, 입력창, 확인 단추가 640px 안에 듭니다. 좌우 여백 16px, 입력칸과 확인 단추 52px 이상, 누르는 곳 44px 이상입니다. 18개 화면을 320px과 390px에서 재면 가로 넘침 0, 44px 미만 0입니다(2026-12-29, 사람이 올리는 push마다 `src/lib/__tests__/mobile.check.mjs`). 아래 그림의 수는 2026-12-27 주 값입니다.
+
+<p>
+<img src="docs/media/typing-windows.gif" width="240" alt="주소 칸에 genrank.com을 적는 동안 건물에서 그 사이트의 글이 꽂힌 창만 남는 장면. 출처 GenRank.com">
+</p>
 
 ```text
 AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요
@@ -62,16 +69,20 @@ AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요
 내 사이트 점검
 배포 전날, AI 각주에 내 글이 실렸는지 확인
 [ 내 사이트 주소                ] [확인]
-최근 바뀐 각주 보기 +
+새 각주 14개, 1월 5일 +
 예시: [이 사이트] [GenRank]
 AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
-봇별로 막아 둔 창
+누구에게 닫혔나
 [하나라도 59][구글 2][네이버 12][GPT 56][Claude 56]
 ▟ 창 765개짜리 건물. 켜진 창은 열림, 붉은 덧문은 닫힘 ▙
+막은 글을 단 12개 답 가운데 3개는 같은 질문, 같은 AI가 4주째예요.
+막힌 글 보기. 12월 개근 각주 142개. 분실물 914개. 내 책장
 [AI 답 검문해 보기] 작은 칸
 0개   4주 동안 Claude, GPT, Gemini 답 504개에 달린 네이버 블로그 각주
 블로그에 올리기 전에 한 벌 더
 ```
+
+**다음 주를 먼저 적습니다.** 2026-12-27 주 각주의 28~34%가 2027-01-03 주에도 같은 질문, 같은 AI의 답에 달릴 것이라고 적어 두었습니다. 맞든 틀리든 [예보 장부](https://ai-readable-site-check.vercel.app/about#forecast)에 남깁니다.
 
 ## 4주 개근 기록
 
@@ -88,7 +99,7 @@ AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 | [`/footnotes`](https://ai-readable-site-check.vercel.app/footnotes) | AI 출입 명부, 막아 둔 글이 AI 각주에 있었어요 | AI 답변 252개가 단 각주를 사이트의 robots.txt와 대조했어요 |
 | [`/generate`](https://ai-readable-site-check.vercel.app/generate) | llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기 | AI 크롤러(GPTBot, ClaudeBot, Google-Extended 등)를 허용하는 |
 | [`/footnotes/{질문}`](https://ai-readable-site-check.vercel.app/footnotes/baby-nursery-best-kids-desk-chair) | "바른 자세 잡아주는 유아 책상 의자 추천해 줘" AI 출입 명부 | "바른 자세 잡아주는 유아 책상 의자 추천해 줘" 질문이에요. AI 6곳 중 1곳의 답이 |
-| [`/brand/{브랜드}`](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | Patagonia AI 추천 아우터 및 재킷 3위, 사이트는 AI에 열려 있을까 | Patagonia 사이트의 robots.txt, AI 크롤러 허용 여부 |
+| [`/brand/{브랜드}`](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | {브랜드} AI 추천 {분야} {순위}위, 사이트는 AI에 열려 있을까 | Patagonia 사이트의 robots.txt, AI 크롤러 허용 여부 |
 
 결과가 없으면 빈칸 대신 이유와 다음 할 일을 화면에 적고 `role="status"`로 읽어 줍니다. 각주에 실린 적이 없는 사이트에는 0번이라고 씁니다. 점검하는 동안에는 자리 표시가 보이고 실패하면 이유와, 다시 해 볼 수 있는 경우 다시 시도 단추가 나옵니다(`src/components/CheckClient.tsx`). 실제로 나오는 말의 예입니다.
 
@@ -135,11 +146,13 @@ node ai-bots.mjs example.com
 
 배포 첫 화면을 PageSpeed Insights 로 잰 값은 휴대폰 기준 성능 96, 접근성 100, 권장사항 100, 검색엔진 최적화 100입니다(2026-12-28, 잴 때마다 조금 달라집니다).
 
+화면의 모양은 세 가지에서 왔습니다. 각주 하나는 창 하나(홈의 건물), 봇 하나를 들이는지는 문 하나(Claude, GPT, 구글, 네이버), 판정은 서류에 찍는 도장입니다. 그래서 배경은 종이색이고 상자 대신 가는 선으로 나눕니다.
+
 **색.** 흰 화면 대신 종이색 `#F6F2EA` 에 검정 `#1B1A17` 로 씁니다. 각주가 달린 글을 읽는 서비스라 문서처럼 보이게 했습니다. 단추와 강조 수치는 도장색 `#B42318`, 링크는 남색 `#1F4E79` 입니다. 종이색 위 대비는 본문 15.6, 보조 글 `#5A5448` 6.7, 도장색 5.9, 링크 7.8 입니다. 건물은 벽 `#1B1A17`, 열린 창 `#E9B949`, 덧문 `#E8452F` 세 색이고 덧문은 색 말고 가로줄 무늬로도 구분합니다. 어두운 화면에서는 바탕 `#14130F`, 글 `#EDE8DC`, 도장색 `#FF8F7A` 로 바뀝니다.
 
 **여백.** 4, 8, 16, 24, 40, 64px 여섯 단계(`--s1`~`--s6`)가 기본입니다. 휴대폰 좌우 여백은 16px, 큰 덩어리 사이는 40px 이고 상자를 겹치는 대신 1px 선으로 나눕니다. 누르는 곳은 44px 이상(`--hit`), 휴대폰 주소 입력칸과 확인 단추는 52px 이상입니다.
 
-**글꼴.** Pretendard 를 서비스 서버에서 직접 내려보냅니다. 본문은 16px 에 줄 간격 1.65, 보조 글은 13.5px 가 기본입니다. 표와 도장처럼 좁은 곳은 11px 부터 15px 까지 쓰고 제목과 큰 수만 따로 키웁니다. 홈 제목은 `clamp(21px,5.6vw,30px)`, 다른 화면 제목은 `clamp(28px,7vw,40px)` 입니다. 한글은 낱말 단위로 줄을 바꾸고(`word-break: keep-all`) 숫자는 폭이 같은 숫자(`tabular-nums`)를 써서 비교할 때 자리가 흔들리지 않습니다.
+**글꼴.** Pretendard 를 서비스 서버에서 직접 내려보냅니다. 본문은 16px 에 줄 간격 1.65, 보조 글은 13.5px 가 기본입니다. 표와 도장처럼 좁은 곳은 11px 부터 15px 까지 쓰고 제목과 큰 수만 따로 키웁니다. 홈 제목은 `clamp(21px,5.6vw,30px)`(900px 이상은 40px), 다른 화면 제목은 `clamp(28px,7vw,40px)` 입니다. 한글은 낱말 단위로 줄을 바꾸고(`word-break: keep-all`) 숫자는 폭이 같은 숫자(`tabular-nums`)를 써서 비교할 때 자리가 흔들리지 않습니다.
 
 <p>
 <img src="public/screenshots/typing-390.png" width="200" alt="주소를 적는 동안의 첫 화면. genrank.com을 적자 건물에서 그 사이트의 글이 꽂힌 창 32개만 노랗게 남고, 입력창 아래에 닫힌 글 수와 GenRank.com 원문 링크가 보인다">
@@ -148,6 +161,9 @@ node ai-bots.mjs example.com
 <img src="public/screenshots/footnotes-390.png" width="200" alt="AI 출입 명부. 막아 둔 글이 각주에 실린 쪽수를 붉게 적고, 질문 하나의 각주 네 줄 가운데 막힌 곳을 눌러 맞히는 표가 있다">
 <img src="public/screenshots/preview-390.png" width="200" alt="이 줄을 올리면 화면. 막을 봇을 고르는 칸과 robots.txt 두 줄, 그 아래 막은 봇의 각주에 붙는 막았는데 실림 도장">
 <img src="public/screenshots/gate-390.png" width="200" alt="답 검문소. AI가 실제로 한 답의 예시를 누르면 출처 가운데 그 AI의 검색 봇에게 닫아 둔 글에 덧문이 내려온다">
+<img src="public/screenshots/shelf-390.png" width="200" alt="내 책장. 고른 네 곳의 글이 AI 네 곳의 검색 봇에게 닫혔는지 덧문과 열린 창으로 보이는 표">
+<img src="public/screenshots/kept-390.png" width="200" alt="4주 개근 AI 각주 목록. 내 주소로 거르는 칸 아래에 네 번 모두 달린 글이 질문별로 적혀 있다">
+<img src="public/screenshots/empty-390.png" width="200" alt="example.com 점검 결과. 실린 횟수 0번이라고 적고 표본이라는 말과 지금 할 일을 이어서 보여 준다">
 </p>
 
 **디자인 결정**
@@ -162,7 +178,7 @@ node ai-bots.mjs example.com
 
 검사는 문장 속에 섞인 링크를 WCAG의 예외에 따라 뺍니다. 900px 이상에서는 건물(500px)이 왼쪽, 입력창이 오른쪽이고 읽는 글의 폭은 720px, 화면 전체는 1080px 까지입니다.
 
-- 첫 화면에서 스크롤 없이 내 주소를 넣고 건물의 방문객을 바꿔 볼 수 있습니다. 손님 질문은 건물 아래 "최근 바뀐 각주 보기"에서 맡깁니다.
+- 첫 화면에서 스크롤 없이 내 주소를 넣고 건물의 방문객을 바꿔 볼 수 있습니다. 손님 질문은 입력창 바로 아래 "새 각주 N개, 날짜" 칸에서 맡깁니다.
 - 점검 결과는 측정 주와 도메인, 각주에 실린 횟수, 판정 도장, 네 문, 지금 할 일 순서이고 근거는 접혀 있습니다. 각주에 실린 사이트는 실린 횟수를 32px 도장색으로 크게 적습니다. 달력 구독은 할 일 뒤에 있습니다.
 - 다시 온 사람에게는 지난번 주소가 맨 위에 보입니다. 누르면 다시 점검해 문 네 개와 새 각주를 견줍니다. 기록은 이 브라우저에만 있습니다.
 - 네 문과 AI별 값은 좁은 화면에서도 나란히 두어 견줄 수 있게 했습니다.
@@ -178,7 +194,7 @@ node ai-bots.mjs example.com
 | `/footnotes/week/{주}` | 4 | [12월 27일 주](https://ai-readable-site-check.vercel.app/footnotes/week/2026-12-27) | `src/app/footnotes/week/[week]/page.tsx` |
 | `/category/{분야}` | 8 | [패션 잡화](https://ai-readable-site-check.vercel.app/category/products-fashion-accessories) | `src/app/category/[key]/page.tsx` |
 | `/brand/{브랜드}` | 165 | [Patagonia](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | `src/app/brand/[slug]/page.tsx` |
-| 고정 화면 | 13 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate), [답 검문소](https://ai-readable-site-check.vercel.app/gate) | `src/lib/page-meta.ts` |
+| 고정 화면 | 14 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate), [답 검문소](https://ai-readable-site-check.vercel.app/gate) | `src/lib/page-meta.ts` |
 
 [robots.txt](https://ai-readable-site-check.vercel.app/robots.txt)는 GPTBot, ClaudeBot 같은 AI 크롤러를 이름으로 허용하고 [llms.txt](https://ai-readable-site-check.vercel.app/llms.txt)에 주요 주소를 적었습니다.
 
@@ -207,6 +223,11 @@ AI 답의 각주는 주마다 바뀝니다. 2026-12-27 주 건물의 765쪽 가�
 예보는 채점에서 끝나지 않습니다. 새 주를 채점하는 실행이 그다음 주 범위를 바로 적고, 지난 예보는 맞았든 틀렸든 채점을 못 했든 [예보 장부](https://ai-readable-site-check.vercel.app/about#forecast)에 남깁니다. 범위는 사람이 고르지 않고 마지막으로 잰 값에서 3을 빼고 더합니다(`scripts/forecast.mjs`). 지난 값을 따라가는 쉬운 예보라서 적중이 이어져도 앞일을 잘 맞힌다는 뜻은 아닙니다.
 
 ## 화면에서 할 수 있는 일
+
+- [또 그 자리](https://ai-readable-site-check.vercel.app/again)의 4주 돌려 보기에서 주를 고르면 그 주에 막은 글이 달린 곳에 덧문이 내려옵니다. 막은 글을 단 적 있는 곳 전체 표도 접혀 있습니다.
+- [분실물 보관소](https://ai-readable-site-check.vercel.app/lost)는 한 주 만에 각주에서 빠진 글을 맡아 두고 주소로 찾게 합니다.
+- 점검 결과는 네 칸 글로 복사하고, 닫힌 곳이 있으면 담당자에게 보낼 글도 만듭니다. 방금 점검한 robots.txt는 시험대에 불러옵니다.
+- 새 측정 주는 [RSS](https://ai-readable-site-check.vercel.app/feed.xml)로 받을 수 있습니다.
 
 - [내 책장](https://ai-readable-site-check.vercel.app/shelf)에서 자주 보는 곳을 고르면 네 AI의 검색 봇에게 닫아 둔 글이 있는 곳에 덧문이 내려옵니다. 저장한 2026-12-27 주 자료만 씁니다.
 - [답 검문소](https://ai-readable-site-check.vercel.app/gate)에 AI 답을 복사해 붙이면 출처 가운데 그 AI의 검색 봇에게 "오지 말라"고 적어 둔 글에 덧문이 내려옵니다. 답의 글은 브라우저에 남고 서버에는 주소만 보냅니다. 예시 답 셋을 눌러 바로 볼 수 있습니다.
@@ -246,7 +267,7 @@ GenRank 자료를 보여 주는 화면에는 그 자료가 나온 GenRank.com �
 
 | 화면 | 수치 | GenRank 주소 |
 |---|---|---|
-| 홈 건물, 출입 명부, 미리보기 | 각주와 막았는데 실린 답 | `/ko-kr/q/{질문}`, `/ko-kr/c/{분야}` |
+| 홈의 질문 목록과 사례, 출입 명부, 미리보기 | 각주와 막았는데 실린 답 | `/ko-kr/q/{질문}`, `/ko-kr/c/{분야}` |
 | 점검 결과 | 각주에 실린 횟수 | `/ko-kr/q/{질문}`, `/ko-kr/c/{분야}` |
 | 점검 결과, 브랜드, 카테고리 | 순위와 사이트 읽기 | `/ko-kr/e/{브랜드}`, `/ko-kr/c/{분야}` |
 | 홈 건물 범례의 "GenRank.com" 링크, 크롤러별 현황 | 인용 출처 | `/ko-kr/sources` |
@@ -280,3 +301,9 @@ Claude (Claude Code)로 코드를 작성하고 검토했습니다.
 ## 라이선스와 문의
 
 코드는 MIT 라이선스입니다([LICENSE](LICENSE)). 순위와 사이트 읽기 데이터는 [GenRank.com](https://www.genrank.com) 소유이며 [약관](https://www.genrank.com/terms#data-license)을 따릅니다. GenRank 수치에는 출처 링크를 달고, 바꾸었거나 일부만 뽑은 데이터를 GenRank의 결과처럼 내지 않습니다. 문의나 오류 제보는 저장소 Issues에 남겨 주세요.
+
+## 써 보셨다면
+
+- 헷갈린 곳이나 판정이 이상한 주소는 [이슈](https://github.com/kevinsu92/ai-readable-site-check/issues/new?template=feedback.md)로 알려 주세요.
+- 쓸 만했다면 별을 남겨 주세요. 나중에 다시 찾기 쉽습니다.
+- 남에게 알려 줄 글과 그림은 [소개 자료](docs/INTRO.md)에, robots.txt를 읽을 때 헷갈렸던 것은 [따로](docs/ROBOTS_TXT.md) 적었습니다.

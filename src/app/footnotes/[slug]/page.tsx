@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { monthDay } from "@/lib/date";
 import Link from "next/link";
+import { seenBefore, sharedPages } from "@/lib/footnotes/sheet-extra";
 import { notFound } from "next/navigation";
 import FootnoteSheet from "@/components/FootnoteSheet";
 import { Legend, Marks } from "@/components/FootnoteMarks";
@@ -32,6 +34,7 @@ export default async function SheetPage({ params }: Props) {
   const q = await find(params);
   if (!q) notFound();
   const d = getFootnotes();
+  const shared = sharedPages(q);
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -49,8 +52,9 @@ export default async function SheetPage({ params }: Props) {
             <p className="fn-src">
               <a href={genrankQuestionUrl(q.slug)} rel="noopener">원문: GenRank.com의 이 질문 답변</a>
               <a href={genrankCategoryUrl(q.categoryKey)} rel="noopener">원문: GenRank.com의 {q.categoryName} 순위</a>
-              <span>{d.weekStart} 주 답변, robots.txt는 {d.robotsReadOn}에 읽었어요.</span>
+              <span>{monthDay(d.weekStart)} 주 답변, robots.txt는 {monthDay(d.robotsReadOn)}에 읽었어요.</span>
             </p>
+            <p data-testid="shared">{`이 질문에 달린 글 ${shared.total}개 중 두 AI 이상이 함께 단 것은 ${shared.shared}개예요.`}</p>
             <Marks marks={marksOf(q)} />
             <p className="fn-share"><ShareLink anchor="sheet" label="이 명부" /></p>
           </div>
@@ -58,7 +62,7 @@ export default async function SheetPage({ params }: Props) {
           <p className="hint">막았는데 실렸다는 것은 규칙을 어겼다는 뜻이 아니에요. 검색 엔진에 저장된 내용이나 제휴 계약, 전에 읽어 둔 사본으로 알았을 수도 있어요. <Link href="/footnotes">한계 전체 보기</Link></p>
         </div>
         <div className="fn-main">
-          <FootnoteSheet sheet={q} models={d.models} />
+          <FootnoteSheet sheet={q} models={d.models} again={seenBefore(q, d.weekStart)} />
           <p className="tap"><Link href="/check">내 사이트 명부 만들기</Link></p>
         </div>
       </div>

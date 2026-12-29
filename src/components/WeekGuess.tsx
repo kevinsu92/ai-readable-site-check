@@ -34,17 +34,24 @@ export default function WeekGuess({ weeks }: { weeks: WeekCount[] }) {
     a.click();
     URL.revokeObjectURL(a.href);
   }
+  const [asked, setAsked] = useState("");
+  function ask(label: string) {
+    const text = `그 AI에게 막은 글을 단 AI 답, ${monthDay(next)} 주는 몇 개일까요? 나는 '${label}'.\n${location.origin}/#week-guess`;
+    if (navigator.share) navigator.share({ text }).catch(() => {});
+    else navigator.clipboard?.writeText(text).then(() => setAsked("복사했어요."), () => setAsked("복사하지 못했어요."));
+  }
   // 이미 자료가 들어온 주에 골라 둔 것이 있으면 맞았는지 알려 준다
   const past = [...weeks].reverse().find((w) => saved[w.week]);
   const mine = BANDS.find((b) => b.id === saved[next]);
   return (
     <div className="guess" id="week-guess" data-testid="week-guess">
+      <h3>다음 주 맞혀 보기</h3>
       <p>그 AI에게 막은 글을 단 <a href={genrankSourcesUrl()} rel="noopener">AI 답</a>은 {weeks.map((w, i) => `${i && w.week.slice(5, 7) === weeks[i - 1].week.slice(5, 7) ? `${Number(w.week.slice(8, 10))}일` : monthDay(w.week)} ${w.n}개`).join(", ")}였어요. <b>{monthDay(next)} 주는 몇 개일까요?</b></p>
       {past && <p role="status">{monthDay(past.week)} 주는 {past.n}개였어요. {BANDS.find((b) => b.id === saved[past.week])?.has(past.n) ? "맞혔어요." : "이번에는 빗나갔어요."}</p>}
       <div className="guess-row needs-js">
         {BANDS.map((b) => <button key={b.id} type="button" className="ghost" aria-pressed={saved[next] === b.id} onClick={() => pick(b.id)}>{b.label}</button>)}
       </div>
-      {mine && <p role="status">&lsquo;{mine.label}&rsquo;{(mine.label.charCodeAt(mine.label.length - 1) - 0xac00) % 28 ? "을" : "를"} 골랐어요. 그 주 자료가 나오면 맞았는지 여기에 알려 드려요. <button type="button" className="linkbtn" onClick={remind}>달력에 넣기</button></p>}
+      <div role="status">{mine && <p>&lsquo;{mine.label}&rsquo;{(mine.label.charCodeAt(mine.label.length - 1) - 0xac00) % 28 ? "을" : "를"} 골랐어요. 그 주 자료가 나오면 맞았는지 여기에 알려 드려요. <button type="button" className="linkbtn" onClick={remind}>달력에 넣기</button> <button type="button" className="linkbtn" onClick={() => ask(mine.label)}>친구에게 물어보기</button> {asked}</p>}</div>
     </div>
   );
 }

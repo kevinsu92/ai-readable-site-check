@@ -5,6 +5,8 @@
 import { blogWeek } from "./blog-count.mjs";
 import { writeTitles } from "./write-titles.mjs";
 import { questionWeeks } from "../src/lib/footnotes/question-weeks.ts";
+import { lost } from "../src/lib/footnotes/lost.ts";
+import { forecastKeys, fromRaw } from "../src/lib/footnotes/forecast.ts";
 import fs from "node:fs";
 import { safeGet } from "../src/lib/safe-fetch.ts";
 import { robotsText } from "../src/lib/robots-parse.ts";
@@ -186,7 +188,12 @@ const BLOG_FILE = "data/derived/blog-weeks.json";
 const olderBlog = fs.existsSync(BLOG_FILE) ? JSON.parse(fs.readFileSync(BLOG_FILE, "utf8")).filter((w) => w.week < counted[0].week) : [];
 fs.writeFileSync(BLOG_FILE, JSON.stringify([...olderBlog, ...counted]));
 fs.writeFileSync("data/derived/write.json", JSON.stringify(writeTitles([...past, questions])));
-if (past.length) fs.writeFileSync("data/derived/question-weeks.json", JSON.stringify(questionWeeks(past.at(-1), questions)));
+if (past.length) {
+  fs.writeFileSync("data/derived/question-weeks.json", JSON.stringify(questionWeeks(past.at(-1), questions)));
+  fs.writeFileSync("data/derived/prev-week.json", JSON.stringify({ week: past.at(-1)[0].data.week_start, keys: forecastKeys(fromRaw(past.at(-1))) }) + "\n");
+  const { robotsReadOn } = JSON.parse(fs.readFileSync("data/derived/footnotes.json", "utf8"));
+  fs.writeFileSync("data/derived/lost.json", JSON.stringify(lost(past.at(-1), questions, robots, robotsReadOn)));
+}
 console.log(weeks.map((w) => `${w.week} v${w.methodology} 답 ${w.answersWithShut}/${w.answers}, 쪽 ${new Set(w.cases.map((c) => c.url)).size}, 질문 ${w.questions}`).join("\n"));
 
 const answers = sheets.flatMap((s) => s.answers.map((a) => ({ ...a, slug: s.slug })));

@@ -54,7 +54,7 @@ export interface ProbeSummary {
 /** 선언(robots) 대 실제(응답) 비교. 기준 응답(일반 브라우저)이 허용이 아니면 비교하지 않는다. */
 export function compareDeclared(declared: CrawlerState | null, actual: ProbeResult, baseline: ProbeResult): string | null {
   if (declared === null || baseline.kind !== "allowed") return null;
-  if ((declared === "open" || declared === "partial") && actual.kind === "blocked") return `robots.txt 는 허용인데 서버는 ${actual.status}로 막음`;
+  if ((declared === "open" || declared === "partial") && actual.kind === "blocked") return `robots.txt 는 허용인데 서버는 ${actual.status} 응답으로 막음`;
   return null;
 }
 

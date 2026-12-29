@@ -116,7 +116,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     : gate.get(host, "/", { userAgent: simUa(PROBE_AGENTS.find((a) => a.token === "gptbot")!, SITE_URL), maxBytes: 200_000, totalMs: 6000 }, ["GPTBot"]).then((r): CheckResult["botView"] => {
         if (r.error === "robots") return { state: "skipped", status: null, note: "robots.txt가 GPTBot에게 홈페이지를 막아 두었거나 읽지 못해 요청하지 않았어요." };
         if (r.status === null) return { state: "unavailable", status: null, note: "홈페이지를 AI 봇 요청으로 읽지 못했어요." };
-        if (r.status !== 200) return { state: "unavailable", status: r.status, note: `AI 봇 요청에 응답 코드 ${r.status}이 돌아와 본문을 읽지 못했어요.` };
+        if (r.status !== 200) return { state: "unavailable", status: r.status, note: `AI 봇 요청에 ${r.status} 응답 코드가 돌아와 본문을 읽지 못했어요.` };
         if (!/html|xml|text\//i.test(r.contentType) && r.contentType) return { state: "unavailable", status: r.status, note: "홈페이지가 HTML 이 아니라서 글자를 뽑지 않았어요." };
         const view = extractBotView(r.text);
         return { state: "done", status: r.status, view, judge: judgeBotView(view) };

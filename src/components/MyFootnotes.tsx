@@ -1,4 +1,5 @@
 import EmptyState from "@/components/EmptyState";
+import { monthDay } from "@/lib/date";
 import WatchLinks from "./WatchLinks";
 import Link from "next/link";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
@@ -38,14 +39,15 @@ export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m:
   if (!m.answers) return only === "head" ? null : <EmptyState id="my-footnotes" />;
   const rows = group(m.hits, fresh);
   const domain = host.replace(/^www\./, "");
+  const pages = new Set(m.hits.map((h) => h.url)).size;
   const stayed = (keptDomains as Record<string, number>)[domain];
   const list = (items: typeof rows) => <ul>{items.map((g) => <Hit key={g.h.key} g={g} />)}</ul>;
   return (
     <div className="mine" data-testid={only === "rest" ? "my-footnotes-rest" : "my-footnotes"}>
-      {only !== "rest" && <p className="mine-h">{m.week} 주 AI 답 {m.answers}개의 각주를 살펴봤어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
+      {only !== "rest" && <p className="mine-h">{monthDay(m.week)} 주 AI 답 {m.answers}개의 각주를 살펴봤어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
       {only === "rest" ? null : m.hits.length === 0 ? <p className="mine-zero">이 사이트가 실린 횟수 <b data-testid="mine-hits">0번</b></p> : (
         <dl className="mine-num">
-          <div><dt>이 사이트가 실린 횟수</dt><dd data-testid="mine-hits">{m.hits.length}번</dd></div>
+          <div><dt>이 사이트가 실린 횟수</dt><dd data-testid="mine-hits">{m.hits.length}번</dd>{pages < m.hits.length && <dd className="mine-pages">{`서로 다른 글 ${pages}쪽`}</dd>}</div>
           <div><dt>그중 그 AI에게 막아 둔 글</dt><dd>{m.shut}번</dd></div>
         </dl>
       )}
@@ -56,7 +58,7 @@ export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m:
       {m.instead && !m.instead.top.length && <EmptyState id="instead-none" />}
       {m.instead && m.instead.top.length > 0 && (
         <>
-          <p className="hint">{m.instead.category ? <><a href={genrankCategoryUrl(m.instead.category.key)} rel="noopener">GenRank.com {m.instead.category.name}</a> 질문에서는 {m.week} 주에 이곳들이 실렸어요.</> : <>이 분야의 질문은 표본에 없어요. 전체 질문에서 많이 실린 곳은 이렇습니다.</>}</p>
+          <p className="hint">{m.instead.category ? <><a href={genrankCategoryUrl(m.instead.category.key)} rel="noopener">GenRank.com {m.instead.category.name}</a> 질문에서는 {monthDay(m.week)} 주에 이곳들이 실렸어요.</> : <>이 분야의 질문은 표본에 없어요. 전체 질문에서 많이 실린 곳은 이렇습니다.</>}</p>
           <p className="mine-top">{m.instead.top.map((t) => <span key={t.domain}><b>{t.domain}</b> 답 {t.answers}개</span>)}</p>
         </>
       )}

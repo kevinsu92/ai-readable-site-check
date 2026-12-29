@@ -1,10 +1,16 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FourDoors from "./FourDoors";
 import { bench, PRESETS } from "@/lib/footnotes/bench";
 
 /** robots.txt 붙여 넣어 보기. 판정은 모두 이 브라우저 안에서 끝난다. */
-export default function DoorBench() {
+export default function DoorBench({ checked }: { checked?: { host: string; robots: string } }) {
+  const [mine, setMine] = useState(checked);
+  useEffect(() => {
+    const on = (e: Event) => { const x = (e as CustomEvent<{ host: string; robots?: string | null }>).detail; setMine(x.robots ? { host: x.host, robots: x.robots } : undefined); };
+    window.addEventListener("aisite:checked", on);
+    return () => window.removeEventListener("aisite:checked", on);
+  }, []);
   const [text, setText] = useState<string>(PRESETS[0].text);
   const [path, setPath] = useState("/");
   const [copied, setCopied] = useState(false);
@@ -17,6 +23,7 @@ export default function DoorBench() {
       <div className="bench-presets" role="group" aria-label="예시 규칙">
         {PRESETS.map((p) => <button key={p.name} type="button" className="ghost" aria-pressed={text === p.text} onClick={() => edit(p.text)}>{p.name}</button>)}
       </div>
+      {mine && <p><button type="button" className="ghost" data-testid="bench-mine" onClick={() => edit(mine.robots)}>방금 점검한 {mine.host}의 robots.txt 불러오기</button></p>}
       <label htmlFor="bench-text">robots.txt</label>
       <textarea id="bench-text" rows={9} value={text} onChange={(e) => edit(e.target.value)} spellCheck={false} />
       <label htmlFor="bench-path">확인할 경로</label>

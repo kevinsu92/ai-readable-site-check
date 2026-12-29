@@ -135,7 +135,7 @@ export function sampleLine(categoryCount?: number, totalCategories = 561): strin
   const cats = categoryCount ?? a.categories_collected ?? a.categories;
   const parts = [`브랜드를 ${a.overviews_collected ?? "—"}곳 조회했고 사이트가 저장된 곳은 ${a.brands_with_site ?? "—"}곳, 직접 확인한 곳은 ${a.probed_reachable ?? "—"}곳`];
   if (top) parts.push(`인용 상위 ${top.domains}개 도메인 중 robots.txt 파일이 있는 곳 ${top.robots_found.k}`);
-  parts.push(`표본 브랜드가 있는 카테고리 ${cats ?? "—"}개(전체 ${s.total_categories ?? totalCategories}개 중)`);
+  parts.push(`표본 브랜드가 있는 카테고리 ${cats ?? "—"}개(수집 때 전체 ${s.total_categories ?? totalCategories}개 중)`);
   return parts.join(". ");
 }
 

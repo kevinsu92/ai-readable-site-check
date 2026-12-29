@@ -6,7 +6,10 @@ import { FAMILIES } from "../footnotes/doors.ts";
 
 test("붙여 넣은 글의 태그와 따옴표는 글자로만 남는다", () => {
   const html = buildPage({ title: `"><script>alert(1)</script>`, body: `<img src=x onerror=alert(1)>\n줄 바꿈\n\n둘째 문단 & 끝`, date: "2026-12-27" });
-  assert.doesNotMatch(html, /<script|<img/);
+  // 허용하는 script 는 글 정보(JSON-LD) 하나뿐이고 그 안의 < 는 이스케이프한다
+  assert.doesNotMatch(html, /<img|<script(?! type="application\/ld\+json">)/);
+  assert.equal(html.match(/<\/script>/g)!.length, 1);
+  assert.doesNotMatch(html.split('ld+json">')[1].split("</script>")[0], /</);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;<br>\n줄 바꿈<\/p>\n<p>둘째 문단 &amp; 끝<\/p>/);
   assert.doesNotMatch(html, /canonical/);
 });

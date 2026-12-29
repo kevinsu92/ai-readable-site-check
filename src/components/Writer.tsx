@@ -32,6 +32,11 @@ export default function Writer({ data }: { data: WriteData }) {
       setRestored(true);
     } catch { /* 저장소를 못 쓰면 빈 화면으로 시작한다 */ }
   }, [data]);
+  // 첫 화면의 '써 볼 질문'에서 온 때에는 그 질문을 골라 둔다. 저장해 둔 글을 불러온 뒤에 적용한다.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get("q");
+    if (q && data.questions.some((x) => x.slug === q)) setSlug(q);
+  }, [data]);
   useEffect(() => {
     try {
       if (body || title || address || answer) localStorage.setItem("aisite.write.v1", JSON.stringify({ body, title, address, slug, original, blog, answer }));
@@ -41,6 +46,7 @@ export default function Writer({ data }: { data: WriteData }) {
   function clear() {
     try { localStorage.removeItem("aisite.write.v1"); } catch { /* 지울 것이 없다 */ }
     setBody(""); setTitle(""); setAddress(""); setBlog(""); setAnswer(""); setOriginal("home"); setMade(null); setRestored(false);
+    document.getElementById("write-body")?.focus(); // 누른 단추가 사라지므로 초점을 첫 칸에 둔다
   }
   const q = data.questions.find((x) => x.slug === slug);
   const url = pageUrl(address);
@@ -78,9 +84,9 @@ export default function Writer({ data }: { data: WriteData }) {
   // 담당자가 왜 올리는지 알 수 있게 고른 질문의 사실을 쪽지에 붙인다.
   const note = () => [
     q ? `손님 질문: ${q.text}\n${data.from}부터 ${data.week} 주까지 이 질문에 Claude와 GPT가 단 각주는 ${q.n}건이고, 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 각주는 ${q.rented}건이었어요.\n원문: ${genrankQuestionUrl(q.slug)} (출처: GenRank.com)` : "",
-    "이 파일을 홈페이지에 올려 주세요.",
+    made?.url ? `이 파일이 ${made.url.href} 주소로 열리게 올리고, 홈페이지에서 이 글로 가는 링크를 하나 걸어 주세요.` : "이 파일을 홈페이지에 올리고, 홈페이지에서 이 글로 가는 링크를 하나 걸어 주세요.",
     "robots.txt는 덮어쓰지 말고, 점검에서 닫혀 있을 때만 아래 줄을 더해 주세요.\n" + ROBOTS_LINES,
-    made?.url ? `sitemap.xml에 한 줄:\n${sitemapLine(made.url, made.date)}` : "",
+    made?.url ? `sitemap.xml은 덮어쓰지 말고 urlset 안에 한 줄만 더해 주세요.\n${sitemapLine(made.url, made.date)}` : "",
   ].filter(Boolean).join("\n\n");
   async function copyNote() {
     try { await navigator.clipboard.writeText(note()); setMsg("담당자에게 보낼 글을 복사했어요."); }
@@ -116,7 +122,7 @@ export default function Writer({ data }: { data: WriteData }) {
             <details className="src-fold" data-testid="write-refs"><summary>이 질문의 답에 달린 글 제목 {q.titles.length}개 보기</summary>
               <h3 className="write-q">&ldquo;{q.text}&rdquo; 답에 Claude와 GPT가 각주로 단 글</h3>
               <p className="hint">3주 동안 이 질문에 달린 각주는 {q.n}건이고 그중 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램은 {q.rented}건이에요.</p>
-              <ul>{q.titles.map((t) => <li key={t.url}>{t.title}</li>)}</ul>
+              <ul>{q.titles.map((t) => <li key={t.url}>{t.title} <span className="hint">{`(${t.host}${t.weeks ? `, 12월 4주 중 ${t.weeks}주` : ""})`}</span></li>)}</ul>
               <p className="hint">추천 목록도 잘 쓰는 법도 아니에요. 그 답에 달렸던 글의 제목이에요.</p>
             </details>
             <p className="source tap"><a href={genrankQuestionUrl(q.slug)} rel="noopener">이 질문의 답과 각주, 출처: GenRank.com</a></p>
@@ -135,6 +141,8 @@ export default function Writer({ data }: { data: WriteData }) {
           4. 홈페이지에 올릴 주소 (몰라도 됩니다)
           <input value={address} onChange={edit(setAddress)} inputMode="url" autoComplete="off" placeholder="myshop.co.kr/menu" />
         </label>
+        <details className="src-fold" open={original === "blog" || undefined}>
+          <summary>원본은 {original === "home" ? "홈페이지 글" : "블로그 글"} (바꾸기)</summary>
         <fieldset>
           <legend>같은 글이 두 곳에 있을 때 검색에 먼저 알릴 원본</legend>
           <label className="check"><input type="radio" checked={original === "home"} onChange={() => { setOriginal("home"); setMade(null); }} />홈페이지 글</label>
@@ -142,9 +150,11 @@ export default function Writer({ data }: { data: WriteData }) {
           {original === "blog" && <p className="hint">블로그를 원본으로 하면 검색이 AI에게 닫혀 있을 수 있는 쪽을 대표로 고를 수 있어요. 블로그 글 주소를 적어 주세요.</p>}
           {original === "blog" && <input aria-label="블로그 글 주소" value={blog} onChange={edit(setBlog)} inputMode="url" placeholder="blog.naver.com/내아이디/글번호" />}
         </fieldset>
+        </details>
         <button type="submit" className={made ? "ghost" : undefined} data-testid="write-make">한 벌 만들기</button>
         <p className="hint">쓴 글은 이 브라우저 안에서만 처리하고 어디로도 보내지 않아요. 남의 글이나 손님 정보는 넣지 마세요. 검색 봇에게 문이 열려도 AI에 실릴지는 알 수 없어요.</p>
         <p className="errmsg" role="status">{made ? "" : msg}</p>
+        <p className="sr" role="status">{made ? `${name} 파일을 만들었어요. 아래에서 저장하거나 복사할 수 있어요. ${msg}` : ""}</p>
       </form>
 
       {made && (
@@ -165,7 +175,7 @@ export default function Writer({ data }: { data: WriteData }) {
             <pre tabIndex={0} aria-label={`${name} 내용`}>{made.html}</pre>
           </section>
           <CopyBlock name="robots.txt" download={false} text={ROBOTS_LINES} hint="점검에서 문이 닫혀 있을 때만 더하세요. * 묶음에 Disallow 줄이 있으면 이 묶음에도 옮겨 적어야 합니다." />
-          {made.url && <CopyBlock name="sitemap.xml" download={false} text={sitemapLine(made.url, made.date)} hint="urlset 안에 한 줄 더하세요." />}
+          {made.url && <CopyBlock name="sitemap.xml" download={false} text={sitemapLine(made.url, made.date)} hint="이미 있는 파일은 덮어쓰지 말고 urlset 안에 한 줄만 더하세요. 검색에 반영되기까지는 하루 넘게 걸릴 수 있어요." />}
           {!made.url && original === "home" && <p className="hint">글이 열릴 주소를 끝까지 적으면(예: myshop.co.kr/menu) 원본 표시와 sitemap 줄도 만들어요.</p>}
           <p><Link className="btn ghost" href={made.site ? `/check?domain=${encodeURIComponent(made.site)}` : "/check"}>5. 올린 뒤 AI가 들어올 수 있는지 점검하기</Link></p>
         </div>

@@ -11,7 +11,7 @@ export interface PageMeta { title: string; description: string; image: string }
 export const PAGES = {
   "/": {
     title: homeHeadline,
-    description: `${HOME.week} 주 AI 답이 각주로 든 ${HOME.total}쪽을 robots.txt와 맞춰 보니 ${HOME.shut}쪽이 구글, 네이버, GPT, Claude 검색 봇 중 하나 이상에게 닫혀 있었어요. 내 사이트를 점검해 고칠 파일을 받아 가세요. 데이터 GenRank.com.`,
+    description: `내 사이트를 AI 검색 봇이 읽을 수 있는지 점검해 고칠 파일을 받아 가세요. ${HOME.week} 주 AI 답이 각주로 든 ${HOME.total}쪽 중 ${HOME.shut}쪽은 구글, 네이버, GPT, Claude 검색 봇 중 하나 이상에게 닫혀 있었어요. 데이터 GenRank.com.`,
     image: "/opengraph-image",
   },
   "/check": {
@@ -45,7 +45,7 @@ export const PAGES = {
     image: "/card/again",
   },
   "/shelf": {
-    title: "내 책장: AI가 못 오는 칸",
+    title: "내 책장: AI에게 닫아 둔 칸",
     description: "자주 보는 곳을 고르면 이번 주 AI 답의 각주에 실린 그곳의 글이 AI 네 곳의 검색 봇에게 닫혀 있는지 덧문으로 보여 줘요. 고른 곳은 브라우저에만 남아요. 출처 GenRank.com.",
     image: "/card/shelf",
   },
@@ -53,6 +53,11 @@ export const PAGES = {
     title: "AI 답 검문소: 출처의 문부터 확인해요",
     description: "복사한 AI 답을 붙이면 그 AI의 검색 봇에게 오지 말라고 적어 둔 글을 출처로 댔는지 보여 줘요. 답의 글은 브라우저에 남고 주소의 robots.txt만 읽어요. 견본 출처 GenRank.com.",
     image: "/card/gate",
+  },
+  "/lost": {
+    title: "AI 각주 분실물 보관소: 한 주 만에 빠진 글",
+    description: "지난주 AI 답의 각주였다가 이번 주 같은 질문에는 다시 달리지 않은 글을 맡아 두고, 내 사이트 주소로 찾을 수 있어요. 출처 GenRank.com.",
+    image: "/card/lost",
   },
   "/generate": {
     title: "llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기",

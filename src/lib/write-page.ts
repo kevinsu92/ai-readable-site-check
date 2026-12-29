@@ -35,12 +35,13 @@ export function buildPage(o: { title: string; body: string; date: string; canoni
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
+${o.canonical ? `<meta property="og:url" content="${esc(o.canonical.href)}">\n` : ""}<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, datePublished: o.date, inLanguage: "ko", ...(o.canonical && { mainEntityOfPage: o.canonical.href }) }).replace(/</g, "\\u003c")}</script>
 ${o.canonical ? `<link rel="canonical" href="${esc(o.canonical.href)}">\n` : ""}<style>body{max-width:40em;margin:0 auto;padding:16px;font:17px/1.7 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}</style>
 </head>
 <body>
 <article>
 <h1>${esc(title)}</h1>
-<p><time datetime="${esc(o.date)}">${esc(o.date)}</time></p>
+<p><time datetime="${esc(o.date)}">${esc(o.date.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, "$1년 $2월 $3일"))}</time></p>
 ${answer ? `<h2>${esc(o.question!)}</h2>\n<p>${esc(answer)}</p>\n${o.source ? `<p><small>질문 출처: <a href="${esc(o.source)}">GenRank.com</a></small></p>\n` : ""}` : ""}${paragraphs.map((p) => `<p>${esc(p).replace(/\n/g, "<br>\n")}</p>`).join("\n")}
 </article>
 </body>

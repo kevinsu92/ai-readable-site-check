@@ -28,3 +28,36 @@ export function again(all: Week[]) {
   }
   return { seats, ever: ever.size, now: now.size };
 }
+
+export interface SeatRow { slug: string; text: string; modelId: string; counts: number[]; /** 막은 글이 달린 주의 수 */ n: number }
+
+/** 막은 글을 한 번이라도 단 자리 전부. 주 순서대로 막은 글 수를 담고, 많이 나온 자리부터 놓는다. */
+export function seatRows(all: Week[]) {
+  const weeks = [...all].sort((a, b) => a.week.localeCompare(b.week));
+  const rows = new Map<string, SeatRow>();
+  weeks.forEach((w, i) => {
+    for (const c of w.cases) {
+      if (!shut(c)) continue;
+      const row = rows.get(seatOf(c)) ?? { slug: c.slug, text: c.text, modelId: c.modelId, counts: weeks.map(() => 0), n: 0 };
+      if (!row.counts[i]) row.n++;
+      row.counts[i]++;
+      rows.set(seatOf(c), row);
+    }
+  });
+  return { weeks: weeks.map((w) => w.week), rows: [...rows.values()].sort((a, b) => b.n - a.n) };
+}
+
+/** 막은 각주가 다음 주 같은 질문의 같은 AI 답에 같은 주소로 다시 달린 수. */
+export function shutStayed(all: Week[]) {
+  const weeks = [...all].sort((a, b) => a.week.localeCompare(b.week));
+  const key = (c: WeekCase) => `${seatOf(c)}|${c.url}`;
+  let total = 0, stayed = 0;
+  for (let i = 0; i + 1 < weeks.length; i++) {
+    const next = new Set(weeks[i + 1].cases.map(key));
+    for (const k of new Set(weeks[i].cases.filter(shut).map(key))) {
+      total++;
+      if (next.has(k)) stayed++;
+    }
+  }
+  return { total, stayed };
+}

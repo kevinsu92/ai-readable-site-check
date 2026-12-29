@@ -1,5 +1,6 @@
+import { JsonLd, Crumbs, SampleBanner, SourceNote } from "@/components/ui";
+import { SITE_URL, GENRANK_ORIGIN, genrankCategoryUrl } from "@/lib/genrank";
 import { fmtReadRange } from "@/lib/date";
-import { genrankCategoryUrl } from "@/lib/genrank";
 import { pageMeta } from "@/lib/page-meta";
 import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
@@ -7,7 +8,6 @@ import { getBrands, getCategories, categorySummary, overallStats, getDataset, al
 import { RankReadyChart } from "@/components/RankReadyChart";
 import { stamps } from "@/lib/readiness";
 import { sampleLine, llmsShare, pct } from "@/lib/stats";
-import { Crumbs, SampleBanner, SourceNote } from "@/components/ui";
 import CategoryList from "@/components/CategoryList";
 import SearchBox, { type SearchItem } from "@/components/SearchBox";
 
@@ -24,17 +24,14 @@ export default function Categories() {
   return (
     <>
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "카테고리" }]} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "카테고리별 AI 크롤러 열림 점수", inLanguage: "ko", url: `${SITE_URL}/categories`, isBasedOn: GENRANK_ORIGIN }} />
       <h1>카테고리별 AI 크롤러 열림 점수</h1>
       <p className="lead">GenRank.com 카테고리마다 AI 추천 상위권과 하위권 브랜드 사이트의 열림 점수를 비교합니다. {sampleLine(cats.length)}</p>
       <SampleBanner />
       <SearchBox items={items} week={m.week_start} />
       <section aria-labelledby="f">
         <h2 id="f">{getDataset().meta.week_start} 주 저장본: 사이트 {st.measured}곳 중 열림 점수 80 이상 {st.openShare === null ? "—" : `${st.openShare}%`}</h2>
-        <ul className="stats">
-          <li><b>{st.measured}</b><span>GenRank가 사이트를 읽은 브랜드</span></li>
-          <li><b>{st.openShare === null ? "—" : `${st.openShare}%`}</b><span>열림 점수 80 이상</span></li>
-          <li><b>{llms ? pct(llms.rate) : "—"}</b><span>llms.txt 보유{llms ? ` (직접 확인 ${llms.n}곳 중 ${llms.k}곳)` : ""}</span></li>
-        </ul>
+        <p>GenRank가 사이트를 읽은 브랜드 <b>{st.measured}</b>곳 가운데 열림 점수 80 이상은 <b>{st.openShare === null ? "—" : `${st.openShare}%`}</b>예요.{llms ? <> llms.txt는 직접 확인한 {llms.n}곳 중 <b>{llms.k}곳</b>({pct(llms.rate)})에 있었어요.</> : null}</p>
         <details data-testid="total-sources">
           <summary>합계에 든 카테고리의 GenRank.com 원문, {fmtReadRange(m.reading_measured)} 읽기</summary>
           <ul className="inline">{cats.filter((c) => categorySummary(c.key).measured > 0).map((c) => <li key={c.key}><a href={genrankCategoryUrl(c.key)} rel="noopener">{c.name}</a></li>)}</ul>

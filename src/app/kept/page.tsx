@@ -1,6 +1,8 @@
+import { aiName } from "@/lib/ai-name";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Crumbs } from "@/components/ui";
+import KeptFilter from "@/components/KeptFilter";
 import { pageMeta } from "@/lib/page-meta";
 import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import { day, kept, shortPath, type Kept } from "@/lib/footnotes/kept";
@@ -21,14 +23,15 @@ export default function KeptPage() {
       <p className="who">블로그나 쇼핑몰 홈페이지 배포 전날이라면, 내 글이 아래에 있는지 찾아보세요.</p>
       <p>{description} {day(kept.weeks[3])} 주 각주 {kept.total.toLocaleString("ko-KR")}개 가운데 남은 것이에요.</p>
       <p className="hint">AI의 답은 주마다 바뀌어요. 여기 있다고 더 좋은 글이라는 뜻은 아니고 순위도 아니에요. 질문 42개만 본 표본이에요. 이번 주 상태는 <Link href="/">첫 화면</Link>에서 봐요. 원문: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
+      <KeptFilter />
       {[...by.values()].map((items) => (
-        <section key={items[0].slug}>
+        <section key={items[0].slug} data-kept>
           <h2>{items[0].question}</h2>
           <p className="kept-src tap"><a href={genrankQuestionUrl(items[0].slug)} rel="noopener">GenRank.com 이 질문</a></p>
           <ul className="kept">
             {items.map((i) => (
-              <li key={i.id} id={anchor(i)}>
-                <Link href={`/kept/${i.id}`} prefetch={false}><b>{i.domain}</b> {i.ai}<small>{shortPath(i.url)}</small></Link>
+              <li key={i.id} id={anchor(i)} data-url={i.url.toLowerCase().replace("://www.", "://")}>
+                <Link href={`/kept/${i.id}`} prefetch={false}><b>{i.domain}</b> {aiName(i.ai)}<small>{shortPath(i.url)}</small></Link>
               </li>
             ))}
           </ul>

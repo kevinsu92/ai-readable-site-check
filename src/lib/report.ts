@@ -80,7 +80,7 @@ export function buildReport(r: ReportInput): Report {
   let serverBlocked: string[] = [];
   if (!p || p.state !== "done") items.push(item("server", "na", "AI 봇 이름으로 접속해 보지는 않았어요"));
   else if (p.baseline?.kind === "not_sent" || (p.rows.length > 0 && p.rows.every((x) => x.actual.kind === "not_sent"))) items.push(item("server", "na", r.noRules ? "robots.txt를 읽지 못해 AI 봇 이름으로 요청하지 않았어요" : "robots.txt가 막아 두어 AI 봇 이름으로 요청하지 않았어요"));
-  else if (p.baseline?.kind === "blocked") items.push(item("server", "na", `서버가 일반 브라우저 이름의 요청도 거절해요(${p.baseline.status}). AI 봇만 막는 것인지는 알 수 없어요`));
+  else if (p.baseline?.kind === "blocked") items.push(item("server", "na", `서버가 일반 브라우저 이름의 요청도 거절해요(${p.baseline.status}). AI 봇만 막는 것인지는 알 수 없어요${p.baseline.status === 403 ? ". 이 점검 서버의 주소만 막았을 수도 있어요" : ""}`));
   else if (p.baseline?.kind !== "allowed") items.push(item("server", "na", `일반 브라우저 이름의 요청에 ${p.baseline?.status ? `${p.baseline.status} 응답이 와서` : "응답이 없어서"} AI 봇 응답을 비교하지 못했어요`));
   else {
     serverBlocked = p.rows.filter((x) => x.actual.kind === "blocked").map((x) => `${x.label} ${x.actual.status}`);

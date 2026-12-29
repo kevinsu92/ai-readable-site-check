@@ -34,7 +34,7 @@ function List({ head, total, items }: { head: string; total: number; items: Cite
   return (
     <>
       <p className="qw-head">{head}</p>
-      <ul className="qw-list">{items.map((c) => <li key={c.title}>{c.title} <span className="hint">({c.host})</span></li>)}</ul>
+      <ul className="qw-list">{[...items].sort((a, b) => Number(/[가-힣]/.test(b.title)) - Number(/[가-힣]/.test(a.title))).map((c) => <li key={c.title}>{c.title} <span className="hint">({c.host})</span></li>)}</ul>
       {total > items.length && <p className="hint">그 밖에 {total - items.length}개</p>}
     </>
   );
@@ -93,7 +93,7 @@ export default function QuestionWatch({ first }: { first: QuestionWeek }) {
 
   return (
     <details className="qw" id="question-watch" data-testid="question-watch" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{saved ? "맡겨 둔 질문 보기" : "최근 바뀐 각주 보기"}</summary>
+      <summary>{saved ? "맡겨 둔 질문 보기" : `새 각주 ${first.fresh}개, ${nextCheck(first.week)}`}</summary>
       <p data-testid="come-back">손님이 AI에게 물을 질문을 맡겨 두세요. 지난번 뒤 바뀐 각주를 보여 드려요. 다음은 {nextCheck(now.week)}이에요.</p>
       <div className="qw-row needs-js">
         {CHIPS.map(([slug, name]) => <button key={slug} type="button" className="ghost" aria-pressed={now.slug === slug} onClick={() => choose(slug)}>{name}</button>)}

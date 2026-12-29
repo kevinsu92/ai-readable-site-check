@@ -94,7 +94,7 @@ export default async function About() {
           )}
           <SourceNote what="reading" href={genrankSourcesUrl()} linkText="원문: GenRank.com 인용 출처(표본 브랜드)" />
           {st.tests?.top10_vs_rest_any_core_closed && (
-            <p>상위 10위와 나머지의 AI 크롤러 차단 비율 차이는 통계적으로 구별되지 않았습니다(p={st.tests.top10_vs_rest_any_core_closed.p_two_sided}, robots.txt를 읽은 {st.tests.top10_vs_rest_any_core_closed.n_a}곳과 {st.tests.top10_vs_rest_any_core_closed.n_b}곳 기준). 순위와 준비도의 상관을 주장하지 않습니다.</p>
+            <p>상위 10위와 나머지의 AI 크롤러 차단 비율 차이는 통계적으로 구별되지 않았습니다(p={st.tests.top10_vs_rest_any_core_closed.p_two_sided}, robots.txt를 읽은 {st.tests.top10_vs_rest_any_core_closed.n_a}곳과 {st.tests.top10_vs_rest_any_core_closed.n_b}곳 기준). 아래 핵심 수치의 p값은 비교한 묶음과 분모가 달라 이 값과 다릅니다. 순위와 준비도의 상관을 주장하지 않습니다.</p>
           )}
         </>
       ) : (
@@ -170,7 +170,7 @@ export default async function About() {
       <p>이 사이트도 /check 와 같은 판정 로직으로 배포할 때 스스로 점검합니다.</p>
       <p><Badge score={me.score} reading={me.reading} /> <Stamp3 stamps={me.stamps} labels /></p>
       {me.todo.length > 0 ? <ul>{me.todo.map((t) => <li key={t}>{t}</li>)}</ul> : <p>고칠 곳이 없습니다.</p>}
-      <p>배포본(ai-readable-site-check.vercel.app)을 <Link href="/check?domain=ai-readable-site-check.vercel.app">/check</Link> 로 직접 점검한 결과는 <b>100점</b>(AI 크롤러 9종 허용, robots.txt, sitemap, llms.txt, https 모두 확인, 2026-12-22 확인)이었습니다.</p>
+      <p>위 배지와 별도로, 배포본(ai-readable-site-check.vercel.app)을 <Link href="/check?domain=ai-readable-site-check.vercel.app">/check</Link> 로 직접 점검한 결과는 <b>100점</b>(AI 크롤러 9종 허용, robots.txt, sitemap, llms.txt, https 모두 확인, 2026-12-22 확인)이었습니다.</p>
       <p className="hint">위 배지는 빌드 때 계산한 것입니다. 배포된 사이트의 실제 /robots.txt 를 지금 읽어 보려면 {SITE_URL.startsWith("http://localhost") ? "배포 후 " : ""}<a href={`/check?domain=${encodeURIComponent(me.host)}`}>배포본 점검하기</a>를 누르세요.</p>
       {!me.reading.https && <p className="hint">https 항목은 배포 주소가 https 일 때 통과합니다(지금 주소: {me.host}).</p>}
       <h2>열림 점수(준비도, 0~100)</h2>

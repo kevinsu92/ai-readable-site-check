@@ -1,12 +1,13 @@
+import { JsonLd, Crumbs } from "@/components/ui";
+import { SITE_URL, GENRANK_ORIGIN, genrankSourcesUrl } from "@/lib/genrank";
 import { pageMeta } from "@/lib/page-meta";
+import { monthDay } from "@/lib/date";
 import EmptyState from "@/components/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 import LinePreview from "@/components/LinePreview";
-import { Crumbs } from "@/components/ui";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { previewFor } from "@/lib/footnotes/preview";
-import { genrankSourcesUrl } from "@/lib/genrank";
 
 export const metadata: Metadata = pageMeta("/preview");
 
@@ -23,8 +24,9 @@ export default async function PreviewPage({ searchParams }: { searchParams: Sear
   return (
     <>
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "이 줄을 올리면" }]} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "이 줄을 올리면", inLanguage: "ko", url: `${SITE_URL}/preview`, isBasedOn: GENRANK_ORIGIN }} />
       <h1>이 줄을 올리면</h1>
-      <p>robots.txt 한 줄로 각주의 도장이 바뀌어요. {d.weekStart} 주 답변, <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a>. <a href="#site">내 사이트로 바꿔 보기</a></p>
+      <p>robots.txt 한 줄로 각주의 도장이 바뀌어요. {monthDay(d.weekStart)} 주 답변, <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a>. <a href="#site">내 사이트로 바꿔 보기</a></p>
       {p ? <LinePreview key={p.host} p={p} asked={!!site.trim()} /> : <EmptyState id="footnotes-none" />}
       <form className="checkform" action="/preview" method="get">
         <label htmlFor="site">내 사이트 주소</label>

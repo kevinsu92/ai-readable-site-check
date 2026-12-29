@@ -48,7 +48,7 @@ export function parseHome(html: string, host: string): HomeMeta {
   return { title, description, siteName, links };
 }
 
-export const NEEDS_INPUT_LINE = "> (여기에 이 사이트가 무엇을 하는지 한 문장을 적어 주세요. 홈페이지에서 소개 문장을 찾지 못했습니다.)";
+export const NEEDS_INPUT_LINE = "<!-- 여기에 이 사이트가 무엇을 하는지 한 문장을 적어 주세요. 홈페이지에서 소개 문장을 찾지 못했습니다. -->";
 
 /** 초안 만들기: 실제로 읽은 값만 쓴다 */
 export function buildLlmsDraft(host: string, home: HomeMeta | null, hasSitemap: boolean): { text: string; needsInput: boolean } {

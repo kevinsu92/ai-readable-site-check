@@ -15,7 +15,7 @@ export default function LinePreview({ p, asked = true }: { p: Preview; asked?: b
   const questions = [...new Set(p.rows.map((r) => r.slug))];
   return (
     <div className="linepreview" data-testid="line-preview">
-      <p>{p.example ? <>{asked && "내 사이트는 이번 표본의 각주에 없어요. "}예로 <b>{p.host}</b>를 보여 드려요.</> : <><b>{p.host}</b>의 글이 실린 각주예요.</>}</p>
+      <p>{p.example ? <>{asked && "내 사이트는 이번 표본의 각주에 없어요. "}예로 <b>{p.host}</b> 사이트를 보여 드려요.</> : <><b>{p.host}</b>의 글이 실린 각주예요.</>}</p>
       <p className="lp-count" role="status" data-testid="preview-count">각주 {p.rows.length}곳 중 <b>{hit}곳</b>에 &lsquo;막았는데 실림&rsquo; 도장</p>
       <div className="lp-lines" role="group" aria-label="올려 볼 robots.txt 줄">
         {lines.map((l) => (

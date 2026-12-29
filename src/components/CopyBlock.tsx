@@ -24,7 +24,7 @@ export default function CopyBlock({ name, text, hint, download: canDownload = tr
     <section className="card">
       <div className="outhead">
         <h3>{name}</h3>
-        <div>
+        <div className="needs-js">
           <button type="button" data-testid={`copy-${name.replace(/\W+/g, "-")}`} aria-label={`${name} 복사`} onClick={copy}>복사</button> {canDownload && <button type="button" className="ghost" aria-label={`${name} 다운로드`} onClick={download}>다운로드</button>}
         </div>
       </div>

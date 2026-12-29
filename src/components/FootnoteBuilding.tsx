@@ -14,6 +14,20 @@ const VISIT: [Family, string][] = [["google", "구글"], ["naver", "네이버"],
 const NAME = Object.fromEntries(VISIT) as Record<Family, string>;
 type Who = Family | "any";
 const ANY = (1 << VISIT.length) - 1;
+/** 덧문을 두드리는 두 번의 낮은 소리. 소리 파일 없이 브라우저가 만든다. */
+function knock(ctx: AudioContext) {
+  for (const at of [0, 0.18]) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+    o.type = "triangle";
+    o.frequency.setValueAtTime(190, t);
+    o.frequency.exponentialRampToValueAtTime(70, t + 0.09);
+    g.gain.setValueAtTime(0.35, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.13);
+  }
+}
 const shutClass = (bits: number) => (bits & UNKNOWN_BIT ? "win wu" : `win${VISIT.map((_, i) => (bits & (1 << i) ? ` w${i}` : "")).join("")}`);
 
 interface Mine { host: string; doors: Record<Family, Door> }
@@ -25,6 +39,11 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
   const [chose, setChose] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [mine, setMine] = useState<Mine | null>(null);
+  // 소리는 켠 사람에게만 난다. 처음은 늘 꺼져 있다.
+  const sound = useRef<AudioContext | null>(null);
+  const [loud, setLoud] = useState(false);
+  const toggleSound = () => { if (!loud) { sound.current ??= new AudioContext(); void sound.current.resume(); knock(sound.current); } setLoud(!loud); };
+  const rap = () => { if (loud && sound.current) knock(sound.current); };
   useEffect(() => {
     // 이 브라우저에서 마지막으로 점검한 주소를 옥상 창으로 단다
     try {
@@ -42,7 +61,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
   const typed = useTyped(all);
   const cardRef = useRef<HTMLDivElement>(null);
   /** 창을 직접 누르면 카드가 입력창 아래에 펴지므로 보이는 곳까지 옮긴다 */
-  const pick = (i: number) => { setOpen(i); setTimeout(() => cardRef.current?.scrollIntoView({ block: "nearest" }), 60); };
+  const pick = (i: number) => { setOpen(i); rap(); setTimeout(() => cardRef.current?.scrollIntoView({ block: "nearest" }), 60); };
   const g = layout(v);
   const bit = who === "any" ? ANY : 1 << VISIT.findIndex(([f]) => f === who);
   const host = mine?.host.replace(/^www\./, "");
@@ -67,14 +86,14 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
     if (best >= 0) pick(best);
   };
   const kept = v.floors.flatMap((f) => f.windows).filter((w) => w[1] & PREV_BIT).length;
-  const next = () => setOpen(closed[(closed.indexOf(open ?? -1) + 1) % closed.length]);
+  const next = () => { setOpen(closed[(closed.indexOf(open ?? -1) + 1) % closed.length]); rap(); };
 
   return (
     <div className="bld" id="my-building" data-testid="building">
       {door && <div className="bld-door-slot">{door}<MyStrip host={typed.host} lit={typed.lit} week={week} shutNow={typed.lit.filter((w) => w[1] & bit).length} classOf={shutClass} /></div>}
       <div className="bld-face">
       <fieldset className={chose ? "bld-who" : "bld-who quiet"}>
-        <legend>창 하나가 글 하나. 누구에게 닫혔나</legend>
+        <legend>누구에게 닫혔나</legend>
         {([["any", "하나라도"], ...VISIT] as [Who, string][]).map(([f, name]) => (
           <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); setChose(true); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
         ))}
@@ -103,7 +122,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         ))}
         <path className="bld-door" d={`M164 ${g.height - 1}V${g.door + 14}a16 12 0 0 1 32 0V${g.height - 1}Z`} />
       </svg>
-      <p className="bld-key bld-legend"><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>, {week} 주</p>
+      <p className="bld-key bld-legend"><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함, AI 회사 자체 글과 레딧은 뺌. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>, {week} 주</p>
       </div>
       <div className="bld-side">
       {mine && <p className="bld-mine" role="status">옥상이 내 창이에요.{host && !whyDark(host) && ` ${mine.host}의 글이 꽂힌 창 ${myWindows}개.`} {week} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
@@ -111,7 +130,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         <button type="button" className="ghost needs-js" data-testid="open-window" onClick={next}>{open === null ? "닫힌 창 열어 보기" : "다음 닫힌 창"}</button>
         <button type="button" className="ghost needs-js" data-testid="only-kept" onClick={() => { setOnly(!only); setOpen(null); }}>{only ? "모든 창 켜기" : "지난주 창만 남기기"}</button>
       </div>
-      <div role="status">{only && <p className="bld-kept-say"><b>{total}쪽 중 {kept}쪽</b>만 {monthDay(before)} 주에도 각주였어요. 닫힌 창은 {closed.length}개 남았어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}</div>
+      <div role="status">{only && <p className="bld-kept-say"><b>{total}쪽 중 {kept}쪽</b>만 {monthDay(before)} 주에도 각주였어요. {who === "any" ? "" : `${NAME[who]} 검색 봇에게 `}닫힌 창은 {closed.length}개 남았어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>}</div>
       <div aria-live="polite" ref={cardRef}>
         {d && (
           <article className="bld-card" data-testid="window-card">
@@ -122,11 +141,11 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
               <caption>대출 카드: 이 글이 각주에 꽂힌 주. 도장은 글을 실은 AI예요</caption>
               <tbody>{d.weeks.map((w) => <tr key={w.week}><th scope="row">{monthDay(w.week)} 주</th><td>{w.who.length ? w.who.map((f) => <span key={f} className="bld-stamp">{NAME[f]}</span>) : "없음"}</td></tr>)}</tbody>
             </table>
-            <p className="hint">robots.txt는 {v.readOn}에 한 번 읽었어요. 지난 주에도 같았는지는 몰라요. <Link href={`/footnotes/${d.slug}`}>사이트 이름은 명부에서</Link></p>
+            <p className="hint">robots.txt는 {monthDay(v.readOn)}에 한 번 읽었어요. 지난 주에도 같았는지는 몰라요. <Link href={`/footnotes/${d.slug}`}>사이트 이름은 명부에서</Link></p>
           </article>
         )}
       </div>
-      <p className="bld-key">AI가 각주로 든 글 {total}쪽이 창 하나씩이에요.</p>
+      <p className="bld-key">AI가 각주로 든 글 {total}쪽이 창 하나씩이에요. <button type="button" className="linkbtn needs-js" data-testid="knock" aria-pressed={loud} aria-label="창을 열 때 두드리는 소리" onClick={toggleSound}>{loud ? "소리✓" : "소리"}</button></p>
       </div>
     </div>
   );

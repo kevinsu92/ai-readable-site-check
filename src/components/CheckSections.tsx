@@ -11,13 +11,13 @@ import type { DomainLookup } from "@/lib/live";
 // 점검 결과 화면의 칸들. 상태와 요청은 CheckClient.tsx 가 맡고 여기서는 받은 값을 그리기만 한다.
 
 /** 브랜드 판정(verdict) 한 곳에서만 문구를 만든다: 같은 사이트에 상반된 문장이 나오지 않는다 */
-export function VerdictBody({ v, g, host }: { v?: Verdict; g?: DomainLookup; host: string }) {
+export function VerdictBody({ v, g, host, savedWeek }: { v?: Verdict; g?: DomainLookup; host: string; savedWeek?: string | null }) {
   if (!v) return null;
   if (v.state === "found") {
     const live = v.source === "live" && g?.state === "found";
     return (
       <>
-        <p><b>{host}</b>의 GenRank.com 브랜드 이름은 <a href={v.url} rel="noopener">{v.name}</a>입니다{live && g?.week ? ` (측정 ${g.week} 주)` : v.source === "saved" ? " (저장해 둔 표본 기준)" : ""}.</p>
+        <p><b>{host}</b>의 GenRank.com 브랜드 이름은 <a href={v.url} rel="noopener">{v.name}</a>입니다{live && g?.week ? ` (측정 ${g.week} 주)` : v.source === "saved" ? ` (저장해 둔 ${savedWeek ? `${savedWeek} 주 ` : ""}표본 기준)` : ""}.</p>
         {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c, i) => <span key={c.key}>{i > 0 && ", "}<a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳</span>)}</p>}
         {live && v.citedAnswers != null && <p>GenRank 브랜드 기록으로는 최근 4주 동안 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다. 이번 주 각주를 센 횟수와는 세는 법이 달라요.</p>}
         {live && g?.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(", ")}</p>}
@@ -39,7 +39,7 @@ export function CompareCard({ c, score, verdict }: { c?: Compare; score: number 
       <h3>같은 카테고리 상위 브랜드와 비교</h3>
       {c.state === "ok" && c.category ? (
         <>
-          {c.sentence ? <p><b>{c.sentence}</b></p> : <p className="hint">상위 10곳 중 사이트를 읽은 곳이 3곳 미만이라 문장으로 요약하지 않습니다.</p>}
+          {c.sentence && <p><b>{c.sentence}</b></p>}
           {c.rows.every((r) => r.you || r.ready === null) ? <p className="hint">상위 10곳은 아직 이 앱이 읽지 않아 표를 만들지 않았어요.</p> : <div className="comparetable">
             <table>
               <caption className="sr">{c.category.name} AI 추천 상위 10곳과 내 사이트의 열림 점수</caption>

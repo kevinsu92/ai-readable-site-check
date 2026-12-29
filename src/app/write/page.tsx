@@ -16,7 +16,7 @@ export default function WritePage() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "올리기 전에 한 벌 더", description: PAGES["/write"].description, inLanguage: "ko", url: `${SITE_URL}/write`, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" } }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "올리기 전에 한 벌 더" }]} />
       <h1>올리기 전에 한 벌 더</h1>
-      <p>블로그에 올리려던 글을 붙여 넣으면, AI 검색 봇에게 문을 열 수 있는 내 홈페이지용 파일로 한 벌 더 만들어 드려요. 내 홈페이지가 있는 분을 위한 화면이에요.</p>
+      <p>블로그에 올리려던 글을 내 홈페이지에도 올릴 파일로 만들어 드려요. 내 홈페이지는 AI 검색 봇에게 문을 직접 열 수 있어요.</p>
       <Writer data={d} />
       <p>
         {monthDay(d.from)}부터 {monthDay(d.week)} 주까지 Claude와 GPT가 단 각주 {d.footnotes.toLocaleString("ko-KR")}건 가운데 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램 각주는 <strong>{d.rented}건</strong>이었어요. 왜 적은지는 이 자료로 알 수 없어요.

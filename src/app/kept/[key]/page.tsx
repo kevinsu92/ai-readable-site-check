@@ -1,3 +1,4 @@
+import { aiName, subjectParticle } from "@/lib/ai-name";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CopyBlock from "@/components/CopyBlock";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const i = await find(params);
   if (!i) return {};
   const title = `${i.domain} 글의 4주 개근 기록`;
-  const description = `"${i.question}" 질문의 ${i.ai} 답에 네 번 모두 각주로 달린 글이에요.`;
+  const description = `"${i.question}" 질문의 ${aiName(i.ai)} 답에 네 번 모두 각주로 달린 글이에요.`;
   const url = `/kept/${i.id}`;
   return { title, description, alternates: { canonical: url }, openGraph: { ...OG, type: "article", title, description, url } };
 }
@@ -23,18 +24,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function KeptOne({ params }: Props) {
   const i = await find(params);
   if (!i) notFound();
-  const line = `이 글은 ${day(kept.weeks[0])} 주부터 ${day(kept.weeks[3])} 주까지 네 번 잰 AI 답의 각주에 모두 있었어요(${i.ai}, 질문 "${i.question}"). 기록: ${SITE_URL}/kept/${i.id}`;
+  const line = `이 글은 ${day(kept.weeks[0])} 주부터 ${day(kept.weeks[3])} 주까지 네 번 잰 AI 답의 각주에 모두 있었어요(${aiName(i.ai)}, 질문 "${i.question}"). 기록: ${SITE_URL}/kept/${i.id}`;
   return (
     <>
       <Crumbs items={[{ href: "/", label: "홈" }, { href: "/kept", label: "4주 개근 AI 각주" }, { label: i.domain }]} />
       <h1>{i.domain} 글, 4주 개근</h1>
       <p className="who">블로그나 쇼핑몰 홈페이지 배포 전날이라면, 이 글이 내 글인지부터 보세요.</p>
       <div className="kept-cert">
-        <ol aria-label="잰 주">
-          {kept.weeks.map((w) => <li key={w}><span>{day(w)} 주</span><b>출석</b></li>)}
-        </ol>
-        <p>&ldquo;{i.question}&rdquo; 질문에 <b>{i.ai}</b>가 네 번 모두 이 글을 각주로 달았어요.</p>
+        <p className="kept-all"><b>4주 출석</b><span>{`${kept.weeks.map(day).join(", ")} 주`}</span></p>
+        <p>&ldquo;{i.question}&rdquo; 질문에 <b>{aiName(i.ai)}</b>{subjectParticle(aiName(i.ai))} 네 번 모두 이 글을 각주로 달았어요.</p>
         <p className="tap"><a href={genrankQuestionUrl(i.slug)} rel="noopener">{`GenRank.com 원문, ${day(kept.weeks[3])} 주`}</a></p>
+        <p className="hint">원문 링크는 마지막으로 잰 주의 것이에요.</p>
         <p className="tap"><a href={i.url} rel="nofollow ugc noopener">{shortPath(i.url) === "/" ? i.domain : shortPath(i.url)}</a></p>
       </div>
       <CopyBlock name="내 글에 붙일 한 줄" text={line} download={false} hint="이 글의 주인이라면 글 끝에 붙여 보세요." />

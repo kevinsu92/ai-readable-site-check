@@ -1,7 +1,8 @@
 "use client";
 import EmptyState from "@/components/EmptyState";
 import { genrankSourcesUrl } from "@/lib/genrank";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 const W = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
 export interface CitedRowView {
@@ -22,6 +23,8 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
     const f = rows.filter((r) => scope === "all" || r.scope === scope);
     return [...f].sort((a, b) => (sort === "host" ? a.host.localeCompare(b.host) : b.responses - a.responses));
   }, [rows, scope, sort]);
+  const cards = useRef<HTMLUListElement>(null);
+  const more = () => { flushSync(() => setShown(shown + PAGE)); (cards.current?.children[shown] as HTMLElement | undefined)?.focus(); };
   return (
     <div>
       <div className="catctl">
@@ -42,9 +45,9 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
       {list.length === 0 ? (
         <EmptyState id="cited-search"><p className="hint">인용 자체가 없는 주에는 <a href={genrankSourcesUrl()} rel="noopener">원문: GenRank.com 인용 출처</a>에서 확인할 수 있어요.</p></EmptyState>
       ) : (
-        <ul className="cards">
+        <ul className="cards" ref={cards}>
           {list.slice(0, shown).map((r) => (
-            <li key={r.host} className="bookcard norank">
+            <li key={r.host} className="bookcard norank" tabIndex={-1}>
               <span className="rk" aria-hidden="true">{MARK[r.scope]}</span>
               <span className="nm">
                 <strong>{r.host}</strong>
@@ -60,7 +63,7 @@ export default function CitedList({ rows, scopes }: { rows: CitedRowView[]; scop
           ))}
         </ul>
       )}
-      {list.length > shown && <p><button type="button" className="ghost" onClick={() => setShown(shown + PAGE)}>더 보기 ({list.length - shown}곳 남음)</button></p>}
+      {list.length > shown && <p><button type="button" className="ghost" onClick={more}>더 보기 ({list.length - shown}곳 남음)</button></p>}
     </div>
   );
 }

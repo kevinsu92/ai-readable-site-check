@@ -2,6 +2,10 @@
   "name": "ai-readable-site-check",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://ai-readable-site-check.vercel.app",
+  "repository": "github:kevinsu92/ai-readable-site-check",
+  "keywords": ["ai-crawlers", "claudebot", "generative-engine-optimization", "geo", "gptbot", "korean", "llms-txt", "nextjs", "robots-txt", "seo"],
   "description": "AI가 자기 검색 봇을 막은 글을 각주로 달았는지 확인하고 다음 주 각주를 예보하는 도구. 데이터 GenRank.com",
   "scripts": {
     "dev": "next dev",

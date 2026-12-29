@@ -88,7 +88,7 @@ export default async function BrandPage({ params }: P) {
           { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
           ...(crumbCat ? [{ "@type": "ListItem", position: 2, name: crumbCat.name, item: `${SITE_URL}/category/${crumbCat.key}` }] : []),
           { "@type": "ListItem", position: crumbCat ? 3 : 2, name: b.name, item: url } ] },
-        { "@type": "WebPage", name: `${b.name}의 AI 크롤러 준비도`, url, inLanguage: "ko",
+        { "@type": "WebPage", name: `${b.name}의 AI 크롤러 준비도`, url, inLanguage: "ko", dateModified: getDataset().meta.generated_at,
           about: { "@type": "Brand", name: b.name, ...(b.host ? { url: `https://${b.host}` } : {}) }, isBasedOn: genrankBrandUrl(b.slug) },
       ] }} />
       <Crumbs items={[{ href: "/", label: "홈" }, ...(topCat ? [{ href: `/category/${topCat.key}`, label: topCat.name }] : []), { label: b.name }]} />
@@ -107,9 +107,9 @@ export default async function BrandPage({ params }: P) {
               <Stamp3 stamps={stamps(reading)} labels />
               <Badge score={score} reading={reading} />
             </div>
-            <p data-testid="score-kind"><b>GenRank가 읽은 값으로 이 앱이 계산한 {score}점</b>. {grade(score) === "poor" && crawlerCounts(reading).closed === 0 && missingFiles(reading).length > 0 ? `막은 크롤러는 없고 ${joinFiles(missingFiles(reading))} 파일이 없어서 낮아요. ` : ""}점검 화면은 방금 직접 읽기 때문에 숫자가 다를 수 있어요.</p>
+            <p data-testid="score-kind"><b>GenRank가 읽은 값으로 이 앱이 계산한 {score}점</b>. {grade(score) === "poor" && crawlerCounts(reading).closed === 0 && missingFiles(reading).length > 0 ? `막은 크롤러는 없고 ${joinFiles(missingFiles(reading))} 파일이 없어서 낮아요. ` : ""}</p>
             <p className="hint" data-testid="score-basis">
-              열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트의 robots.txt와 llms.txt, sitemap을 기준으로 AI 크롤러 9종을 같은 계산식으로 점수화했습니다. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 시점과 접속 주체가 달라 다를 수 있습니다.
+              열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트의 robots.txt와 llms.txt, sitemap으로 AI 크롤러 9종을 따진 값이에요. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 때와 방법이 달라 다를 수 있어요.
             </p>
             <div className="tablewrap">
               <table className="crawltable">
