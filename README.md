@@ -32,6 +32,8 @@ npm run typecheck && npm test
 | `/categories/{key}/questions`, `/questions/{slug}/results` | 각주 건물과 출입 명부의 AI 답과 각주 | `scripts/footnotes.mjs` |
 | `/sources`, `/categories/{key}/citations` | 인용 출처 집계 | `scripts/sources.mjs` |
 
+화면의 각주는 `scripts/footnotes.mjs`가 위 API 응답을 받아 `data/derived/footnotes.json`에 저장한 것입니다. 손으로 적은 각주는 없습니다.
+
 ## 무엇이 다른가
 
 브랜드를 넣고 AI가 몇 번 언급했는지 보는 도구와는 보는 대상이 다릅니다. 답의 각주 글 하나하나를 **그 답을 쓴 바로 그 AI의 검색 봇**에게 그 사이트 robots.txt가 뭐라고 했는지와 맞춥니다(`src/lib/footnotes/doors.ts`). 막힌 글은 덧문으로 닫고 robots.txt의 그 줄을 원문 그대로 보여 줍니다. 첫 화면 건물의 덧문은 잣대가 더 넓어, 답을 쓴 AI와 상관없이 구글, 네이버, GPT, Claude 검색 봇 중 하나에게라도 닫힌 글에 내려옵니다.
@@ -51,7 +53,7 @@ npm run typecheck && npm test
 |---|---|
 | 고친 파일 받기 | "robots.txt 복사", "다운로드" (llms.txt도 같음) |
 | 코딩 도구에 맡기기 | "코딩 도구용 프롬프트 복사" |
-| 담당자에게 보내기 | "결과 보내기"의 "담당자에게 보낼 글 복사" (네 문 가운데 닫힌 곳이 있을 때, `ResultCopy.tsx`) |
+| 담당자에게 보내기 | "결과 보내기"의 "담당자에게 보낼 글 복사" (할 일이 있거나 네 문 가운데 닫힌 곳이 있을 때, `ResultCopy.tsx`) |
 | 올린 뒤 확인 | "올렸어요, 다시 점검" |
 
 **다시 오는 이유**: AI 답의 각주는 주마다 바뀝니다. 2026-12-27 주 765쪽 중 앞 주에도 각주였던 것은 291쪽입니다.
@@ -92,7 +94,7 @@ npm run typecheck && npm test
 
 ```ts
 // src/app/brand/[slug]/page.tsx 의 generateMetadata
-return { title, description, alternates: { canonical: path }, openGraph: { ...OG, type: "article", title, description, url: path } };
+const meta = articleMeta(path, title, description); // src/lib/page-meta.ts: canonical 과 openGraph 를 채운다
 ```
 
 고정 화면의 값은 `src/lib/page-meta.ts`의 `PAGES` 표, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`, 확인은 `page-meta.test.ts`와 `meta.check.mjs`입니다.
@@ -220,7 +222,7 @@ AI 답의 각주는 주마다 바뀝니다. 2026-12-27 주 건물의 765쪽 가�
 
 - [또 그 자리](https://ai-readable-site-check.vercel.app/again)의 4주 돌려 보기에서 주를 고르면 그 주에 막은 글이 달린 곳에 덧문이 내려옵니다. 4주 이상 이어서 막은 글이 달린 질문과 AI의 짝은 주마다 네 칸으로 보여 주고, 막은 글을 단 적 있는 곳의 전체 표도 접어 두었습니다.
 - [분실물 보관소](https://ai-readable-site-check.vercel.app/lost)는 한 주 만에 각주에서 빠진 글을 맡아 두고 주소로 찾게 합니다.
-- 점검 결과는 네 칸 글로 복사하고, 닫힌 곳이 있으면 담당자에게 보낼 글도 만듭니다. 방금 점검한 robots.txt는 시험대에 불러옵니다.
+- 점검 결과는 네 칸 글로 복사하고, 할 일이 있거나 닫힌 곳이 있으면 담당자에게 보낼 글도 만듭니다. 방금 점검한 robots.txt는 시험대에 불러옵니다.
 - 새 측정 주는 [RSS](https://ai-readable-site-check.vercel.app/feed.xml)로 받을 수 있습니다.
 - 홈에서 건물 아래를 펼치면 그 답이 나온 GenRank.com 질문 10개와 분야별 GenRank.com 순위 14곳이 링크로 나옵니다. 건물 아래에는 닫힌 창 가운데 지난주 각주에 없던 글이 몇 개인지(2026-12-27 주에는 59개 중 42개)와 이번 주 실제 사례 하나를 적습니다(`src/components/BuildingHero.tsx`).
 

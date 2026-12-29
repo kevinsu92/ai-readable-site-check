@@ -30,7 +30,7 @@ export function MyStrip({ host, lit, classOf, shutNow, week }: { host: string; l
         </svg>
       )}
       {/* 아직 적지 않았을 때도 무엇이 일어날지 보인다 */}
-      {!host && <p className="bld-live-idle"><i aria-hidden="true" />적으면 창이 켜져요</p>}
+      {!host && <p className="bld-live-idle"><i aria-hidden="true" />주소를 적으면 내 창이 켜져요</p>}
       <p role="status">
         {host && (lit.length
           ? <><b>{host}</b>의 글 {lit.length}쪽이 건물에 있어요. 지금 고른 봇에게 닫힌 글은 <b>{shutNow}쪽</b>이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>, {week} 주.</>

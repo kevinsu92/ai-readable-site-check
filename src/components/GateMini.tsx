@@ -12,7 +12,7 @@ export default function GateMini({ shut, question, source, week }: { shut: boole
         <span className="gwins" aria-hidden="true" key={turn}>{shut.map((s, i) => <i key={i} className={turn > 0 && s ? "down" : ""} style={{ animationDelay: `${i * 120}ms` }} />)}</span>
         <b>AI 답 검문해 보기</b>
       </button>
-      {turn === 0 && <p>&ldquo;{question}&rdquo;</p>}
+      {turn === 0 && <p><span><a href={source} rel="noopener" aria-label={`GenRank.com 원문, ${week} 주 질문: ${question}`}>&ldquo;{question}&rdquo;</a></span></p>}
       <div role="status">
         {turn > 0 && <p>{week} 주 &ldquo;{question}&rdquo;에 Claude가 단 각주 {shut.length}곳 중 <em>{n}곳</em>은 Claude에게 오지 말라고 적어 둔 글이에요. <span><a href={source} rel="noopener">GenRank.com 원문</a><Link href="/gate">내 답 검문하기</Link></span></p>}
       </div>

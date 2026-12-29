@@ -324,7 +324,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
             {r.mine && !(r.mine.hits.length && !platformOf(r.host)) && !["naverblog", "youtube"].includes(platformOf(r.host) ?? "") && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} only={platformOf(r.host) ? undefined : "rest"} />}
             {r.doors && <h3 className="ch-h">결과 보내기</h3>}
             {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
-            {r.doors && <ResultCopy key={r.host} host={r.host} doors={r.doors.doors} day={monthDay(kstDate(r.checkedAt))} />}
+            {r.doors && <ResultCopy key={r.host} host={r.host} doors={r.doors.doors} day={monthDay(kstDate(r.checkedAt))} todo={rep!.fixesNeeded ? rep!.todo.text : undefined} />}
             {(() => {
               const v = r.verdict;
               const h = buildHeadline({

@@ -250,8 +250,8 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .bldwrap .ch>.bld-case{margin-top:0}
 .bldwrap .ch>.gmini{margin:0}
 .bldwrap .ch>[data-testid=blog-find]{margin-top:0;padding-top:0;border-top:0}
-.bldwrap .ch>.bld-second{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);border:0;padding:0;margin:var(--s2) 0}
-.bldwrap .ch>.bld-second a{display:flex;align-items:center;min-height:var(--hit);padding:var(--s2);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);text-decoration:none;font-weight:700;font-size:14px;line-height:1.4;white-space:normal}
+.bldwrap .ch>.bld-second{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s3);border:0;padding:0;margin:var(--s2) 0}
+.bldwrap .ch>.bld-second a{display:flex;align-items:center;min-height:var(--hit);padding:var(--s2) 0;border-bottom:1px solid var(--rule);text-decoration:none;font-weight:700;font-size:14px;line-height:1.4;white-space:normal}
 .bldwrap .ch>.bld-second a:hover{border-color:var(--stamp)}
 .guess{border-top-width:2px}
 .cert-more>.ch-h{margin:var(--s5) 0 var(--s2);border-top:2px solid var(--ink);padding-top:var(--s2);font-size:18px;line-height:1.4}
@@ -386,3 +386,4 @@ table.bfront tr>:last-child>*{background:var(--card)}
 .gd-why p{font-size:17px;line-height:1.6;min-height:82px;margin:var(--s2) 0}
 .gd-end h2{margin-top:var(--s2)}.gd-twist{font-size:19px;line-height:1.6}.gd-twist b{color:var(--stamp)}.gd-end li a{display:inline-block;padding:10px 0}.gd-end>button{margin-top:var(--s3)}
 .gd-list{padding-left:1.3em}
+.mine-wins{list-style:none;margin:var(--s2) 0;padding:0}.mine-wins li{margin:0 0 var(--s2)}.mine-wins span{display:block;font-size:14px}.mine-wins .facade{max-width:360px}

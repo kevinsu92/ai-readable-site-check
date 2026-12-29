@@ -47,7 +47,13 @@ export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m:
   return (
     <div className="mine" data-testid={only === "rest" ? "my-footnotes-rest" : "my-footnotes"}>
       {only !== "rest" && <p className="mine-h">{monthDay(m.week)} 주 AI 답 {m.answers}개의 각주를 살펴봤어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
-      {only === "rest" ? null : m.hits.length === 0 ? <p className="mine-zero">이 사이트가 실린 횟수 <b data-testid="mine-hits">0번</b></p> : (
+      {only === "rest" ? null : m.hits.length === 0 ? (
+        <>
+        <p className="mine-zero">이 사이트가 실린 횟수 <b data-testid="mine-hits">0번</b></p>
+        <Facade cols={16} parts={[["unknown", 16]]} />
+        <p className="mine-panes">각주 건물에 내 창은 아직 없어요</p>
+        </>
+      ) : (
         <>
         <p className="mine-say"><span>AI 각주에 <b data-testid="mine-hits">{m.hits.length}번</b> 실렸고</span> <span>막아 둔 AI에 실린 건 <b className="shut">{m.shut}번</b>이에요.</span>{pages < m.hits.length && <small>{`서로 다른 글로는 ${pages}쪽이에요.`}</small>}</p>
         <Facade cols={16} parts={[["shut", down], ["lit", pages - down]]} />
@@ -62,7 +68,7 @@ export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m:
       {m.instead && m.instead.top.length > 0 && (
         <>
           <p className="hint">{m.instead.category ? <><a href={genrankCategoryUrl(m.instead.category.key)} rel="noopener">GenRank.com {m.instead.category.name}</a> 질문에서는 {monthDay(m.week)} 주에 이곳들이 실렸어요.</> : <>이 분야의 질문은 표본에 없어요. 전체 질문에서 많이 실린 곳은 이렇습니다.</>}</p>
-          <p className="mine-top">{m.instead.top.map((t) => <span key={t.domain}><b>{t.domain}</b> 답 {t.answers}개</span>)}</p>
+          <ul className="mine-wins">{m.instead.top.map((t) => <li key={t.domain}><span><b>{t.domain}</b> 답 {t.answers}개</span><Facade cols={16} parts={[["lit", t.answers]]} /></li>)}</ul>
         </>
       )}
       {watch && <WatchLinks host={host} />}
