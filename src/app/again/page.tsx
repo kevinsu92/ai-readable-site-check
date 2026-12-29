@@ -24,9 +24,8 @@ export default function AgainPage() {
       <p className="who">블로그나 쇼핑몰 홈페이지 배포 전날이라면, 내 사이트가 아래에 있는지 찾아보세요.</p>
       {seats.length === 0 || !latest ? <p>지금은 {RUN}주 이상 이어진 곳이 없어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p> : (
         <>
-          <p className="door-num">같은 질문의 같은 AI 답 <b>{seats.length}개</b>에 {RUN}주 이상 이어서, 그 AI의 검색 봇을 막아 둔 글이 각주로 달렸어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>
+          <p className="door-num">같은 질문의 같은 AI 답 <b>{seats.length}개</b>에 {RUN}주 이상 이어서, 그 AI의 검색 봇을 막아 둔 글이 각주로 달렸어요. <a href={genrankSourcesUrl()} rel="noopener" className="nw">GenRank.com 원문</a></p>
           <p className="hint">글은 주마다 달라질 수 있어요. 막은 글을 단 적 있는 질문과 AI의 짝은 {ever}곳이고 {monthDay(latest)} 주까지 이어진 것만 펴 놓았어요. 읽었다는 뜻이나 위반이라는 뜻은 아니에요. 이번 주에 막고도 실린 글 전부는 <Link href="/footnotes">막았는데 실림</Link>에 있어요.</p>
-          <WeekWindows weeks={all.weeks} rows={all.rows} />
           {seats.map((s) => (
             <section key={`${s.slug}|${s.modelId}`} className="again">
               <h2>{s.text}</h2>
@@ -40,6 +39,7 @@ export default function AgainPage() {
               </details>
             </section>
           ))}
+          <WeekWindows weeks={all.weeks} rows={all.rows} />
           {stayed.total > 0 && <p data-testid="shut-stayed">{`막은 글을 단 각주 ${stayed.total}건 가운데 다음 주에도 같은 질문, 같은 AI 답에 같은 주소가 달린 것은 ${stayed.stayed}건이에요. `}수가 적어서 다른 각주보다 덜 남는다고는 말하지 않아요. <Link href="/about#forecast">전체 각주의 예보 장부</Link></p>}
           <p className="hint">지난 주 답도 {monthDay(robotsReadOn)}에 읽은 robots.txt와 맞춰 봤어요. 그 주에도 막혀 있었는지는 몰라요. <Link href="/footnotes">출입 명부</Link></p>
         </>

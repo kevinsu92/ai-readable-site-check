@@ -56,7 +56,7 @@ npm run typecheck && npm test
 
 ## 휴대폰 첫 화면 (390px)
 
-위에서부터 발견 제목, 근거 수와 원문 링크, 예보 한 줄, 주소 입력창, 건물 순서의 한 단입니다. 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이고 320px에서는 제목, 입력창, 확인 단추가 640px 안에 듭니다. 좌우 여백 16px, 입력칸과 확인 단추 52px 이상, 누르는 곳 44px 이상입니다. 18개 화면을 320px과 390px에서 재면 가로 넘침 0, 44px 미만 0입니다(2026-12-29, 사람이 올리는 push마다 `src/lib/__tests__/mobile.check.mjs`). 아래 그림의 수는 2026-12-27 주 값입니다.
+위에서부터 발견 제목, 근거 수와 원문 링크, 예보 한 줄, 주소 입력창, 건물 순서의 한 단입니다. 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이고 320px에서는 제목, 입력창, 확인 단추가 640px 안에 듭니다. 좌우 여백 16px, 입력칸과 확인 단추 52px 이상, 누르는 곳 44px 이상입니다. 21개 화면을 320px과 390px에서 재면 가로 넘침 0, 44px 미만 0입니다(2026-12-29, 사람이 올리는 push마다 `src/lib/__tests__/mobile.check.mjs`). 아래 그림의 수는 2026-12-27 주 값입니다.
 
 <p>
 <img src="docs/media/typing-windows.gif" width="240" alt="주소 칸에 genrank.com을 적는 동안 건물에서 그 사이트의 글이 꽂힌 창만 남는 장면. 출처 GenRank.com">
@@ -69,7 +69,7 @@ AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요
 내 사이트 점검
 배포 전날, AI 각주에 내 글이 실렸는지 확인
 [ 내 사이트 주소                ] [확인]
-새 각주 14개, 1월 5일 +
+유아 책상 의자 답에 새 각주 14개, 다음 확인 1월 5일 +
 예시: [이 사이트] [GenRank]
 AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
 누구에게 닫혔나
@@ -170,7 +170,7 @@ node ai-bots.mjs example.com
 
 | 결정 | 이유 | 파일 |
 |---|---|---|
-| 제목 바로 아래에 주소 입력창, 그 아래에 건물 | 설명을 읽지 않고 바로 내 주소를 넣고, 아래 건물에서 그 주 각주를 한눈에 훑게 | `src/components/FootnoteBuilding.tsx` |
+| 제목 바로 아래에 주소 입력창, 그 아래에 건물 | 설명을 읽지 않고 바로 내 주소를 넣고, 아래 건물에서 그 주 각주를 바로 훑게 | `src/components/FootnoteBuilding.tsx` |
 | 각주로 달린 글 하나를 창 하나로 | 각주 가운데 어디가 열리고 닫혔는지 표 없이 바로 보이게 | `src/components/FootnoteBuilding.tsx` |
 | 종이색과 검정, 강조색 하나(`#B42318`)와 상태색 | 창에서 붉은색은 닫힘만 뜻합니다. 배경 장식 그라데이션과 그림 이모지는 쓰지 않음 | `src/app/globals.css` |
 | 색과 함께 모양과 글자로 상태 표시 | 색을 구분하기 어려운 사람도 읽게(WCAG 1.4.1) | `src/components/DoorIcon.tsx` |
@@ -186,7 +186,7 @@ node ai-bots.mjs example.com
 
 ## 검색에 열리는 주소
 
-질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-29 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 232개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 232개 주소 어디에도 noindex가 없고 질문과 분야 화면은 빌드할 때, 브랜드 화면은 처음 방문할 때 서버에서 HTML을 만듭니다.
+질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-29 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 233개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 233개 주소 어디에도 noindex가 없고 질문과 분야 화면은 빌드할 때, 브랜드 화면은 처음 방문할 때 서버에서 HTML을 만듭니다.
 
 | 주소 | 수 | 열어 보기 | title을 만드는 코드 |
 |---|---|---|---|

@@ -12,7 +12,8 @@ if (brand) PATHS.push(`/brand/${brand}`);
 
 function measure() {
   const problems = [];
-  const over = document.documentElement.scrollWidth - innerWidth;
+  // 휴대폰 흉내(isMobile)에서는 내용이 넘치면 innerWidth 도 함께 넓어진다. 늘어나지 않는 clientWidth 와 견준다
+  const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
   if (over > 0) problems.push(`가로 넘침 ${over}px`);
   const inline = (a) => {
     const block = a.closest("p,li,dd,td,small,figcaption");

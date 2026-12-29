@@ -1,5 +1,6 @@
 import { OG, PAGES } from "@/lib/page-meta";
 import type { Metadata, Viewport } from "next";
+import Nav from "@/components/Nav";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SITE_URL } from "@/lib/genrank";
@@ -37,13 +38,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <a className="skip" href="#main">본문으로 건너뛰기</a>
         <header className="top">
           <Link href="/" prefetch={false} className="brand">AI에게 읽히는 사이트인가</Link>
-          <nav aria-label="주요 메뉴">
-            <Link href="/footnotes" prefetch={false}>막았는데 실림</Link>
-            <Link href="/write" prefetch={false}>올리기 전에</Link>
-            <Link href="/gate" prefetch={false} className="do">답 검문</Link>
-            <Link href="/preview" prefetch={false}>이 줄 올리면</Link>
-            <Link href="/check" prefetch={false} className="do">내 사이트 점검</Link>
-          </nav>
+          <Nav />
         </header>
         <main id="main">{children}</main>
         <footer className="foot">

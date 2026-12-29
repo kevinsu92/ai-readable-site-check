@@ -2,7 +2,7 @@
 // 고르는 칸은 라디오와 CSS 만 써서 스크립트 없이도 움직인다.
 import { shortName } from "@/components/FootnoteMarks";
 import { monthDay } from "@/lib/date";
-import { genrankQuestionUrl } from "@/lib/genrank";
+import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import type { SeatRow } from "@/lib/footnotes/again";
 
 const ai = (id: string) => shortName(id).replace("\n", " ");
@@ -21,14 +21,14 @@ export default function WeekWindows({ weeks: all, rows: every }: { weeks: string
           <div key={w} className="ww">
             <label><input type="radio" name="ww" defaultChecked={i === weeks.length - 1} /><span>{monthDay(w)}</span></label>
             <div className="ww-pane">
-              <p>{`${monthDay(w)} 주에는 ${rows.length}곳 가운데 ${rows.filter((r) => r.counts[i]).length}곳에 덧문이 내려왔어요.`}</p>
+              <p>{`${monthDay(w)} 주에는 ${rows.length}곳 가운데 ${rows.filter((r) => r.counts[i]).length}곳에 덧문이 내려왔어요. `}<a href={genrankSourcesUrl()} rel="noopener" className="nw">GenRank.com</a></p>
               <div className="ww-grid" aria-hidden="true">{rows.map((r) => <span key={`${r.slug}|${r.modelId}`} className={r.counts[i] ? "shut" : ""} />)}</div>
             </div>
           </div>
         ))}
       </fieldset>
       <details className="src-fold" data-testid="all-seats">
-        <summary>{rows.length}곳 모두 보기</summary>
+        <summary>{rows.length}곳의 질문과 AI 이름 보기</summary>
         <p className="hint">칸의 수는 그 주에 달린 막은 글 수예요. {weeks.map(monthDay).join(", ")} 순서예요.</p>
         <ul className="ww-list">
           {rows.map((r) => (

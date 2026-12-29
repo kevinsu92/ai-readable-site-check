@@ -50,7 +50,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
           <figcaption>인용 상위 {list.length}개 도메인의 robots.txt 범위</figcaption>
           <div role="img" aria-label={SCOPE_ORDER.map((k) => `${SCOPE_LABEL[k]} ${counts[k]}곳`).join(", ")} style={{ display: "flex", height: 28, borderRadius: 4, overflow: "hidden", border: "1px solid var(--rule)" }}>
             {SCOPE_ORDER.filter((k) => counts[k] > 0).map((k) => (
-              <span key={k} style={{ width: `${(counts[k] / total) * 100}%`, background: SEG[k].color, color: "var(--paper)", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", minWidth: 0, overflow: "hidden" }}>
+              <span key={k} style={{ width: `${(counts[k] / total) * 100}%`, background: SEG[k].color, color: "var(--paper)", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", minWidth: "max-content", padding: "0 3px", whiteSpace: "nowrap" }}>
                 {counts[k] >= 6 ? `${SEG[k].mark} ${counts[k]}` : ""}
               </span>
             ))}

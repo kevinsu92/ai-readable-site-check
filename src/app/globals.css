@@ -182,7 +182,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--rule) 30%,transparent)}
 @media (min-width:720px){.grid{max-width:760px}}
 .bar{display:block;height:8px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%),color-mix(in srgb,var(--rule) 55%,transparent)}
 .bar>i{display:block;height:100%;width:calc(var(--v)*1%);background:var(--ink)}
-.mine-num dd.mine-pages{font-size:var(--t-small);font-weight:400;line-height:1.4;color:var(--mute)}
+.mine-num dd.mine-pages{order:1;font-size:var(--t-small);font-weight:400;line-height:1.4;color:var(--mute)}
 .kept-find{margin:var(--s3) 0}.kept-find label{display:block;font-weight:700;margin-bottom:var(--s1)}.kept-find input{width:100%}
 .seat-src{min-width:var(--hit);justify-content:center}
 .stats{list-style:none;margin:var(--s3) 0;padding:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"a b" "a c";border-top:3px double var(--ink)}
@@ -198,12 +198,12 @@ tbody tr:hover td{background:color-mix(in srgb,var(--rule) 30%,transparent)}
 .findings li::before{content:counter(f,decimal-leading-zero);position:absolute;left:0;top:3px;font:600 12px/1 var(--mono);color:var(--mute)}
 .findings small{display:block;margin-top:var(--s1)}
 .inline{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);padding:0}
-.libcard{margin:var(--s3) 0;padding:var(--s4) var(--s3);background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--ink);border-radius:var(--r)}
+.libcard{margin:var(--s3) 0;padding:var(--s4) var(--s3);background:var(--card);border:1px solid var(--ink);border-radius:var(--r)}
 .libcard header{padding-bottom:var(--s3);margin-bottom:var(--s3);border-bottom:1px solid var(--rule)}
 .libcard h1{margin:0}
 .cardfoot{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);flex-wrap:wrap;margin:var(--s3) 0;padding:var(--s3) 0;border-top:1px dashed var(--rule);border-bottom:1px dashed var(--rule)}
 .libcard ul:not(.stamps){padding-left:20px}
-.chart{margin:var(--s3) 0;padding:var(--s3);background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--ink);border-radius:var(--r)}
+.chart{margin:var(--s3) 0;padding:var(--s3);background:var(--card);border:1px solid var(--ink);border-radius:var(--r)}
 .chart figcaption{font-weight:700;font-size:15px;margin-bottom:var(--s2)}
 .chartsvg{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}
 .legend{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);margin:var(--s2) 0;padding:0;font-size:var(--t-small);color:var(--mute)}
@@ -913,6 +913,8 @@ main>.empty{margin-top:var(--s5)}
   .cert .vscore{font-size:68px;border-width:4px}
   .cert .gname{font-size:28px}
 }
+/* 좁은 화면에서는 새 각주 접기와 예시를 한 줄에 눌러 담지 않고 두 줄로 */
+@media (max-width:419px){.homecheck.home .checkform>.qw:not([open]),.homecheck.home .checkform>.qw:not([open])+.examples{grid-column:1/-1}}
 @media (min-width:360px) and (max-width:520px){
   .homecheck.home .bld svg{width:calc(100% + 2 * var(--s3));max-width:none;margin-inline:calc(-1 * var(--s3));display:block}
 }
@@ -1042,8 +1044,8 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .swall tbody th a{display:inline-flex;align-items:center;min-height:var(--hit);font-size:12px;font-weight:400}
 /* 새 화면 머리말: 홈과 같은 사람에게 말하는 한 줄 */
 .who{margin:0 0 var(--s2);font-size:15px;line-height:1.55;font-weight:700}
-/* 해 볼 두 가지(답 검문, 점검)는 메뉴에서 색으로 구분한다. 폭은 그대로 */
-.top nav a.do{color:var(--stamp)}
+/* 메뉴는 지금 보는 화면 하나만 색으로 알린다 */
+.top nav a[aria-current]{color:var(--stamp);border-bottom-color:var(--stamp)}
 
 .lost-list{list-style:none;padding:0;margin:var(--s3) 0;overflow-wrap:anywhere}
 .lost-item{padding:var(--s3) 0;border-top:1px solid var(--rule);line-height:1.6}
