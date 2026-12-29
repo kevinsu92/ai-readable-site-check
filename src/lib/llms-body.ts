@@ -36,6 +36,8 @@ export function llmsTxt(): string {
 - [분실물 보관소](${SITE_URL}/lost): 한 주 만에 AI 각주에서 빠진 글을 주소로 찾기
 - [같은 글, 다른 1위](${SITE_URL}/same): AI 둘 이상이 함께 각주로 단 글과 그 답들이 맨 앞에 부른 이름
 - [1위에 불 켜기](${SITE_URL}/first): 고른 이름을 여섯 AI가 주마다 몇 번 맨 앞에 불렀는지
+- [출처의 수명 그리기](${SITE_URL}/draw): 같은 질문, 같은 AI의 답에서 각주가 주마다 몇 개나 버텼는지. 먼저 그려 보고 실제 값과 겹쳐 본다
+- [하루 문지기](${SITE_URL}/guard): 실제 robots.txt 줄을 읽고 AI 봇을 들이거나 돌려보내는 놀이. 돌려보낼 글이 그 AI 답의 각주였는지 보여 준다
 - [또 그 자리에 막은 글](${SITE_URL}/again): 4주 이상 이어서 막아 둔 글이 달린 곳
 - [올리기 전에 한 벌 더](${SITE_URL}/write): 블로그에 올릴 글을 내 홈페이지용 HTML 파일과 robots.txt, sitemap 줄로 만듦
 - [AI 크롤러별 현황](${SITE_URL}/crawlers): 표본에서 크롤러별로 허용한 곳과 막은 곳의 수

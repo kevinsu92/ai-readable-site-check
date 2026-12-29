@@ -18,7 +18,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 ## GenRank 호출 방식
 
-화면에 맞게 바꾸는 코드는 `src/lib/live.ts`이고, README의 경로 표에 적은 화면 파일 경로는 `src/app/`이 기준입니다.
+화면에 맞게 바꾸는 코드는 `src/lib/live.ts`입니다.
 
 갱신 주기는 다음과 같습니다.
 
@@ -33,11 +33,11 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 ## 흔한 AI 디자인을 피한 점
 
-디자인 값은 모두 `src/app/globals.css`의 `:root`에 있습니다. 색은 `--paper #F6F2EA`, `--ink #1B1A17`, `--stamp #B42318`이고 상태색은 `--ok #1F6B4A`와 `--warn #8A5A00`, 링크색은 `--info #1F4E79`입니다. 여백은 `--s1`부터 `--s6`까지 4, 8, 16, 24, 40, 64px이며 누르는 영역은 `--hit 44px`입니다. 글꼴은 Pretendard이고 제목 `clamp(28px,7vw,40px)`(홈 제목은 `clamp(21px,5.6vw,30px)`, 900px 이상 40px), 본문 16px, 보조 13.5px의 세 단계가 기본이고 표와 표식은 더 작게 씁니다. 정보 순서는 홈에서 수치 문장, 예보 한 줄, 입력창, 각주 건물 순이고, 결과에서 판정 도장, 네 문, 지금 할 일, 근거 순이고 점검표는 접혀 있습니다.
+디자인 값은 모두 `src/app/globals.css`의 `:root`에 있습니다. 바탕과 글은 `--paper #F6F2EA`와 `--ink #1B1A17`, 강조색은 `--stamp #B42318`이고 상태색은 `--ok #1F6B4A`와 `--warn #8A5A00`, 링크색은 `--info #1F4E79`입니다. 여백은 `--s1`부터 `--s6`까지 4, 8, 16, 24, 40, 64px이며 누르는 영역은 `--hit 44px`입니다. 글꼴은 Pretendard이고 제목 `clamp(28px,7vw,40px)`(홈 제목은 `clamp(21px,5.6vw,30px)`, 900px 이상 40px), 본문 16px, 보조 13.5px의 세 단계가 기본이고 표와 표식은 더 작게 씁니다. 정보 순서는 홈에서 수치 문장, 예보 한 줄, 입력창, 각주 건물 순이고, 결과에서 판정 도장, 네 문, 지금 할 일, 근거 순이고 점검표는 접혀 있습니다.
 
 | 피한 것 | 이 앱의 선택 | 확인할 곳 |
 |---|---|---|
-| 보라와 파랑 그라데이션 배경 | 종이색 바탕에 검정 잉크와 붉은 도장색 하나만 썼습니다. 그라데이션 함수는 로딩 자리표시와 선택 상자 화살표, 막대 눈금, 덧문 가로줄 무늬에만 씁니다. | `public/screenshots/home-390.png` |
+| 보라와 파랑 그라데이션 배경 | 종이색 바탕에 검정 잉크를 쓰고 강조색은 붉은 도장색 하나입니다. 그라데이션 함수는 로딩 자리표시와 선택 상자 화살표, 막대 눈금, 덧문 가로줄 무늬에만 씁니다. | `public/screenshots/home-390.png` |
 | 이모지 아이콘 | 그림 이모지를 하나도 쓰지 않았습니다. 상태는 열림, 주의, 막힘이라는 글자와 ○ ✕ 도장 모양으로 보여 줍니다. | `public/screenshots/result-390.png` |
 | 왼쪽에 색 띠가 붙은 카드 | 결과는 카드 대신 가는 실선으로 나눈 목록이고 "지금 할 일" 한 칸만 강조합니다. | 같은 화면 |
 | 똑같은 카드 격자 | 순위는 번호가 붙은 목록으로, 비교는 표로 만들었습니다. 타일은 카테고리 목록에만 씁니다. | `src/app/category/[key]/page.tsx` |
@@ -61,7 +61,7 @@ canonical, sitemap, OG, llms.txt에 쓰는 주소는 `NEXT_PUBLIC_SITE_URL`을 �
 
 <img src="../public/screenshots/footnotes-390.png" width="250" alt="AI 출입 명부. 검색 봇을 막은 각주가 몇 번인지 눌러 맞혀 보는 화면">
 
-써 보는 순서는 홈 한 곳에서 끝납니다. 도메인을 입력하거나 예시의 “GenRank” 단추를 누르면 점수와 AI 크롤러 9종 판정이 나옵니다. GenRank 브랜드라면 같은 카테고리의 AI 추천 상위 10곳과 준비도를 비교해 주고, 이어서 robots.txt와 llms.txt 수정안을 복사할 수 있습니다. 결과는 공유 카드가 붙은 링크로 보낼 수 있고, 지난번 대비 변화를 확인하거나 한 달 뒤 재점검 일정(`.ics`)을 받을 수도 있습니다.
+써 보는 것은 홈 한 곳이면 됩니다. 도메인을 입력하거나 예시의 “GenRank” 단추를 누르면 점수와 AI 크롤러 9종 판정이 나옵니다. GenRank 브랜드라면 같은 카테고리의 AI 추천 상위 10곳과 준비도를 비교해 주고, 이어서 robots.txt와 llms.txt 수정안을 복사할 수 있습니다. 결과는 공유 카드가 붙은 링크로 보낼 수 있고, 지난번 대비 변화를 확인하거나 한 달 뒤 재점검 일정(`.ics`)을 받을 수도 있습니다.
 
 주요 요소에는 `data-testid`를 붙였습니다(`domain-input`, `example-domain`, `check-submit`, `check-result`, `compare-card`, `copy-robots-txt`, `share-link`).
 
@@ -89,7 +89,7 @@ BASE_URL=http://localhost:3000 node scripts/mobile-shots.mjs
 
 | 페이지 | title | description 길이 | og:image |
 |---|---|---|---|
-| `/` | AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요 | 138자 | `opengraph-image` |
+| `/` | AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요 | 139자 | `opengraph-image` |
 | `/check` | AI 크롤러 차단 확인: 내 사이트의 GPTBot과 ClaudeBot 점검 | 126자 | `/card/check` |
 | `/generate` | llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기 | 110자 | `/card/generate` |
 | `/crawlers` | AI 크롤러별 허용과 차단 현황, GPTBot과 ClaudeBot 표본 집계 | 120자 | `/card/crawlers` |
@@ -140,7 +140,7 @@ Vercel은 2024-12-17 글에서 당시 GPTBot, ClaudeBot, PerplexityBot 등은 Ja
 
 ### 한계 (먼저 읽어 주세요)
 
-표본은 화면에 적힌 그대로입니다. 브랜드를 635곳 조회했고 사이트가 저장된 곳은 165곳, 직접 확인한 곳은 156곳입니다. 인용 상위 100개 도메인 중에서는 92곳의 robots.txt를 확인했습니다. 일부 카테고리의 상위권만 본 것이라 대형 공식 사이트로 쏠려 있고 신뢰구간이 넓습니다. llms.txt 보유율은 직접 확인한 브랜드 사이트 기준인 46%(69/149곳) 하나만 대표값으로 씁니다. 42%와 48%는 순위 구간별 값입니다. robots.txt가 우리에게 막아 둔 파일은 요청하지 않았고 분모에서 뺐습니다.
+표본의 크기는 이렇습니다. 브랜드를 635곳 조회했고 사이트가 저장된 곳은 165곳, 직접 확인한 곳은 156곳입니다. 인용 상위 100개 도메인 중에서는 92곳의 robots.txt를 확인했습니다. 일부 카테고리의 상위권만 본 것이라 대형 공식 사이트로 쏠려 있고 신뢰구간이 넓습니다. llms.txt 보유율은 직접 확인한 브랜드 사이트 기준인 46%(69/149곳) 하나만 대표값으로 씁니다. 42%와 48%는 순위 구간별 값입니다. robots.txt가 우리에게 막아 둔 파일은 요청하지 않았고 분모에서 뺐습니다.
 
 상관은 인과가 아니며, robots.txt 차단이 학습이나 검색 이용의 허용 여부 또는 법적 효력을 뜻하지도 않습니다. 0~100점인 준비도 점수는 이 앱이 계산한 파생 지표이지 GenRank.com의 점수가 아닙니다. 자세한 내용은 `/about`에 있습니다.
 
@@ -180,7 +180,7 @@ Vercel은 2024-12-17 글에서 당시 GPTBot, ClaudeBot, PerplexityBot 등은 Ja
 
 ## 수집 스크립트가 쓰는 GenRank API 경로
 
-`scripts/`의 수집 스크립트는 분석용 표본을 만들려고 아래 경로를 따로 부릅니다. 화면을 그리는 서버 호출은 위의 “쓴 GenRank API 경로”에 있습니다.
+`scripts/`의 수집 스크립트는 분석용 표본을 만들려고 아래 경로를 따로 부릅니다. 화면을 그리는 서버 호출은 아래 “쓴 GenRank API 경로”에 있습니다.
 
 | 경로 | 용도 |
 |---|---|
@@ -202,6 +202,11 @@ Vercel은 2024-12-17 글에서 당시 GPTBot, ClaudeBot, PerplexityBot 등은 Ja
 | `/check?domain=` | AI 크롤러 9종 허용 여부, 수정안, 같은 카테고리 비교 |
 | `/generate` | robots.txt와 llms.txt 생성기. 입력은 브라우저 안에서만 처리합니다. |
 | `/about` | 출처, 점수 계산, 한계 |
+| `/footnotes`, `/again` | 막은 글이 달린 각주의 명부와 4주째 이어진 자리 |
+| `/kept`, `/lost` | 네 주 내내 달린 각주와 한 주 만에 빠진 각주 |
+| `/same`, `/first` | 같은 글을 달고도 갈린 1위와, 믿는 곳이 1위였던 답 |
+| `/gate`, `/shelf` | 받은 AI 답의 출처 검문과 자주 보는 곳의 출입 |
+| `/write`, `/preview` | 홈페이지용 파일 만들기와 robots.txt 한 줄의 영향 미리 보기 |
 | `/api/og?domain=` | 서버가 다시 점검해 그리는 공유 카드(PNG) |
 | `/crawlers` | 크롤러별 허용과 차단 수, 출처 사이트 지도 |
 | `/llms.txt`, `/llms-full.txt` | 절대 주소 링크를 담은 AI용 안내 파일 |
@@ -246,7 +251,7 @@ SSRF 방어(`src/lib/safe-fetch.ts`)는 다음과 같습니다.
 
 페이지별 title, description, canonical, og:image가 서로 다른지는 서버를 띄운 뒤 `BASE_URL=http://localhost:3000 npm run test:meta`로 확인하며 CI에도 들어 있습니다.
 
-`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 296건을 실행합니다(2026-12-29 기준 295건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다. 주간 갱신 작업이 올리는 커밋에는 CI가 돌지 않고 typecheck, test, build만 거칩니다.
+`npm test`는 Node 내장 테스트 러너로 `src/lib/__tests__/*.test.ts` 301건을 실행합니다(2026-12-29 기준 300건 통과, 1건 건너뜀). 준비도 점수, robots 파서, 생성기 주입 방지, SSRF의 IP와 도메인 판정, 로컬 서버를 띄워 보는 리다이렉트와 크기 및 시간 상한, 호출 제한, 통계 함수 등을 검사합니다. `.github/workflows/ci.yml`은 push와 PR마다 `npm ci`, typecheck, test, build를 차례로 돌린 뒤 서버를 띄워 `test:meta`와 `test:mobile`을 돌립니다. 주간 갱신 작업이 올리는 커밋에는 CI가 돌지 않고 typecheck, test, build만 거칩니다.
 
 `.github/workflows/refresh.yml`은 월요일과 화요일 12:00 KST에, 또는 수동으로 새 측정 주를 확인합니다. 새 주가 있으면 각주와 robots.txt를 다시 읽고 시험과 빌드를 통과할 때만 `data/derived`를 `main`에 커밋합니다. API 키는 저장소 secrets의 `GENRANK_API_KEY`를 쓰고 없으면 건너뜁니다. 2027-01-12부터 19일까지는 갱신을 멈춥니다.
 

@@ -64,6 +64,16 @@ export const PAGES = {
     description: "질문에서 이름 하나를 고르면 여섯 AI가 주마다 맨 앞에 그 이름을 부른 답에만 불이 켜져요. 같은 AI도 다음 주에는 자주 바꿔 불러요. 출처 GenRank.com.",
     image: "/card/first",
   },
+  "/draw": {
+    title: "AI가 단 출처 100개, 3주 뒤 몇 개 남을까: 답을 보기 전에 그려 보기",
+    description: "AI 답에 달린 출처가 주마다 얼마나 남는지 창 100개를 켜고 끄며 먼저 그려 보고 실제 네 주 기록과 겹쳐 봐요. 출처 GenRank.com.",
+    image: "/card/draw",
+  },
+  "/guard": {
+    title: "오늘은 내가 AI 봇의 문지기: robots.txt 읽고 들이거나 돌려보내기",
+    description: "실제 사이트의 robots.txt 한 줄을 읽고 찾아온 AI 봇을 들일지 돌려보낼지 정하는 짧은 놀이예요. 돌려보냈을 글이 AI 답의 출처였는지 마지막에 알려 줘요. 출처 GenRank.com.",
+    image: "/card/guard",
+  },
   "/lost": {
     title: "AI 각주 분실물 보관소: 한 주 만에 빠진 글",
     description: "지난주 AI 답의 각주였다가 이번 주 같은 질문에는 다시 달리지 않은 글을 맡아 두고, 내 사이트 주소로 찾을 수 있어요. 출처 GenRank.com.",

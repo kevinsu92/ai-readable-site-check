@@ -26,6 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/lost`, lastModified: noted, priority: 0.7 },
     { url: `${SITE_URL}/same`, lastModified: noted, priority: 0.7 },
     { url: `${SITE_URL}/first`, lastModified: noted, priority: 0.7 },
+    { url: `${SITE_URL}/draw`, lastModified: noted, priority: 0.7 },
+    { url: `${SITE_URL}/guard`, lastModified: noted, priority: 0.7 },
     { url: `${SITE_URL}/gate`, lastModified: noted, priority: 0.8 },
     { url: `${SITE_URL}/preview`, lastModified: noted, priority: 0.7 },
     ...getIssues().list.map((i) => ({ url: `${SITE_URL}/footnotes/week/${i.week.week}`, lastModified: i.week.week === notes.weekStart ? noted : now, priority: 0.5 })),
