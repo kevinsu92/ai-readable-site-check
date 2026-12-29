@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { reflectDay, monthDay } from "@/lib/date";
 import { genrankQuestionUrl } from "@/lib/genrank";
+import { brief } from "@/lib/footnotes/brief";
 import { sinceSaved, type Cite, type QuestionWeek, type Saved } from "@/lib/footnotes/question-weeks";
 
 const KEY = "aisite.watch.v1"; // 브라우저 안에만 저장(서버로 보내지 않음)
@@ -106,7 +107,7 @@ export default function QuestionWatch({ first }: { first: QuestionWeek }) {
         </label>
       )}
       <p className="qw-head" data-testid="question-sum">{short(now)}: 새로 {now.fresh}, 빠짐 {now.gone} <a href={genrankQuestionUrl(now.slug)} rel="noopener">GenRank.com 원문</a></p>
-      <p>&ldquo;{now.text}&rdquo; {monthDay(now.prevWeek)} 주에서 {monthDay(now.week)} 주 사이에 새로 달린 글 {now.fresh}, 빠진 글 {now.gone}, 남은 글 {now.kept}</p>
+      <p>&ldquo;{brief(now.text)}&rdquo; {monthDay(now.prevWeek)} 주에서 {monthDay(now.week)} 주 사이에 새로 달린 글 {now.fresh}, 빠진 글 {now.gone}, 남은 글 {now.kept}</p>
       {since && <p><b>맡긴 {monthDay(mine!.week)} 주 뒤로 새로 {since.fresh}, 빠짐 {since.gone}</b></p>}
       <List head="새로 달림" total={now.fresh} items={now.freshTop} />
       <List head="빠짐" total={now.gone} items={now.goneTop} />
