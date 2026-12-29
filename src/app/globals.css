@@ -24,7 +24,7 @@
   --good:var(--ok);--fair:var(--warn);--poor:var(--stamp);
   /* 간격 스케일 4·8·16·24·40·64 */
   --s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:40px;--s6:64px;
-  --r:6px;--r-ctl:4px;--max:1080px;--read:720px;--hit:44px;
+  --r:0px;--r-ctl:0px;--max:1080px;--read:720px;--hit:44px;
   --font:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
   /* 타입 3단: 제목 · 본문 · 보조 */
@@ -1165,3 +1165,23 @@ table.bfront tr>:last-child>*{background:var(--card)}
 .ft-grid td{height:52px;padding:4px;border:1px solid #6b6455;text-align:center;overflow-wrap:anywhere;color:#cfc7b6;background:none}
 .ft-grid td.on{background:#e8b84a;border-color:#e8b84a;color:#171512;font-weight:800}
 .ft-num{font-size:20px;line-height:1.5;font-weight:700}.ft-num b{font-size:40px;line-height:1.1;color:var(--stamp)}
+/* 적기 전의 한 줄 안내와 "누구에게 닫혔나"를 한 줄에 둔다 */
+@media (min-width:386px) and (max-width:520px){.homecheck.home .bld-live:has(.bld-live-idle){text-align:right;height:22px;margin:0 0 -22px}.bld-live .bld-live-idle{margin:0;font-size:12.5px;line-height:22px}.bld-live-idle i{margin-right:5px}
+.homecheck.home .bld-who{margin-top:0}.homecheck.home .bld-who legend{font-size:12.5px;line-height:22px}}
+
+.libcard .cardfoot{border-top:0;padding-top:0}
+
+/* 다섯 수 바로 옆의 원문. 보이는 글씨보다 누르는 곳을 위로 넓힌다 */
+.bld-who legend a{position:relative;display:inline-block;font-weight:400;margin-left:4px}.bld-who legend a::after{content:"";position:absolute;inset:-22px 0 -4px}
+
+
+/* 숫자 상자 대신 문장과 줄로 읽힌다 */
+.mine-say{margin:var(--s2) 0 var(--s3);padding-top:var(--s2);border-top:2px solid var(--ink);font-size:21px;line-height:1.55;font-weight:700;letter-spacing:-.02em;word-break:keep-all}
+.mine-say b{font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-.05em}.mine-say b.shut{color:var(--stamp)}
+.mine-say span{display:block}.mine-say small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--mute)}
+.bld-who{grid-template-columns:1.35fr .85fr 1.1fr 1fr 1.2fr}
+.bld-who span{flex-direction:row;gap:4px;font-size:13px;white-space:nowrap}.bld-who b{font-size:14px}
+@media (max-width:359px){.bld-who span{font-size:11.5px;gap:2px}.bld-who b{font-size:12.5px}}
+/* 비어 보이던 도장 자리에 할 일을 적는다 */
+.ticket:not([data-stamped]) .tk-stamp{position:relative}.ticket:not([data-stamped]) .tk-stamp::after{content:"여기일까";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:500}
+.mine-panes{margin:var(--s1) 0 var(--s3);font-size:14px;font-weight:700}

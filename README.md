@@ -52,7 +52,7 @@ npm run typecheck && npm test
 
 ## 휴대폰 첫 화면 (390px)
 
-위에서부터 발견 제목, 근거 수와 원문 링크, 예보 한 줄, 주소 입력창, 건물 순서의 한 단입니다. 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이고 320px에서는 제목, 입력창, 확인 단추가 640px 안에 듭니다. 좌우 여백 16px, 입력칸과 확인 단추 52px 이상, 누르는 곳 44px 이상입니다. 21개 화면을 320px과 390px에서 재면 가로 넘침 0, 44px 미만 0입니다(2026-12-29, 사람이 올리는 push마다 `src/lib/__tests__/mobile.check.mjs`). 아래 그림의 수는 2026-12-27 주 값입니다.
+위에서부터 발견 제목, 근거 수와 원문 링크, 예보 한 줄, 주소 입력창, 건물 순서의 한 단입니다. 390×844에서는 예시 주소와 방문객 고르기까지 한 화면에 보이고 320px에서는 제목, 입력창, 확인 단추가 640px 안에 듭니다. 좌우 여백 16px, 입력칸과 확인 단추 52px 이상, 누르는 곳 44px 이상입니다. 25개 화면을 320px과 390px에서 재면 가로 넘침 0, 44px 미만 0입니다(2026-12-29, 사람이 올리는 push마다 `src/lib/__tests__/mobile.check.mjs`). 아래 그림의 수는 2026-12-27 주 값입니다.
 
 <p>
 <img src="docs/media/typing-windows.gif" width="240" alt="주소 칸에 genrank.com을 적는 동안 건물에서 그 사이트의 글이 꽂힌 창만 남는 장면. 출처 GenRank.com">
@@ -61,14 +61,14 @@ npm run typecheck && npm test
 ```text
 AI가 자기 봇에게 오지 말라고 적은 글을 각주로 달았어요
 12월 27일 주 답 252개 중 12개가 그랬어요. 읽었다는 뜻은 아니에요. GenRank.com 원문
-예보. 12월 27일 주 각주의 28~34%가 다음 주 같은 AI의 같은 질문에도 달릴 거예요. 1월 5일 채점. 맞을까요? 네 아니요
+예보. 12월 27일 주 각주 28~34%가 다음 주 같은 답에도 달려요. 1월 5일 채점. 맞을까요? 네 아니요
 내 사이트 점검
 배포 전날, AI 각주에 내 글이 실렸는지 확인
 [ 내 사이트 주소                ] [확인]
 유아 책상 의자 답에 새 각주 14개, 다음 확인 1월 5일 +
 예시: [이 사이트] [GenRank]
 AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요) +
-누구에게 닫혔나
+누구에게 닫혔나 GenRank.com, 12월 27일 주
 [하나라도 59][구글 2][네이버 12][GPT 56][Claude 56]
 ▟ 창 765개짜리 건물. 켜진 창은 열림, 붉은 덧문은 닫힘 ▙
 막은 글을 단 12개 답 가운데 3개는 같은 질문, 같은 AI가 4주째예요.
@@ -182,7 +182,7 @@ node ai-bots.mjs example.com
 
 ## 검색에 열리는 주소
 
-질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-29 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 233개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 233개 주소 어디에도 noindex가 없고 질문과 분야 화면은 빌드할 때, 브랜드 화면은 처음 방문할 때 서버에서 HTML을 만듭니다.
+질문, 분야, 브랜드, 측정 주마다 주소가 따로 있고 서버가 만든 HTML에 제목과 본문이 들어 있습니다. 2026-12-29 배포본의 [sitemap.xml](https://ai-readable-site-check.vercel.app/sitemap.xml)은 235개 주소이고 title과 description, canonical, og:image가 주소마다 다릅니다. 주소 목록은 `src/app/sitemap.ts`, 크롤러 허용 규칙은 `src/app/robots.ts`, 공유 그림은 `opengraph-image.tsx`와 `src/app/card`가 만듭니다. 235개 주소 어디에도 noindex가 없고 질문과 분야 화면은 빌드할 때, 브랜드 화면은 처음 방문할 때 서버에서 HTML을 만듭니다.
 
 | 주소 | 수 | 열어 보기 | title을 만드는 코드 |
 |---|---|---|---|
@@ -190,7 +190,7 @@ node ai-bots.mjs example.com
 | `/footnotes/week/{주}` | 4 | [12월 27일 주](https://ai-readable-site-check.vercel.app/footnotes/week/2026-12-27) | `src/app/footnotes/week/[week]/page.tsx` |
 | `/category/{분야}` | 8 | [패션 잡화](https://ai-readable-site-check.vercel.app/category/products-fashion-accessories) | `src/app/category/[key]/page.tsx` |
 | `/brand/{브랜드}` | 165 | [Patagonia](https://ai-readable-site-check.vercel.app/brand/patagonia-2) | `src/app/brand/[slug]/page.tsx` |
-| 고정 화면 | 14 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate), [답 검문소](https://ai-readable-site-check.vercel.app/gate) | `src/lib/page-meta.ts` |
+| 고정 화면 | 16 | [차단 확인](https://ai-readable-site-check.vercel.app/check), [생성기](https://ai-readable-site-check.vercel.app/generate), [답 검문소](https://ai-readable-site-check.vercel.app/gate) | `src/lib/page-meta.ts` |
 
 [robots.txt](https://ai-readable-site-check.vercel.app/robots.txt)는 GPTBot, ClaudeBot 같은 AI 크롤러를 이름으로 허용하고 [llms.txt](https://ai-readable-site-check.vercel.app/llms.txt)에 주요 주소를 적었습니다.
 

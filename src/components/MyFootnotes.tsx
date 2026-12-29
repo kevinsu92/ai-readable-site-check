@@ -1,5 +1,6 @@
 import EmptyState from "@/components/EmptyState";
 import { monthDay } from "@/lib/date";
+import Facade from "./Facade";
 import WatchLinks from "./WatchLinks";
 import Link from "next/link";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
@@ -40,16 +41,18 @@ export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m:
   const rows = group(m.hits, fresh);
   const domain = host.replace(/^www\./, "");
   const pages = new Set(m.hits.map((h) => h.url)).size;
+  const down = new Set(m.hits.filter((h) => h.shut).map((h) => h.url)).size;
   const stayed = (keptDomains as Record<string, number>)[domain];
   const list = (items: typeof rows) => <ul>{items.map((g) => <Hit key={g.h.key} g={g} />)}</ul>;
   return (
     <div className="mine" data-testid={only === "rest" ? "my-footnotes-rest" : "my-footnotes"}>
       {only !== "rest" && <p className="mine-h">{monthDay(m.week)} 주 AI 답 {m.answers}개의 각주를 살펴봤어요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
       {only === "rest" ? null : m.hits.length === 0 ? <p className="mine-zero">이 사이트가 실린 횟수 <b data-testid="mine-hits">0번</b></p> : (
-        <dl className="mine-num">
-          <div><dt>이 사이트가 실린 횟수</dt><dd data-testid="mine-hits">{m.hits.length}번</dd>{pages < m.hits.length && <dd className="mine-pages">{`서로 다른 글 ${pages}쪽`}</dd>}</div>
-          <div><dt>그중 그 AI에게 막아 둔 글</dt><dd>{m.shut}번</dd></div>
-        </dl>
+        <>
+        <p className="mine-say"><span>AI 각주에 <b data-testid="mine-hits">{m.hits.length}번</b> 실렸고</span> <span>막아 둔 AI에 실린 건 <b className="shut">{m.shut}번</b>이에요.</span>{pages < m.hits.length && <small>{`서로 다른 글로는 ${pages}쪽이에요.`}</small>}</p>
+        <Facade cols={16} parts={[["shut", down], ["lit", pages - down]]} />
+        <p className="mine-panes">AI 답에 꽂힌 내 창 {pages}개{down ? `, 덧문 내린 창 ${down}개` : ", 덧문 내린 창은 없어요"}</p>
+        </>
       )}
       {only !== "rest" && stayed && <p className="tap"><Link href={`/kept#d-${domain}`}>12월 4주 내내 남은 글 {stayed}건, 기록 보기</Link></p>}
       {only !== "head" && <>

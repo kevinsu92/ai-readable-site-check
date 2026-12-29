@@ -20,6 +20,13 @@ export function RankReadyChart({ points, caption }: { points: Pt[]; caption: str
     if (n === 1) return <path key={i} d={`M${cx} ${cy - 5}l5 5-5 5-5-5z`} fill="none" stroke={col} strokeWidth="1.5" />;
     return <path key={i} d={`M${cx - 4} ${cy - 4}l8 8M${cx + 4} ${cy - 4}l-8 8`} stroke={col} strokeWidth="1.8" strokeLinecap="round" />;
   };
+  // 같은 줄에서 겹치는 점은 위아래로 비켜 놓는다
+  const put: { cx: number; n: number; d: number }[] = [];
+  for (const p of [...pts].sort((a, b) => a.rank - b.rank)) {
+    const cx = x(p.rank);
+    const d = [0, -11, 11, -22].find((v) => !put.some((q) => q.n === p.n && q.d === v && Math.abs(q.cx - cx) < 10)) ?? 0;
+    put.push({ cx, n: p.n, d });
+  }
   const id = "rrc";
   return (
     <figure className="chart">
@@ -35,7 +42,7 @@ export function RankReadyChart({ points, caption }: { points: Pt[]; caption: str
           <text key={r} x={x(r)} y={H - 12} textAnchor="middle" fontSize="12" fill="var(--ink-2)">{r}위</text>
         ))}
         <text x={L} y={12} fontSize="11.5" fill="var(--ink-2)">열림 표시 수 (robots, sitemap, llms.txt)</text>
-        {pts.map((p, i) => shape(p.n, x(p.rank) + ((i * 7) % 5) - 2, y(p.n) + (((i * 5) % 7) - 3), i))}
+        {put.map((p, i) => shape(p.n, p.cx, y(p.n) + p.d, i))}
       </svg>
       <ul className="legend" aria-label="범례">
         <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--ok)" /></svg> 3칸 모두</li>

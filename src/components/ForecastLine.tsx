@@ -13,7 +13,7 @@ const ledger = log as Round[];
 export default function ForecastLine() {
   const open = !f.actual && !f.missed;
   const last = open ? ledger.at(-1) : f;
-  if (!last) return <p className="h1-fc" data-testid="forecast"><b>예보.</b> {monthDay(f.base)} 주 각주의 <span className="nw">{`${f.low}~${f.high}%가`}</span> 다음 주 같은 AI의 같은 질문에도 달릴 거예요. <a href="/about#forecast">{`${monthDay(reflectDay(f.base))} 채점`}</a>. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a>.<ForecastGuess target={f.target} /></p>;
+  if (!last) return <p className="h1-fc" data-testid="forecast"><b>예보.</b> {monthDay(f.base)} 주 각주 <span className="nw">{`${f.low}~${f.high}%가`}</span> 다음 주 같은 답에도 달려요. <a href="/about#forecast">{`${monthDay(reflectDay(f.base))} 채점`}</a>. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a>.<ForecastGuess target={f.target} /></p>;
   const v = verdict(last);
   return (
     <p className="h1-fc" data-testid="forecast">

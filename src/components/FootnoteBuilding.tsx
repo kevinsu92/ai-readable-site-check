@@ -93,7 +93,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
       {door && <div className="bld-door-slot">{door}<MyStrip host={typed.host} lit={typed.lit} week={week} shutNow={typed.lit.filter((w) => w[1] & bit).length} classOf={shutClass} /></div>}
       <div className="bld-face">
       <fieldset className={chose ? "bld-who" : "bld-who quiet"}>
-        <legend>누구에게 닫혔나</legend>
+        <legend>누구에게 닫혔나 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com, {week} 주</a></legend>
         {([["any", "하나라도"], ...VISIT] as [Who, string][]).map(([f, name]) => (
           <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); setChose(true); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
         ))}

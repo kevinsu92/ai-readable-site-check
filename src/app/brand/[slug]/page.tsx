@@ -108,10 +108,18 @@ export default async function BrandPage({ params }: P) {
               <Stamp3 stamps={stamps(reading)} labels />
               <Badge score={score} reading={reading} />
             </div>
-            <p data-testid="score-kind"><b>GenRank가 읽은 값으로 이 앱이 계산한 {score}점</b>. {grade(score) === "poor" && crawlerCounts(reading).closed === 0 && missingFiles(reading).length > 0 ? `막은 크롤러는 없고 ${joinFiles(missingFiles(reading))} 파일이 없어서 낮아요. ` : ""}</p>
-            <p className="hint" data-testid="score-basis">
-              열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트의 robots.txt와 llms.txt, sitemap으로 AI 크롤러 9종을 따진 값이에요. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 때와 방법이 달라 다를 수 있어요.
-            </p>
+            <p data-testid="score-kind"><b>GenRank가 읽은 값으로 이 앱이 계산한 {score}점</b>. {grade(score) === "poor" && crawlerCounts(reading).closed === 0 && missingFiles(reading).length > 0 ? `${crawlerCounts(reading).unknown ? "크롤러를 막았는지는 확인하지 못했고" : "막은 크롤러는 없고"} ${joinFiles(missingFiles(reading))} 파일이 없어서 낮아요. ` : ""}</p>
+            {todo.length > 0 && (
+              <>
+                <h2>이어 할 일</h2>
+                <ul>{todo.map((t) => <li key={t}>{t}</li>)}</ul>
+                <p className="brand-cta">
+                  {b.host && <Link className="btn ghost" href={`/check?domain=${encodeURIComponent(b.host)}`}>{b.host} 직접 점검</Link>}{" "}
+                  <Link className="btn" href="/generate">수정 파일 만들기</Link>
+                </p>
+              </>
+            )}
+            <h2>봇마다 어떻게 읽었나</h2>
             <div className="tablewrap">
               <table className="crawltable bfront">
                 <caption className="sr">AI 크롤러별 허용 상태</caption>
@@ -129,16 +137,11 @@ export default async function BrandPage({ params }: P) {
                 </tbody>
               </table>
             </div>
-            {todo.length > 0 && (
-              <>
-                <h2>이어 할 일</h2>
-                <ul>{todo.map((t) => <li key={t}>{t}</li>)}</ul>
-                <p className="brand-cta">
-                  {b.host && <Link className="btn ghost" href={`/check?domain=${encodeURIComponent(b.host)}`}>{b.host} 직접 점검</Link>}{" "}
-                  <Link className="btn" href="/generate">수정 파일 만들기</Link>
-                </p>
-              </>
-            )}
+            <details className="src-fold"><summary>점수를 낸 방법</summary>
+            <p className="hint" data-testid="score-basis">
+              열림 점수 {score}점은 GenRank가 {lo.status.source === "live" ? "최근 알려 준" : `${fmtReadRange(getDataset().meta.reading_measured)}에 읽은 저장본의`} 이 사이트의 robots.txt와 llms.txt, sitemap으로 AI 크롤러 9종을 따진 값이에요. 지금 이 서버가 직접 읽는 <a href={`/check?domain=${encodeURIComponent(b.host ?? "")}`}>점검 결과</a>는 읽는 때와 방법이 달라 다를 수 있어요.
+            </p>
+            </details>
           </>
         )}
         <StatusLine s={lo.status} every="24시간" href={genrankBrandUrl(b.slug)} what="순위와 사이트 읽기 결과" />

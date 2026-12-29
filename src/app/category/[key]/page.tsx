@@ -85,10 +85,12 @@ export default async function CategoryPage({ params }: P) {
         <EmptyState id="category-sample"><p>지금 순위는 <a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>에서 볼 수 있어요.</p><p><Link className="btn" href="/categories">다른 카테고리 보기</Link></p></EmptyState>
       ) : (
         <>
-          <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 열림 표시가 많나? (측정 ${pts.length}곳)`} />
+          <RankReadyChart points={pts} caption={gap === null ? `AI 순위와 열림 표시 (측정 ${pts.length}곳)` : Math.abs(gap) < 10 ? `순위가 높다고 더 열려 있지는 않았어요 (측정 ${pts.length}곳)` : gap > 0 ? `순위가 높은 곳이 더 열려 있었어요 (측정 ${pts.length}곳)` : `순위가 낮은 곳이 오히려 더 열려 있었어요 (측정 ${pts.length}곳)`} />
           <p className="source"><a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>, {week} 주</p>
           <p className="hint">창 세 칸은 차례로 robots.txt, sitemap, llms.txt예요. 켜진 창은 열림, 빈 창틀은 파일 없음이고 다른 표시는 일부만 막았거나 확인하지 못한 곳이에요.</p>
+          <details className="src-fold"><summary>이 표에 든 곳</summary>
           <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나와요. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페나 스포츠 브랜드)가 낮은 순위에 올라 있을 수 있어요.</p>
+          </details>
           <ol className="cards">
             {rows.map((r) => (
               <li key={r.id} className="bookcard">
