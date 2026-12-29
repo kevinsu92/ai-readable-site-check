@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Crumbs } from "@/components/ui";
+import { pageMeta } from "@/lib/page-meta";
+import { genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
+import { day, kept, shortPath, type Kept } from "@/lib/footnotes/kept";
+
+const title = "4주 개근 AI 각주";
+const description = `${day(kept.weeks[0])}부터 ${day(kept.weeks[3])} 주까지 네 번 모두 같은 질문의 같은 AI 답에 달린 글 ${kept.items.length}개의 기록이에요.`;
+export const metadata: Metadata = pageMeta("/kept");
+
+export default function KeptPage() {
+  const by = new Map<string, Kept[]>();
+  for (const i of kept.items) by.set(i.slug, [...(by.get(i.slug) ?? []), i]);
+  const anchored = new Set<string>();
+  const anchor = (i: Kept) => (anchored.has(i.domain) ? undefined : (anchored.add(i.domain), `d-${i.domain}`));
+  return (
+    <>
+      <Crumbs items={[{ href: "/", label: "홈" }, { label: title }]} />
+      <h1>12월에 4주 내내 안 빠진 각주</h1>
+      <p>{description} {day(kept.weeks[3])} 주 각주 {kept.total.toLocaleString("ko-KR")}개 가운데 남은 것이에요.</p>
+      <p className="hint">AI의 답은 주마다 바뀌어요. 여기 있다고 더 좋은 글이라는 뜻은 아니고 순서도 순위가 아니에요. 질문 42개만 본 표본이에요. 원문: <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
+      {[...by.values()].map((items) => (
+        <section key={items[0].slug}>
+          <h2>{items[0].question}</h2>
+          <p className="kept-src tap"><a href={genrankQuestionUrl(items[0].slug)} rel="noopener">GenRank.com 이 질문</a></p>
+          <ul className="kept">
+            {items.map((i) => (
+              <li key={i.id} id={anchor(i)}>
+                <Link href={`/kept/${i.id}`} prefetch={false}><b>{i.domain}</b> {i.ai}<small>{shortPath(i.url)}</small></Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}

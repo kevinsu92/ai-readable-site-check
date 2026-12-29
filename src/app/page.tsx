@@ -37,7 +37,7 @@ export default async function Home() {
         <div id="check" className="homecheck home">
           <h2 className="sr">내 사이트 점검</h2>
           {/* 서버가 입력창·예시 링크를 첫 HTML 에 렌더링한다. JS 가 없으면 /check?domain= 으로 이동한다. */}
-          <CheckClient embedded selfHost={selfHost()} building={<BuildingHero />} watch={firstQuestion && <QuestionWatch first={firstQuestion} />} />
+          <CheckClient embedded selfHost={selfHost()} building={<BuildingHero watch={firstQuestion && <QuestionWatch first={firstQuestion} />} />} />
           <WeekLine />
         </div>
       </section>

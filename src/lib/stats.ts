@@ -101,7 +101,7 @@ export function probeDate(): string {
 /** 발견마다 ‘무엇을 세었는지’ 한 줄 정의 (정의가 서로 다르므로 각 문장 옆에 같이 보여 준다) */
 export const FINDING_DEF: Record<string, string> = {
   "cited-sources-closed": "막음 = robots.txt 에서 핵심 4종(GPTBot, ClaudeBot, Google-Extended, PerplexityBot) 중 하나 이상이 사이트 전체(Disallow: /)로 차단된 경우만 집계(전체 차단). 일부 경로만 제한한 곳은 제외.",
-  "rank-vs-block": "막음 = GenRank가 읽은 robots.txt 에서 핵심 4종 중 하나라도 closed(차단)로 판독된 경우. 위 ‘사이트 전체 Disallow: /’ 집계와 정의가 다르다.",
+  "rank-vs-block": "막음 = GenRank가 읽은 robots.txt 에서 핵심 4종 중 하나라도 closed(차단)로 판독된 경우. 인용 상위 도메인의 ‘사이트 전체 Disallow: /’ 집계와 정의가 다르다.",
   "llms-no-gap": "보유 = /llms.txt 와 /sitemap.xml 이 직접 확인에서 응답한 경우. 크롤러 차단 정의와 무관.",
   "server-block-top": "거절 = GenRank 수집봇이 사이트 서버에서 403 또는 연결 실패를 받은 경우(robots.txt 규칙과 무관).",
 };
@@ -134,7 +134,7 @@ export function sampleLine(categoryCount?: number, totalCategories = 561): strin
   const top = s.cited_sources?.top100_weighted;
   const cats = categoryCount ?? a.categories_collected ?? a.categories;
   const parts = [`브랜드를 ${a.overviews_collected ?? "—"}곳 조회했고 사이트가 저장된 곳은 ${a.brands_with_site ?? "—"}곳, 직접 확인한 곳은 ${a.probed_reachable ?? "—"}곳`];
-  if (top) parts.push(`인용 상위 ${top.domains}개 도메인 중 robots.txt 확인 ${top.robots_found.k}`);
+  if (top) parts.push(`인용 상위 ${top.domains}개 도메인 중 robots.txt 파일이 있는 곳 ${top.robots_found.k}`);
   parts.push(`표본 브랜드가 있는 카테고리 ${cats ?? "—"}개(전체 ${s.total_categories ?? totalCategories}개 중)`);
   return parts.join(". ");
 }

@@ -25,7 +25,7 @@ import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib
 
 export function generateMetadata(): Metadata {
   const s = summarize(getFootnotes().sheets);
-  return pageMeta("/footnotes", { description: `AI 답변 ${s.answers}개가 단 각주를 사이트의 robots.txt와 대조했어요. 각주를 단 AI의 검색 봇을 막아 둔 글이 ${s.shutPages}쪽 있었어요.` });
+  return pageMeta("/footnotes", { description: `AI 답변 ${s.answers}개가 단 각주를 사이트의 robots.txt와 대조했어요. ${s.answersWithShut}개 답이 자기 검색 봇을 막아 둔 글을 각주로 달았어요.` });
 }
 
 export default function FootnotesPage() {
@@ -50,9 +50,9 @@ export default function FootnotesPage() {
   return (
     <>
       <h1>AI 출입 명부</h1>
-      <p className="door-num">각주를 단 AI의 검색 봇에게 &ldquo;들어오지 마세요&rdquo;라고 적어 둔 글이 <b>{s.shutPages}쪽</b> 있었어요. {d.weekStart} 주 답변이고 robots.txt는 {d.robotsReadOn}에 읽었어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
-      {building.week === d.weekStart && building.anyShut > s.shutPages && <p className="hint" data-testid="home-count">{s.shutPages}쪽은 답한 그 AI의 봇에게 막힌 글이고, 그런 글을 단 답은 {s.answers}개 중 {s.answersWithShut}개예요. 첫 화면 건물의 {building.anyShut}쪽은 누가 달았든 Claude, GPT, 구글, 네이버 중 하나에게라도 닫힌 글이라 더 많아요.</p>}
+      <p className="door-num">{d.weekStart} 주 답 {s.answers}개 중 <b>{s.answersWithShut}개</b>가 자기 검색 봇에게 &ldquo;들어오지 마세요&rdquo;라고 적어 둔 글을 각주로 달았어요. 그 글을 아래 장부에 적었어요. robots.txt는 {d.robotsReadOn}에 읽었어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
       {quiz && <Ticket t={quiz} names={quiz.week === d.weekStart} />}
+      {building.week === d.weekStart && building.anyShut > s.shutPages && <p className="hint" data-testid="home-count">{s.shutPages}쪽은 답한 그 AI의 봇에게 막힌 글이고, 그런 글을 단 답은 {s.answers}개 중 {s.answersWithShut}개예요. 첫 화면 건물의 {building.anyShut}쪽은 누가 달았든 Claude, GPT, 구글, 네이버 중 하나에게라도 닫힌 글이라 더 많아요.</p>}
       {shared.pages > 0 && <p data-testid="overlap">{d.weekStart} 주에 GenRank가 AI 여섯 곳에 물은 질문 {d.sheets.length}개를 하나씩 세면 각주 {shared.pages.toLocaleString("ko-KR")}건 가운데 {shared.single.toLocaleString("ko-KR")}건은 한 AI만 단 주소였어요. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>}
       {last?.diff && (
         <section aria-labelledby="week-h" data-testid="week-strip">
@@ -124,7 +124,7 @@ function Limits({ readOn, questions }: { readOn: string; questions: number }) {
       <p>
         레딧은 <a href="https://openai.com/index/openai-and-reddit-partnership/" rel="noopener">OpenAI</a>와 <a href="https://blog.google/inside-google/company-announcements/expanded-reddit-partnership/" rel="noopener">Google</a>이 2024년에 데이터 이용 제휴를 발표해 robots.txt만 보고는 판단할 수 없어서 모든 AI의 집계에서 뺐어요.
       </p>
-      <p>정정이나 제외를 원하시면 아래 문의로 알려 주세요.</p>
+      <p>정정이나 제외를 원하시면 <a href="https://github.com/kevinsu92/ai-readable-site-check/issues" rel="noopener">GitHub 이슈</a>로 알려 주세요.</p>
     </section>
   );
 }

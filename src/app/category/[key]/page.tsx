@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   // 설명의 점수는 본문과 같은 줄에서 계산한다
   const s = categorySummary(key, (await rankedRows(key)).rows);
   const title = isThinCategory(key) ? `${c.name} AI 추천 브랜드의 AI 크롤러 준비도` : `${c.name} AI 추천 브랜드 ${s.rows}곳, AI 크롤러에 열려 있을까`;
-  const description = `AI가 ${c.name} 카테고리에서 추천한 브랜드 ${s.rows}곳 중 ${s.measured}곳의 robots.txt, llms.txt, sitemap 상태를 모았습니다. 상위권 평균 ${s.topAvg ?? "—"}점이고 하위권 평균 ${s.bottomAvg ?? "—"}점입니다. 출처 GenRank.com.`;
+  const description = `AI가 ${c.name} 카테고리에서 추천한 브랜드 ${s.measured === s.rows ? `${s.rows}곳의` : `${s.rows}곳 중 ${s.measured}곳의`} robots.txt, llms.txt, sitemap 상태를 모았습니다. 상위권 평균 ${s.topAvg ?? "—"}점이고 하위권 평균 ${s.bottomAvg ?? "—"}점입니다. 출처 GenRank.com.`;
   return { title, description, alternates: { canonical: `/category/${key}` }, openGraph: { ...OG, type: "article", title, description, url: `/category/${key}` }, ...(isThinCategory(key) ? { robots: { index: false, follow: true } } : {}) };
 }
 
@@ -82,7 +82,6 @@ export default async function CategoryPage({ params }: P) {
         {" "}<span className="source"><a href={genrankCategoryUrl(key)} rel="noopener">GenRank.com 원문</a>, {week} 주</span>
       </p>
       <SampleBanner />
-      <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나옵니다. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페나 스포츠 브랜드)가 낮은 순위에 올라 있을 수 있습니다.</p>
       {rows.length === 0 ? (
         <EmptyState id="category-sample"><p>지금 순위는 <a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>에서 볼 수 있어요.</p><p><Link className="btn" href="/categories">다른 카테고리 보기</Link></p></EmptyState>
       ) : (
@@ -90,6 +89,7 @@ export default async function CategoryPage({ params }: P) {
           <RankReadyChart points={pts} caption={`${c.name}: AI 순위가 높을수록 열림 표시가 많나? (측정 ${pts.length}곳)`} />
           <p className="source"><a href={genrankCategoryUrl(key)} rel="noopener">원문: GenRank.com {c.name} 순위</a>, {week} 주</p>
           <p className="hint">동그라미 세 개는 차례로 robots.txt, sitemap, llms.txt예요. 초록은 열림, 빈 원은 파일 없음이고 다른 표시는 일부만 막았거나 확인하지 못한 곳이에요.</p>
+          <p className="hint" data-testid="category-note">표에는 GenRank의 이 카테고리 순위 중 사이트를 읽은 표본만 순위 그대로 나옵니다. GenRank 순위는 AI 답변이 이 카테고리 질문에서 언급한 브랜드 전체를 포함하므로, 다른 업종 브랜드(예: 카페나 스포츠 브랜드)가 낮은 순위에 올라 있을 수 있습니다.</p>
           <ol className="cards">
             {rows.map((r) => (
               <li key={r.id} className="bookcard">

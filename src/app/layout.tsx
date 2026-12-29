@@ -39,6 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <nav aria-label="주요 메뉴">
             <Link href="/footnotes">막았는데 실림</Link>
             <Link href="/write">올리기 전에</Link>
+            <Link href="/gate">답 검문소</Link>
             <Link href="/preview">이 줄 올리면</Link>
             <Link href="/check">내 사이트 점검</Link>
           </nav>

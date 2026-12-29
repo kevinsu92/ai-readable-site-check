@@ -41,7 +41,7 @@ export default function SourceMap({ compact = false }: { compact?: boolean }) {
         <p data-testid="cited-fact"><b>{factLead(fact)}</b> <small style={{ display: "block", color: "var(--mute)" }}>{factWhy(fact)}</small></p>
       )}
       <p className="lead">
-        GenRank.com 에서 AI 답변이 가장 많이 인용한 국내 도메인 {top.domains}곳 가운데 robots.txt 를 확인한 {r.n}곳 중 <b className="num">{r.k}곳({pct(r.rate)}, 95% 신뢰구간 {ciText(r)})</b>이 핵심 AI 크롤러 4종 중 하나 이상을 <b>사이트 전체(Disallow: /)</b>로 막았습니다. 이 숫자가 아래 막대의 ‘전체 차단’입니다. 차단 여부는 <b>robots.txt 기준</b>이며 학습이나 검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
+        GenRank.com 에서 AI 답변이 가장 많이 인용한 국내 도메인 {top.domains}곳 가운데 robots.txt 파일이 있는 {r.n}곳 중 <b className="num">{r.k}곳({pct(r.rate)}, 95% 신뢰구간 {ciText(r)})</b>이 핵심 AI 크롤러 4종 중 하나 이상을 <b>사이트 전체(Disallow: /)</b>로 막았습니다. 이 숫자가 아래 막대의 ‘전체 차단’입니다. robots.txt 가 없는 곳은 막대에서 ‘차단 없음’에 넣었고 이 {r.n}곳에는 들지 않아요. 차단 여부는 <b>robots.txt 기준</b>이며 학습이나 검색 이용 허용 여부나 법적 효력을 뜻하지 않습니다.
       </p>
       <p className="hint">도메인 이름은 인터넷에 공개된 사이트의 주소라 그대로 표시하며, 특정 사이트를 평가하려는 것이 아닙니다. robots.txt 확인일 {probed} KST.</p>
 

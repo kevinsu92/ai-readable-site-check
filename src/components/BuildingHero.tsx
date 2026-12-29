@@ -1,5 +1,6 @@
 import Link from "next/link";
 import raw from "../../data/derived/building.json";
+import { kept } from "@/lib/footnotes/kept";
 import doorWeeks from "../../data/derived/door-weeks.json";
 import FootnoteBuilding from "./FootnoteBuilding";
 import ForecastLine from "./ForecastLine";
@@ -10,8 +11,11 @@ import { view } from "@/lib/footnotes/building-view";
 import { homeHeadline } from "@/lib/home-headline";
 import type { Building } from "@/lib/footnotes/building";
 import {genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
-import { monthDay } from "@/lib/date";
+import { monthDay, reflectDay } from "@/lib/date";
+import forecast from "../../data/derived/forecast.json";
 import { brief } from "@/lib/footnotes/brief";
+import { again, RUN } from "@/lib/footnotes/again";
+import type { Week } from "@/lib/footnotes/weekly";
 
 const b = raw as unknown as Building;
 const last = doorWeeks.weeks[doorWeeks.weeks.length - 1];
@@ -22,14 +26,19 @@ const fresh = b.floors.flatMap((f) => f.windows).filter((w) => w.shut && !w.prev
 /** 첫 화면 숫자가 나온 질문. 같은 질문은 한 번만 적는다. */
 const asked = [...new Map(last.cases.filter((c) => Object.values(c.doors).includes("shut")).map((c) => [c.slug, c.text]))];
 
+/** 최근 주까지 네 주 넘게 막은 글이 이어진 질문과 AI 의 짝 */
+const seats = again(doorWeeks.weeks as unknown as Week[]).seats;
+const stayed = seats.length;
+/** 이어진 주가 모두 같으면 "4주째", 더 긴 곳이 섞이면 "4주 넘었어요" */
+const run = seats.every((s) => s.weeks.length === seats[0].weeks.length) ? `${seats[0]?.weeks.length}주째예요` : `${RUN}주 넘었어요`;
+
 /** 홈 첫 화면의 제목과 수치 문장. 서버 HTML 에 글로 적는다. */
 export function BuildingTitle() {
   return (
     <>
       {/* 닫힘의 색을 제목의 그 말에도 */}
       <h1>{homeHeadline.split("오지 말라고").flatMap((t, i) => (i ? [<em key={i}>오지 말라고</em>, t] : [t]))}</h1>
-      <p className="h1-src">{monthDay(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. 읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 원문</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>}</p>
-      <ForecastLine />
+      <p className="h1-src">{monthDay(last.week)} 주 답 {last.answers}개 중 <b>{last.answersWithShut}개</b>가 그랬어요. {stayed > 0 && <><Link href="/again">{stayed}개는 같은 질문, 같은 AI가 {run}</Link>. </>}읽었다는 뜻은 아니에요. {example ? <a href={genrankQuestionUrl(example.slug)} rel="noopener">GenRank.com 원문</a> : <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a>} <a href="#forecast">{`${monthDay(reflectDay(forecast.base))} 예보 채점`}</a></p>
     </>
   );
 }
@@ -76,16 +85,21 @@ function BlogFind() {
   );
 }
 
-export default function BuildingHero() {
+export default function BuildingHero({ watch }: { watch?: React.ReactNode }) {
   return (
     <div className="bldwrap">
       <FootnoteBuilding week={monthDay(b.week)} v={view(b)} shut={b.shut} anyShut={b.anyShut} total={b.total} before={doorWeeks.weeks[doorWeeks.weeks.length - 2].week} />
+      {/* 첫 화면은 발견, 입력, 건물만. 예보와 다시 올 거리는 건물을 본 다음에 */}
+      <div className="bld-after" id="forecast">
+        <ForecastLine />
+        {watch}
+      </div>
       <BlogFind />
       <BlogMore />
       <p className="bld-fresh" data-testid="fresh">닫힌 창 {b.anyShut}개 중 <b>{fresh}개</b>는 지난주 각주에 없던 글이에요. {monthDay(b.week)} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a></p>
       {example && <p className="bld-case" data-testid="example-case">{monthDay(last.week)} 주 질문 <a href={genrankQuestionUrl(example.slug)} rel="noopener">&ldquo;{brief(example.text)}&rdquo;</a>에서 Claude는 Claude에게 오지 말라고 적어 둔 글을 각주로 달았어요.</p>}
       <p className="bld-note">robots.txt와 맞춰 본 결과예요. 구글, 네이버, 유튜브, 레딧 글은 뺐고 {b.unknown}쪽은 몰라요.</p>
-      <p className="bld-second" data-testid="findline"><Link href="/footnotes">그 {last.answersWithShut}개 답과 막힌 글 보기</Link>. <a href="#week-guess">다음 주는?</a></p>
+      <p className="bld-second" data-testid="findline"><Link href="/footnotes">그 {last.answersWithShut}개 답과 막힌 글 보기</Link>. <Link href="/kept">4주째 각주 {kept.items.length}개</Link></p>
       <details className="src-fold" data-testid="lead-sources">
         <summary>{last.answersWithShut}개 답의 원문: GenRank.com 질문 {asked.length}개</summary>
         <p className="hint">{monthDay(last.week)} 주 답</p>

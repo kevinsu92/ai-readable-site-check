@@ -32,7 +32,7 @@ export default function CategoryList({ items: all, week }: { items: CatItem[]; w
     <div>
       <div className="catctl">
         <label htmlFor={`${id}q`}>카테고리 찾기
-          <input id={`${id}q`} type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="예: 신발" autoComplete="off" />
+          <input id={`${id}q`} type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="예: 패션" autoComplete="off" />
         </label>
         <label htmlFor={`${id}s`}>정렬
           <select id={`${id}s`} value={sort} onChange={(e) => { setSort(e.target.value as Sort); setPage(1); }}>
@@ -76,7 +76,7 @@ export default function CategoryList({ items: all, week }: { items: CatItem[]; w
         </details>
       )}
       <details>
-        <summary>전체 카테고리 링크 ({items.length})</summary>
+        <summary>비교한 카테고리 링크 ({items.length})</summary>
         <ul className="inline">{items.map((c) => <li key={c.key}><Link href={`/category/${c.key}`}>{c.name}</Link></li>)}</ul>
       </details>
     </div>

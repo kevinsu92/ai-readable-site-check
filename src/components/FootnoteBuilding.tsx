@@ -22,6 +22,7 @@ interface Mine { host: string; doors: Record<Family, Door> }
 export default function FootnoteBuilding({ week, v, shut, anyShut, total, before }: { week: string; v: View; shut: Record<Family, number>; anyShut: number; total: number; before: string }) {
   const [only, setOnly] = useState(false);
   const [who, setWho] = useState<Who>("any");
+  const [chose, setChose] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [mine, setMine] = useState<Mine | null>(null);
   useEffect(() => {
@@ -72,10 +73,10 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
     <div className="bld" id="my-building" data-testid="building">
       {door && <div className="bld-door-slot">{door}<MyStrip host={typed.host} lit={typed.lit} week={week} shutNow={typed.lit.filter((w) => w[1] & bit).length} classOf={shutClass} /></div>}
       <div className="bld-face">
-      <fieldset className="bld-who">
-        <legend>봇별로 막아 둔 창</legend>
+      <fieldset className={chose ? "bld-who" : "bld-who quiet"}>
+        <legend>창 하나가 글 하나. 누구에게 닫혔나</legend>
         {([["any", "하나라도"], ...VISIT] as [Who, string][]).map(([f, name]) => (
-          <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
+          <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); setChose(true); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
         ))}
       </fieldset>
       <svg className={[only && "bld-kept", door && typed.lit.length && "bld-typed"].filter(Boolean).join(" ") || undefined} onClick={tap} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>

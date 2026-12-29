@@ -14,7 +14,7 @@ const home = await get("/");
 const sitemap = await get("/sitemap.xml");
 const cat = (sitemap.match(/\/category\/([^<]+)</) ?? [])[1] ?? "";
 const brand = (sitemap.match(/\/brand\/([^<]+)</) ?? [])[1];
-const paths = ["/", "/check", "/preview", "/write", "/generate", "/crawlers", "/categories", "/about", "/footnotes", "/footnotes/week/2026-12-20", `/footnotes/${fn}`, ...(cat ? [`/category/${cat}`] : []), ...(brand ? [`/brand/${brand}`] : [])];
+const paths = ["/", "/check", "/preview", "/gate", "/again", "/kept", "/kept/115de1da8cb7", "/write", "/generate", "/crawlers", "/categories", "/about", "/footnotes", "/footnotes/week/2026-12-20", `/footnotes/${fn}`, ...(cat ? [`/category/${cat}`] : []), ...(brand ? [`/brand/${brand}`] : [])];
 
 let bad = 0;
 const seenT = new Map(), seenD = new Map(), seenI = new Map();

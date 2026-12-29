@@ -34,6 +34,21 @@ export const PAGES = {
     description: "AI 답변이 단 각주를 사이트의 robots.txt와 대조해, 검색용 봇에게 막혀 있다고 적힌 주소가 각주에 실린 곳을 보여 줘요.",
     image: "/footnotes/opengraph-image",
   },
+  "/kept": {
+    title: "4주 개근 AI 각주, 네 번 모두 남은 글",
+    description: "12월 6일부터 27일 주까지 같은 질문의 같은 AI 답에 네 번 모두 각주로 달린 글의 기록이에요. 내 글이 있으면 기록 주소를 복사해 가세요. 출처 GenRank.com.",
+    image: "/card/kept",
+  },
+  "/again": {
+    title: "4주째 막은 글이 달린 자리",
+    description: "같은 질문의 같은 AI 답에 4주 이상 이어서, 그 AI의 검색 봇을 막아 둔 글이 각주로 달린 곳을 보여 줘요. 글은 주마다 달라질 수 있어요. 출처 GenRank.com.",
+    image: "/card/again",
+  },
+  "/gate": {
+    title: "AI 답 검문소: 출처의 문부터 확인해요",
+    description: "복사한 AI 답을 붙이면 그 AI의 검색 봇에게 오지 말라고 적어 둔 글을 출처로 댔는지 보여 줘요. 답의 글은 브라우저에 남고 주소의 robots.txt만 읽어요. 견본 출처 GenRank.com.",
+    image: "/card/gate",
+  },
   "/generate": {
     title: "llms.txt 만드는 법과 robots.txt GPTBot 허용 설정 생성기",
     description: "AI 크롤러(GPTBot, ClaudeBot, Google-Extended 등)를 허용하는 robots.txt와 AI가 읽을 페이지를 안내하는 llms.txt를 브라우저에서 바로 만들어 복사하세요.",

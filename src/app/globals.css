@@ -70,6 +70,8 @@ main>section>h2:first-child{margin-top:0}
 .top nav a:hover{border-bottom-color:var(--stamp)}.top nav a[aria-current]{border-bottom-color:var(--ink)}
 @media (max-width:520px){.top{padding-top:var(--s2);padding-bottom:0}.top nav{width:100%;overflow-x:auto;scrollbar-width:none}.top nav a{font-size:14px;min-height:40px}}
 .crumbs{font-size:var(--t-small);color:var(--mute);margin:var(--s3) 0 0}.crumbs a{display:inline-block;padding:var(--s2) 0}
+/* 휴대폰: 제목을 되풀이하는 길잡이 줄은 접는다. 머리의 이름이 홈 링크다 */
+@media(max-width:520px){main:has(.gen,[data-testid=category-note]) .crumbs{display:none}main:has(.gen,[data-testid=category-note]) .crumbs+h1{margin-top:var(--s4)}}
 .foot{position:relative;margin-top:var(--s6);padding-top:var(--s4);padding-bottom:var(--s5);font-size:var(--t-small);color:var(--mute)}
 .foot::before{content:"";position:absolute;left:var(--s3);right:var(--s3);top:0;border-top:3px double var(--ink)}
 .foot p{margin:0 0 var(--s2)}
@@ -569,6 +571,8 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 .bld-who input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .bld-who span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--hit);border:1.5px solid var(--ink);margin-left:-1.5px;font-size:13px;line-height:1.2}
 .bld-who b{font-size:17px}
+/* 첫 화면에는 수를 세우지 않는다(제목의 답 수 하나만). 봇을 고르면 그 칸의 수만 보인다 */
+.bld-who.quiet b,.bld-who input:not(:checked)+span b{display:none}
 .bld-who input:checked+span{background:var(--ink);color:var(--paper)}
 .bld-who input:focus-visible+span{outline:3px solid var(--info);outline-offset:1px}
 .bld svg{display:block;width:100%;height:auto}
@@ -900,3 +904,52 @@ main>.empty{margin-top:var(--s5)}
 .bld-live p{margin:var(--s1) 0 0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.bld-live p b{color:var(--stamp)}
 .bld-live-idle i{display:inline-block;width:11px;height:15px;margin-right:8px;vertical-align:-2px;background:var(--pane);border:2px solid var(--night)}
 @media (prefers-reduced-motion:no-preference){.bld-live rect{animation:lit .25s ease-out backwards}@keyframes lit{from{opacity:0}}}
+
+/* 4주 개근 */
+ul.kept{list-style:none;padding:0;margin:0}
+ul.kept li{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+ul.kept a{display:block;padding:var(--s2) 0;color:var(--ink);text-decoration:none}ul.kept small{display:block;text-decoration:underline;color:var(--mute)}
+.kept-src{margin:calc(-1 * var(--s2)) 0 0;font-size:var(--t-small)}
+.kept-cert{margin:var(--s4) 0;padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);overflow-wrap:anywhere}
+.kept-cert ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2);margin:0 0 var(--s3);padding:0;text-align:center}
+.kept-cert li{display:grid;gap:var(--s1);font-size:var(--t-small);color:var(--mute)}
+.kept-cert li b{justify-self:center;color:var(--stamp);border:2px solid var(--stamp);border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-size:14px;transform:rotate(-8deg)}
+
+/* 또 그 자리: 덧문 네 칸 */
+.again ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:var(--s2);margin:var(--s3) 0;padding:0;text-align:center}
+.again li span{display:block;font-size:var(--t-small);color:var(--mute)}
+.again ol b{display:grid;place-items:center;height:56px;border:1.5px solid var(--ink);color:var(--paper);background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px);font-size:20px}
+.again .src-fold li a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
+/* AI 답 검문소 */
+.glead{font-size:17px;line-height:1.5;margin:0 0 var(--s3)}.glead em{font-style:normal;color:var(--stamp);font-weight:700}
+.gate .gpaste{width:100%;min-height:56px;font-size:19px}
+.gate textarea{width:100%;margin-top:var(--s2);box-sizing:border-box;font-size:16px}
+.gate .hint[role=status]:empty{margin:0}
+.gwho{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:0;margin:var(--s3) 0;padding:0}
+.gwho legend{padding:0;margin:0 0 var(--s1);font-size:13px;color:var(--mute)}
+.gwho label{position:relative;display:flex;margin:0}
+.gwho input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.gwho span{flex:1;display:grid;place-items:center;min-height:var(--hit);border:1.5px solid var(--ink);margin-left:-1.5px;font-size:14px}
+.gwho input:checked+span{background:var(--ink);color:var(--paper)}
+.gwho input:focus-visible+span{outline:3px solid var(--info);outline-offset:1px}
+.gpick-t{margin:0 0 var(--s1);font-size:14px;font-weight:700}
+.gpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1);margin-bottom:var(--s3)}
+.gpick button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:64px;padding:var(--s2);background:var(--card);color:var(--ink);border:1.5px solid var(--ink);text-align:left;font-size:13px;line-height:1.35}
+.gpick button{min-width:0;white-space:normal;overflow-wrap:anywhere}.gpick button span{max-width:100%}
+.gpick button b{font-size:15px}.gpick button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.gweeks{margin:var(--s2) 0 0;font-size:15px}
+.gsheet{scroll-margin-top:var(--s2);background:var(--card);border:1.5px solid var(--ink);padding:var(--s3)}
+.gtag{margin:0 0 var(--s2);font-size:13px;color:var(--mute)}
+.gsum{margin:0 0 var(--s3);font-size:20px;line-height:1.45;font-weight:700}.gsum b{color:var(--stamp);font-size:34px}
+.gtext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:14px}
+.gchip{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:var(--hit);padding:0 var(--s2);margin:var(--s1) 0;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;white-space:normal}
+.gchip span{min-width:0;overflow-wrap:anywhere}.gchip b{font-size:13px;white-space:nowrap}
+.gchip.g-shut{color:var(--paper);border-color:var(--stamp);background:repeating-linear-gradient(var(--stamp) 0 7px,var(--ink) 7px 8px)}
+.gchip.g-shut>*{background:var(--stamp);padding:2px var(--s1)}
+@media (prefers-reduced-motion:no-preference){.gchip{animation:gdrop .35s ease-out backwards}@keyframes gdrop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}}
+.gchip.g-unknown{border-style:dashed}.gchip.g-skip{color:var(--mute);border-color:var(--rule)}
+/* 첫 화면 덜어내기: 접이 선을 없애고, 예보는 건물 아래에서 제 줄을 갖는다 */
+.homecheck.home .checkform .simnote,.homecheck.home .checkform .simnote>summary{border:0}
+.homecheck.home .checkform .simnote>summary{font-weight:400}
+.homecheck.home .bld-after{margin-top:var(--s4)}
+.homecheck.home .bld-after .h1-fc{margin:0 0 var(--s2);padding-top:var(--s3);border-top:1px solid var(--rule)}

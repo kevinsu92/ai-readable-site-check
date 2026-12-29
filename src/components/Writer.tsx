@@ -113,12 +113,12 @@ export default function Writer({ data }: { data: WriteData }) {
         <p className="source">질문 {data.questions.length}개는 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>이 {monthDay(data.from)}부터 {monthDay(data.week)} 주까지 AI에게 물은 것이에요.</p>
         {q && (
           <div>
-            <h3 className="write-q">&ldquo;{q.text}&rdquo; 답에 Claude와 GPT가 각주로 단 글</h3>
-            <p className="hint">3주 동안 이 질문에 달린 각주는 {q.n}건이고 그중 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램은 {q.rented}건이에요.</p>
-            <ul>{q.titles.slice(0, 3).map((t) => <li key={t.url}>{t.title}</li>)}</ul>
-            {q.titles.length > 3 && <details className="src-fold"><summary>제목 {q.titles.length - 3}개 더 보기</summary>
-              <ul>{q.titles.slice(3).map((t) => <li key={t.url}>{t.title}</li>)}</ul></details>}
-            <p className="hint">추천 목록도 잘 쓰는 법도 아니에요. 그 답에 달렸던 글의 제목이에요.</p>
+            <details className="src-fold" data-testid="write-refs"><summary>이 질문의 답에 달린 글 제목 {q.titles.length}개 보기</summary>
+              <h3 className="write-q">&ldquo;{q.text}&rdquo; 답에 Claude와 GPT가 각주로 단 글</h3>
+              <p className="hint">3주 동안 이 질문에 달린 각주는 {q.n}건이고 그중 네이버 블로그, 티스토리, 브런치, 유튜브, 인스타그램은 {q.rented}건이에요.</p>
+              <ul>{q.titles.map((t) => <li key={t.url}>{t.title}</li>)}</ul>
+              <p className="hint">추천 목록도 잘 쓰는 법도 아니에요. 그 답에 달렸던 글의 제목이에요.</p>
+            </details>
             <p className="source tap"><a href={genrankQuestionUrl(q.slug)} rel="noopener">이 질문의 답과 각주, 출처: GenRank.com</a></p>
           </div>
         )}

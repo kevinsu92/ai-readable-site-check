@@ -17,8 +17,8 @@ export function VerdictBody({ v, g, host }: { v?: Verdict; g?: DomainLookup; hos
     const live = v.source === "live" && g?.state === "found";
     return (
       <>
-        <p><b>{host}</b> 는 GenRank.com 에 <a href={v.url} rel="noopener">{v.name}</a> 으로 등록된 브랜드입니다{live && g?.week ? ` (측정 ${g.week} 주)` : v.source === "saved" ? " (저장해 둔 표본 기준)" : ""}.</p>
-        {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c) => <span key={c.key}><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳 </span>)}</p>}
+        <p><b>{host}</b>의 GenRank.com 브랜드 이름은 <a href={v.url} rel="noopener">{v.name}</a>입니다{live && g?.week ? ` (측정 ${g.week} 주)` : v.source === "saved" ? " (저장해 둔 표본 기준)" : ""}.</p>
+        {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c, i) => <span key={c.key}>{i > 0 && ", "}<a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳</span>)}</p>}
         {live && v.citedAnswers != null && <p>GenRank 브랜드 기록으로는 최근 4주 동안 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다. 이번 주 각주를 센 횟수와는 세는 법이 달라요.</p>}
         {live && g?.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(", ")}</p>}
         {live && g?.sources && g.sources.length > 0 && <p>이 브랜드를 답할 때 AI가 인용한 출처: {g.sources.map((x) => `${x.domain}(${typeLabel(x.type)}, ${x.answers}건)`).join(", ")}</p>}

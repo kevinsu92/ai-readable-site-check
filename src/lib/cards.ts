@@ -1,7 +1,10 @@
 /** 주소마다 다른 공유 카드의 글. /card/{이름} 이 그린다. */
-export const CARDS: Record<string, { kicker: string; title: string; note: string }> = {
+export const CARDS: Record<string, { kicker: string; title: string; note: string; big?: string; stamps?: string }> = {
   check: { kicker: "내 사이트 점검", title: "AI가 들어올 수 있을까", note: "GPTBot과 ClaudeBot에게 열려 있는지 바로 확인" },
   write: { kicker: "글을 올리기 전에", title: "한 벌 더 만들기", note: "블로그 글을 AI가 들어올 수 있는 내 홈페이지에도" },
+  kept: { kicker: "AI 각주", title: "4주 개근", note: "네 번 모두 같은 AI의 답에 달린 글", big: "4주", stamps: "네 번 모두" },
+  again: { kicker: "AI 각주", title: "또 그 자리에 막은 글", note: "같은 질문, 같은 AI의 답에 4주 이상 이어서", big: "4주", stamps: "또 막은 글" },
+  gate: { kicker: "AI 답 검문소", title: "출처의 문부터", note: "복사한 AI 답을 붙이면 닫아 둔 글이 보여요" },
   preview: { kicker: "미리보기", title: "이 줄을 올리면", note: "robots.txt 한 줄에 각주의 도장이 바뀌어요" },
   generate: { kicker: "생성기", title: "robots.txt 만들기", note: "허용할 AI 봇을 고르면 llms.txt까지" },
   crawlers: { kicker: "크롤러별 현황", title: "누가 더 막혀 있을까", note: "AI 크롤러별 허용과 차단 표본 집계" },

@@ -66,7 +66,7 @@ export default async function About() {
       <h3 id="building">첫 화면의 각주 건물</h3>
       <p>창 하나는 {weekOf.week} 주 답의 각주 주소 하나입니다. 어느 AI가 달았는지와 상관없이 구글, 네이버, GPT, Claude의 검색 봇 규칙에 똑같이 대 보았습니다. AI가 그 글을 읽었다거나 규칙을 어겼다는 뜻이 아닙니다. 방문객마다 같은 글을 견주려고 구글, 네이버, 유튜브, 레딧의 글은 모두에게서 뺐습니다. 계산은 <code>scripts/building.mjs</code>와 <code>src/lib/footnotes/building.ts</code>에 있습니다.</p>
       <p>두 주 모두 각주가 있는 답만 세면 {weekOf.retention.to} 주 각주 {weekOf.retention.total.toLocaleString("ko-KR")}개 가운데 {weekOf.retention.from} 주에 같은 AI의 같은 질문에도 있던 주소는 {weekOf.retention.kept}개였습니다. 같은 날 두 번 물은 자료가 없어 일주일 사이에 바뀐 몫과 물을 때마다 달라지는 몫은 가려내지 못했습니다. 두 주 사이에 GenRank의 측정 방법이 달라졌을 수 있고 질문 42개는 무작위 표본이 아닙니다. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
-      <p>GenRank가 저장한 AI 답변의 각주 주소마다 그 사이트의 robots.txt를 읽고, 답한 AI의 검색용 봇에게 그 경로가 열려 있는지 판정합니다. 검색 봇이 금지일 때 막았는데 실림으로 표시합니다. 사용자 요청 봇은 열어 두었어도 검색 봇이 금지면 닫힌 것으로 봅니다. 각주 페이지의 본문은 받지 않고 답변 원문도 저장하지 않습니다. 이 표시는 규칙을 어겼다는 뜻이 아닙니다. 정정이나 제외를 원하시면 아래 문의로 알려 주세요. <a href="/footnotes">명부 보기</a></p>
+      <p>GenRank가 저장한 AI 답변의 각주 주소마다 그 사이트의 robots.txt를 읽고, 답한 AI의 검색용 봇에게 그 경로가 열려 있는지 판정합니다. 검색 봇이 금지일 때 막았는데 실림으로 표시합니다. 사용자 요청 봇은 열어 두었어도 검색 봇이 금지면 닫힌 것으로 봅니다. 각주 페이지의 본문은 받지 않고 답변 원문도 저장하지 않습니다. 이 표시는 규칙을 어겼다는 뜻이 아닙니다. 정정이나 제외를 원하시면 <a href="https://github.com/kevinsu92/ai-readable-site-check/issues" rel="noopener">GitHub 이슈</a>로 알려 주세요. <a href="/footnotes">명부 보기</a></p>
 
       <h2>데이터</h2>
       <p>
@@ -143,7 +143,7 @@ export default async function About() {
         <li>판정은 2xx와 3xx면 허용, 401, 403, 451이면 차단 또는 챌린지입니다. 429, 5xx, 404, 시간 초과는 ‘판정 불가’(허용도 차단도 아님). 기준(일반 브라우저) 응답이 허용이 아니면 봇과의 차이를 비교하지 않습니다.</li>
       </ul>
       <h2 id="collection">무엇을 어떤 이름으로 가져오는가</h2>
-      <p>점검기는 GenRankCheck라는 이름으로 입력한 도메인의 robots.txt를 먼저 읽습니다. 그 파일이 GenRankCheck나 모든 봇(*)에게 막아 둔 경로는 요청하지 않고, 화면에 요청하지 않았다고 적습니다. 허용된 경우에만 llms.txt, sitemap.xml, 홈페이지를 읽으며 리다이렉트로 옮겨 가는 곳에서도 다시 확인합니다. robots.txt가 서버 오류나 429를 돌려주면 아무것도 더 요청하지 않습니다. 표본 수집 스크립트도 같은 규칙을 따르고, 출입 명부는 robots.txt 파일만 읽습니다. 순위와 인용 자료는 발급받은 키로 GenRank API를 불러 가져옵니다.</p>
+      <p>점검기는 GenRankCheck라는 이름으로 입력한 도메인의 robots.txt를 먼저 읽습니다. 그 파일이 GenRankCheck나 모든 봇(*)에게 막아 둔 경로는 요청하지 않고, 화면에 요청하지 않았다고 적습니다. 허용된 경우에만 llms.txt, sitemap.xml, 홈페이지를 읽으며 리다이렉트로 옮겨 가는 곳에서도 다시 확인합니다. robots.txt가 서버 오류나 429를 돌려주면 아무것도 더 요청하지 않습니다. 표본 수집 스크립트도 같은 규칙을 따르고, 출입 명부는 robots.txt 파일만 읽습니다. 답 검문소는 붙여넣은 글에서 주소만 서버로 보내고, 그 사이트의 robots.txt만 읽은 뒤 저장하지 않습니다. 대화 공유 링크는 서비스 약관 때문에 열지 않습니다. 순위와 인용 자료는 발급받은 키로 GenRank API를 불러 가져옵니다.</p>
 
       <h2 id="research">방법과 선행 연구</h2>
       <p>점검 규칙은 아래 문서에 근거합니다. 2026-12-22~23 에 원문 페이지를 열어 제목과 날짜, 핵심 수치를 확인한 것만 실었고, 확인하지 못한 자료는 뺐습니다. <code>noai</code>, <code>noimageai</code> 메타와 <code>ai.txt</code> 는 신뢰할 출처를 찾지 못해 <b>표준으로 보지 않으며</b> 점검하지 않습니다. 벤더 블로그(HasData)와 초안(aipref)은 참고용으로 표시했습니다.</p>

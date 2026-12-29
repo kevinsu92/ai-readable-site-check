@@ -29,6 +29,9 @@ export function llmsTxt(): string {
 
 - [AI 크롤러 차단 확인](${SITE_URL}/check): 도메인을 넣으면 AI 크롤러 9종을 허용하는지 막는지 판정
 - [llms.txt와 robots.txt 생성기](${SITE_URL}/generate): 브라우저에서 만들어 복사
+- [AI 답 검문소](${SITE_URL}/gate): AI 답을 붙이면 출처 가운데 그 AI의 검색 봇에게 닫아 둔 글을 보여 줌
+- [4주 개근 AI 각주](${SITE_URL}/kept): 네 주 내내 같은 질문의 같은 AI 답에 달린 글
+- [또 그 자리에 막은 글](${SITE_URL}/again): 4주 이상 이어서 막아 둔 글이 달린 곳
 - [올리기 전에 한 벌 더](${SITE_URL}/write): 블로그에 올릴 글을 내 홈페이지용 HTML 파일과 robots.txt, sitemap 줄로 만듦
 - [AI 크롤러별 현황](${SITE_URL}/crawlers): 표본에서 크롤러별로 허용한 곳과 막은 곳의 수
 - [방법과 표본, 한계](${SITE_URL}/about): 데이터 출처, 표본 크기, 점수 계산 방식

@@ -3,6 +3,7 @@ import WatchLinks from "./WatchLinks";
 import Link from "next/link";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import type { Mine, MineHit } from "@/lib/footnotes/mine";
+import keptDomains from "../../data/derived/kept-domains.json";
 
 const SHOWN = 3;
 const SUBJECT = { claude: "Claude가", gpt: "GPT가", google: "구글이", naver: "네이버가" } as const;
@@ -36,6 +37,8 @@ function Hit({ g }: { g: ReturnType<typeof group>[number] }) {
 export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m: Mine; fresh: string[]; host: string; watch?: boolean; only?: "head" | "rest" }) {
   if (!m.answers) return only === "head" ? null : <EmptyState id="my-footnotes" />;
   const rows = group(m.hits, fresh);
+  const domain = host.replace(/^www\./, "");
+  const stayed = (keptDomains as Record<string, number>)[domain];
   const list = (items: typeof rows) => <ul>{items.map((g) => <Hit key={g.h.key} g={g} />)}</ul>;
   return (
     <div className="mine" data-testid={only === "rest" ? "my-footnotes-rest" : "my-footnotes"}>
@@ -46,6 +49,7 @@ export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m:
           <div><dt>그중 그 AI에게 막아 둔 글</dt><dd>{m.shut}번</dd></div>
         </dl>
       )}
+      {only !== "rest" && stayed && <p className="tap"><Link href={`/kept#d-${domain}`}>12월 4주 내내 남은 글 {stayed}건, 기록 보기</Link></p>}
       {only !== "head" && <>
       {rows.length > 0 && list(rows.slice(0, SHOWN))}
       {rows.length > SHOWN && <details><summary>나머지 {rows.length - SHOWN}줄 더 보기</summary>{list(rows.slice(SHOWN))}</details>}
