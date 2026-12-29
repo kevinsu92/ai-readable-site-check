@@ -13,7 +13,7 @@ import { StatusLine } from "@/components/StatusLine";
 import { getDataset } from "@/lib/data";
 import { genrankBrandUrl, genrankCategoryUrl, SITE_URL } from "@/lib/genrank";
 import { brandTitle } from "@/lib/brand-meta";
-import { OG } from "@/lib/page-meta";
+import { OG, articleMeta } from "@/lib/page-meta";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { hostKey } from "@/lib/shelf";
 import { monthDay } from "@/lib/date";
@@ -48,7 +48,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const path = `/brand/${encodeURIComponent(b.slug)}`;
   // 사이트 이름을 덧붙여 60자를 넘으면 페이지 제목만 쓴다
   const full = `${title} | ${OG.siteName}`;
-  return { title: full.length > 60 ? { absolute: title } : title, description, alternates: { canonical: path }, openGraph: { ...OG, type: "article", title, description, url: path } };
+  const meta = articleMeta(path, title, description);
+  return full.length > 60 ? { ...meta, title: { absolute: title } } : meta;
 }
 
 export default async function BrandPage({ params }: P) {

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CopyBlock from "@/components/CopyBlock";
 import { Crumbs } from "@/components/ui";
-import { OG } from "@/lib/page-meta";
+import { articleMeta } from "@/lib/page-meta";
 import { SITE_URL, genrankQuestionUrl } from "@/lib/genrank";
 import { day, kept, shortPath } from "@/lib/footnotes/kept";
 
@@ -17,8 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!i) return {};
   const title = `${i.domain} 글의 4주 개근 기록`;
   const description = `"${i.question}" 질문의 ${aiName(i.ai)} 답에 네 번 모두 각주로 달린 글이에요.`;
-  const url = `/kept/${i.id}`;
-  return { title, description, alternates: { canonical: url }, openGraph: { ...OG, type: "article", title, description, url } };
+  return articleMeta(`/kept/${i.id}`, title, description);
 }
 
 export default async function KeptOne({ params }: Props) {

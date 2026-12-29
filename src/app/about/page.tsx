@@ -5,7 +5,7 @@ import { verdict, type Round } from "@/lib/footnotes/forecast";
 import { pageMeta } from "@/lib/page-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL, genrankSourcesUrl } from "@/lib/genrank";
+import { SITE_URL, genrankSourcesUrl, GENRANK_ORIGIN } from "@/lib/genrank";
 import { JsonLd, Crumbs, SourceNote } from "@/components/ui";
 import { GENRANK_API_DOCS, GENRANK_TERMS } from "@/lib/genrank";
 import { selfCheck } from "@/lib/self";
@@ -70,7 +70,7 @@ export default async function About() {
 
       <h2>데이터</h2>
       <p>
-        순위와 사이트 읽기 정보는 <a href="https://www.genrank.com">GenRank.com</a> API(<a href={GENRANK_API_DOCS}>문서</a>)에서 읽습니다. 서버 코드가 순위와 측정 주, 인용 출처를 6~24시간 주기로 API에서 다시 읽고(키는 서버에서만 사용), 호출이 실패하거나 키가 없으면 수집해 둔 저장본으로 되돌아가며 화면에 어느 쪽인지 표시합니다. 표본 통계(차단 비율 등)는 수집하고 직접 확인해야 해서 저장본에서 옵니다. 브라우저가 GenRank API를 직접 호출하지는 않습니다. 저장본의 순위는 {m.week_start} 주({m.language === "ko" ? "한국어" : "영어"} 인덱스, 방법론 {m.methodology_version}), 사이트 읽기는 GenRank가 월 1회 측정한 값에, 이 프로젝트가 공개 사이트를 직접 열어 본 결과를 교차 검증으로 더했습니다. 이용 조건은 <a href={GENRANK_TERMS}>GenRank 약관</a>을 따릅니다.
+        순위와 사이트 읽기 정보는 <a href={GENRANK_ORIGIN}>GenRank.com</a> API(<a href={GENRANK_API_DOCS}>문서</a>)에서 읽습니다. 서버 코드가 순위와 측정 주, 인용 출처를 6~24시간 주기로 API에서 다시 읽고(키는 서버에서만 사용), 호출이 실패하거나 키가 없으면 수집해 둔 저장본으로 되돌아가며 화면에 어느 쪽인지 표시합니다. 표본 통계(차단 비율 등)는 수집하고 직접 확인해야 해서 저장본에서 옵니다. 브라우저가 GenRank API를 직접 호출하지는 않습니다. 저장본의 순위는 {m.week_start} 주({m.language === "ko" ? "한국어" : "영어"} 인덱스, 방법론 {m.methodology_version}), 사이트 읽기는 GenRank가 월 1회 측정한 값에, 이 프로젝트가 공개 사이트를 직접 열어 본 결과를 교차 검증으로 더했습니다. 이용 조건은 <a href={GENRANK_TERMS}>GenRank 약관</a>을 따릅니다.
       </p>
       <h2>표본, 그리고 이 수치가 말하는 범위</h2>
       {st?.sample ? (

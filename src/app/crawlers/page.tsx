@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { crawlerTable, getCategories, getDataset } from "@/lib/data";
 import { AI_CRAWLERS } from "@/lib/readiness";
 import { Crumbs, JsonLd, SampleBanner, SourceNote } from "@/components/ui";
-import { SITE_URL, GENRANK_ORIGIN, genrankCategoryUrl, genrankSourcesUrl } from "@/lib/genrank";
+import { SITE_URL, GENRANK_ORIGIN, genrankCategoryUrl, genrankSourcesUrl, GENRANK_TERMS } from "@/lib/genrank";
 import SourceMap from "@/components/SourceMap";
 import Facade from "@/components/Facade";
 import { pct, wilson } from "@/lib/stats";
@@ -18,7 +18,7 @@ export default function Crawlers() {
   const name = new Map(AI_CRAWLERS.map((c) => [c.token, c]));
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", license: "https://www.genrank.com/terms#data-license", name: "AI 크롤러별 허용과 차단 현황 (표본)", inLanguage: "ko", url: `${SITE_URL}/crawlers`,
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Dataset", license: GENRANK_TERMS, name: "AI 크롤러별 허용과 차단 현황 (표본)", inLanguage: "ko", url: `${SITE_URL}/crawlers`,
         description: `GenRank.com이 읽은 ${n}개 브랜드 사이트의 robots.txt 기준 AI 크롤러 허용과 차단 집계입니다.`,
         creator: { "@type": "Organization", name: "AI에게 읽히는 사이트인가", url: SITE_URL }, isBasedOn: GENRANK_ORIGIN, temporalCoverage: m.week_start, dateModified: m.generated_at }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "크롤러별 현황" }]} />

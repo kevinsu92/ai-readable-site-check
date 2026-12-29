@@ -1,5 +1,6 @@
 // 주소별 title, description, 공유 그림을 한곳에 적는다. page-meta.test.ts 가 서로 겹치지 않는지와 빠진 주소가 없는지를 본다.
-// 주소가 값에 따라 늘어나는 쪽(/brand, /category, /footnotes/{질문}, /footnotes/week/{주})은 각 page.tsx 의 generateMetadata 가 만든다.
+// 주소가 값에 따라 늘어나는 쪽(/brand, /category, /footnotes/{질문}, /footnotes/week/{주}, /kept/{글})은 각 page.tsx 의 generateMetadata 가
+// 제목과 설명을 짓고 아래 articleMeta 로 canonical 과 openGraph 를 채운다. 원문 링크 주소는 genrank.ts 에 있고, 둘의 시험은 evidence.test.ts 하나다.
 import type { Metadata } from "next";
 import { HOME, homeHeadline } from "./home-headline.ts";
 
@@ -106,4 +107,8 @@ export function pageMeta(path: keyof typeof PAGES, over: { description?: string 
   const description = over.description ?? p.description;
   const images = [{ url: p.image, width: 1200, height: 630, alt: path === "/" ? `AI 답 각주 ${HOME.total}쪽 중 검색 봇에게 문을 닫은 ${HOME.shut}쪽` : p.title }];
   return { ...(path !== "/" && { title: p.title }), description, alternates: { canonical: path }, openGraph: { ...OG, url: path, title: p.title, description, images } };
+}
+
+export function articleMeta(path: string, title: string, description: string, images?: { url: string; width: number; height: number; alt: string }[]): Metadata {
+  return { title, description, alternates: { canonical: path }, openGraph: { ...OG, type: "article", title, description, url: path, ...(images && { images }) } };
 }

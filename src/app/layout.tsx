@@ -3,9 +3,11 @@ import type { Metadata, Viewport } from "next";
 import Nav from "@/components/Nav";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SITE_URL } from "@/lib/genrank";
+import { SITE_URL, GENRANK_ORIGIN } from "@/lib/genrank";
 import SelfBadge from "@/components/SelfBadge";
 import "./globals.css";
+import "./styles-screens.css";
+import "./styles-wide.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -45,7 +47,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <footer className="foot">
           <SelfBadge />
           <p>
-            순위와 사이트 읽기 데이터 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a>. 준비도 점수는 이 앱이 공개 값으로 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다. 특정 브랜드를 보증하지 않습니다.
+            순위와 사이트 읽기 데이터 출처: <a href={GENRANK_ORIGIN} rel="noopener">GenRank.com</a>. 준비도 점수는 이 앱이 공개 값으로 계산한 파생 지표이며 GenRank.com의 점수가 아닙니다. 특정 브랜드를 보증하지 않습니다.
           </p>
           <p><Link href="/categories">카테고리</Link>{" "}<Link href="/crawlers">크롤러별 차단 현황</Link>{" "}<Link href="/generate">파일 생성기</Link>{" "}<Link href="/shelf">내 책장</Link>{" "}<Link href="/about">방법과 출처</Link>{" "}<a href="/robots.txt">robots.txt</a>{" "}<a href="/sitemap.xml">sitemap.xml</a>{" "}<a href="/llms.txt">llms.txt</a>{" "}<a href="https://github.com/kevinsu92/ai-readable-site-check" rel="noopener">GitHub 저장소</a>{" "}<a href="https://github.com/kevinsu92/ai-readable-site-check/issues/new?template=feedback.md" rel="noopener">헷갈린 곳 알려 주기</a></p>
         </footer>

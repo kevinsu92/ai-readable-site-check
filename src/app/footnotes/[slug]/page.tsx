@@ -7,7 +7,7 @@ import FootnoteSheet from "@/components/FootnoteSheet";
 import { Legend, Marks } from "@/components/FootnoteMarks";
 import ShareLink from "@/components/ShareLink";
 import { Crumbs, JsonLd } from "@/components/ui";
-import { OG } from "@/lib/page-meta";
+import { OG, articleMeta } from "@/lib/page-meta";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { getCategory, isThinCategory } from "@/lib/data";
 import { marksOf, sheetPages, shutAnswers } from "@/lib/footnotes/summary";
@@ -36,8 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const q = await find(params);
   if (!q) return {};
   const { title, description } = sheetMeta(q);
-  const url = `/footnotes/${q.slug}`;
-  return { title, description, alternates: { canonical: url }, openGraph: { ...OG, type: "article", title, description, url } };
+  return articleMeta(`/footnotes/${q.slug}`, title, description);
 }
 
 export default async function SheetPage({ params }: Props) {

@@ -1,0 +1,388 @@
+/* 뒤에 덧붙는 스타일(넓은 화면, 새 화면). 순서가 바뀌면 덮어쓰기가 달라집니다. */
+/* 점검 전 PC 홈: 입력창 아래의 빈 칸을 검문 묶음과 블로그 묶음으로 채운다. 입력창 자리는 그대로다.
+   창 카드나 입력창 쪽 접힌 목록을 펴면 오른쪽이 길어지므로 원래 두 단으로 돌아간다. */
+@media (min-width:900px){
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open])){columns:auto;display:grid;grid-template-columns:500px minmax(0,1fr);grid-template-rows:repeat(3,auto) 1fr repeat(8,auto);column-gap:var(--s5);align-items:start}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open]))>.bld{display:contents}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open]))>*{grid-column:1;min-width:0}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open])) .bld-face{grid-column:1;grid-row:1 / 5}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open])) .bld-door-slot{grid-column:2;grid-row:1}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open])) .bld-side{grid-column:2;grid-row:2;margin-top:var(--s3)}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open]))>.ch-gate{grid-column:2;grid-row:3;margin-top:var(--s4)}
+  .homecheck.home .bldwrap:has(>.bld .checkform):not(:has(.bld-card,.bld-door-slot details[open]))>.ch-blog{grid-column:2;grid-row:4 / 13}
+}
+
+/* 배포본 눈 확인 2026-12-28: 320~390px 메뉴 끝 글자가 잘렸다 */
+@media (max-width:520px){.top nav{gap:0;margin-left:-4px}.top nav a{padding:0 4px}}
+@media (max-width:359px){.top nav{margin-left:0;justify-content:space-between}.top nav a{padding:0;font-size:12.5px;letter-spacing:-.02em;min-width:var(--hit);justify-content:center}}
+/* 태블릿 폭: 건물 오른쪽이 비지 않게 입력창을 옆에 */
+@media (min-width:720px) and (max-width:899px){
+  .homecheck.home .bld:has(.checkform){max-width:none;display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto 1fr;gap:var(--s4);row-gap:var(--s3);align-items:start}
+  .homecheck.home .bld-face{grid-column:1;grid-row:1 / span 2;min-width:0}
+  .homecheck.home .bld-door-slot{grid-column:2;grid-row:1;min-width:0}
+  .homecheck.home .bld-side{grid-column:2;grid-row:2;min-width:0}
+  .homecheck.home .bld-door-slot .checkform{margin-top:0}
+  .homecheck.home .bld-door-slot .examples .btn{position:relative;min-height:var(--hit)}
+  .homecheck.home .bld-door-slot .examples .btn small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media (min-width:720px){
+  .gen:has([data-testid=write-make]):not(:has(>.outputs)){grid-template-columns:minmax(0,var(--read))}
+  main:has([data-testid=write-make])>p{max-width:var(--read)}
+}
+
+/* 390px 눈 확인 2026-12-29 */
+/* 결과의 달력 받기: 접힘 아래 선과 구역 선이 겹쳐 빈 칸처럼 보이지 않게 선 하나만 */
+.mine .watch details{border-bottom:0}
+/* 직접 써 보는 도구 아래의 설명 글은 한 단 띄운다 */
+.bench+.lead,.benchfold+.lead,.linepreview+.checkform{margin-top:var(--s5)}
+/* 입력 칸 안의 도움말은 이름표의 굵기를 따라가지 않는다 */
+label>.hint{display:block;font-weight:400}
+@media (max-width:719px){
+  .gen:has([data-testid=write-make]) fieldset label.check{margin:0;align-items:center}
+}
+@media (max-width:520px){
+  /* 켜는 줄이 홀수면 마지막 칸이 한 줄을 다 쓴다 */
+  .lp-lines label:last-child:nth-child(odd){grid-column:1/-1}
+  /* 브랜드 화면의 두 단추는 같은 폭으로 쌓는다 */
+  .brand-cta{display:grid;gap:var(--s2)}
+  .brand-cta .btn{justify-content:center;margin:0}
+}
+.after-source{margin-top:var(--s4)}
+/* 예보 줄 안의 맞히기: 글자 크기는 그대로, 누르는 곳은 linkbtn 의 ::after 가 44px */
+.fc-guess{white-space:nowrap}.fc-guess button.linkbtn{margin-left:12px;padding:0 6px}
+.fc-guess button.linkbtn[aria-pressed=true]{background:var(--ink);color:var(--paper);text-decoration:none;border-radius:var(--r-ctl)}
+.h1-fc:has(.fc-guess){margin-bottom:calc(var(--s3) - 4px)}
+
+/* 전 화면 눈 점검 2026-12-29 */
+/* 좁은 화면의 메뉴는 가로로 넘기는 줄이라 바깥으로 나간 초점 테두리가 잘린다. 안쪽에 그린다. */
+.top nav a:focus-visible{outline-offset:-3px}
+/* 빈 안내(404, 오류)가 머리말 선에 붙지 않게 */
+main>.empty{margin-top:var(--s5)}
+/* 넓은 화면에서 카테고리 목록을 위의 검색 칸, 카드와 같은 폭으로 */
+@media (min-width:720px){.grid{max-width:none}.gen .outputs pre{max-height:440px}}
+
+/* ---- 휴대폰 손질 2026-12-29 --------------------------------
+   빨강은 '닫힘' 한 뜻이다. 제목의 그 말, 닫힌 수, 덧문이 같은 색을 쓴다. */
+.hero h1 em{font-style:normal;color:var(--stamp)}
+.h1-src b{color:var(--stamp);font-weight:800}
+@media (max-width:520px){
+  /* 첫 화면: 큰 제목, 접힌 두 줄은 한 줄로, 건물은 화면 끝까지 */
+  .top{row-gap:0}
+  .hero{padding-top:var(--s3)}
+  .hero h1{font-size:clamp(25px,7.4vw,31px);line-height:1.26;letter-spacing:-.04em;margin-bottom:var(--s3)}
+  .homecheck.home .checkform{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s2)}
+  .homecheck.home .checkform>*{grid-column:1/-1;min-width:0}
+  .homecheck.home .checkform>.qw:not([open]){grid-column:1;align-self:center;margin-top:var(--s2)}
+  .homecheck.home .checkform>.qw:not([open])+.examples{grid-column:2;align-self:center;flex-wrap:nowrap;margin-top:var(--s2)}
+  .bld-lead{align-items:flex-end}.bld-lead b{font-size:72px;line-height:.9;letter-spacing:-.05em}
+  /* 결과: 도메인, 두 수, 도장을 크게 */
+  .cert .vhost{font-size:34px;letter-spacing:-.045em}
+  .cert-when{margin-left:0;font-size:12.5px}
+  .cert .vgrade{justify-content:center;gap:var(--s4);padding:var(--s4) var(--s3)}
+  .cert .vscore{font-size:68px;border-width:4px}
+  .cert .gname{font-size:28px}
+}
+/* 좁은 화면에서는 새 각주 접기와 예시를 한 줄에 눌러 담지 않고 두 줄로 */
+@media (max-width:419px){.homecheck.home .checkform>.qw:not([open]),.homecheck.home .checkform>.qw:not([open])+.examples{grid-column:1/-1}}
+@media (min-width:360px) and (max-width:520px){
+  .homecheck.home .bld svg{width:calc(100% + 2 * var(--s3));max-width:none;margin-inline:calc(-1 * var(--s3));display:block}
+}
+@media (max-width:359px){.cert .vscore{font-size:48px}.cert .gname{font-size:22px}.cert .vgrade{gap:var(--s3)}}
+/* 주소를 적는 동안 내 창만 켠다 */
+.bld svg.bld-typed .win:not(.lit){opacity:.14}
+.bld svg.bld-typed .win.lit{stroke:#fff;stroke-width:1.4}
+.bld-live svg{display:block;width:100%;height:auto;margin:var(--s2) 0 0;padding:6px;background:var(--night);border-radius:var(--r-ctl)}
+.bld-live p{margin:var(--s1) 0 0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.bld-live p b{color:var(--stamp)}
+.bld-live-idle i{display:inline-block;width:11px;height:15px;margin-right:8px;vertical-align:-2px;background:var(--pane);border:2px solid var(--night)}
+@media (prefers-reduced-motion:no-preference){.bld-live rect{animation:lit .25s ease-out backwards}@keyframes lit{from{opacity:0}}}
+
+/* 4주 개근 */
+ul.kept{list-style:none;padding:0;margin:0}
+ul.kept li{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+ul.kept a{display:block;padding:var(--s2) 0;color:var(--ink);text-decoration:none}ul.kept small{display:block;text-decoration:underline;color:var(--mute)}
+.kept-src{margin:calc(-1 * var(--s2)) 0 0;font-size:var(--t-small)}
+.kept-cert{margin:var(--s4) 0;padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);overflow-wrap:anywhere}
+.kept-all{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:0}.kept-all b{color:var(--stamp);border:2px solid var(--stamp);border-radius:var(--r-ctl);padding:2px 10px;transform:rotate(-4deg)}.kept-all span{font-size:var(--t-small);color:var(--mute)}
+
+/* 또 그 자리: 덧문 네 칸 */
+.again ol{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s1);word-break:keep-all;margin:var(--s3) 0;padding:0;text-align:center}
+.again li span{display:block;font-size:var(--t-small);color:var(--mute)}
+.again ol li{align-self:end}
+.again ol b{display:grid;place-items:center;border:1.5px solid var(--ink);color:var(--paper);background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px);font-size:20px}
+.again .src-fold li a{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
+/* AI 답 검문소 */
+.glead{font-size:16px;line-height:1.5;margin:0 0 var(--s3)}.glead em{font-style:normal;color:var(--stamp);font-weight:700}
+.gate .gpaste{width:100%;min-height:56px;font-size:18px}
+.gate textarea{width:100%;margin-top:var(--s2);box-sizing:border-box;font-size:16px}
+.gate .hint[role=status]:empty{margin:0}
+.gwho{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:0;margin:var(--s3) 0;padding:0}
+.gwho legend{padding:0;margin:0 0 var(--s1);font-size:13px;color:var(--mute)}
+.gwho label{position:relative;display:flex;margin:0}
+.gwho input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.gwho span{flex:1;display:grid;place-items:center;min-height:var(--hit);border:1.5px solid var(--ink);margin-left:-1.5px;font-size:14px}
+.gwho input:checked+span{background:var(--ink);color:var(--paper)}
+.gwho input:focus-visible+span{outline:3px solid var(--info);outline-offset:1px}
+.gpick-t{margin:0 0 var(--s1);font-size:14px;font-weight:700}
+.gpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1);margin-bottom:var(--s3)}
+.gpick button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:64px;padding:var(--s2);background:var(--card);color:var(--ink);border:1.5px solid var(--ink);text-align:left;font-size:13px;line-height:1.35}
+.gpick button{min-width:0;white-space:normal;overflow-wrap:anywhere}.gpick button span{max-width:100%}
+.gpick button b{font-size:15px}.gpick button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.gweeks{margin:var(--s2) 0 0;font-size:15px}
+.gsheet{scroll-margin-top:var(--s2);background:var(--card);border:1.5px solid var(--ink);padding:var(--s3)}
+.gtag{margin:0 0 var(--s2);font-size:13px;color:var(--mute)}
+.gsum{margin:0 0 var(--s3);font-size:20px;line-height:1.45;font-weight:700}.gsum b{color:var(--stamp);font-size:34px}
+.gtext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:14px}
+.gchip{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:var(--hit);padding:0 var(--s2);margin:var(--s1) 0;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;white-space:normal}
+.gchip span{min-width:0;overflow-wrap:anywhere}.gchip b{font-size:13px;white-space:nowrap}
+.gchip.g-shut{color:var(--paper);border-color:var(--stamp);background:repeating-linear-gradient(var(--stamp) 0 7px,var(--ink) 7px 8px)}
+.gchip.g-shut>*{background:var(--stamp);padding:2px var(--s1)}
+@media (prefers-reduced-motion:no-preference){.gchip{animation:gdrop .35s ease-out backwards}@keyframes gdrop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}}
+.gchip.g-unknown{border-style:dashed}.gchip.g-skip{color:var(--mute);border-color:var(--rule)}
+
+/* 메뉴 다섯 개: 좁은 화면에서도 잘리지 않게 한 줄에 고르게 놓는다 */
+@media (max-width:520px){.top nav{margin-left:0;justify-content:space-between;gap:0}.top nav a{padding:0;font-size:14px;letter-spacing:-.02em}}
+@media (max-width:374px){.top nav{width:calc(100% + var(--s3));margin-inline:calc(-1*var(--s2))}.top nav a{font-size:12.5px;min-width:36px}}
+/* 새 화면 손질: 4주 개근의 질문 사이를 띄우고, PC 에서는 단추와 주 칸이 화면 폭을 다 쓰지 않게 */
+section:has(>ul.kept) h2{margin-top:var(--s5)}
+.glead em{white-space:nowrap}
+@media (min-width:700px){.gate .gpaste{width:auto;min-width:320px}.again ol{max-width:520px}}
+
+
+/* 홈의 작은 검문 칸 */
+.gmini{margin:0 0 var(--s3)}
+.gmini button{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);width:100%;min-height:52px;padding:var(--s2) var(--s3);background:var(--ink);color:var(--paper);border:0}
+.gmini button b{font-size:15px;white-space:nowrap}
+.gwins{display:flex;gap:4px}
+.gwins i{display:block;width:18px;height:28px;background:#e8b84a;position:relative;overflow:hidden}
+.gwins i.down::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px)}
+@media (prefers-reduced-motion:no-preference){.gwins i.down::after{animation:gdrop .35s ease-out backwards;animation-delay:inherit}}
+.gmini p{margin:var(--s2) 0 0;font-size:14px;line-height:1.55}.gmini p em{font-style:normal;font-weight:700;color:var(--stamp)}
+.gmini p span{display:flex;gap:var(--s3)}.gmini p a{display:inline-flex;align-items:center;min-height:var(--hit)}
+@media (max-width:360px){.gwins i{width:14px}}
+.h1-src.h1-again{margin-top:0}
+
+.gshare{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s3) 0}.gshare p.hint{flex-basis:100%;margin:0;white-space:pre-wrap}.gshare .hint:empty{display:none}.gshare span.hint{align-self:center}
+/* 첫 화면 위계: 확인 단추가 첫째, 검문 칸은 테두리 단추, 다시 올 거리는 선 아래 */
+.gmini{margin-top:var(--s3)}
+.gmini button,.gmini button:hover{background:var(--card);color:var(--ink);border:1.5px solid var(--ink);padding:var(--s2) var(--s3) var(--s2) var(--s2)}
+.gmini button:hover{border-color:var(--stamp)}
+.gwins{background:var(--night);padding:5px;border-radius:var(--r-ctl)}
+.gwins i{height:24px}
+.gmini>p{margin-top:var(--s1);font-size:13px;color:var(--mute)}
+.h1-src.h1-again{border-top:1px solid var(--rule);padding-top:var(--s2)}
+.homecheck.home .bld-live{margin-bottom:var(--s2)}
+@media (prefers-color-scheme:dark){.gwins i.down::after{background:repeating-linear-gradient(var(--shutter) 0 5px,var(--night) 5px 6px)}}
+/* 건물 아래: 건물 이야기, 12개 답, 내 답 검문, 블로그. 접이에 이미 선이 있으니 묶음 사이는 여백으로 가른다 */
+.bldwrap>.h1-src.h1-again{margin:var(--s5) 0 var(--s2);padding-top:0;border-top:0;font-size:15px;color:var(--fg)}
+.bldwrap>.h1-again+.bld-second{border-top:0;padding-top:0}
+.bldwrap>.gmini{margin-top:var(--s5)}
+
+/* 내 책장 */
+.spicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1);margin-bottom:var(--s2)}
+.spicks button{min-width:0;min-height:var(--hit);padding:0 var(--s1);background:var(--card);color:var(--ink);border:1.5px solid var(--ink);font-size:14px;white-space:normal}
+.spicks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.shelf form{display:flex;gap:var(--s2)}.shelf form input{flex:1;min-width:0;font-size:16px}
+.shelf [role=status]:empty{margin:0}.sempty{border:1.5px dashed var(--rule);padding:var(--s4) var(--s3);text-align:center;color:var(--mute)}
+.swall{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:var(--s3)}
+.swall caption{text-align:left;font-size:18px;font-weight:700;line-height:1.45;margin-bottom:var(--s2)}.swall caption b{color:var(--stamp);font-size:28px}
+.swall th,.swall td,.swall td:not(:first-child),.swall th:not(:first-child){padding:var(--s1) 2px;text-align:center;white-space:normal;font-size:12px;border-bottom:1px solid var(--rule)}
+.swall thead th:first-child,.swall tbody th,.swall tfoot th{width:32%;text-align:left;font-size:13px;overflow-wrap:anywhere}
+.swall th small{display:block;font-weight:400;color:var(--mute)}.swall tfoot td{font-size:16px;font-weight:700}
+.swin{display:grid;place-items:center;height:44px;margin:0 auto;max-width:44px;font-style:normal;background:#e8b84a;border:1.5px solid var(--ink);color:var(--ink)}
+.swin span{font-size:11px;font-weight:700;line-height:1;padding:2px;background:inherit}
+.swin.s-shut{background:repeating-linear-gradient(var(--stamp) 0 6px,var(--ink) 6px 7px)}.swin.s-shut span{background:var(--stamp);color:var(--paper)}
+.swin.s-part{background:linear-gradient(var(--stamp) 50%,#e8b84a 50%)}.swin.s-part span{background:var(--paper)}
+.swin.s-skip,.swin.s-unknown{background:var(--card);border-style:dashed}
+@media (prefers-reduced-motion:no-preference){.swin.s-shut,.swin.s-part{animation:gdrop .35s ease-out backwards}}
+/* 내 책장과 또 그 자리의 창을 첫 화면 건물과 같은 색으로. 어두운 화면에서도 노란 창에는 어두운 글씨 */
+.swin{background:var(--pane);border-color:var(--night);color:var(--night)}
+.swin.s-part{background:linear-gradient(var(--stamp) 50%,var(--pane) 50%)}
+.swin.s-skip,.swin.s-unknown{background:var(--card);border-color:var(--ctl);color:var(--ink)}
+.swin.s-part span{color:var(--ink)}
+@media (prefers-color-scheme:dark){
+  .swin.s-shut,.again ol b{background:repeating-linear-gradient(var(--shutter) 0 6px,var(--night) 6px 7px)}
+  .swin.s-shut span{background:var(--shutter);color:#fff}
+  .swin.s-part{background:linear-gradient(var(--shutter) 50%,var(--pane) 50%)}
+  .again ol b{color:#fff;border-color:var(--night);text-shadow:0 0 3px var(--night),0 0 3px var(--night)}
+}
+/* 책장 칸은 읽는 폭까지만, 왼쪽은 다른 화면과 같은 선. 입력칸과 '넣기' 높이를 맞추고 빈 책장과는 띄운다 */
+.shelf{max-width:var(--read)}
+.shelf form{align-items:stretch}.shelf form #shelf-host{margin:0;height:auto;align-self:stretch}
+.shelf .sempty{margin-top:var(--s3)}
+
+.swall tbody th a{display:inline-flex;align-items:center;min-height:var(--hit);font-size:12px;font-weight:400}
+/* 새 화면 머리말: 홈과 같은 사람에게 말하는 한 줄 */
+.who{margin:0 0 var(--s2);font-size:15px;line-height:1.55;font-weight:700}
+/* 메뉴는 지금 보는 화면 하나만 색으로 알린다 */
+.top nav a[aria-current]{color:var(--stamp);border-bottom-color:var(--stamp)}
+
+.lost-list{list-style:none;padding:0;margin:var(--s3) 0;overflow-wrap:anywhere}
+.lost-item{padding:var(--s3) 0;border-top:1px solid var(--rule);line-height:1.6}
+.lost-item a{display:inline-block;padding:10px 0}
+#mine>h2:first-child{margin-top:var(--s4)}
+#shelf-h{margin-top:var(--s5)}
+.ex-rule{white-space:pre-wrap;overflow-wrap:anywhere;margin:var(--s1) 0;font-size:13px}
+.bld-second .nw{white-space:nowrap}
+/* 또 그 자리: 4주 돌려 보기 */
+.weekwin fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1);max-width:520px}
+.weekwin .ww{display:contents}
+.weekwin label{grid-row:1;position:relative;display:grid;min-height:var(--hit);cursor:pointer;font-size:var(--t-small)}
+.weekwin input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.weekwin label span{display:grid;place-items:center;border:1.5px solid var(--ink);pointer-events:none}
+.weekwin input:checked+span{background:var(--ink);color:var(--paper)}
+.weekwin input:focus-visible+span{outline:2px solid var(--stamp);outline-offset:2px}
+.weekwin .ww-pane{display:none;grid-row:2;grid-column:1/-1}
+.weekwin .ww:has(input:checked) .ww-pane{display:block}
+.ww-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--s1)}
+.ww-grid span{aspect-ratio:3/4;border:1.5px solid var(--ink);transition:background-color .2s}
+.ww-grid span.shut,.ww-cells b.shut{background:repeating-linear-gradient(var(--stamp) 0 5px,var(--ink) 5px 6px);color:var(--paper)}
+.ww-list{list-style:none;margin:0;padding:0}
+.ww-list li{display:grid;gap:var(--s1);border-top:1px solid var(--rule);padding:var(--s2) 0}
+.ww-list a{display:inline-block;min-height:var(--hit);line-height:1.5;padding-block:10px}
+.ww-cells{display:grid;grid-template-columns:repeat(4,44px);gap:var(--s1)}
+.ww-cells b{display:grid;place-items:center;min-height:28px;border:1.5px solid var(--ink);text-shadow:none}
+@media (prefers-color-scheme:dark){.ww-grid span.shut,.ww-cells b.shut{background:repeating-linear-gradient(var(--shutter) 0 6px,var(--night) 6px 7px);color:#fff}}
+
+/* 첫 화면 건물 아래의 묶음: 굵은 줄과 작은 제목 하나씩 */
+.bldwrap .ch{margin-top:var(--s5);border-top:2px solid var(--ink);padding-top:var(--s2)}
+.ch>h3,.guess>h3{margin:0 0 var(--s3);font-size:18px;line-height:1.4;font-weight:800;letter-spacing:-.02em}
+.bldwrap .ch>.h1-again{margin:0 0 var(--s2);padding-top:0;border-top:0;font-size:16px;color:var(--fg)}
+.bldwrap .ch>.bld-case{margin-top:0}
+.bldwrap .ch>.gmini{margin:0}
+.bldwrap .ch>[data-testid=blog-find]{margin-top:0;padding-top:0;border-top:0}
+.bldwrap .ch>.bld-second{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);border:0;padding:0;margin:var(--s2) 0}
+.bldwrap .ch>.bld-second a{display:flex;align-items:center;min-height:var(--hit);padding:var(--s2);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);text-decoration:none;font-weight:700;font-size:14px;line-height:1.4;white-space:normal}
+.bldwrap .ch>.bld-second a:hover{border-color:var(--stamp)}
+.guess{border-top-width:2px}
+.cert-more>.ch-h{margin:var(--s5) 0 var(--s2);border-top:2px solid var(--ink);padding-top:var(--s2);font-size:18px;line-height:1.4}
+.cert-more .share-row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s2)}
+
+/* ---- 건물의 말: 창, 덧문, 문 --------------------------------
+   첫 화면 건물의 벽과 창을 다른 화면의 수치와 표식에도 쓴다. 벽은 --night, 켜진 창은 --pane, 덧문은 --shutter */
+.facade{display:block;width:100%;height:auto;max-width:520px;shape-rendering:crispEdges}
+.facade-big{max-width:400px}
+.f-wall{fill:var(--night)}.f-lit{fill:var(--pane)}.f-shut{fill:var(--shutter)}.f-slat{stroke:var(--night);stroke-width:.7;fill:none}
+.f-unknown{fill:none;stroke:#B5AE9F;stroke-width:1;stroke-dasharray:2 1.4}
+.bookcard>.fc{grid-column:1/-1;margin-top:var(--s2)}
+.pane{display:inline-block;width:10px;height:14px;vertical-align:-2px;margin-right:2px;background:var(--pane);border:1.5px solid var(--night)}
+.pane-shut{background:repeating-linear-gradient(var(--shutter) 0 3px,var(--night) 3px 4px)}
+.pane-half{background:linear-gradient(var(--shutter) 50%,var(--pane) 50%)}
+.pane-unknown{background:none;border-style:dashed;border-color:var(--ink-2)}
+/* 자체 점검, 브랜드, 카테고리의 세 표식 */
+.stamps .stamp svg.pmark{transform:none}
+.pm-glass{fill:var(--pane)}.pm-lid{fill:var(--shutter)}.pm-line{stroke:var(--night);stroke-width:1;fill:none}
+.pm-frame{fill:none;stroke:var(--ink);stroke-width:1.8}
+.pm-sign{fill:none;stroke:#1B1A17;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pm-on-shut{stroke:#fff}
+.pm-mullion{fill:none;stroke:var(--ink);stroke-width:1.4}
+@media (prefers-color-scheme:dark){.pm-mullion{stroke:#1B1A17}}
+.pm-blank .pm-frame{stroke:var(--ink-2)}
+.pm-unknown .pm-frame{stroke:var(--ink-2);stroke-dasharray:3 2}.pm-unknown .pm-sign{stroke:var(--ink-2);stroke-width:1.8}
+/* 네 문의 닫힘은 덧문. 글자는 덧문 위 명패에 */
+.door-shut{background:repeating-linear-gradient(var(--stamp) 0 6px,var(--ink) 6px 7px);border-color:var(--ink);color:var(--paper)}
+.door-shut>span:not(.dicon):not(.sr),.door-shut>b{background:var(--stamp);padding:0 4px;border-radius:2px}
+.door-shut>.dicon{background:var(--stamp);border-radius:2px;display:inline-flex}
+@media (prefers-color-scheme:dark){.door-shut{background:repeating-linear-gradient(var(--shutter) 0 6px,var(--night) 6px 7px);color:#fff}.door-shut>span:not(.sr),.door-shut>b,.door-shut>.dicon{background:var(--night)}}
+/* 분실물: 글마다 네 칸 창 */
+.lost-panes{display:flex;gap:3px;margin:0 0 var(--s2);width:max-content;padding:4px;background:var(--night)}
+.lost-panes i{display:grid;place-items:center;width:20px;height:24px;background:var(--pane);font:800 11px/1 var(--font);font-style:normal;color:#1B1A17}
+.lost-panes i[data-shut]{background:repeating-linear-gradient(var(--shutter) 0 5px,var(--night) 5px 6px)}
+.lost-panes i[data-shut] b{background:var(--night);color:#fff;padding:2px}
+/* 4주 개근: 네 주 모두 켜진 창 */
+ul.kept li{position:relative;padding-right:52px}
+ul.kept li::after{content:"";position:absolute;right:0;top:var(--s3);width:44px;height:18px;background:repeating-linear-gradient(90deg,var(--night) 0 3px,var(--pane) 3px 11px);border-block:3px solid var(--night);border-right:3px solid var(--night);box-sizing:content-box;width:41px;height:14px}
+/* 빈 화면: 덧문 내린 창 */
+.empty::before{width:44px;height:56px;border-radius:0;border:4px solid var(--night);background:repeating-linear-gradient(var(--shutter) 0 7px,var(--night) 7px 8px)}
+/* 브랜드의 크롤러 아홉: 표를 창 아홉 개의 벽으로 */
+table.bfront,table.bfront tbody{display:block;width:100%;min-width:0}
+table.bfront thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+table.bfront tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;background:var(--night)}
+table.bfront tr{display:flex;flex-direction:column;background:var(--card);min-width:0}
+table.bfront td,table.bfront th{display:block;border:0;padding:6px 4px;text-align:center;font-size:12px;overflow-wrap:anywhere}
+table.bfront td.hide-s{display:none}
+table.crawltable.bfront tbody th,table.crawltable.bfront tbody td{white-space:normal;overflow-wrap:anywhere;word-break:break-word;letter-spacing:-.03em;padding-inline:2px;min-width:0}
+@media (max-width:359px){table.crawltable.bfront tbody th,table.crawltable.bfront tbody td{font-size:11px}}
+table.bfront tr>:last-child{order:-1;flex:1;display:grid;place-items:center;min-height:64px;background:var(--card);color:var(--ink)}
+table.bfront tr:has(.pill-open)>:last-child{background:var(--pane)}
+table.bfront tr:has(.pill-closed)>:last-child{background:repeating-linear-gradient(var(--shutter) 0 8px,var(--night) 8px 9px)}
+table.bfront tr:has(.pill-partial)>:last-child{background:linear-gradient(var(--shutter) 50%,var(--pane) 50%)}
+table.bfront tr>:last-child>*{background:var(--card)}
+@media (min-width:640px){table.bfront tbody{grid-template-columns:repeat(9,minmax(0,1fr))}table.bfront td,table.bfront th{font-size:11px}}
+/* 머리의 표식은 창 넷(하나는 덧문), 발치는 건물의 바닥과 문 */
+.brand::before{width:18px;height:22px;border-radius:0;border:0;box-shadow:none;transform:none;background:linear-gradient(var(--shutter),var(--shutter)) 10px 3px/5px 7px no-repeat,linear-gradient(var(--pane),var(--pane)) 3px 3px/5px 7px no-repeat,linear-gradient(var(--pane),var(--pane)) 3px 12px/5px 7px no-repeat,linear-gradient(var(--pane),var(--pane)) 10px 12px/5px 7px no-repeat,var(--night)}
+.foot::before{height:18px;border-top:0;background:radial-gradient(circle at 50% 100%,var(--pane) 0 11px,transparent 11.5px),var(--night)}
+/* 같은 글, 다른 1위: 글 하나 아래 AI 마다 봉투 하나 */
+.sm-list{list-style:none;margin:var(--s3) 0;padding:0}
+.sm{margin:0 0 var(--s4);padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r)}
+.sm-q{margin:0;font-size:14px;color:var(--mute)}
+.sm-t{margin:0 0 var(--s2);font-weight:800;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.sm-t a,.sm-q a{display:inline-block;padding:12px 0}
+.sm-env{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2)}
+.sm-env details{margin:0;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);min-width:0}
+.sm-env summary{display:flex;align-items:center;justify-content:center;min-height:64px;padding:var(--s2);cursor:pointer;list-style:none;text-align:center;font-size:14px;font-weight:700;line-height:1.35;color:inherit}
+.sm-env summary::-webkit-details-marker{display:none}.sm-env details>summary::after,.sm-env details[open]>summary::after,.src-fold .sm-env details>summary::after{content:none}.sm-env summary:hover{color:inherit;text-decoration:underline}
+.sm-env details[open]{background:#e8b84a;color:#171512}
+.sm-env details[open] summary{min-height:44px;font-weight:600}
+.sm-env details>p{margin:0;padding:0 var(--s2) var(--s3);text-align:center;font-weight:800;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+/* 1위에 불 켜기: 여섯 AI, 주마다 창 하나 */
+.ft-names{display:flex;flex-wrap:wrap;gap:var(--s2);list-style:none;margin:var(--s3) 0;padding:0}
+.ft-names a{display:flex;align-items:center;min-height:var(--hit);padding:var(--s1) var(--s3);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);color:var(--fg);font-weight:700;font-size:15px;line-height:1.35;text-decoration:none}
+.ft-names a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.ft-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;background:#171512;color:#f7f1e6;margin:var(--s3) 0;font-size:13px;line-height:1.3}
+.ft-grid th{padding:6px 2px;font-weight:600;font-size:12px;background:none;border:0;color:inherit;text-align:center}
+.ft-grid tbody th{text-align:left;padding-left:6px}
+.ft-grid td{white-space:normal;height:52px;padding:4px;border:1px solid #6b6455;text-align:center;overflow-wrap:anywhere;color:#cfc7b6;background:none}
+.ft-grid td.on{background:#e8b84a;border-color:#e8b84a;color:#171512;font-weight:800}
+.ft-num{font-size:20px;line-height:1.5;font-weight:700}.ft-num b{font-size:40px;line-height:1.1;color:var(--stamp)}
+/* 적기 전의 한 줄 안내와 "누구에게 닫혔나"를 한 줄에 둔다 */
+@media (min-width:386px) and (max-width:520px){.homecheck.home .bld-live:has(.bld-live-idle){text-align:right;height:22px;margin:0 0 -22px}.bld-live .bld-live-idle{margin:0;font-size:12.5px;line-height:22px}.bld-live-idle i{margin-right:5px}
+.homecheck.home .bld-who{margin-top:0}.homecheck.home .bld-who legend{font-size:12.5px;line-height:22px}}
+
+.libcard .cardfoot{border-top:0;padding-top:0}
+
+/* 다섯 수 바로 옆의 원문. 보이는 글씨보다 누르는 곳을 위로 넓힌다 */
+.bld-who legend a{position:relative;display:inline-block;font-weight:400;margin-left:4px}.bld-who legend a::after{content:"";position:absolute;inset:-22px 0 -4px}
+
+
+/* 숫자 상자 대신 문장과 줄로 읽힌다 */
+.mine-say{margin:var(--s2) 0 var(--s3);padding-top:var(--s2);border-top:2px solid var(--ink);font-size:21px;line-height:1.55;font-weight:700;letter-spacing:-.02em;word-break:keep-all}
+.mine-say b{font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-.05em}.mine-say b.shut{color:var(--stamp)}
+.mine-say span{display:block}.mine-say small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--mute)}
+.bld-who{grid-template-columns:1.35fr .85fr 1.1fr 1fr 1.2fr}
+.bld-who span{flex-direction:row;gap:4px;font-size:13px;white-space:nowrap}.bld-who b{font-size:14px}
+@media (max-width:359px){.bld-who span{font-size:11.5px;gap:2px}.bld-who b{font-size:12.5px}}
+/* 비어 보이던 도장 자리에 할 일을 적는다 */
+.ticket:not([data-stamped]) .tk-stamp{position:relative}.ticket:not([data-stamped]) .tk-stamp::after{content:"여기일까";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:500}
+.mine-panes{margin:var(--s1) 0 var(--s3);font-size:14px;font-weight:700}
+
+/* 출처의 수명 그리기: 창 100개짜리 층 넷 */
+.dl{margin:var(--s3) 0;max-width:460px}
+.dl svg{display:block;width:100%;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.dl svg.dl-done{cursor:default;touch-action:auto}
+.dl-wall{fill:#171512}.dl-on{fill:#e8b84a}.dl-off{fill:#3a352c}
+.dl-line{stroke:var(--stamp);stroke-width:3}
+@media (prefers-color-scheme:dark){.dl-wall{stroke:#6b6455}.dl-line{stroke:#ff6a55}}
+.dl-n{font-size:14px;font-weight:800;text-anchor:middle;fill:var(--fg)}.dl-w{font-size:13px;text-anchor:middle;fill:var(--fg)}
+.dl g[role=slider]:focus{outline:none}.dl g[role=slider]:focus-visible .dl-wall{stroke:var(--accent);stroke-width:4}
+.dl-act button{width:100%;min-height:52px;margin-top:var(--s2)}
+.dl-say{margin:var(--s3) 0;font-size:18px;line-height:1.6;font-weight:700}.dl-say b{color:var(--stamp)}
+.dl-t{width:100%;border-collapse:collapse}.dl-t caption{text-align:left;font-size:14px;margin-bottom:var(--s1)}.dl-t td,.dl-t th{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:left}
+
+/* 하루 문지기 */
+.gd{margin:var(--s3) 0;max-width:520px;scroll-margin-top:var(--s3)}
+.gd-row{display:flex;gap:6px;list-style:none;margin:0 0 var(--s2);padding:8px;background:#171512;width:max-content}
+.gd-row li{width:18px;height:26px;background:#3a352c;margin:0}.gd-row .gd-now{outline:2px solid #f7f1e6;outline-offset:1px}
+.gd-row .gd-in{background:#e8b84a}.gd-row .gd-out{background:repeating-linear-gradient(#d5402b 0 4px,#171512 4px 6px)}
+.gd-gate{display:grid;grid-template-columns:1fr 112px;gap:var(--s3);align-items:end;padding:var(--s3);background:#171512;color:#f7f1e6}
+.gd-sign{grid-column:1/-1;margin:0;padding:var(--s2) var(--s3);background:#f7f1e6;color:#171512}
+.gd small{display:block;font-size:13px;color:inherit}
+.gd-sign code{display:block;background:none;border:0;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;font-weight:700;line-height:1.5;color:inherit}
+.gd-guest{grid-row:2;grid-column:1;margin:0}.gd-guest b{display:block;font-size:20px;line-height:1.3;overflow-wrap:anywhere}.gd-guest span{display:block;font-size:15px;line-height:1.55;margin-top:4px}
+.gd-door{grid-row:2;grid-column:2;height:150px;border:4px solid #f7f1e6;border-bottom:0;position:relative;overflow:hidden;background:#3a352c}
+.gd-door i{position:absolute;inset:0;transform:translateY(-101%);background:repeating-linear-gradient(#d5402b 0 9px,#171512 9px 12px)}
+.gd-lit .gd-door{background:#e8b84a}.gd-shut .gd-door i{transform:none}
+@media (prefers-reduced-motion:no-preference){.gd-door,.gd-door i{transition:transform .35s ease-in,background .25s}}
+.gd-btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2)}.gd-btns button,.gd-why button{min-height:56px;width:100%}
+.gd-why p{font-size:17px;line-height:1.6;min-height:82px;margin:var(--s2) 0}
+.gd-end h2{margin-top:var(--s2)}.gd-twist{font-size:19px;line-height:1.6}.gd-twist b{color:var(--stamp)}.gd-end li a{display:inline-block;padding:10px 0}.gd-end>button{margin-top:var(--s3)}
+.gd-list{padding-left:1.3em}

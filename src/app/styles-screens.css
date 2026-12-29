@@ -1,0 +1,444 @@
+/* globals.css 에 이어지는 화면별 스타일. layout.tsx 가 이 순서로 불러옵니다. */
+/* ---- 11. AI 출입 명부: 열람 허가증과 같은 언어(ink 테두리, 인덱스 탭, 괘선) -------- */
+.fn-split{display:grid;gap:var(--s4);margin-top:var(--s2);min-width:0}
+.fn-side,.fn-main{min-width:0}
+.fn-slip{position:relative;margin-top:var(--s4);padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);border-bottom:2px dashed var(--ink);border-radius:var(--r) var(--r) 0 0}
+.fn-tab{position:absolute;left:var(--s3);top:-1px;transform:translateY(-100%);background:var(--ink);color:var(--paper);font:700 12px/1 var(--font);padding:7px 11px;border-radius:3px 3px 0 0;white-space:nowrap}
+.fn-lead{margin:var(--s2) 0 var(--s3);font-size:18px;line-height:1.5;font-weight:600}
+.fn-lead b{color:var(--stamp);font-weight:800}
+.fn-src{margin:0;font-size:var(--t-small);line-height:1.6}
+.fn-src a{font-weight:600}.fn-src span{display:block;color:var(--mute)}
+.fn-share{margin:var(--s2) 0 0;font-size:var(--t-small)}
+.fn-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0 0 var(--s3);font-size:var(--t-small)}
+.fn-dl dt,.fn-dl dd{margin:0;padding:6px 0;border-top:1px dashed var(--ctl)}
+.fn-dl dt{color:var(--mute)}.fn-dl dd{text-align:right;font-weight:700;padding-left:var(--s2)}
+.fn-marks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:390px;margin-top:var(--s2)}
+.fn-mark{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:4px 1px;border:1.5px solid var(--ctl);border-radius:4px;color:var(--fg);text-align:center;line-height:1.15}
+.fn-mark-ai{font-size:11px;font-weight:600;white-space:pre-line;word-break:keep-all}
+.fn-mark b{font-size:12px;font-weight:800}
+.fn-mark-paid{background:var(--stamp);border-color:var(--stamp);color:var(--card)}
+.fn-mark-none{border-style:dashed;color:var(--mute)}
+.fn-legend{list-style:none;margin:var(--s3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);font-size:var(--t-small);color:var(--mute)}
+.fn-legend li{display:flex;align-items:center;gap:6px;margin:0}
+.fn-legend .fn-mark{min-height:24px;min-width:36px;padding:2px 4px}
+.fn-rows{list-style:none;margin:var(--s2) 0 0;padding:0;border-top:1px solid var(--ink)}
+.fn-rows li{margin:0;padding:var(--s3) 0;border-bottom:1px solid var(--rule)}
+.fn-rows p{margin:var(--s1) 0 0;font-size:var(--t-small);color:var(--mute)}
+.fn-paper{margin-top:0}
+.fn-answer{border-top:1.5px solid var(--ink);padding:var(--s3) 0}
+.fn-answer-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--s3);margin-bottom:var(--s2)}
+.fn-answer-head h2{font-size:18px;margin:0}.fn-answer-head h2::before{display:none}
+.fn-answer-head span{font-size:var(--t-small);color:var(--mute)}
+.fn-answer ol{margin:0 0 var(--s2);padding-left:1.4em}
+.fn-answer ol small{color:var(--mute)}
+.fn-answer details{margin:var(--s2) 0 0}
+.fn-items{list-style:none;margin:0;padding:0}
+.fn-items li{margin:0;padding:var(--s2) 0;border-top:1px dashed var(--ctl);overflow-wrap:anywhere}
+.fn-items blockquote{margin:var(--s1) 0 0;padding:0;font-size:var(--t-small);line-height:1.6;color:var(--mute)}
+.fn-why{font-size:var(--t-small);color:var(--mute)}
+.fn-tag{display:inline-block;margin-right:var(--s2);padding:0 6px;border:1.5px solid var(--ctl);border-radius:4px;font-size:var(--t-small);font-weight:700;color:var(--mute)}
+.fn-tag-paid{border-color:var(--stamp);color:var(--stamp)}
+.fn-tag-unreadable{border-style:dashed}
+@media (min-width:900px){
+  .fn-split{grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:var(--s5);align-items:start}
+  .fn-side{position:sticky;top:var(--s3)}
+}
+@media (max-width:359px){.fn-marks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---- 12. 네 문: 각주 하나에 검색용 봇 네 계열의 문 ---------------------- */
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;list-style:none;margin:var(--s2) 0 0;padding:0;max-width:360px}
+.door-cell{display:flex;flex-direction:column;align-items:center;border:1px solid var(--ctl);border-radius:3px;padding:3px 2px;font-size:12px;line-height:1.35}
+.door-shut{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.door-unknown{border-style:dashed}
+.door-cell[data-by]{outline:2px solid var(--stamp);outline-offset:1px}
+.doors-big{max-width:480px;gap:8px;margin-top:var(--s3)}
+.doors-big .door-cell{border-width:2px;border-radius:44px 44px 3px 3px;padding:14px 2px 10px;gap:4px;font-size:14px}
+.doors-big .door-cell b{font-size:16px}.doors-big .door-cell svg{width:34px;height:auto}
+
+/* ---- 13. 문과 쪽지 (design-v4) ------------------------------------ */
+:root{--door:#1B1A17;--door-fg:#F6F2EA;--door-line:#4A463C;--door-knob:#C9C2B1;--door-stamp:#FF8F7A;--plate:#F6F2EA}
+@media (prefers-color-scheme:dark){:root{--door:#0B0A08;--door-line:#7C7667;--plate:#EDE8DC}}
+.door{position:relative;background:var(--door);color:var(--door-fg);border:2px solid var(--door-line);border-bottom:0;border-radius:180px 180px 0 0/70px 70px 0 0;padding:10px 10px 0;margin-top:var(--s2)}
+.hero .door h1{display:inline-block;margin:0;background:var(--plate);color:#1B1A17;font-size:13px;line-height:1.4;letter-spacing:0;padding:6px 10px;border-radius:3px;font-weight:700}
+.door-num small{display:block;color:var(--mute)}.door-num{margin:var(--s2) 0 0}.door-num b{color:var(--stamp)}
+.homecheck.home{background:none;border:0;padding:0;margin-top:var(--s3)}
+.revisit-top{margin:var(--s2) 0 var(--s3);padding:10px 12px;border:1.5px solid var(--ink);background:var(--card);font-size:15px;line-height:1.5}
+.revisit-top p{margin:0 0 6px}.revisit-top small{display:block;color:var(--mute)}
+.revisit-top .btn{min-height:var(--hit);padding:6px 14px}
+.revisit-top details,.revisit-top summary{border:0;margin:0;font-size:var(--t-small)}
+.homecheck.home::before{content:none}
+.homecheck.home .checkform label[for=dom]{font-size:18px;font-weight:800;margin-bottom:8px}
+@media (max-width:520px){.homecheck.home .checkform .row{flex-direction:row;gap:0}.homecheck.home .checkform .row button{width:auto}.homecheck.home .checkform .row input{font-size:16px}}
+
+/* ---- 14. 명부 장부 ------------------------------------------------------ */
+.ltools{display:flex;border:1.5px solid var(--ink)}.ltools button{flex:1;min-height:44px;border:0;border-radius:0;background:none;color:var(--ink);font-weight:700}.ltools button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.llegend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);list-style:none;padding:0;margin:var(--s3) 0;font-size:13px}.llegend li{display:flex;align-items:center;gap:6px}
+.ledger{width:100%;table-layout:fixed;border-collapse:collapse;background:var(--card);border-bottom:2px solid var(--ink)}
+.ledger thead th{position:sticky;top:0;z-index:1;background:var(--ink);color:var(--paper);font-size:13px;height:40px;padding:2px;text-align:center}
+.ledger .who th{text-align:left;font-weight:400;position:relative;padding:10px 8px 2px 40px;border-top:1.5px solid var(--ctl)}
+.ledger .who b{font-size:16px;overflow-wrap:anywhere}
+.ledger .who small{display:block;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.ledger .no{position:absolute;left:9px;top:12px;font:700 13px var(--mono);color:var(--stamp)}
+.ledger .cells td{height:56px;text-align:center;border-left:1px dotted var(--rule);padding:0}.ledger .cells td:first-child{border-left:0}
+.ledger .why td{padding:0 8px 4px 40px;font-size:13px}.ledger .why pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:var(--s1) 0;font:600 12.5px/1.5 var(--mono)}
+.dicon{display:inline-grid;place-items:center;color:var(--ctl);vertical-align:middle}
+.dicon-open{color:var(--ink)}
+.dicon-hit{width:40px;height:40px;border:3px double var(--stamp);border-radius:50%;color:var(--stamp);transform:rotate(-11deg)}
+.llegend .dicon-hit{width:30px;height:30px}.llegend .dicon-hit svg{width:15px;height:15px}
+.door-cell .dicon{color:inherit;margin:2px 0}
+
+/* ---- 15. 문패 시험대 ---------------------------------------------------- */
+.bench textarea,.bench input{display:block;width:100%;max-width:520px;box-sizing:border-box;margin:4px 0 var(--s3);font:500 14px/1.5 var(--mono);background:var(--card);color:var(--ink);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:var(--s2)}
+.bench input{min-height:var(--hit)}
+.bench label{font-weight:700;font-size:15px}
+.bench-presets{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}.bench-presets button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bench .doors{margin:0 0 var(--s2)}
+
+/* ---- 16. 이 줄을 올리면 -------------------------------------------------- */
+.lp-entry{margin:var(--s2) 0 0;font-weight:700}
+.lp-lines{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.lp-lines label{display:flex;align-items:center;gap:8px;min-height:var(--hit);border:1.5px solid var(--ctl);background:var(--card);padding:4px 8px;cursor:pointer;margin:0;font-weight:700;font-size:14px;line-height:1.3;min-width:0}
+.lp-lines label[data-on]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lp-lines label small{display:block;font-weight:400;color:var(--mute)}
+.lp-text{margin:6px 0 0;padding:6px 8px;background:var(--card);color:var(--ink);border:1px solid var(--rule);font:600 12px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.lp-count{font-size:18px}.lp-count b{color:var(--stamp);font-size:24px}
+.lp-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.lp-list li{margin:0;padding:var(--s2) 0;border-bottom:1px solid var(--rule)}
+.lp-list small{display:block;color:var(--mute);margin-top:4px}
+.lp-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.lp-chips span{border:1.5px solid var(--ctl);border-radius:4px;padding:1px 7px;font-size:12px;color:var(--mute)}
+.lp-chips .lp-hit{border:3px double var(--stamp);color:var(--stamp);font-weight:800;transform:rotate(-2deg)}
+.chg{margin:4px 0 var(--s2);padding:var(--s2) var(--s3);max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code-bg);color:var(--code-fg);font:13px/1.6 var(--mono)}
+.chg-out{text-decoration:line-through;opacity:.75}
+.fullfile{margin:0 0 var(--s2)}
+
+/* 결과 맨 위: 지난번과 달라진 것, 이번 주 각주 횟수 */
+.since{margin:0 0 var(--s3);padding:10px 12px;border:1.5px dashed var(--stamp);border-radius:var(--r);font-size:15px;line-height:1.55}
+.since h3,.since p,.since ul{margin:0}.since h3{font-size:15px}.since ul{padding-left:18px}
+.watch{margin:var(--s3) 0 0}.watch .btn,.watch button{display:flex;justify-content:center;width:100%}.watch button{margin-top:var(--s2)}.watch summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font-size:14px;color:var(--mute)}.watch a[href^="http"]{overflow-wrap:anywhere}
+.mine{margin:0 0 var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--rule)}
+.mine-h{margin:0 0 var(--s2);font-size:16px;font-weight:700;line-height:1.5}
+.mine ul{list-style:none;margin:var(--s2) 0 0;padding:0;font-size:15px;line-height:1.5}
+.mine li{padding:6px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.mine li small{display:block;color:var(--mute)}
+.mine .new{margin-right:6px;padding:0 6px;border:1px solid var(--stamp);border-radius:3px;font-size:12px;font-weight:700;color:var(--stamp)}
+.fn-rows>li[hidden]{display:none}
+.ledger .who a{display:inline-block;min-height:28px}
+.mine-top{display:flex;flex-wrap:wrap;gap:6px;margin:0;font-size:14px}
+.mine-top span{padding:4px 8px;border:1px solid var(--ctl);border-radius:var(--r);min-width:0;overflow-wrap:anywhere}
+
+/* 검표: 절취선이 있는 표 한 장 */
+.ticket{margin:var(--s3) 0 0;padding:var(--s3) 0 0;border-top:2px dashed var(--ink)}
+.ticket h3{margin:2px 0 var(--s2);font-size:18px;line-height:1.45;letter-spacing:-.02em}
+.tk-kicker{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
+.tk-go{width:100%;font-size:15px}
+.tk-ask{margin:0;font-size:15px;line-height:1.5;font-weight:600}
+.tk-verdict{margin:var(--s2) 0;font-weight:700;line-height:1.5}.tk-verdict:empty{margin:0}
+.tk-stubs{list-style:none;margin:var(--s2) 0;padding:0;border:1.5px solid var(--ink);background:var(--card)}
+.tk-stubs li+li{border-top:1.5px dashed var(--ctl)}
+.tk-stubs details{margin:0;border:0}
+.tk-stubs summary{display:grid;grid-template-columns:auto minmax(0,1fr) 92px;align-items:center;gap:8px;min-height:60px;padding:6px 10px;cursor:pointer;list-style:none}
+.tk-stubs summary::after{display:none}
+.tk-n{font:700 12px var(--mono);color:var(--stamp);border-right:1px solid var(--rule);padding-right:8px}
+.tk-label{font-size:14px;line-height:1.4}
+.tk-stamp{justify-self:end;width:92px;padding:6px 2px;border:3px double currentColor;border-radius:8px;font-size:12.5px;font-weight:800;line-height:1.2;text-align:center;transform:rotate(-6deg)}
+.tk-shut{color:var(--stamp)}.tk-open{color:var(--ok,#1F6B4A)}
+.tk-why{padding:0 10px 6px;font-size:14px}
+.tk-why pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 var(--s1);font:600 12.5px/1.5 var(--mono)}
+.tk-why p{margin:0}.tk-why a{display:inline-flex;align-items:center;min-height:var(--hit)}
+.tk-share,.share-row{margin:var(--s2) 0}
+.tk-note{margin:var(--s2) 0 0;font-size:13px;color:var(--mute);line-height:1.6}
+@media (scripting:enabled){
+  .ticket:not([data-stamped]) .tk-stamp{color:transparent;border:2px dashed var(--ctl)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .ticket[data-stamped] .tk-stamp{animation:thud .3s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes thud{from{opacity:0;transform:rotate(-14deg) scale(1.9)}to{opacity:1;transform:rotate(-6deg) scale(1)}}
+}
+@media (scripting:none){.needs-js{display:none!important}}
+.empty-note{margin:var(--s2) 0;padding:var(--s3);border:1px dashed var(--ctl);border-radius:var(--r-ctl)}
+.empty-note p{margin:0}
+/* 누르는 곳은 44px 이상. 문장 속 링크가 아닌 홀로 선 링크와 입력칸에 적용한다(mobile.check.mjs 가 잰다). */
+.top .brand,.top nav a,.crumbs a,.inline a,.ledger .who a,.tap a,.lp-entry a,.fn-src a,.empty-note a{display:inline-flex;align-items:center;min-height:var(--hit)}
+input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:var(--hit)}
+.src-link{display:inline-flex;align-items:center;min-height:var(--hit)}
+.benchfold{margin:var(--s4) 0}.benchfold>summary{min-height:var(--hit);display:flex;align-items:center;cursor:pointer;font-weight:700}
+/* 결과에서 큰 도장은 판정 하나. 근거는 접어 둔다. */
+.cert .vgrade{border:3px double currentColor;border-radius:var(--r);padding:var(--s3);margin:0;transform:rotate(-.6deg)}
+.cert .cert-right{margin-top:var(--s3)}
+.evidence{margin:0 0 var(--s3);border-bottom:1px solid var(--rule)}
+.evidence>summary{display:flex;align-items:center;justify-content:space-between;min-height:var(--hit);cursor:pointer;font-weight:700}
+.evidence>summary::after{content:"+";color:var(--stamp);font-size:20px}.evidence[open]>summary::after{content:"−"}
+.evidence[open]{padding-bottom:var(--s3)}
+.evidence .cert-stamps{border-top:0;margin-bottom:var(--s3)}
+/* 각주 건물. 불 켜진 창은 열림, 덧문을 내린 창은 닫힘, 점선은 판정 못 함 */
+:root{--pane:#E9B949;--night:#1B1A17;--shutter:#E8452F}
+@media (prefers-color-scheme:dark){:root{--pane:#F0CC6A;--night:#0B0A08}}
+.hero h1{font-size:clamp(21px,5.6vw,30px);line-height:1.3}
+.bld-lead{margin:0 0 var(--s2);font-size:15px;line-height:1.5;font-weight:600}.bld-lead b{color:var(--stamp)}
+.bld{max-width:420px}
+.bld-key{margin:0 0 var(--s2);font-size:13px;line-height:1.6;color:var(--mute)}
+.bld-key br+i{margin-left:0!important}.bld-key i{display:inline-block;width:9px;height:11px;margin:0 4px 0 8px;vertical-align:-1px}
+.k-open{background:var(--pane)}.k-shut{background:repeating-linear-gradient(var(--night) 0 1px,var(--shutter) 1px 3px)}.k-unknown{border:1px dashed var(--ink-2)}
+.guess{margin:var(--s4) 0 0;padding-top:var(--s3);border-top:1px solid var(--ink);font-size:15px;line-height:1.55}.guess p{margin:0 0 var(--s2)}
+.guess-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin:0 0 var(--s2)}
+.guess-row button{min-height:var(--hit);margin:0;padding:4px}.guess-row button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+@media (min-width:900px){
+  .hero{max-width:var(--max)}
+  :has(>.bldwrap){display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:repeat(11,auto) 1fr;column-gap:var(--s5);align-content:start}
+  :has(>.bldwrap)>*{grid-column:1;min-width:0}
+  :has(>.bldwrap)>.bldwrap{grid-column:2;grid-row:1/-1}
+}
+.doors-why summary{font-size:13px}
+.bld-who{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:0;margin:0 0 var(--s2);padding:0}
+.bld-who legend{padding:0;margin:0 0 var(--s1);font-size:13px;color:var(--mute)}
+.bld-who label{position:relative;display:flex;margin:0}
+.bld-who input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.bld-who span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--hit);border:1.5px solid var(--ink);margin-left:-1.5px;font-size:13px;line-height:1.2}
+.bld-who b{font-size:16px}
+/* 첫 화면에는 수를 세우지 않는다(제목의 답 수 하나만). 봇을 고르면 그 칸의 수만 보인다 */
+.bld-who span{border-width:0 0 2px;border-color:var(--rule);margin-left:0}
+.bld-who input:checked+span{border-color:var(--ink);border-bottom-width:4px;font-weight:800}
+.bld-who input:focus-visible+span{outline:3px solid var(--info);outline-offset:1px}
+.bld svg{display:block;width:100%;height:auto}
+.bld-wall{fill:var(--night);stroke:var(--night);stroke-width:1.5}
+.bld-roof{fill:var(--night);stroke:var(--night);stroke-width:1.5;stroke-linejoin:round}
+.bld-door{fill:var(--pane)}
+.bld-floor{stroke:#5A5448;stroke-width:1}
+.win{fill:var(--pane)}
+.win.wu{fill:none;stroke:#B5AE9F;stroke-width:.8;stroke-dasharray:1.5 1}
+.win.mine{stroke:var(--info);stroke-width:1.8}
+.win-me{fill:none;stroke:var(--pane);stroke-width:1.5}
+/* 덧문은 어두운 화면에서도 불 켜진 창보다 어둡게 */
+.slat-bg{fill:var(--shutter)}.slat-line{fill:var(--night)}
+.bld:has(input[value=google]:checked) .w0,.bld:has(input[value=naver]:checked) .w1,.bld:has(input[value=gpt]:checked) .w2,.bld:has(input[value=claude]:checked) .w3,.bld:has(input[value=any]:checked) :is(.w0,.w1,.w2,.w3){fill:url(#slat);cursor:pointer}
+@media (prefers-reduced-motion:no-preference){
+  .bld:has(input[value=google]:checked) .w0,.bld:has(input[value=naver]:checked) .w1,.bld:has(input[value=gpt]:checked) .w2,.bld:has(input[value=claude]:checked) .w3,.bld:has(input[value=any]:checked) :is(.w0,.w1,.w2,.w3){animation:shutter .35s ease-out;transform-box:fill-box;transform-origin:top}
+  @keyframes shutter{from{transform:scaleY(.1)}}
+}
+.bld-btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin:var(--s2) 0 0}.bld-btns>button{width:100%;margin:0;padding-inline:4px;font-size:14px}
+.src-fold{margin:0 0 var(--s3);font-size:14px}.src-fold>summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;gap:6px;color:var(--info);font-weight:700}.src-fold>summary::after{content:"+";margin-left:auto}.src-fold[open]>summary::after{content:"−"}
+.src-fold ul{list-style:none;margin:0;padding:0}.src-fold li a{display:flex;align-items:center;min-height:var(--hit)}.src-fold .src-row{display:flex;flex-wrap:wrap;column-gap:var(--s3)}
+.bld-mine{margin:var(--s2) 0 0;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.bld-card{margin:var(--s2) 0 0;padding:var(--s3);background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r)}
+.bld-card h3{margin:0 0 var(--s2);font-size:16px}
+.bld-card pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:600 12.5px/1.5 var(--mono)}
+.bld-card table{width:100%;border-collapse:collapse;font-size:14px}
+.bld-card caption{text-align:left;font-weight:700;padding:var(--s2) 0 var(--s1)}
+.bld-card th,.bld-card td{text-align:left;border-top:1px solid var(--rule);padding:6px 4px;font-weight:500}
+.bld-stamp{display:inline-block;margin:0 4px 2px 0;padding:1px 6px;border:2px solid var(--stamp);border-radius:4px;color:var(--stamp);font-size:12px;font-weight:800;transform:rotate(-3deg)}
+.bld-card a{display:inline-flex;align-items:center;min-height:var(--hit)}
+.bld-note{margin:var(--s2) 0 var(--s3);font-size:13px;line-height:1.6;color:var(--mute)}
+
+.verdict{max-width:var(--read)}
+.actions+.actions{margin-top:var(--s2)}
+.actions>p{flex-basis:100%}
+.ledger+button{display:block;margin:var(--s3) 0 var(--s5)}
+.bench>button{margin-top:var(--s3)}
+.checkform select{margin-bottom:var(--s2)}.checkform .row+label{margin-top:var(--s3)}
+.recheck{max-width:var(--read)}
+h1+.door-num{margin-top:var(--s3)}main>h1:first-child{margin-top:var(--s4)}
+.bld-lead{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3);font-size:var(--t-body,16px);line-height:1.45}.bld-lead b{font-size:40px;line-height:1.1;font-weight:800;white-space:nowrap}
+.cert-more{margin:var(--s4) 0}
+.bld-try{margin:0 0 var(--s3);font-size:13px;line-height:1.55;color:var(--mute)}.todo pre.chg{max-height:132px;overflow:auto}.outputs pre{max-height:168px;overflow:auto}
+.bld-sub{margin:0;font-size:15px;line-height:1.55}.bld-second{margin:0 0 var(--s2);padding-top:var(--s2);border-top:1px solid var(--rule);font-size:15px;line-height:1.55}.bld-second b{color:var(--stamp)}
+.blog-t{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 var(--s2)}.blog-t th,.blog-t td{border-top:1px solid var(--rule);padding:6px 4px;text-align:right;font-weight:500}.blog-t th:first-child{text-align:left}
+.mine-zero{margin:0 0 var(--s2);font-size:15px}.mine-zero b{font-weight:800}
+.bld-kept-say{margin:var(--s2) 0 0;font-size:14px;line-height:1.55}.bld-kept-say b{color:var(--stamp)}
+@media (pointer:fine){.bld svg .win{transition:opacity .5s}}
+.bld svg.bld-kept .win:not(.kept){opacity:.08}
+@media (prefers-reduced-motion:reduce){.bld svg .win{transition:none}}
+#week-guess{scroll-margin-top:var(--s4)}
+.bld svg.bld-kept [data-testid=my-window] .win{opacity:1}
+.win-pick{fill:none;stroke:#fff;stroke-width:2;pointer-events:none}
+
+/* 첫 화면의 실제 사례와 이번 주 새 창 */
+.bld-case{max-width:none;margin:0 0 16px;font-size:16px;line-height:1.6}
+.bld-fresh{margin:8px 0 0;font-size:16px}
+.bld-case a{white-space:nowrap}
+
+/* 빌려 쓰는 곳의 AI 별 각주 수 */
+.platform{margin:var(--s4) 0}
+.platform h3{margin:0 0 var(--s2)}
+.platform table{width:100%;border-collapse:collapse}
+.platform th,.platform td{padding:8px 0;border-bottom:1px solid var(--rule);text-align:left;font-size:15px}
+.platform td{text-align:right;font-weight:700}
+.bld-try a{display:inline-flex;align-items:center;min-height:var(--hit);margin-right:var(--s3)}
+.what{margin:var(--s2) 0 0;font-size:14px;line-height:1.5}
+.bld-src{margin:var(--s1) 0 var(--s2);font-size:13px}
+.ledger .who th small a{display:inline-flex;align-items:center;min-height:var(--hit)}
+[data-testid="blog-find"]{margin-top:var(--s4)}
+
+/* AI 여섯 곳의 칸: 색 없이도 채움과 빈 테두리로 구분된다 */
+.cells6 ul{list-style:none;margin:0 0 var(--s2);padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.cells6 li{display:grid;gap:4px;justify-items:center;text-align:center;font-size:13px;line-height:1.3}
+.cells6 i{display:block;width:100%;height:36px;border:2px solid var(--stamp);border-radius:var(--r-ctl)}
+.cells6 li.on i{background:var(--ink);border-color:var(--ink)}
+.pf-q{list-style:none;margin:var(--s2) 0;padding:0;font-size:14px}.pf-q a{display:inline-flex;align-items:center;min-height:var(--hit)}
+.bookcard .nm small,.bookcard .nm small a{white-space:normal;overflow-wrap:anywhere}
+.cells6 i{display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--font)}
+.cells6 i::after{content:"없음";color:var(--stamp)}
+.cells6 li.on i::after{content:"실림";color:var(--paper)}
+.cells6+table,.cells6 button{margin-bottom:var(--s3)}
+.platform thead th:last-child{text-align:right}
+.platform tr.zero td{color:var(--stamp)}
+.platform tbody th{width:7.5em;font-weight:400}.pf-cell{display:flex;align-items:center;justify-content:flex-end;gap:var(--s2)}
+.pf-bar{display:block;height:10px;background:var(--ink);margin-right:auto;flex:0 1 auto;max-width:calc(100% - 4.5em)}
+.pf-q li+li{margin-top:var(--s2)}
+.outputs{display:grid;gap:var(--s3);align-content:start}
+fieldset.intent legend{float:left;width:100%;padding:0;margin-bottom:var(--s2)}
+fieldset.intent legend+*{clear:both}
+fieldset.intent label small{display:block}
+.selfbadge .stamps{flex-wrap:wrap}.selfbadge .stamp small{white-space:nowrap}
+.chg{word-break:normal}
+@media (max-width:520px){.todo [data-testid=recheck] button,.todo [data-testid=prompt-row] button{width:100%}}
+.ledger .why details{margin:0}
+[data-testid=overlap]{margin-top:var(--s4)}
+@media (min-width:900px){
+  main:has(.ticket),main:has(.verdict){max-width:calc(var(--read) + 2 * var(--s3))}
+  .fn-split{grid-template-columns:minmax(0,1fr)}
+  .fn-side{position:static}
+  :has(>.bldwrap){grid-template-columns:minmax(0,1fr) 420px}
+  .gen fieldset:not(.intent):has(input[type=checkbox]){display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s3)}
+}
+@media (min-width:720px) and (min-height:700px){
+  .outputs{position:sticky;top:var(--s3);align-self:start}
+}
+
+/* /write: 만든 뒤 채운 단추는 하나만, 질문 제목은 본문 크기 */
+[data-testid=write-out]>.card~.card .outhead button:first-child{background:transparent;color:var(--fg);border-color:var(--ctl)}
+.write-q{font-size:16px;line-height:1.45}
+.bld-src.tap{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--s3);margin:0 0 var(--s2)}
+/* 휴대폰 홈: 건물이 첫 화면에 들어오게 예시 단추를 한 줄로. 도메인 글자는 화면 낭독기에만 남긴다 */
+@media (max-width:520px){
+  .homecheck.home .examples{gap:var(--s1) 6px}
+  .homecheck.home .examples .btn{min-height:var(--hit)}
+  .homecheck.home .examples .btn small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .homecheck.home .examples .btn{position:relative}
+}
+.bld-legend{margin:var(--s2) 0 0}.bld-legend i:first-child{margin-left:0}
+
+/* 넓은 화면: 건물 단추와 아래 설명이 붙지 않게(휴대폰에도 적용) */
+.bldwrap [data-testid=blog-more]>.bld-sub{margin:var(--s3) 0 var(--s2)}
+@media (min-width:900px){
+  /* 홈: 예시 단추 셋을 한 줄에, 건물 아래 글자 크기를 하나로 */
+  .homecheck.home .examples .btn{padding-inline:8px}
+  .bld-fresh,.bld-case{font-size:15px}
+  .bld-case{margin-top:var(--s2)}
+  /* /write: 만들기 전에는 오른쪽이 비므로 입력칸을 읽기 폭으로 넓힌다 */
+  .gen:has([data-testid=write-make]):not(:has(>.outputs)){grid-template-columns:minmax(0,var(--read))}
+  main:has([data-testid=write-make])>p{max-width:var(--read)}
+}
+@media (min-width:720px){
+  .gen:has([data-testid=write-make]){margin-top:var(--s3)}
+  .gen>form>div+label{margin-top:var(--s3)}
+  .gen:has([data-testid=write-make]) fieldset{display:flex;flex-wrap:wrap;column-gap:var(--s4)}
+  .gen:has([data-testid=write-make]) fieldset>:is(p,input){flex-basis:100%}
+  .gen:has([data-testid=write-make]) fieldset label.check{margin:0}
+  .gen>form label>select{display:block;width:100%;margin-top:6px}
+}
+
+/* 홈의 순서: 제목의 수, 예보 한 줄, 내 주소 입력, 건물, 근거 */
+.homecheck.home{margin-top:var(--s2)}
+.homecheck.home .checkform{margin-top:var(--s2)}
+.bldwrap [data-testid=blog-find]{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--rule)}
+.bld-legend{margin:var(--s1) 0 0}
+@media (max-width:359px){.bld svg{width:240px;margin-inline:auto}.bld .bld-legend{font-size:11.5px;letter-spacing:-.02em}.bld .bld-legend i{margin:0 2px 0 5px}}
+@media (min-width:900px){
+  .homecheck.home:has(>.bldwrap){display:block}
+  .homecheck.home .bld:has(.checkform){max-width:none;display:grid;grid-template-columns:500px minmax(0,1fr);grid-template-rows:auto 1fr;gap:var(--s5);row-gap:var(--s3);align-items:start}
+  .homecheck.home .bld-side{min-width:0}
+  .homecheck.home .bld-face{grid-column:1;grid-row:1 / span 2}
+  .homecheck.home .bld-door-slot{grid-column:2;grid-row:1;min-width:0}
+  .homecheck.home .bld-side{grid-column:2;grid-row:2}
+  .homecheck.home .bld-door-slot .checkform{margin-top:0}
+  .homecheck.home .bld-door-slot .examples .btn{position:relative;min-height:var(--hit)}
+  .homecheck.home .bld-door-slot .examples .btn small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .homecheck.home .bldwrap>:not(.bld),.homecheck.home>:not(.bldwrap){max-width:var(--read)}
+}
+
+/* 옥상의 내 창: 창 하나만 크게, 이름표와 함께 */
+.win-me-say{fill:var(--pane);font:700 17px/1 var(--font)}
+.bld svg [data-testid=my-window] .win.wu{stroke:var(--pane);stroke-width:1.4;stroke-dasharray:4 3}
+.win.mine{stroke:#fff}
+#my-building{scroll-margin-top:var(--s3)}
+
+/* 가로로 눕힌 화면에서도 예시 단추는 44px */
+.homecheck.home .examples .btn{min-height:var(--hit)}
+/* 안쪽 화면: 원문 링크는 각주답게 작게, 넓은 화면의 점그림은 본문 글자 크기에 맞게, 나란한 원문 두 개는 떼어서 */
+.bookcard .nm small a{font-size:inherit;font-weight:400}
+.chartsvg{max-width:520px}
+.fn-src a{margin-right:var(--s3)}
+
+
+/* 질문 맡기기: 입력 줄 바로 아래 한 줄, 그 자리에서 펴진다. 390px 첫 화면에 예시까지 남도록 위아래 여백을 두지 않는다 */
+details.qw{margin:0;border:0}
+details.qw>summary{min-height:var(--hit);justify-content:flex-start;gap:8px;font-size:15px;color:var(--accent)}
+details.qw[open]{margin-bottom:var(--s3);border-bottom:1px solid var(--rule)}
+details.qw>.qw-row{margin-bottom:0}
+.homecheck.home .checkform .qw+.examples{margin-top:0}
+@media (min-width:360px) and (max-width:520px){.homecheck.home .bld svg{width:calc(100% - 14px);margin-inline:auto}}
+.qw-row{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s1)}
+.qw-row button{min-height:var(--hit)}
+.qw-row button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.qw-more{display:block;margin-top:var(--s1)}
+.qw-more select{display:block;width:100%;min-height:var(--hit)}
+.qw-head{margin:var(--s3) 0 0;font-weight:700}
+.qw-list{margin:var(--s1) 0 0;padding-left:1.2em;overflow-wrap:anywhere}
+
+/* 제목의 수치 바로 곁에 원문 링크(누르는 곳 44px) */
+.h1-src{margin:calc(-1 * var(--s2)) 0 var(--s4);font-size:var(--t-small);color:var(--mute);line-height:1.6}
+/* 휴대폰 홈: 입력칸과 단추 높이 맞춤, 제목 아래 라벨은 한 단 작게, 붙어 있던 문단 띄움, 끝 여백 줄임 */
+.homecheck.home .checkform .row input{margin-top:0}
+.homecheck.home .checkform label[for=dom]{font-size:var(--t-body)}
+.bld-key:not(.bld-legend){margin-top:var(--s2)}
+.bld-fresh{margin-top:var(--s3)}
+.bld-case{margin-top:var(--s3)}
+@media (max-width:520px){.foot{margin-top:var(--s5)}.selfbadge .stamps{margin-left:0}}
+/* 고칠 것이 없는 카드의 아래 빈칸을 위와 같게 */
+.todo-t:last-child{margin-bottom:0}
+/* 붙어 있던 문단 띄우기, 이번 집계 상자의 빈칸 줄이기 */
+.gen+p{margin-top:var(--s4)}
+.gen form>div>.source:last-child{margin-bottom:var(--s3)}
+.fn-slip .fn-lead{margin-bottom:0}
+.fn-slip .benchfold{margin-bottom:0}
+/* 다음 주 예보 한 줄 */
+.h1-fc{margin:calc(-1 * var(--s2)) 0 var(--s4);font-size:var(--t-small);line-height:1.6;border-top:1px dashed currentColor;padding-top:var(--s2)}
+.h1-fc b{color:var(--stamp,#B42318)}
+/* 예보는 제목 밑 덧붙임: 글과 점선을 한 단 흐리게, 점선 위아래 8px */
+.h1-src{margin-bottom:var(--s3)}
+.h1-fc{color:var(--mute);border-top-color:var(--rule);margin-bottom:var(--s3)}
+@media (max-width:520px){.homecheck.home .bld-who{margin-top:var(--s2)}}
+/* 점수 칸이 빈 순위 구간 줄은 설명을 한 줄로 두고 오른쪽 끝에 맞춘다. 좁은 화면의 표는 칸 여백을 줄여 가로로 잘리지 않게 한다. */
+@media (min-width:900px){.bookcard:has(>.sc:empty){grid-template-columns:minmax(56px,max-content) minmax(0,1fr) max-content;grid-template-areas:"rk nm st"}.bookcard>.sc:empty{display:none}}
+@media (max-width:420px){.tablewrap th,.tablewrap td{padding-inline:8px}}
+@media (min-width:640px){.bookcard .sc{min-width:56px}}
+/* 인용 도메인 목록은 도장 폭이 달라 가장 긴 도장에 맞춘다. */
+@media (min-width:640px){.bookcard>.sc:has(>.pill){min-width:116px}}
+/* 예보 줄의 숫자와 조사, 맞히기 질문은 가운데서 갈라지지 않게 한다. */
+.nw{white-space:nowrap}
+.guess p>b{display:block}
+.h1-fc a{white-space:nowrap}
+
+/* 전체 점검 2026-12-28 */
+/* 점검 결과의 두 수는 상자 없이 큰 수만 */
+/* 순위가 아닌 목록에는 앞 번호 칸을 두지 않는다 */
+.bookcard.norank{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm sc" "st st"}
+.norank>.rk{display:none}
+@media (min-width:640px){.bookcard.norank{grid-template-columns:minmax(0,1fr) minmax(0,220px) max-content;grid-template-areas:"nm st sc"}}
+/* 카테고리: 원문 링크가 자기 줄에 붙게 선을 아래로 */
+.grid .tile{border-bottom:0;padding-bottom:0}.grid li{border-bottom:1px solid var(--rule);padding-bottom:var(--s2)}.grid li .source{margin:0}
+/* 브랜드의 카테고리 순위: 이름과 순위 한 줄, 원문 한 줄 */
+.libcard ul.ranks,ul.ranks{list-style:none;padding:0;border-top:1px solid var(--ink)}
+.ranks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--s3);align-items:baseline;margin:0;padding:var(--s2) 0 0;border-bottom:1px solid var(--rule)}
+.ranks li>a:first-child{font-weight:700}
+.ranks .rk2{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.ranks .rk2 small{font-weight:400;color:var(--mute)}
+.ranks .source{grid-column:1/-1;margin:0}
+/* 넓은 화면의 홈: 제목을 키우고 건물 아래 발견을 두 단으로 */
+@media (min-width:900px){
+  .hero h1{font-size:40px}
+  .homecheck.home .bldwrap{columns:2;column-gap:var(--s6)}
+  .homecheck.home .bldwrap>.bld{column-span:all}
+  .homecheck.home .bldwrap>:not(.bld){max-width:none;break-inside:avoid}
+  .homecheck.home .bldwrap>[data-testid=blog-find]{margin-top:var(--s4)}
+}

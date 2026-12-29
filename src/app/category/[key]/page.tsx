@@ -10,8 +10,8 @@ import { Badge } from "@/components/ui";
 import { stamps } from "@/lib/readiness";
 import { liveRanks } from "@/lib/live";
 import { StatusLine } from "@/components/StatusLine";
-import { genrankBrandUrl, genrankCategoryUrl, SITE_URL } from "@/lib/genrank";
-import { OG } from "@/lib/page-meta";
+import { genrankBrandUrl, genrankCategoryUrl, SITE_URL, GENRANK_TERMS } from "@/lib/genrank";
+import { articleMeta } from "@/lib/page-meta";
 import { getFootnotes } from "@/lib/footnotes/data";
 
 export const dynamicParams = false;
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const s = categorySummary(key, (await rankedRows(key)).rows);
   const title = isThinCategory(key) ? `${c.name} AI 추천 브랜드의 AI 크롤러 준비도` : `${c.name} AI 추천 브랜드 ${s.rows}곳, AI 크롤러에 열려 있을까`;
   const description = `AI가 ${c.name} 카테고리에서 추천한 브랜드 ${s.measured === s.rows ? `${s.rows}곳의` : `${s.rows}곳 중 ${s.measured}곳의`} robots.txt, llms.txt, sitemap 상태를 모았습니다. 상위권 평균 ${s.topAvg ?? "—"}점이고 하위권 평균 ${s.bottomAvg ?? "—"}점입니다. 출처 GenRank.com.`;
-  return { title, description, alternates: { canonical: `/category/${key}` }, openGraph: { ...OG, type: "article", title, description, url: `/category/${key}` }, ...(isThinCategory(key) ? { robots: { index: false, follow: true } } : {}) };
+  return { ...articleMeta(`/category/${key}`, title, description), ...(isThinCategory(key) ? { robots: { index: false, follow: true } } : {}) };
 }
 
 export default async function CategoryPage({ params }: P) {
@@ -63,7 +63,7 @@ export default async function CategoryPage({ params }: P) {
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
-        { "@type": "Dataset", license: "https://www.genrank.com/terms#data-license", name: `${c.name} AI 추천 상위 브랜드의 AI 크롤러 준비도`, inLanguage: "ko", url,
+        { "@type": "Dataset", license: GENRANK_TERMS, name: `${c.name} AI 추천 상위 브랜드의 AI 크롤러 준비도`, inLanguage: "ko", url,
           description: `AI 답변에서 ${c.name} 카테고리 상위로 추천된 ${rows.length}개 브랜드의 robots.txt와 llms.txt, sitemap 상태입니다.`,
           creator: { "@type": "Organization", name: "AI에게 읽히는 사이트인가", url: SITE_URL }, isBasedOn: genrankCategoryUrl(key),
           temporalCoverage: week, dateModified: getDataset().meta.generated_at },

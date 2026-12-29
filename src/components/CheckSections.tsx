@@ -1,5 +1,5 @@
 "use client";
-import { genrankSourcesUrl } from "@/lib/genrank";
+import { genrankSourcesUrl, genrankCategoryUrl } from "@/lib/genrank";
 import { kstDateTime } from "@/lib/date";
 import type { ProbeSummary } from "@/lib/ua-probe";
 import type { Verdict } from "@/lib/verdict";
@@ -18,7 +18,7 @@ export function VerdictBody({ v, g, host, savedWeek }: { v?: Verdict; g?: Domain
     return (
       <>
         <p><b>{host}</b>의 GenRank.com 브랜드 이름은 <a href={v.url} rel="noopener">{v.name}</a>입니다{live && g?.week ? ` (측정 ${g.week} 주)` : v.source === "saved" ? ` (저장해 둔 ${savedWeek ? `${savedWeek} 주 ` : ""}표본 기준)` : ""}.</p>
-        {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c, i) => <span key={c.key}>{i > 0 && ", "}<a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.key)}`} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳</span>)}</p>}
+        {v.categories.length > 0 && <p>AI 추천 순위: {v.categories.slice(0, 3).map((c, i) => <span key={c.key}>{i > 0 && ", "}<a href={genrankCategoryUrl(c.key)} rel="noopener">{c.name}</a> {c.rank}위/{c.total}곳</span>)}</p>}
         {live && v.citedAnswers != null && <p>GenRank 브랜드 기록으로는 최근 4주 동안 AI 답변 <b>{v.citedAnswers.toLocaleString("ko-KR")}건</b>이 이 사이트를 출처로 인용했습니다. 이번 주 각주를 센 횟수와는 세는 법이 달라요.</p>}
         {live && g?.trend && g.trend.points.length > 1 && <p>4주 순위 추세({g.trend.category}): {g.trend.points.map((p) => `${p.rank}위`).join(", ")}</p>}
         {live && g?.sources && g.sources.length > 0 && <p>이 브랜드를 답할 때 AI가 인용한 출처: {g.sources.map((x) => `${x.domain}(${typeLabel(x.type)}, ${x.answers}건)`).join(", ")}</p>}
@@ -55,7 +55,7 @@ export function CompareCard({ c, score, verdict }: { c?: Compare; score: number 
               </tbody>
             </table>
           </div>}
-          <p className="source"><a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">원문: GenRank.com {c.category.name} 순위</a>{c.week ? `, ${c.week} 주 측정` : ""}. 열림 점수는 이 앱이 robots.txt와 llms.txt, sitemap으로 계산한 값이라 GenRank 점수와는 다릅니다.</p>
+          <p className="source"><a href={genrankCategoryUrl(c.category.key)} rel="noopener">원문: GenRank.com {c.category.name} 순위</a>{c.week ? `, ${c.week} 주 측정` : ""}. 열림 점수는 이 앱이 robots.txt와 llms.txt, sitemap으로 계산한 값이라 GenRank 점수와는 다릅니다.</p>
         </>
       ) : c.state === "no_category" ? (
         <p>{verdict?.state === "found" ? "이 브랜드의 카테고리 정보가 없어 카테고리 비교는 하지 않습니다." : verdict?.state === "unknown" ? "지금은 GenRank 순위를 확인하지 못했어요. 나중에 다시 점검해 주세요." : "GenRank 순위에 등록된 사이트가 아니어서 카테고리 비교는 하지 않습니다."}</p>
@@ -108,7 +108,7 @@ export function ProbeSection({ p }: { p?: ProbeSummary }) {
 
 /** 결과 위쪽에 바로 보이는 한 줄 요약 ①: 같은 카테고리 상위와의 비교(집계 문장, 브랜드 이름 없음) */
 export function CompareLine({ c, score, verdict, onOpen }: { c?: Compare; score: number | null; verdict?: Verdict; onOpen: () => void }) {
-  const src = c?.state === "ok" && c.category ? <> <a href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(c.category.key)}`} rel="noopener">원문: GenRank.com {c.category.name}</a>{c.week ? `, ${c.week} 주 측정` : ""}</> : null;
+  const src = c?.state === "ok" && c.category ? <> <a href={genrankCategoryUrl(c.category.key)} rel="noopener">원문: GenRank.com {c.category.name}</a>{c.week ? `, ${c.week} 주 측정` : ""}</> : null;
   if (!c || score === null) return <>같은 카테고리 비교는 점수를 계산하지 못해 하지 않았어요.</>;
   if (c.state === "ok" && c.category) {
     const others = c.rows.filter((x) => !x.you && x.ready !== null) as { ready: number }[];
