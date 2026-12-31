@@ -116,7 +116,7 @@ export default function BuildingHero() {
       </section>
       {gate && (
         <section className="ch ch-gate" aria-labelledby="ch-gate">
-          <h3 id="ch-gate">받은 AI 답도 대 보세요</h3>
+          <h3 id="ch-gate">답 검문</h3>
           <GateMini shut={gate.items.map((v) => v.doors.claude === "shut")} question={brief(gate.question, 6)} source={gate.source} week={gate.week} />
         </section>
       )}
