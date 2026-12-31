@@ -36,7 +36,7 @@ export default function LinePreview({ p, asked = true }: { p: Preview; asked?: b
               <span className="lp-chips">
                 {[...rows.reduce((m, r) => { const k = `${shortName(r.modelId).replace("\n", " ")} ${stamped(r, on) ? "막았는데 실림" : "실림"}`; return m.set(k, { hit: stamped(r, on), n: (m.get(k)?.n ?? 0) + 1 }); }, new Map<string, { hit: boolean; n: number }>())].map(([label, c]) => <span key={label} className={c.hit ? "lp-hit" : undefined}>{label}{c.n > 1 ? ` ×${c.n}` : ""}</span>)}
               </span>
-              <small><a href={genrankQuestionUrl(slug)} rel="noopener">원문: GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(rows[0].categoryKey)} rel="noopener">{rows[0].categoryName} 순위</a>, {p.week} 주 답변</small>
+              <small><a href={genrankQuestionUrl(slug)} rel="noopener">원문: GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(rows[0].categoryKey)} rel="noopener">{rows[0].categoryName} 순위</a>, <span style={{ whiteSpace: "nowrap" }}>{p.week} 주 답변</span></small>
             </li>
           );
         })}

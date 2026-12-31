@@ -35,3 +35,14 @@ test("0번이면 같은 분야에서 실린 곳을, 분야가 표본에 없으�
   assert.equal(all.instead?.category, null);
   assert.deepEqual(all.instead?.top[0], { domain: "mine.kr", answers: 2 });
 });
+
+test("0번이면 골라 볼 질문과 그 답에 실린 곳을 주고, 실린 적이 있으면 주지 않는다", async () => {
+  const d = (await import("../../../data/derived/footnotes.json", { with: { type: "json" } })).default as unknown as Parameters<typeof mineFor>[0];
+  const none = mineFor(d, "nobody.invalid");
+  assert.ok(none.asks?.length);
+  for (const q of none.asks!) {
+    assert.ok(q.pages.length >= 1 && q.pages.length <= 5 && q.total >= q.pages.length);
+    assert.equal(new Set(q.pages.map((p) => p.domain)).size, q.pages.length);
+  }
+  assert.equal(mineFor(d, none.asks![0].pages[0].domain).asks, undefined);
+});

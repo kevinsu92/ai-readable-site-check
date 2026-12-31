@@ -4,9 +4,8 @@ import { notFound } from "next/navigation";
 import IssueView, { WEEK_NOTE, weekLabel } from "@/components/IssueView";
 import { getIssues } from "@/lib/footnotes/weeks-data";
 import { genrankQuestionUrl, genrankSourcesUrl, GENRANK_ORIGIN, SITE_URL } from "@/lib/genrank";
-import { cardImage } from "@/lib/cards";
 import { Crumbs, JsonLd } from "@/components/ui";
-import { articleMeta } from "@/lib/page-meta";
+import { weekMeta } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() { return getIssues().list.map((i) => ({ week: i.week.week })); }
@@ -14,10 +13,7 @@ export function generateStaticParams() { return getIssues().list.map((i) => ({ w
 export async function generateMetadata({ params }: { params: Promise<{ week: string }> }): Promise<Metadata> {
   const { week } = await params;
   const hit = getIssues().list.find((i) => i.week.week === week);
-  const w = hit?.week;
-  const title = `${weekLabel(week)} AI 출입 명부, 막힌 글을 단 답${w ? ` ${w.answersWithShut}개` : ""}`;
-  const description = `${weekLabel(week)}의 AI 답${w ? ` ${w.answers}개 중 ${w.answersWithShut}개가` : "이"} 그 AI의 검색 봇에게 막혀 있다고 적힌 글을 각주로 달았어요. ${hit?.diff ? "새로 실린 글, 계속 실린 글, 빠진 글을 나눠 적었어요. " : ""}출처 GenRank.com.`;
-  return articleMeta(`/footnotes/week/${week}`, title, description, cardImage(`week-${week}`));
+  return weekMeta({ week, label: weekLabel(week), answers: hit?.week.answers, shutAnswers: hit?.week.answersWithShut, hasDiff: !!hit?.diff });
 }
 
 export default async function WeekPage({ params }: { params: Promise<{ week: string }> }) {

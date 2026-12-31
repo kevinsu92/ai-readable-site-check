@@ -13,6 +13,7 @@ export interface HeadlineInput {
   saved?: { responses: number; week: string | null } | null; // 인용 상위 도메인 목록에 있을 때
   footnotes?: number; // 저장한 각주 표본에 실린 횟수
   homeUnread?: boolean; // 홈 요청이 거절되거나 실패해 robots.txt 로만 판정
+  robotsUnread?: boolean; // robots.txt 를 읽지 못했다(403, 넘어가기 반복). 규칙으로는 열림이지만 확인한 것은 아니다
 }
 
 export interface Headline { text: string; note: string | null }
@@ -31,7 +32,9 @@ export function buildHeadline(i: HeadlineInput): Headline {
       ? `홈이 AI 크롤러 ${i.total}종 중 ${i.closed}종에 막혀 있어요`
       : i.serverBlocked
         ? "robots.txt 는 열려 있지만 서버가 AI 봇 요청을 거절해요"
-        : i.partial > 0
+        : i.robotsUnread
+          ? "robots.txt 를 읽지 못해 막는 줄은 확인하지 못했어요"
+          : i.partial > 0
           ? `${byRule}${byRule ? "홈이" : "홈은"} 열려 있고 AI 크롤러 ${i.partial}종은 일부 경로를 제한해요`
           : `${byRule}AI 크롤러에 열려 있어요`;
   // 각주 횟수가 위에 있으면 세는 법이 다른 브랜드 기록 수를 겹쳐 말하지 않는다

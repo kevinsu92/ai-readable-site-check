@@ -1,8 +1,11 @@
-// 주소별 title, description, 공유 그림을 한곳에 적는다. page-meta.test.ts 가 서로 겹치지 않는지와 빠진 주소가 없는지를 본다.
-// 주소가 값에 따라 늘어나는 쪽(/brand, /category, /footnotes/{질문}, /footnotes/week/{주}, /kept/{글})은 각 page.tsx 의 generateMetadata 가
-// 제목과 설명을 짓고 아래 articleMeta 로 canonical 과 openGraph 를 채운다. 원문 링크 주소는 genrank.ts 에 있고, 둘의 시험은 evidence.test.ts 하나다.
+// 모든 주소의 title, description, canonical, openGraph 를 이 파일 하나에서 만든다. page.tsx 는 자료를 읽어 아래 함수에 넘기기만 한다.
+// 주소가 고정된 화면은 PAGES 표와 pageMeta, 값에 따라 늘어나는 화면은 brandMeta, categoryMeta, questionMeta, weekMeta, keptMeta, checkMeta 다.
+// page-meta.test.ts 는 겹치거나 빠진 주소를, evidence.test.ts 는 함수마다 채워지는 값을 본다.
 import type { Metadata } from "next";
 import { HOME, homeHeadline } from "./home-headline.ts";
+import { brandTitle } from "./brand-meta.ts";
+import { cardImage } from "./cards.ts";
+import { categoryLabel } from "./labels.ts";
 
 // 페이지가 openGraph 를 따로 정하면 layout 의 값이 통째로 바뀌므로 공통 값을 여기서 나눠 쓴다.
 export const OG = { type: "website", locale: "ko_KR", siteName: "AI에게 읽히는 사이트인가" } as const;
@@ -111,4 +114,52 @@ export function pageMeta(path: keyof typeof PAGES, over: { description?: string 
 
 export function articleMeta(path: string, title: string, description: string, images?: { url: string; width: number; height: number; alt: string }[]): Metadata {
   return { title, description, alternates: { canonical: path }, openGraph: { ...OG, type: "article", title, description, url: path, ...(images && { images }) } };
+}
+
+/** /brand/{브랜드}. score 는 본문과 같은 준비도 점수, measured 는 사이트 읽기 측정이 있는지 */
+export function brandMeta(b: { name: string; slug: string; top: { rank: number } | undefined; names: (string | undefined)[]; measured: boolean; score: number | null }): Metadata {
+  const title = brandTitle(b.name, b.top, b.names);
+  const cat = b.names.some(Boolean) ? categoryLabel(...b.names) : undefined;
+  const description = b.measured
+    ? `${b.name} 사이트의 robots.txt, AI 크롤러 허용 여부, sitemap, llms.txt 상태와 AI 추천 순위${b.score !== null ? `, GenRank가 읽은 값으로 이 앱이 계산한 준비도 ${b.score}점` : ""}. 출처 GenRank.com.`
+    : `${b.name}의 AI 추천 순위${cat ? `(${cat})` : ""}. 사이트 읽기 측정은 아직 없습니다. 출처 GenRank.com.`;
+  const meta = articleMeta(`/brand/${encodeURIComponent(b.slug)}`, title, description);
+  // 사이트 이름을 덧붙여 60자를 넘으면 페이지 제목만 쓴다
+  return `${title} | ${OG.siteName}`.length > 60 ? { ...meta, title: { absolute: title } } : meta;
+}
+
+/** /category/{분야}. 표본이 적은 분야(thin)는 noindex */
+export function categoryMeta(c: { key: string; name: string; thin: boolean; rows: number; measured: number; topAvg: number | null; bottomAvg: number | null }): Metadata {
+  const title = c.thin ? `${c.name} AI 추천 브랜드의 AI 크롤러 준비도` : `${c.name} AI 추천 브랜드 ${c.rows}곳, AI 크롤러에 열려 있을까`;
+  const description = `AI가 ${c.name} 카테고리에서 추천한 브랜드 ${c.measured === c.rows ? `${c.rows}곳의` : `${c.rows}곳 중 ${c.measured}곳의`} robots.txt, llms.txt, sitemap 상태를 모았습니다. 상위권 평균 ${c.topAvg ?? "—"}점이고 하위권 평균 ${c.bottomAvg ?? "—"}점입니다. 출처 GenRank.com.`;
+  return { ...articleMeta(`/category/${c.key}`, title, description), ...(c.thin ? { robots: { index: false, follow: true } } : {}) };
+}
+
+/** /footnotes/{질문}. 질문을 앞에 두고 이 화면에서 센 수만 적는다. 화면의 JSON-LD 도 같은 글을 쓴다 */
+export function questionText(q: { question: string; week: string; answers: number; footnotes: number; shut: number }) {
+  return {
+    title: `${q.question} AI 답의 각주 ${q.footnotes}개`,
+    description: `${q.week} 주 AI ${q.answers}곳이 "${q.question}"에 답하며 단 각주 ${q.footnotes}개를 robots.txt와 맞춰 봤어요. ` + (q.shut ? `${q.shut}개는 답한 AI의 검색 봇에게 막혀 있다고 적힌 글이에요.` : "답한 AI의 검색 봇에게 막혀 있다고 확인된 글은 없었어요.") + " 출처 GenRank.com.",
+  };
+}
+export const questionMeta = (slug: string, text: ReturnType<typeof questionText>): Metadata => articleMeta(`/footnotes/${slug}`, text.title, text.description);
+
+/** /footnotes/week/{주}. label 은 "12월 27일 주" 꼴 */
+export function weekMeta(w: { week: string; label: string; answers?: number; shutAnswers?: number; hasDiff: boolean }): Metadata {
+  const title = `${w.label} AI 출입 명부, 막힌 글을 단 답${w.shutAnswers !== undefined ? ` ${w.shutAnswers}개` : ""}`;
+  const description = `${w.label}의 AI 답${w.answers !== undefined ? ` ${w.answers}개 중 ${w.shutAnswers}개가` : "이"} 그 AI의 검색 봇에게 막혀 있다고 적힌 글을 각주로 달았어요. ${w.hasDiff ? "새로 실린 글, 계속 실린 글, 빠진 글을 나눠 적었어요. " : ""}출처 GenRank.com.`;
+  return articleMeta(`/footnotes/week/${w.week}`, title, description, cardImage(`week-${w.week}`));
+}
+
+/** /kept/{글} */
+export const keptMeta = (k: { id: string; domain: string; question: string; ai: string }): Metadata =>
+  articleMeta(`/kept/${k.id}`, `${k.domain} 글의 4주 개근 기록`, `"${k.question}" 질문의 ${k.ai} 답에 네 번 모두 각주로 달린 글이에요.`);
+
+/** /check?domain={도메인}. 사람마다 다른 결과라 색인하지 않고, 공유 그림만 도메인마다 만든다 */
+export function checkMeta(domain: string, probe: boolean): Metadata {
+  // 시뮬레이션을 끈 링크(probe=0)는 공유 카드를 그릴 때도 AI 봇 요청을 보내지 않는다.
+  const img = `/api/og?domain=${encodeURIComponent(domain)}${probe ? "&probe=1" : ""}`;
+  const title = `${domain} AI 크롤러 점검 결과`;
+  const description = `${domain}의 robots.txt와 llms.txt, sitemap을 읽어 AI 크롤러가 들어올 수 있는지 점검한 결과입니다.`;
+  return { ...pageMeta("/check"), title, description, openGraph: { ...OG, url: `/check?domain=${encodeURIComponent(domain)}`, title, description, images: [{ url: img, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", images: [img] }, robots: { index: false } };
 }

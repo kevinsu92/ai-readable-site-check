@@ -93,9 +93,9 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
       {door && <div className="bld-door-slot">{door}<MyStrip host={typed.host} lit={typed.lit} week={week} shutNow={typed.lit.filter((w) => w[1] & bit).length} classOf={shutClass} /></div>}
       <div className="bld-face">
       <fieldset className={chose ? "bld-who" : "bld-who quiet"}>
-        <legend>누구에게 닫혔나 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com, {week} 주</a></legend>
+        <legend>창 하나가 AI가 각주로 단 글 하나, 붉은 창은 검색 봇 하나라도 막은 글 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com, {week} 주</a></legend>
         {([["any", "하나라도"], ...VISIT] as [Who, string][]).map(([f, name]) => (
-          <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); setChose(true); }} /><span>{name} <b>{f === "any" ? anyShut : shut[f]}</b></span></label>
+          <label key={f}><input type="radio" name="visitor" value={f} checked={who === f} onChange={() => { setWho(f); setOpen(null); setChose(true); }} /><span>{f === "any" ? name : `${name}봇`} <em>막은 글 <b>{f === "any" ? anyShut : shut[f]}</b></em></span></label>
         ))}
       </fieldset>
       <svg className={[only && "bld-kept", door && typed.lit.length && "bld-typed"].filter(Boolean).join(" ") || undefined} onClick={tap} viewBox={`0 0 360 ${g.height}`} role="img" aria-label={who === "any" ? `검색 봇 하나에게라도 닫힌 창은 ${anyShut}개` : `${NAME[who]} 검색 봇에게 닫힌 창은 ${shut[who]}개`}>
@@ -122,7 +122,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
         ))}
         <path className="bld-door" d={`M164 ${g.height - 1}V${g.door + 14}a16 12 0 0 1 32 0V${g.height - 1}Z`} />
       </svg>
-      <p className="bld-key bld-legend"><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함, AI 회사 자체 글과 레딧은 뺌. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>, {week} 주</p>
+      <p className="bld-key bld-legend"><i className="k-open" />열림 <i className="k-shut" />닫힘 <i className="k-unknown" />판정 못 함. 창은 글 {total}쪽, AI 회사 글과 레딧은 뺌.</p>
       </div>
       <div className="bld-side">
       {mine && <p className="bld-mine" role="status">옥상이 내 창이에요.{host && !whyDark(host) && ` ${mine.host}의 글이 꽂힌 창 ${myWindows}개.`} {week} 주, <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></p>}
@@ -145,7 +145,7 @@ export default function FootnoteBuilding({ week, v, shut, anyShut, total, before
           </article>
         )}
       </div>
-      <p className="bld-key">AI가 각주로 든 글 {total}쪽이 창 하나씩이에요. <button type="button" className="linkbtn needs-js" data-testid="knock" aria-pressed={loud} aria-label="창을 열 때 두드리는 소리" onClick={toggleSound}>{loud ? "소리✓" : "소리"}</button></p>
+      <p className="bld-key"><button type="button" className="linkbtn needs-js" data-testid="knock" aria-pressed={loud} aria-label="창을 열 때 두드리는 소리" onClick={toggleSound}>{loud ? "두드리는 소리✓" : "두드리는 소리"}</button></p>
       </div>
     </div>
   );

@@ -11,8 +11,8 @@ import { stamps } from "@/lib/readiness";
 import { liveRanks } from "@/lib/live";
 import { StatusLine } from "@/components/StatusLine";
 import { genrankBrandUrl, genrankCategoryUrl, SITE_URL, GENRANK_TERMS } from "@/lib/genrank";
-import { articleMeta } from "@/lib/page-meta";
 import { getFootnotes } from "@/lib/footnotes/data";
+import { categoryMeta } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 // ISR: GenRank 순위는 주 1회 바뀐다. 6시간마다 API 에서 다시 읽는다(src/lib/genrank-api.ts REVALIDATE.rankings 와 같은 값).
@@ -42,9 +42,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!c) return {};
   // 설명의 점수는 본문과 같은 줄에서 계산한다
   const s = categorySummary(key, (await rankedRows(key)).rows);
-  const title = isThinCategory(key) ? `${c.name} AI 추천 브랜드의 AI 크롤러 준비도` : `${c.name} AI 추천 브랜드 ${s.rows}곳, AI 크롤러에 열려 있을까`;
-  const description = `AI가 ${c.name} 카테고리에서 추천한 브랜드 ${s.measured === s.rows ? `${s.rows}곳의` : `${s.rows}곳 중 ${s.measured}곳의`} robots.txt, llms.txt, sitemap 상태를 모았습니다. 상위권 평균 ${s.topAvg ?? "—"}점이고 하위권 평균 ${s.bottomAvg ?? "—"}점입니다. 출처 GenRank.com.`;
-  return { ...articleMeta(`/category/${key}`, title, description), ...(isThinCategory(key) ? { robots: { index: false, follow: true } } : {}) };
+  return categoryMeta({ key, name: c.name, thin: isThinCategory(key), rows: s.rows, measured: s.measured, topAvg: s.topAvg, bottomAvg: s.bottomAvg });
 }
 
 export default async function CategoryPage({ params }: P) {

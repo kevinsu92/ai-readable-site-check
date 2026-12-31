@@ -88,7 +88,7 @@
 .door-cell .dicon{color:inherit;margin:2px 0}
 
 /* ---- 15. 문패 시험대 ---------------------------------------------------- */
-.bench textarea,.bench input{display:block;width:100%;max-width:520px;box-sizing:border-box;margin:4px 0 var(--s3);font:500 14px/1.5 var(--mono);background:var(--card);color:var(--ink);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:var(--s2)}
+.bench textarea,.bench input{display:block;width:100%;max-width:520px;box-sizing:border-box;margin:4px 0 var(--s3);font:500 16px/1.5 var(--mono);background:var(--card);color:var(--ink);border:1.5px solid var(--ctl);border-radius:var(--r-ctl);padding:var(--s2)}
 .bench input{min-height:var(--hit)}
 .bench label{font-weight:700;font-size:15px}
 .bench-presets{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}.bench-presets button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
@@ -191,7 +191,7 @@ input:not([type=checkbox]):not([type=radio]),select,label:has(>input[type=checkb
 }
 .doors-why summary{font-size:13px}
 .bld-who{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:0;margin:0 0 var(--s2);padding:0}
-.bld-who legend{padding:0;margin:0 0 var(--s1);font-size:13px;color:var(--mute)}
+.bld-who legend{padding:0;margin:0 0 var(--s1);font-size:13px;color:var(--fg)}
 .bld-who label{position:relative;display:flex;margin:0}
 .bld-who input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .bld-who span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--hit);border:1.5px solid var(--ink);margin-left:-1.5px;font-size:13px;line-height:1.2}
@@ -343,7 +343,7 @@ fieldset.intent label small{display:block}
 .homecheck.home .checkform{margin-top:var(--s2)}
 .bldwrap [data-testid=blog-find]{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--rule)}
 .bld-legend{margin:var(--s1) 0 0}
-@media (max-width:359px){.bld svg{width:240px;margin-inline:auto}.bld .bld-legend{font-size:11.5px;letter-spacing:-.02em}.bld .bld-legend i{margin:0 2px 0 5px}}
+@media (max-width:359px){.bld svg{width:240px;margin-inline:auto}.bld .bld-legend{font-size:12px;letter-spacing:-.02em}.bld .bld-legend i{margin:0 2px 0 5px}}
 @media (min-width:900px){
   .homecheck.home:has(>.bldwrap){display:block}
   .homecheck.home .bld:has(.checkform){max-width:none;display:grid;grid-template-columns:500px minmax(0,1fr);grid-template-rows:auto 1fr;gap:var(--s5);row-gap:var(--s3);align-items:start}

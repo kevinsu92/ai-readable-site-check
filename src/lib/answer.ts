@@ -35,6 +35,11 @@ export function extractLinks(text: string): string[] {
   const found = (normalize(text).match(URL_IN_TEXT) ?? []).map((m) => cleanUrl(m)).filter((u): u is string => !!u && !isShareLink(u));
   return [...new Set(found)].slice(0, MAX_LINKS);
 }
+/** 상한을 넘어 읽지 않는 주소의 수. 말없이 버리지 않고 화면에 적는다 */
+export function droppedLinks(text: string): number {
+  const found = (normalize(text).match(URL_IN_TEXT) ?? []).map((m) => cleanUrl(m)).filter((u): u is string => !!u && !isShareLink(u));
+  return Math.max(0, new Set(found).size - MAX_LINKS);
+}
 /** 복사한 곳이 남긴 흔적으로 어느 AI 의 답인지 짐작한다. 모르면 null. */
 export const guessFamily = (text: string): Family | null => (/utm_source=chatgpt\.com/.test(text) ? "gpt" : null);
 

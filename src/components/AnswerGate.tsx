@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, useRef, useState, type ClipboardEvent } from "react";
-import { cleanUrl, extractLinks, guessFamily, isShareLink, normalize, URL_IN_TEXT, type Verdict } from "@/lib/answer";
+import { MAX_LINKS, cleanUrl, droppedLinks, extractLinks, guessFamily, isShareLink, normalize, URL_IN_TEXT, type Verdict } from "@/lib/answer";
 import { FAMILIES, type Family } from "@/lib/footnotes/doors";
 import GateShare from "./GateShare";
 
@@ -95,7 +95,7 @@ export default function AnswerGate({ examples }: { examples: Example[] }) {
           <legend>어느 AI의 답으로 볼까요</legend>
           {NAMES.map(([f, name]) => <label key={f}><input type="radio" name="gwho" checked={family === f} onChange={() => setFamily(f)} /><span>{name}</span></label>)}
         </fieldset>
-        <p className="gsum">출처 {shown.items.length}곳 중 <b>{shut}곳</b>은 {FAMILIES[family].label}의 검색 봇에게 오지 말라고 적어 둔 글이에요.{unknown > 0 && ` ${unknown}곳은 확인하지 못했어요.`}</p>
+        <p className="gsum">출처 {shown.items.length}곳 중 <b>{shut}곳</b>은 {FAMILIES[family].label}의 검색 봇에게 오지 말라고 적어 둔 글이에요.{unknown > 0 && ` ${unknown}곳은 확인하지 못했어요.`}{!shown.example && droppedLinks(shown.text) > 0 && ` 앞의 ${MAX_LINKS}곳만 읽었어요.`}</p>
         <div className="gtext" key={shown.turn}>{shown.example ? shown.items.map((v, i) => chip(v.url, i)) : parts.map((p, i) => (i % 2 ? chip(p, i) : <Fragment key={i}>{p}</Fragment>))}</div>
         <GateShare states={shown.items.map((v) => state(v, family))} ai={FAMILIES[family].label} week={shown.example?.week} />
         <p className="tap"><a href="/check">내 사이트도 닫혀 있는지 점검하기</a></p>

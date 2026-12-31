@@ -116,6 +116,7 @@ export default function Writer({ data }: { data: WriteData }) {
             {data.questions.map((x) => <option key={x.slug} value={x.slug}>{x.text}</option>)}
           </select>
         </label>
+        {q && <p className="qpick" aria-hidden>&ldquo;{q.text}&rdquo;</p>}
         <p className="source">질문 {data.questions.length}개는 <a href={genrankSourcesUrl()} rel="noopener">GenRank.com</a>이 {monthDay(data.from)}부터 {monthDay(data.week)} 주까지 AI에게 물은 것이에요.</p>
         {q && (
           <div>

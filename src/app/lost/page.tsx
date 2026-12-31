@@ -30,10 +30,10 @@ function Item({ i }: { i: LostItem }) {
   );
 }
 
-export default async function LostPage({ searchParams }: { searchParams: Promise<{ site?: string | string[] }> }) {
-  const q = (await searchParams).site;
+export default async function LostPage({ searchParams }: { searchParams: Promise<{ site?: string | string[]; exact?: string }> }) {
+  const { site: q, exact } = await searchParams;
   const site = ((Array.isArray(q) ? q[0] : q) ?? "").slice(0, 200);
-  const mine = site ? lostFor(l.items, site) : null;
+  const mine = site ? lostFor(l.items, site, exact === "1") : null;
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: PAGES["/lost"].title, description: PAGES["/lost"].description, inLanguage: "ko", url: `${SITE_URL}/lost`, isBasedOn: GENRANK_ORIGIN }} />

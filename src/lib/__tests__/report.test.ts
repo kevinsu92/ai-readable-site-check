@@ -108,3 +108,22 @@ test("403 으로 거절하는 서버에 파일이 없다고 하지 않는다", (
 test("robots.txt 만 403 이면 '고칠 것이 없어요'가 아니라 서버 확인이 할 일", () => {
   assert.equal(buildReport(base({ robots: { status: 403, outcome: "unavailable" } })).todo.key, "server");
 });
+
+test("robots.txt 가 5xx 면 덧붙일 줄이 아니라 서버 오류를 먼저 고치라고 한다", () => {
+  const r = buildReport(base({ score: 30, robots: { status: 503, outcome: "unreachable" }, perCrawler: all("closed") }));
+  assert.equal(r.todo.text, "robots.txt 가 열리게 서버 오류를 먼저 고치기");
+  assert.equal(r.todo.file, undefined);
+});
+
+test("읽지 못한 robots.txt 는 크롤러를 '막지 않아요'라고 적지 않는다", () => {
+  const rep = buildReport({ score: 70, https: true, robots: { status: 403, outcome: "unavailable", unread: true }, perCrawler: [{ token: "GPTBot", ua: "GPTBot", state: "open" }], sitemap: { found: true, listedInRobots: false }, llms: { found: true } });
+  assert.equal(rep.items.find((i) => i.key === "crawlers")?.state, "해당 없음");
+});
+
+test("검색 봇이 막혀 있으면 점수가 높아도 '읽혀요'라고 하지 않는다. 학습용 봇만 막으면 그대로", () => {
+  const only = (kind: "train" | "other") => all("open").map((c) => (AI_CRAWLERS.find((x) => x.token === c.token)!.kind === "train") === (kind === "train") ? { ...c, state: "closed" as const } : c);
+  const search = buildReport(base({ score: 91, perCrawler: only("other") }));
+  assert.equal(search.grade, "fair");
+  assert.equal(search.label, "검색 봇 일부를 막고 있어요");
+  assert.equal(buildReport(base({ score: 91, perCrawler: only("train") })).label, "대체로 읽혀요");
+});

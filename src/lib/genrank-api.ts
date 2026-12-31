@@ -25,7 +25,7 @@ const DEFAULT_QUOTA_FLOOR = 150; // 일 잔여가 이 값 아래로 내려가면
 
 export type FailReason = "no_key" | "build_phase" | "timeout" | "rate_limited" | "quota_low" | "not_found" | "unauthorized" | "unavailable" | "network";
 export interface ApiFail { ok: false; reason: FailReason; status?: number; retryAfter?: number; message: string }
-export interface ApiOk<T> { ok: true; data: T; fetchedAt: string; notModified: boolean }
+export interface ApiOk<T> { ok: true; data: T; fetchedAt: string }
 export type ApiResult<T> = ApiOk<T> | ApiFail;
 
 export interface Deps {
@@ -36,12 +36,10 @@ export interface Deps {
 }
 
 const state = {
-  etags: new Map<string, { etag: string; body: unknown }>(),
   calls: [] as number[],
   quota: { remaining: undefined as number | undefined, limit: undefined as number | undefined, at: 0 },
 };
 export function resetApiState() {
-  state.etags.clear();
   state.calls = [];
   state.quota = { remaining: undefined, limit: undefined, at: 0 };
 }
@@ -94,7 +92,6 @@ async function request<T>(path: string, params: Record<string, string | number |
   const override = env.GENRANK_API_BASE;
   const base = override && /^(https:\/\/www\.genrank\.com\/|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(override) ? override.replace(/\/$/, "") : BASE;
   const url = `${base}${path}?${qs}`;
-  const cached = state.etags.get(url);
   const doFetch = deps.fetch ?? fetch;
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
 
@@ -102,8 +99,9 @@ async function request<T>(path: string, params: Record<string, string | number |
     let res: Response;
     try {
       res = await doFetch(url, {
-        headers: { authorization: `Bearer ${key}`, accept: "application/json", ...(cached ? { "if-none-match": cached.etag } : {}) },
+        headers: { authorization: `Bearer ${key}`, accept: "application/json" },
         signal: AbortSignal.timeout(TIMEOUT_MS),
+        // if-none-match 는 붙이지 않는다. 붙이면 Next 데이터 캐시를 지나 GenRank 까지 가고 304 는 캐시에 남지 않는다.
         // ISR: Next 데이터 캐시가 이 주기마다 다시 읽는다. (cache: "no-store" 는 페이지를 동적으로 만들므로 쓰지 않는다)
         next: { revalidate },
       } as RequestInit);
@@ -120,7 +118,6 @@ async function request<T>(path: string, params: Record<string, string | number |
     if (Number.isFinite(remaining) && res.headers.get("x-quota-remaining") !== null) { state.quota.remaining = remaining; state.quota.at = now; }
     if (Number.isFinite(limit) && res.headers.get("x-quota-limit") !== null) state.quota.limit = limit;
 
-    if (res.status === 304 && cached) return { ok: true, data: cached.body as T, fetchedAt: new Date(now).toISOString(), notModified: true };
     if (res.status === 429) {
       const ra = Number(res.headers.get("retry-after") ?? 30);
       if (attempt === 0 && ra <= 2) { await sleep(ra * 1000 + 100); continue; } // 짧은 대기만 한 번 재시도
@@ -132,9 +129,7 @@ async function request<T>(path: string, params: Record<string, string | number |
 
     let body: unknown;
     try { body = await res.json(); } catch { return fail("unavailable", "응답을 해석하지 못했습니다."); }
-    const etag = res.headers.get("etag");
-    if (etag) state.etags.set(url, { etag, body });
-    return { ok: true, data: body as T, fetchedAt: new Date(now).toISOString(), notModified: false };
+    return { ok: true, data: body as T, fetchedAt: new Date(now).toISOString() };
   }
   return fail("rate_limited", "GenRank 호출 한도(429)", { status: 429 });
 }

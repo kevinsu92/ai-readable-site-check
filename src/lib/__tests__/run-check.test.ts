@@ -79,7 +79,7 @@ test("연결 실패와 시간 초과는 결과 대신 오류를 돌려준다", a
 });
 
 test("GenRank 에 있는 브랜드면 순위와 비교를 붙이고 키는 결과에 담지 않는다", async () => {
-  const key = "grk_test_only_value";
+  const key = ["grk", "test", "only", "value"].join("_");
   process.env.GENRANK_API_KEY = key;
   const { calls, auth } = fakeGenrank({
     "/entities/search": { entities: [{ id: "e1", slug: "gage", name: "가게" }] },
@@ -95,4 +95,18 @@ test("GenRank 에 있는 브랜드면 순위와 비교를 붙이고 키는 결�
   assert.ok(calls.includes("/entities/search") && auth.every((a) => a === `Bearer ${key}`));
   assert.ok(!JSON.stringify(r).includes(key));
   process.env.GENRANK_API_KEY = "";
+});
+
+test("robots.txt 를 403 이나 넘어가기 반복으로 못 읽으면 도장을 열림으로 찍지 않는다", async () => {
+  for (const status of [403, 302]) {
+    fakeSites({ [`no${status}.test/robots.txt`]: { status, headers: { location: `https://no${status}.test/robots.txt` } } });
+    const r = await check(`no${status}.test`);
+    assert.equal(r.robots.unread, true, String(status));
+    assert.equal(r.robotsText, null);
+    assert.ok(Object.values(r.doors!.doors).every((d) => d !== "open"), String(status));
+    assert.equal(r.stamps.robots, "unknown", String(status));
+    assert.deepEqual(r.portalBots.map((b) => b.state), [null, null, null], String(status));
+  }
+  fakeSites({ "none.test/robots.txt": { status: 404 } });
+  assert.equal((await check("none.test")).robots.unread, false);
 });

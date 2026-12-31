@@ -19,6 +19,7 @@ import { mergeRobots } from "@/lib/robots-merge";
 import IntentPicker from "./IntentPicker";
 import TodoActions from "./TodoActions";
 import ResultCopy from "./ResultCopy";
+import ThumbBar from "./ThumbBar";
 import FourDoors, { DOORS_NOTE } from "./FourDoors";
 import LinePreview from "./LinePreview";
 import BadgeEmbed from "./BadgeEmbed";
@@ -79,9 +80,9 @@ const ROBOTS_NOTE = {
   append: "원문을 읽지 못해 합치지 못했어요. 파일을 덮어쓰지 말고 아래 줄만 덧붙이세요. 모든 봇(*)에게 막아 둔 경로가 있으면 이 묶음에도 같은 Disallow를 적어 주세요.",
 };
 
-export default function CheckClient({ watch, embedded = false, initialDomain = "", initialQuery = "", initialResult = null, initialError = null, selfHost = "", building = null }: { watch?: React.ReactNode; building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialQuery?: string; initialResult?: CheckResult | null; initialError?: string | null; selfHost?: string; }) {
+export default function CheckClient({ watch, embedded = false, initialDomain = "", initialQuery = "", initialResult = null, initialError = null, initialRetryable = false, selfHost = "", building = null }: { watch?: React.ReactNode; building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialQuery?: string; initialResult?: CheckResult | null; initialError?: string | null; initialRetryable?: boolean; selfHost?: string; }) {
   const [domain, setDomain] = useState(initialDomain);
-  const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: false } : { kind: "idle" });
+  const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: initialRetryable } : { kind: "idle" });
   const ran = useRef(initialResult || initialError ? initialDomain : "");
   const inputRef = useRef<HTMLInputElement>(null);
   // 누른 사람이 있는 점검만 결과 제목으로 초점을 옮긴다(링크로 열었을 때는 옮기지 않는다)
@@ -186,11 +187,33 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** 주소를 공유 링크와 같게 맞춘다. 새 기록으로 쌓아야 뒤로 가기가 사이트를 벗어나지 않고 입력 화면으로 돌아온다. */
+  function visit(d: string) {
+    const url = `/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`;
+    if (location.pathname + location.search !== url) window.history.pushState(null, "", url);
+  }
+
+  useEffect(() => {
+    const back = () => {
+      if (location.pathname !== "/" && location.pathname !== "/check") return;
+      const q = new URLSearchParams(location.search);
+      const d = q.get("domain") ?? "";
+      if (d === ran.current) return;
+      ran.current = d;
+      if (d) { setDomain(d); run(d, null, q.get("probe") === "0"); return; }
+      seq.current++;
+      setState({ kind: "idle" });
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function runExample(d: string) {
     setDomain(d);
     ran.current = d;
     focusResult.current = true;
-    window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`); // 공유 링크와 같은 주소로 맞춘다
+    visit(d);
     run(d);
   }
 
@@ -204,7 +227,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
     }
     ran.current = d;
     focusResult.current = true;
-    window.history.replaceState(null, "", `/check?domain=${encodeURIComponent(d)}${skipProbe ? "&probe=0" : ""}`); // 공유 링크와 같은 주소로 맞춘다
+    visit(d);
     run(d);
   }
 
@@ -214,7 +237,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
   const llmsFix = r ? r.llmsDraft.text : "";
   const rep = r?.report;
   // 의도를 고르지 않으면 검색과 사용자 요청 봇만 열고 학습용 봇은 그대로 둔다.
-  const fix = r ? mergeRobots(r.robotsText ?? null, intent ? allowFor(intent) : Object.fromEntries(AI_CRAWLERS.filter((c) => c.kind !== "train").map((c) => [c.token, true])), { sitemap: rep && (rep.todo.key === "sitemap" || rep.items.some((i) => i.key === "sitemap" && i.tone === "ok")) ? `${site}/sitemap.xml` : undefined, contentSignal: intent && signal ? CONTENT_SIGNAL[intent] : undefined }) : null;
+  const fix = r && r.robots.outcome !== "unreachable" ? mergeRobots(r.robotsText ?? null, intent ? allowFor(intent) : Object.fromEntries(AI_CRAWLERS.filter((c) => c.kind !== "train").map((c) => [c.token, true])), { sitemap: rep && (rep.todo.key === "sitemap" || rep.items.some((i) => i.key === "sitemap" && i.tone === "ok")) ? `${site}/sitemap.xml` : undefined, contentSignal: intent && signal ? CONTENT_SIGNAL[intent] : undefined }) : null;
   const robotsFix = fix?.text ?? "";
   const robotsNote = !fix ? "" : fix.mode === "append" ? ROBOTS_NOTE.append : fix.mode === "new" ? ROBOTS_NOTE.new : ROBOTS_NOTE.merged;
   const certWeek = r ? weekText(rankWeek(r)) : "";
@@ -233,9 +256,9 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
 
   const formEl = (
       <form className="checkform" action="/check" method="get" onSubmit={submit}>
-        <label htmlFor="dom">{embedded ? "배포 전날, AI 각주에 내 글이 실렸는지 확인" : "내 사이트 도메인"}</label>
+        <label htmlFor="dom">{embedded ? "내 사이트 주소" : "내 사이트 도메인"}</label>
         <div className="row">
-          <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "내 사이트 주소" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
+          <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "도메인만 적어도 돼요" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
           <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
         </div>
         {watch}
@@ -324,12 +347,12 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
             {r.mine && !(r.mine.hits.length && !platformOf(r.host)) && !["naverblog", "youtube"].includes(platformOf(r.host) ?? "") && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} only={platformOf(r.host) ? undefined : "rest"} />}
             {r.doors && <h3 className="ch-h">결과 보내기</h3>}
             {r.doors && <p className="share-row"><ShareImage name={`check-${r.host}`} label="이 결과를 그림으로 공유" card={resultCard(r.host, r.doors.doors, r.mine)} /></p>}
-            {r.doors && <ResultCopy key={r.host} host={r.host} doors={r.doors.doors} day={monthDay(kstDate(r.checkedAt))} todo={rep!.fixesNeeded ? rep!.todo.text : undefined} />}
+            {r.doors && <ResultCopy key={r.host} host={r.host} doors={r.doors.doors} day={monthDay(kstDate(r.checkedAt))} todo={rep!.fixesNeeded ? rep!.todo.text : undefined} noFile={!rep!.todo.file} />}
             {(() => {
               const v = r.verdict;
               const h = buildHeadline({
                 closed: r.perCrawler.filter((c) => c.state === "closed").length, total: r.perCrawler.length, judged: r.perCrawler.some((c) => c.state !== null),
-                serverBlocked: serverBad, homeUnread: r.raw.home.status === null || r.raw.home.status >= 400, partial: r.perCrawler.filter((c) => c.state === "partial").length,
+                serverBlocked: serverBad, homeUnread: r.raw.home.status === null || r.raw.home.status >= 400, robotsUnread: r.robots.unread, partial: r.perCrawler.filter((c) => c.state === "partial").length,
                 state: v?.state ?? "unknown", footnotes: r.mine?.hits.length, live: v?.source === "live", liveAnswers: v?.source === "live" ? v.citedAnswers : null,
                 saved: r.cited?.exact ? { responses: r.cited.exact.responses, week: r.cited.week } : null,
               });
@@ -369,11 +392,11 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
           )}
           {!platformOf(r.host) && (
           <details className="fixcode">
-            <summary>고칠 파일(robots.txt, llms.txt) 모두 보기</summary>
-            <IntentPicker intent={intent} onIntent={setIntent} signal={signal} onSignal={setSignal} />
-            <p className="hint">{intent ? "고른 의도대로 만든 안입니다." : "따로 고르지 않으면 막혀 있는 검색용 봇만 열고 학습용 봇은 그대로 둬요."} {robotsNote} 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p>
+            <summary>고칠 파일({fix ? "robots.txt, llms.txt" : "llms.txt"}) 모두 보기</summary>
+            {fix && <><IntentPicker intent={intent} onIntent={setIntent} signal={signal} onSignal={setSignal} />
+            <p className="hint">{intent ? "고른 의도대로 만든 안입니다." : "따로 고르지 않으면 막혀 있는 검색용 봇만 열고 학습용 봇은 그대로 둬요."} {robotsNote} 막고 싶은 곳은 <Link href={`/generate?site=${encodeURIComponent(r.host)}&block=${blocked.join(",")}&fix=0`}>생성기</Link>에서 고르세요.</p></>}
             <div className="gen">
-              <CopyBlock name={fix?.mode === "append" ? "robots-add.txt" : "robots.txt"} text={robotsFix} hint={fix?.mode === "append" ? "덮어쓰지 말고 기존 파일 끝에 덧붙이세요" : `${site}/robots.txt`} />
+              {fix && <CopyBlock name={fix.mode === "append" ? "robots-add.txt" : "robots.txt"} text={robotsFix} hint={fix.mode === "append" ? "덮어쓰지 말고 기존 파일 끝에 덧붙이세요" : `${site}/robots.txt`} />}
               <CopyBlock name="llms.txt" text={llmsFix} hint={r.llmsDraft.needsInput ? "소개 문장 한 줄을 채운 뒤 올리세요" : `${site}/llms.txt`} />
             </div>
           </details>
@@ -390,7 +413,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
                   {r.perCrawler.map((c) => (
                     <tr key={c.token}>
                       <td>{c.ua}</td><td>{c.operator}</td>
-                      <td>{c.state ? <span className={`pill pill-${c.state}`}>{c.state === "open" ? "✓ " : c.state === "closed" ? "✕ " : "◐ "}{c.state === "closed" ? "홈 차단" : CRAWLER_LABEL[c.state]}</span> : "판정 불가"}{c.state === "closed" && c.allowPaths && c.allowPaths.length > 0 && <small style={{ display: "block", color: "var(--mute)" }}>일부 경로 허용 {c.allowPaths.length}개(예: {c.allowPaths.slice(0, 2).join(", ")})</small>}</td>
+                      <td>{c.state && !r.robots.unread ? <span className={`pill pill-${c.state}`}>{c.state === "open" ? "✓ " : c.state === "closed" ? "✕ " : "◐ "}{c.state === "closed" ? "홈 차단" : CRAWLER_LABEL[c.state]}</span> : "판정 불가"}{!r.robots.unread && c.state === "closed" && c.allowPaths && c.allowPaths.length > 0 && <small style={{ display: "block", color: "var(--mute)" }}>일부 경로 허용 {c.allowPaths.length}개(예: {c.allowPaths.slice(0, 2).join(", ")})</small>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -424,7 +447,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
                   {r.cited.exact.scope === "none" ? "인용되며 " : ""}{r.cited.exact.scope === "unknown" ? "" : "robots.txt 기준 "}{SCOPE_TEXT(r.cited.exact)}{r.cited.exact.probed_at ? ` (${r.cited.exact.probed_at} KST 확인)` : ""}. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a>
                 </p>
               ) : r.cited?.related.length ? (
-                <p>이 도메인의 하위 주소가 인용 상위 출처에 있습니다: {r.cited.related.map((d) => `${d.host}(인용 ${d.responses.toLocaleString("ko-KR")}건${d.scope === "full" ? ", AI 크롤러 전체 차단" : ""})`).join(", ")}. robots.txt 기준.</p>
+                <p>이 도메인의 하위 주소가 인용 상위 출처에 있습니다: {r.cited.related.map((d) => `${d.host}(인용 ${d.responses.toLocaleString("ko-KR")}건${d.scope === "full" ? ", AI 크롤러 전체 차단" : ""})`).join(", ")}. robots.txt 기준{r.cited.week ? `, ${r.cited.week} 주 집계` : ""}. <a href={genrankSourcesUrl()} rel="noopener">출처: GenRank.com</a></p>
               ) : r.cited ? (
                 <p className="hint">{r.cited.listed === "closed-only" ? "AI 크롤러를 차단한 인용 상위 출처 목록에는 없습니다. 인용 여부 자체는 GenRank.com에서 확인하세요." : "GenRank 인용 상위 100개 도메인에는 없습니다."}</p>
               ) : null}
@@ -444,6 +467,8 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
       )}
       </div>
       {r && <details className="recheck"><summary>다른 도메인 점검하기</summary>{formEl}</details>}
+      {r ? <ThumbBar key={r.host} host={r.host} todo={!platformOf(r.host)} note={shareMsg.startsWith("링크를") ? "링크를 복사했어요." : shareMsg} onShare={() => share(r.host)} input={inputRef} />
+        : inBuilding && <ThumbBar input={inputRef} />}
       {r && building}
     </>
   );

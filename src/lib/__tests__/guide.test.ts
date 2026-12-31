@@ -16,3 +16,9 @@ test("에이전트 프롬프트에 도메인·점수·문제 항목·파일 전�
   assert.match(p, /User-agent: GPTBot\nAllow: \//);
   assert.match(p, /# 상점/);
 });
+
+test("robots.txt 가 서버 오류면 빈 파일을 건네지 않는다", () => {
+  const p = buildAgentPrompt({ host: "shop.example", score: 30, label: "막혀 있어요", items: [], todo: "서버 오류를 먼저 고치기", robotsFix: "", llmsFix: "# 상점", needsLlmsInput: false });
+  assert.ok(!p.includes("----- robots.txt -----"));
+  assert.match(p, /비우거나 바꾸지 마/);
+});

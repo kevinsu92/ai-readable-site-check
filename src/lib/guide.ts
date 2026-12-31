@@ -43,6 +43,7 @@ export interface PromptInput {
 /** 코딩 에이전트(Claude Code, Cursor 등)에 붙여 넣는 수정 지시문. 점검 요약 + 고칠 파일 전문을 담는다. */
 export function buildAgentPrompt(i: PromptInput): string {
   const problems = i.items.filter((x) => x.tone === "bad" || x.tone === "warn").map((x) => `- ${x.text}`);
+  const robots = i.robotsFix.trim();
   return [
     `내 사이트 ${i.host} 를 AI 크롤러가 읽을 수 있도록 고쳐 줘.`,
     "",
@@ -52,15 +53,14 @@ export function buildAgentPrompt(i: PromptInput): string {
     `가장 먼저 할 일: ${i.todo}`,
     "",
     "[할 일]",
-    i.robotsMode === "append"
+    !robots ? "1. robots.txt 요청이 서버 오류(5xx) 없이 열리게 원인을 찾아 고쳐 줘. 파일 내용은 비우거나 바꾸지 마."
+      : i.robotsMode === "append"
       ? "1. 기존 robots.txt 는 덮어쓰지 말고 아래 줄만 덧붙여 줘. 이미 막아 둔 경로(관리자나 결제 페이지 같은 곳)는 지우지 말고, 모든 봇(*)에게 막은 경로는 새 묶음에도 적어 줘."
       : "1. 사이트 최상위(웹 루트)의 robots.txt 를 아래 내용에 맞춰 줘. 그 전에 지금 파일과 비교하고, 이미 막아 둔 경로(관리자나 결제 페이지 같은 곳)는 지우지 마.",
     "2. llms.txt 가 없으면 아래 초안을 올려 줘" + (i.needsLlmsInput ? " (‘여기에 …’ 안내 줄은 사이트를 한 문장으로 소개하는 글로 바꿔 줘)." : "."),
     "3. 끝나면 https://" + i.host + "/robots.txt 가 200 으로 열리는지 확인해 줘.",
     "",
-    "----- robots.txt -----",
-    i.robotsFix.trim(),
-    "",
+    ...(robots ? ["----- robots.txt -----", robots, ""] : []),
     "----- llms.txt -----",
     i.llmsFix.trim(),
   ].join("\n");

@@ -7,7 +7,7 @@ import FootnoteSheet from "@/components/FootnoteSheet";
 import { Legend, Marks } from "@/components/FootnoteMarks";
 import ShareLink from "@/components/ShareLink";
 import { Crumbs, JsonLd } from "@/components/ui";
-import { OG, articleMeta } from "@/lib/page-meta";
+import { OG, questionMeta, questionText } from "@/lib/page-meta";
 import { getFootnotes } from "@/lib/footnotes/data";
 import { getCategory, isThinCategory } from "@/lib/data";
 import { marksOf, sheetPages, shutAnswers } from "@/lib/footnotes/summary";
@@ -22,21 +22,16 @@ const find = async (params: Props["params"]) => {
   return getFootnotes().sheets.find((s) => s.slug === slug);
 };
 
-/** 검색 결과에 보이는 말. 질문을 앞에 두고 이 화면에서 센 수만 적는다. */
+/** 검색 결과에 보이는 말. 글은 page-meta.ts 가 만들고 여기서는 이 화면의 수를 센다 */
 function sheetMeta(q: NonNullable<Awaited<ReturnType<typeof find>>>) {
   const { urls, shut } = sheetPages(q);
-  const week = monthDay(getFootnotes().weekStart);
-  return {
-    title: `${q.text} AI 답의 각주 ${urls.length}개`,
-    description: `${week} 주 AI ${q.answers.length}곳이 "${q.text}"에 답하며 단 각주 ${urls.length}개를 robots.txt와 맞춰 봤어요. ` + (shut ? `${shut}개는 답한 AI의 검색 봇에게 막혀 있다고 적힌 글이에요.` : "답한 AI의 검색 봇에게 막혀 있다고 확인된 글은 없었어요.") + " 출처 GenRank.com.",
-  };
+  return questionText({ question: q.text, week: monthDay(getFootnotes().weekStart), answers: q.answers.length, footnotes: urls.length, shut });
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const q = await find(params);
   if (!q) return {};
-  const { title, description } = sheetMeta(q);
-  return articleMeta(`/footnotes/${q.slug}`, title, description);
+  return questionMeta(q.slug, sheetMeta(q));
 }
 
 export default async function SheetPage({ params }: Props) {

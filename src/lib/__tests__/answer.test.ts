@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { extractLinks, guessFamily, isShareLink, judgeLinks } from "../answer.ts";
+import { droppedLinks, extractLinks, guessFamily, isShareLink, judgeLinks } from "../answer.ts";
 
 test("답 검문: 글에서 주소를 뽑고 꼬리표와 끝 문장부호를 떼며 한 번씩만", () => {
   const t = "가방은 [여기](https://a.kr/x?utm_source=chatgpt.com) 참고. 또 https://a.kr/x. 그리고 https://b.kr/y#top, http://localhost:3000/ javascript:alert(1)";
@@ -35,4 +35,11 @@ test("답 검문: 악의적인 robots.txt 와 긴 주소 스무 개도 몇 초 �
   const got = await judgeLinks(urls, async () => ({ status: 200, text: robots }));
   assert.equal(got.length, 20);
   assert.ok(Date.now() - t < 5000, `${Date.now() - t}ms`);
+});
+
+test("상한을 넘는 주소는 몇 개를 버렸는지 안다", () => {
+  const many = Array.from({ length: 60 }, (_, i) => `https://a${i}.kr/x`).join("\n");
+  assert.equal(extractLinks(many).length, 20);
+  assert.equal(droppedLinks(many), 40);
+  assert.equal(droppedLinks("https://a.kr/x"), 0);
 });

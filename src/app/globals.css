@@ -141,7 +141,7 @@ details.fixcode{margin:var(--s3) 0}
 /* 도장 3칸 */
 .stamps{display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center;vertical-align:middle}
 .stamp{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;text-align:center}
-.stamp svg{width:28px;height:28px}.stamp small{font-size:11.5px;line-height:1.25;color:var(--mute)}
+.stamp svg{width:28px;height:28px}.stamp small{font-size:12px;line-height:1.25;color:var(--mute)}
 .stamp-ok{color:var(--ok)}.stamp-warn{color:var(--warn)}.stamp-stamp{color:var(--stamp)}.stamp-mute{color:var(--mute)}
 .stamps .stamp:nth-child(1) svg{transform:rotate(-5deg)}.stamps .stamp:nth-child(2) svg{transform:rotate(3deg)}.stamps .stamp:nth-child(3) svg{transform:rotate(-2deg)}
 td .stamps,.bookcard .stamps,.selfbadge .stamps{flex-wrap:nowrap;gap:6px}td .stamp,.bookcard .stamp,.selfbadge .stamp{flex-direction:row;gap:4px}td .stamp svg,.bookcard .stamp svg,.selfbadge .stamp svg{width:20px;height:20px}
@@ -183,7 +183,6 @@ tbody tr:hover td{background:color-mix(in srgb,var(--rule) 30%,transparent)}
 .bar{display:block;height:8px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%),color-mix(in srgb,var(--rule) 55%,transparent)}
 .bar>i{display:block;height:100%;width:calc(var(--v)*1%);background:var(--ink)}
 .kept-find{margin:var(--s3) 0}.kept-find label{display:block;font-weight:700;margin-bottom:var(--s1)}.kept-find input{width:100%}
-.seat-src{min-width:var(--hit);justify-content:center}
 .stats{list-style:none;margin:var(--s3) 0;padding:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"a b" "a c";border-top:3px double var(--ink)}
 .stats li{padding:14px 0 14px var(--s3)}
 .stats li:nth-child(1){grid-area:a;padding-left:0;display:flex;flex-direction:column;justify-content:center}
@@ -375,3 +374,9 @@ details.simnote{margin:var(--s2) 0 0;border:0}
 /* 홈: 발견 한 문장이 H1 바로 아래 큰 리드 */
 /* 점검 항목 안의 '왜 중요하고…' 접힘: 홈의 .finding(굵은 위 괘선) 스타일이 새어 들어오지 않게 한다 */
 .checklist .finding{border-top:0;padding-top:0;font-size:14px;font-weight:400;max-width:none;line-height:1.5}
+/* 누른 메뉴를 여는 중: 0.15초 넘게 걸릴 때만 밑에 점선. 자리를 차지하지 않아 화면이 밀리지 않는다 */
+.top nav a{position:relative}
+.nav-wait{position:absolute;left:var(--s2);right:var(--s2);bottom:0;height:3px;background:repeating-linear-gradient(90deg,var(--stamp) 0 6px,transparent 6px 10px);opacity:0;animation:navwait .1s .15s forwards}
+@keyframes navwait{to{opacity:1}}
+/* 자판이 올라온 동안에는 아래 줄이 남은 화면을 가리지 않게 감춘다 */
+:root:has(input:not([type=checkbox],[type=radio]):focus,textarea:focus) .thumbbar{display:none}

@@ -262,6 +262,7 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .facade{display:block;width:100%;height:auto;max-width:520px;shape-rendering:crispEdges}
 .facade-big{max-width:400px}
 .f-wall{fill:var(--night)}.f-lit{fill:var(--pane)}.f-shut{fill:var(--shutter)}.f-slat{stroke:var(--night);stroke-width:.7;fill:none}
+.f-dark{fill:none;stroke:#8C8577;stroke-width:.8}
 .f-unknown{fill:none;stroke:#B5AE9F;stroke-width:1;stroke-dasharray:2 1.4}
 .bookcard>.fc{grid-column:1/-1;margin-top:var(--s2)}
 .pane{display:inline-block;width:10px;height:14px;vertical-align:-2px;margin-right:2px;background:var(--pane);border:1.5px solid var(--night)}
@@ -282,7 +283,7 @@ section:has(>ul.kept) h2{margin-top:var(--s5)}
 .door-shut{background:repeating-linear-gradient(var(--stamp) 0 6px,var(--ink) 6px 7px);border-color:var(--ink);color:var(--paper)}
 .door-shut>span:not(.dicon):not(.sr),.door-shut>b{background:var(--stamp);padding:0 4px;border-radius:2px}
 .door-shut>.dicon{background:var(--stamp);border-radius:2px;display:inline-flex}
-@media (prefers-color-scheme:dark){.door-shut{background:repeating-linear-gradient(var(--shutter) 0 6px,var(--night) 6px 7px);color:#fff}.door-shut>span:not(.sr),.door-shut>b,.door-shut>.dicon{background:var(--night)}}
+@media (prefers-color-scheme:dark){.door-shut{background:repeating-linear-gradient(var(--shutter) 0 6px,var(--night) 6px 7px);color:#fff}.door-shut>span:not(.dicon):not(.sr),.door-shut>b,.door-shut>.dicon{background:var(--night)}}
 /* 분실물: 글마다 네 칸 창 */
 .lost-panes{display:flex;gap:3px;margin:0 0 var(--s2);width:max-content;padding:4px;background:var(--night)}
 .lost-panes i{display:grid;place-items:center;width:20px;height:24px;background:var(--pane);font:800 11px/1 var(--font);font-style:normal;color:#1B1A17}
@@ -334,10 +335,6 @@ table.bfront tr>:last-child>*{background:var(--card)}
 .ft-grid td{white-space:normal;height:52px;padding:4px;border:1px solid #6b6455;text-align:center;overflow-wrap:anywhere;color:#cfc7b6;background:none}
 .ft-grid td.on{background:#e8b84a;border-color:#e8b84a;color:#171512;font-weight:800}
 .ft-num{font-size:20px;line-height:1.5;font-weight:700}.ft-num b{font-size:40px;line-height:1.1;color:var(--stamp)}
-/* 적기 전의 한 줄 안내와 "누구에게 닫혔나"를 한 줄에 둔다 */
-@media (min-width:386px) and (max-width:520px){.homecheck.home .bld-live:has(.bld-live-idle){text-align:right;height:22px;margin:0 0 -22px}.bld-live .bld-live-idle{margin:0;font-size:12.5px;line-height:22px}.bld-live-idle i{margin-right:5px}
-.homecheck.home .bld-who{margin-top:0}.homecheck.home .bld-who legend{font-size:12.5px;line-height:22px}}
-
 .libcard .cardfoot{border-top:0;padding-top:0}
 
 /* 다섯 수 바로 옆의 원문. 보이는 글씨보다 누르는 곳을 위로 넓힌다 */
@@ -349,10 +346,11 @@ table.bfront tr>:last-child>*{background:var(--card)}
 .mine-say b{font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-.05em}.mine-say b.shut{color:var(--stamp)}
 .mine-say span{display:block}.mine-say small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--mute)}
 .bld-who{grid-template-columns:1.35fr .85fr 1.1fr 1fr 1.2fr}
-.bld-who span{flex-direction:row;gap:4px;font-size:13px;white-space:nowrap}.bld-who b{font-size:14px}
-@media (max-width:359px){.bld-who span{font-size:11.5px;gap:2px}.bld-who b{font-size:12.5px}}
+.bld-who span{font-size:13px;white-space:nowrap}.bld-who em{font-style:normal;font-size:12px}.bld-who b{font-size:14px}
+@media (max-width:359px){.bld-who span{font-size:12px}.bld-who em{font-size:12px;letter-spacing:-.03em}.bld-who b{font-size:12.5px}}
 /* 비어 보이던 도장 자리에 할 일을 적는다 */
 .ticket:not([data-stamped]) .tk-stamp{position:relative}.ticket:not([data-stamped]) .tk-stamp::after{content:"여기일까";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:500}
+.mine-move{margin:0 0 var(--s3)}.mine-move small{display:block;font-size:14px;color:var(--mute)}
 .mine-panes{margin:var(--s1) 0 var(--s3);font-size:14px;font-weight:700}
 
 /* 출처의 수명 그리기: 창 100개짜리 층 넷 */
@@ -387,3 +385,92 @@ table.bfront tr>:last-child>*{background:var(--card)}
 .gd-end h2{margin-top:var(--s2)}.gd-twist{font-size:19px;line-height:1.6}.gd-twist b{color:var(--stamp)}.gd-end li a{display:inline-block;padding:10px 0}.gd-end>button{margin-top:var(--s3)}
 .gd-list{padding-left:1.3em}
 .mine-wins{list-style:none;margin:var(--s2) 0;padding:0}.mine-wins li{margin:0 0 var(--s2)}.mine-wins span{display:block;font-size:14px}.mine-wins .facade{max-width:360px}
+
+/* ---- 휴대폰 첫인상 2026-12-30 ---- */
+@media (max-width:520px){
+  /* 메뉴 다섯은 한 문장처럼 붙지 않게 장부의 칸으로 가른다 */
+  .top nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;margin:0;overflow:visible;border-top:1px solid var(--rule)}
+  .top nav a{display:flex;justify-content:center;min-width:0;min-height:48px;padding:2px 3px;border-left:1px solid var(--rule);font-size:13px;line-height:1.25;text-align:center;white-space:normal;word-break:keep-all}
+  .top nav a:first-child{border-left:0}
+  /* 예시는 상자 대신 밑줄 글자로, 질문 맡기기와 한 줄에 둔다. 그만큼 건물이 올라온다 */
+  .homecheck.home .examples{flex-wrap:nowrap;white-space:nowrap}
+  .homecheck.home .examples .btn{border:0;background:none;padding-inline:2px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+  /* 결과 보내기 단추는 폭을 맞춘다 */
+  .share-row{display:grid;gap:var(--s2)}
+  .share-row button{width:100%;margin:0}
+  .share-row [role=status]:empty{display:none}
+}
+@media (min-width:360px) and (max-width:419px){
+  .homecheck.home .checkform>.qw:not([open]){grid-column:1}
+  .homecheck.home .checkform>.qw:not([open])+.examples{grid-column:2}
+}
+@media (max-width:359px){
+  .top nav a{font-size:12px;padding-inline:1px;letter-spacing:-.03em}
+  .homecheck.home .checkform>.qw:not([open]){grid-column:1}
+  .homecheck.home .checkform>.qw:not([open])+.examples{grid-column:2;font-size:12.5px}
+  .homecheck.home .checkform>.qw>summary{font-size:13.5px;gap:4px;letter-spacing:-.02em}
+  .homecheck.home .simnote>summary{font-size:12px;letter-spacing:-.035em}
+}
+
+.h1-what{margin:0 0 6px;font-size:16px;line-height:1.4;font-weight:700}
+
+/* ---- 휴대폰: 손에 닿는 줄과 글자 위계 2026-12-31 ------------ */
+.thumbbar{display:none}
+@media (max-width:520px){
+  .thumbbar{display:flex;flex-wrap:wrap;gap:var(--s2);position:fixed;z-index:20;left:0;right:0;bottom:0;padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--ink)}
+  .thumbbar button{flex:1 1 0;min-width:0;min-height:52px;margin:0;padding:0 4px;white-space:nowrap}
+  .thumbbar p{flex-basis:100%;margin:0;font-size:13px;text-align:center}.thumbbar p:empty{display:none}
+  html:has(.thumbbar){scroll-padding-bottom:84px}
+  body:has(.thumbbar){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  /* 첫 화면: 입력창을 더 크게, 덧붙는 안내는 작게 */
+  .homecheck.home .checkform .row input{min-height:58px;font-size:18px}
+  .homecheck.home .checkform .row button{min-height:58px;min-width:84px;font-size:18px}
+  .homecheck.home .checkform .simnote summary{font-size:12px;color:var(--mute)}
+  /* 결과: 카드 옆 테두리를 없애 글 폭을 넓히고, 설명 줄은 작게, 수는 크게 */
+  .cert{margin-inline:calc(-1 * var(--s3));border-inline:0;border-radius:0}
+  .mine-h{font-size:13.5px;font-weight:400;color:var(--mute)}
+  .mine-h a{font-weight:600;white-space:nowrap}
+  .mine-say{font-size:22px}.mine-say b{font-size:56px}
+  .mine-zero{font-size:21px;font-weight:700;border-top:2px solid var(--ink);padding-top:var(--s2)}.mine-zero b{display:block;font-size:56px;line-height:1.15;letter-spacing:-.05em}
+  .mine-panes{font-size:13px}
+}
+@media (max-width:359px){.mine-say b,.mine-zero b{font-size:48px}.thumbbar{padding-inline:var(--s2)}.thumbbar button{font-size:14px}}
+
+/* ---- 휴대폰: 메뉴 화면과 결과 아랫부분 2026-12-31 ---------- */
+.qpick{display:none}
+@media (max-width:520px){
+  /* 올리기 전에: 고르기 칸에서 잘린 질문을 아래에 다 적고, 만들기 단추는 폭을 채운다 */
+  .qpick{display:block;margin:0 0 var(--s2);font-size:17px;font-weight:700;line-height:1.45;word-break:keep-all}
+  .gen [data-testid=write-make]{width:100%;min-height:56px;font-size:18px}
+  /* 명부: 검표 단추 둘의 폭을 맞추고, 장부 한 칸을 낮춘다 */
+  .tk-share button{width:100%}
+  .ledger .cells td{height:46px}
+  /* 답 검문: 긴 주소는 한 줄로 줄이고, 아래 단추 둘은 폭을 나눈다 */
+  .gchip span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
+  .gshare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+  .gshare button{width:100%;min-width:0;margin:0;padding-inline:4px;white-space:normal;word-break:keep-all}
+  .gshare .hint{grid-column:1/-1;margin:0}.gshare .hint:empty{display:none}
+  /* 이 줄 올리면: 다른 메뉴처럼 위 경로를 빼고, 표시는 도장처럼 네모로 */
+  main:has(.linepreview) .crumbs{display:none}
+  main:has(.linepreview) .crumbs+h1{margin-top:var(--s5)}
+  .lp-lines{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-chips span{border-radius:0}
+  /* 점검 결과: 달력과 복사 단추는 글이 한 줄에 들어갈 때만 나란히, 묻는 것 목록은 낮게 */
+  .cert-more .watch,.cert-more .share-row{display:flex;flex-wrap:wrap;gap:var(--s2)}
+  .cert-more .watch>*{margin:0;min-width:0}.cert-more .watch>details{flex-basis:100%}
+  .cert-more .watch>.btn,.cert-more .watch>button,.cert-more .share-row button{flex:1 1 auto;width:auto;margin:0;justify-content:center;text-align:center;white-space:normal;word-break:keep-all;line-height:1.35}
+  .cert-more .share-row [role=status]{flex-basis:100%}
+  .faqitem{padding-left:0}.faqitem::before{content:none}
+}
+@media (max-width:359px){.lp-lines label{font-size:13px;padding-inline:6px;gap:5px;letter-spacing:-.03em}}
+
+/* 0번 뒤의 질문 고르기 */
+.askgap{margin:var(--s3) 0;padding-top:var(--s3);border-top:2px solid var(--ink)}
+.askgap label{display:block}.askgap select{display:block;width:100%;min-height:var(--hit);margin-top:var(--s2)}
+.askgap ul{list-style:none;margin:var(--s2) 0;padding:0;font-size:15px}
+.askgap li{display:flex;align-items:center;min-height:var(--hit);border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.askgap li a{display:flex;align-items:center;flex:1;min-height:var(--hit)}
+.askgap-me{gap:6px;padding-inline:var(--s2);border:2px dashed var(--stamp)!important}
+.askgap .tap a{display:inline-flex;align-items:center;min-height:var(--hit);margin-right:var(--s3)}
+.fc-guess{display:block}
+.seat-list{list-style:none;margin:0 0 var(--s2);padding:0;font-size:14px}.seat-list a{display:flex;align-items:center;min-height:var(--hit)}

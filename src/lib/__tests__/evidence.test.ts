@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { PAGES, pageMeta, articleMeta } from "../page-meta.ts";
+import { PAGES, pageMeta, articleMeta, brandMeta, categoryMeta, questionMeta, questionText, weekMeta, keptMeta, checkMeta } from "../page-meta.ts";
 import { GENRANK_ORIGIN, genrankBrandUrl, genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "../genrank.ts";
 
 const src = new URL("../../", import.meta.url);
@@ -27,8 +27,22 @@ test("값에 따라 늘어나는 화면: articleMeta 가 canonical 과 openGraph
   assert.deepEqual([m.openGraph?.url, m.openGraph?.title, m.openGraph?.description], ["/brand/sample", "제목", "설명"]);
 });
 
-test("모든 화면이 두 함수 가운데 하나로 메타를 만든다", () => {
-  for (const file of pages) assert.match(read(file), file.includes("[") ? /generateMetadata[\s\S]*articleMeta\(/ : /pageMeta\("/, file);
+test("모든 화면이 page-meta.ts 의 함수로 메타를 만든다", () => {
+  for (const file of pages) assert.match(read(file), file.includes("[") ? /generateMetadata[\s\S]*(brand|category|question|week|kept)Meta\(/ : /pageMeta\("/, file);
+});
+
+test("값에 따라 늘어나는 주소는 종류마다 title, description, canonical 이 다르다", () => {
+  const all = [
+    brandMeta({ name: "가", slug: "a", top: { rank: 3 }, names: ["아우터"], measured: true, score: 70 }),
+    categoryMeta({ key: "k", name: "패션 잡화", thin: false, rows: 3, measured: 3, topAvg: 80, bottomAvg: 40 }),
+    questionMeta("q", questionText({ question: "추천해 줘", week: "12월 27일", answers: 6, footnotes: 30, shut: 2 })),
+    weekMeta({ week: "2026-12-27", label: "12월 27일 주", answers: 252, shutAnswers: 12, hasDiff: true }),
+    keptMeta({ id: "abc", domain: "example.com", question: "추천해 줘", ai: "Claude" }),
+    checkMeta("example.com", true),
+  ];
+  for (const key of [(m: (typeof all)[number]) => JSON.stringify(m.title), (m: (typeof all)[number]) => m.description, (m: (typeof all)[number]) => String(m.openGraph?.url)])
+    assert.equal(new Set(all.map(key)).size, all.length);
+  assert.deepEqual(all.slice(0, 5).map((m) => m.alternates?.canonical), ["/brand/a", "/category/k", "/footnotes/q", "/footnotes/week/2026-12-27", "/kept/abc"]);
 });
 
 test("GenRank.com 원문 주소", () => {

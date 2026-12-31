@@ -5,6 +5,7 @@ import { getFootnotes } from "./footnotes/data.ts";
 import { doorRow, type DoorRow } from "./footnotes/own.ts";
 import { previewFor, type Preview } from "./footnotes/preview.ts";
 import { mineFor, type Mine } from "./footnotes/mine.ts";
+import { lastWeek } from "./footnotes/move-data.ts";
 import { allowedPaths, judge, looksHtml, parseRobots, robotsOutcome, type RobotsFetchOutcome } from "./robots-parse.ts";
 import { validateLlms } from "./llms-validate.ts";
 import { buildLlmsDraft, parseHome } from "./llms-draft.ts";
@@ -29,7 +30,7 @@ export interface CheckResult {
   savedWeek: string;
   reading: Reading;
   perCrawler: { token: string; ua: string; operator: string; state: CrawlerState | null; allowPaths: string[] }[];
-  robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[]; outcome: RobotsFetchOutcome; truncated: boolean; rfcNote?: string };
+  robots: { status: number | null; found: boolean; missing: boolean; unreadable: boolean; sitemaps: string[]; outcome: RobotsFetchOutcome; unread?: boolean; truncated: boolean; rfcNote?: string };
   llms: { status: number | null; found: boolean; exists: boolean; links: number; note?: string };
   portalBots: { label: string; state: CrawlerState | null }[];
   /** AI 출입 명부 한 줄: 첫 화면(/) 기준 AI별 문과, 표본 각주에 실린 적이 있는지 */
@@ -91,13 +92,17 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const robotsMissing = outcome === "unavailable";
   const robotsDenied = outcome === "unreachable";
   const parsed = robotsOk ? parseRobots(robots.text) : null;
+  // 파일이 없는 것(404, 410, 대신 온 HTML)과 있는데 읽지 못한 것(401, 403, 넘어가기 반복)은 다르다.
+  // 규칙 판정은 RFC 9309 대로 두되, 읽지 못한 쪽은 읽은 것처럼 말하지 않는다.
+  const robotsUnread = robotsMissing && ![200, 404, 410].includes(robots.status ?? -1);
+  const robotsSeen = robotsOk ? robots.text : robotsMissing && !robotsUnread ? "" : null;
   const allOf = (st: CrawlerState): Record<string, CrawlerState> => Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, st]));
   const crawlers: Record<string, CrawlerState> | null = parsed
     ? Object.fromEntries(AI_CRAWLERS.map((c) => [c.token, judge(parsed.groups, c.ua)]))
     : robotsMissing ? allOf("open") : robotsDenied ? allOf("closed") : null;
   // 한국 포털·검색 봇 표시(점수에는 넣지 않는다)
   const portalBots = [{ label: "Yeti(네이버)", ua: "Yeti" }, { label: "Daumoa(다음)", ua: "Daumoa" }, { label: "Googlebot", ua: "Googlebot" }].map((b) => ({
-    label: b.label, state: (parsed ? judge(parsed.groups, b.ua) : robotsMissing ? "open" : robotsDenied ? "closed" : null) as CrawlerState | null,
+    label: b.label, state: (robotsUnread ? null : parsed ? judge(parsed.groups, b.ua) : robotsMissing ? "open" : robotsDenied ? "closed" : null) as CrawlerState | null,
   }));
 
   const llmsCheck = validateLlms(llms.status, llms.text);
@@ -141,7 +146,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   // robots.txt 를 429 로 못 읽으면 아무것도 확인하지 못했으므로 점수를 매기지 않는다.
   const score = outcome === "unknown" ? null : readiness(reading);
   const report = buildReport({
-    score, https: reading.https, robots: { status: robots.status, outcome }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap && !noRules, unread: sitemapUnread }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms && !noRules, unread: llmsUnread }, noRules,
+    score, https: reading.https, robots: { status: robots.status, outcome, unread: robotsUnread }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap && !noRules, unread: sitemapUnread }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms && !noRules, unread: llmsUnread }, noRules,
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua) : [] })), probe,
   });
   const brand = findBrandByHost(host);
@@ -164,22 +169,22 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     savedWeek: getDataset().meta.week_start,
     reading,
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, operator: c.operator, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua).slice(0, 6) : [] })),
-    robots: { status: robots.status, found: robotsOk, missing: robotsMissing, unreadable: !robotsOk && !robotsMissing && !robotsDenied, sitemaps: parsed?.sitemaps.slice(0, 5) ?? [], outcome, truncated: parsed?.truncated ?? false, rfcNote: robotsDenied ? "robots.txt 가 5xx 를 돌려줘 RFC 9309 에 따라 크롤러는 전면 금지로 간주합니다" : robots.status !== null && robots.status >= 400 && robots.status < 500 ? `robots.txt 가 ${robots.status} 를 돌려줘 RFC 9309 에 따라 접근 가능으로 간주합니다(서버가 실제로 막고 있는지는 아래 봇 요청 결과 참고)` : undefined },
+    robots: { status: robots.status, found: robotsOk, missing: robotsMissing, unreadable: !robotsOk && !robotsMissing && !robotsDenied, unread: robotsUnread, sitemaps: parsed?.sitemaps.slice(0, 5) ?? [], outcome, truncated: parsed?.truncated ?? false, rfcNote: robotsDenied ? "robots.txt 가 5xx 를 돌려줘 RFC 9309 에 따라 크롤러는 전면 금지로 간주합니다" : robots.status !== null && robots.status >= 400 && robots.status < 500 ? `robots.txt 가 ${robots.status} 를 돌려줘 RFC 9309 에 따라 접근 가능으로 간주합니다(서버가 실제로 막고 있는지는 아래 봇 요청 결과 참고)` : undefined },
     llms: { status: llms.status, found: llmsOk, exists: llmsCheck.exists, links: llmsCheck.links, note: llmsCheck.note },
     portalBots,
     probe,
     raw: Object.fromEntries((["robots", "llms", "sitemap", "home"] as const).map((k) => { const f = { robots, llms, sitemap, home }[k]; return [k, { status: f.status, contentType: f.contentType ?? "", finalHost: f.finalHost ?? "", snippet: (f.text ?? "").replace(/\s+/g, " ").slice(0, 300) }]; })) as CheckResult["raw"],
     botView,
     llmsDraft,
-    robotsText: robotsOk ? (parsed?.truncated ? null : robots.text) : robotsMissing ? "" : null,
+    robotsText: robotsOk && parsed?.truncated ? null : robotsSeen,
     report,
-    doors: doorRow(getFootnotes(), host, robotsOk ? robots.text : robotsMissing ? "" : null),
-    preview: previewFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsOk ? robots.text : robotsMissing ? "" : null }),
-    mine: mineFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsOk ? robots.text : robotsMissing ? "" : null }),
+    doors: doorRow(getFootnotes(), host, robotsSeen),
+    preview: previewFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsSeen }),
+    mine: { ...mineFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsSeen }), move: lastWeek(host) },
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
     score,
     // 요청하지 않은 파일은 '없음'이 아니라 '미확인' 도장이다.
-    stamps: { ...stamps(reading), ...((skipped.llms || llmsUnread) && { llms: "unknown" as const }), ...((skipped.sitemap || sitemapUnread) && !sitemapListed && { sitemap: "unknown" as const }) },
+    stamps: { ...stamps(reading), ...(robotsUnread && { robots: "unknown" as const }), ...((skipped.llms || llmsUnread) && { llms: "unknown" as const }), ...((skipped.sitemap || sitemapUnread) && !sitemapListed && { sitemap: "unknown" as const }) },
     fixes: fixes(reading),
     genrank: brand ? { slug: brand.slug, name: brand.name, url: genrankBrandUrl(brand.slug), categories: brand.categories } : null,
     genrankLive,

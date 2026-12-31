@@ -26,3 +26,9 @@ test("기록 없음과 조회 실패를 구분하고, 인과 표현을 쓰지 �
   assert.equal(u.note, null);
   for (const c of [buildHeadline({ ...base, closed: 9 }).text, u.text]) assert.ok(!/막아서|때문에|덜 인용/.test(c));
 });
+
+test("robots.txt 를 읽지 못했으면 열려 있다고 하지 않는다", () => {
+  const h = buildHeadline({ ...base, robotsUnread: true, homeUnread: true });
+  assert.match(h.text, /robots\.txt 를 읽지 못해 막는 줄은 확인하지 못했어요/);
+  assert.doesNotMatch(h.text, /열려 있어요/);
+});

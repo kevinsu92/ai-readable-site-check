@@ -4,7 +4,14 @@ import { excludedReason, familyOf, judgeDoor, type Family } from "./doors.ts";
 import type { Footnotes } from "./summary.ts";
 
 export interface MineHit { key: string; slug: string; question: string; categoryKey: string; categoryName: string; family: Family; url: string; shut: boolean }
+/** 앞 주(from)와 견준 창의 수. all 은 앞 주에 있던 모든 사이트 가운데 이번 주에 하나도 없는 곳 */
+export interface Move { from: string; now: number; fresh: number; gone: number; all?: { sites: number; dark: number } | null }
+/** 0번일 때 골라 볼 질문과 그 답에 각주로 달린 곳(한 곳에 한 줄). total 은 곳의 수 */
+export interface Ask { slug: string; text: string; total: number; pages: { domain: string; url: string }[] }
+const ASK_SHOWN = 5;
 export interface Mine {
+  /** 앞 주와 견줄 수 있을 때만 */
+  move?: Move | null;
   week: string;
   /** 표본의 AI 답 수 */
   answers: number;
@@ -13,6 +20,7 @@ export interface Mine {
   shut: number;
   /** 0번일 때만. answers 는 그곳의 글을 각주로 단 답의 수 */
   instead: { category: { key: string; name: string } | null; top: { domain: string; answers: number }[] } | null;
+  asks?: Ask[];
 }
 
 export const bareHost = (h: string) => h.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#].*$/, "").replace(/^www\./, "");
@@ -35,7 +43,7 @@ export function mineFor(d: Footnotes, host: string, opts: { categoryKey?: string
       hits.push({ key: `${s.slug}|${a.modelId}|${f.url}`, slug: s.slug, question: s.text, categoryKey: s.categoryKey, categoryName: s.categoryName, family, url: f.url, shut });
     }
   }
-  return { week: d.weekStart, answers, questions: d.sheets.length, hits, shut: hits.filter((h) => h.shut).length, instead: hits.length ? null : instead(d, bare, opts.categoryKey) };
+  return { week: d.weekStart, answers, questions: d.sheets.length, hits, shut: hits.filter((h) => h.shut).length, instead: hits.length ? null : instead(d, bare, opts.categoryKey), ...(!hits.length && { asks: asks(d, opts.categoryKey) }) };
 }
 
 function instead(d: Footnotes, bare: string, categoryKey?: string): Mine["instead"] {
@@ -49,4 +57,14 @@ function instead(d: Footnotes, bare: string, categoryKey?: string): Mine["instea
   }
   const top = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([domain, n]) => ({ domain, answers: n }));
   return { category: inCategory.length ? { key: inCategory[0].categoryKey, name: inCategory[0].categoryName } : null, top };
+}
+
+/** 같은 분야의 질문(없으면 전체). 각주가 있는 질문만 */
+function asks(d: Footnotes, categoryKey?: string): Ask[] {
+  const inCategory = d.sheets.filter((s) => s.categoryKey === categoryKey);
+  return (inCategory.length ? inCategory : d.sheets).flatMap((s) => {
+    const by = new Map<string, string>();
+    for (const a of s.answers) for (const f of a.footnotes) if (!by.has(canon(f.domain))) by.set(canon(f.domain), f.url);
+    return by.size ? [{ slug: s.slug, text: s.text, total: by.size, pages: [...by].slice(0, ASK_SHOWN).map(([domain, url]) => ({ domain, url })) }] : [];
+  });
 }

@@ -43,14 +43,12 @@ test("도메인 검색은 domain 파라미터를 쓴다", async () => {
   await searchEntities({ domain: "example.com" }, deps);
   assert.match(calls[0].url, /entities\/search\?.*domain=example\.com/);
 });
-test("ETag: 두 번째 호출은 If-None-Match 를 보내고 304 면 저장한 본문을 쓴다", async () => {
-  let n = 0;
-  const { deps, calls } = mk(() => (n++ === 0 ? json({ runs: [] }, { headers: { etag: '"v1"' } }) : new Response(null, { status: 304 })));
-  const a = await getRuns(deps);
-  const b = await getRuns(deps);
-  assert.equal(a.ok && !a.notModified, true);
-  assert.equal(b.ok && b.notModified, true);
-  assert.equal((calls[1].init.headers as Record<string, string>)["if-none-match"], '"v1"');
+test("ETag 가 와도 if-none-match 를 보내지 않는다(보내면 Next 캐시를 지나 실제 호출이 나간다)", async () => {
+  const { deps, calls } = mk(() => json({ runs: [] }, { headers: { etag: '"v1"' } }));
+  await getRuns(deps);
+  await getRuns(deps);
+  assert.equal(calls.length, 2);
+  assert.ok(!("if-none-match" in (calls[1].init.headers as Record<string, string>)));
 });
 test("429 Retry-After 가 길면 재시도하지 않고 rate_limited", async () => {
   const { deps, calls } = mk(() => new Response("{}", { status: 429, headers: { "retry-after": "45" } }));

@@ -53,11 +53,12 @@ export function lost(prev: LostRaw[], cur: RawQuestion[], robots: Record<string,
 /** 목록에 내보일 만한 제목인지. 사이트 이름뿐인 제목은 뺀다. */
 export const readable = (i: LostItem) => i.title.length >= 8 && !/^[\w.-]+\.[a-z]{2,}$/i.test(i.title);
 
-/** 방문객이 적은 주소(또는 URL)의 글. 하위 도메인을 함께 찾는다. 주소가 아니면 null. */
-export function lostFor(items: LostItem[], input: string): { host: string; items: LostItem[] } | null {
+/** 방문객이 적은 주소(또는 URL)의 글. 하위 도메인을 함께 찾는다. 주소가 아니면 null.
+ * exact 는 점검 결과에서 넘어올 때 쓴다. 결과의 꺼진 창(move.ts)과 같이 주소가 똑같은 사이트만 센다. */
+export function lostFor(items: LostItem[], input: string, exact = false): { host: string; items: LostItem[] } | null {
   const raw = input.trim().toLowerCase();
   const u = URL.canParse(raw) && /^https?:/.test(raw) ? new URL(raw) : URL.canParse(`https://${raw}`) ? new URL(`https://${raw}`) : null;
   const host = u?.hostname.replace(/^(www|m)\./, "") ?? "";
   if (!host.includes(".")) return null;
-  return { host, items: items.filter((i) => i.host === host || i.host.endsWith(`.${host}`)) };
+  return { host, items: items.filter((i) => i.host === host || (!exact && i.host.endsWith(`.${host}`))) };
 }

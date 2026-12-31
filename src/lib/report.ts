@@ -11,7 +11,7 @@ export type Grade = "good" | "fair" | "poor" | "na";
 export interface ReportInput {
   score: number | null;
   https: boolean;
-  robots: { status: number | null; outcome: "ok" | "unavailable" | "unreachable" | "unknown" };
+  robots: { status: number | null; outcome: "ok" | "unavailable" | "unreachable" | "unknown"; unread?: boolean };
   perCrawler: { token: string; ua: string; state: CrawlerState | null; allowPaths?: string[] }[];
   sitemap: { found: boolean; listedInRobots: boolean; skipped?: boolean; unread?: boolean };
   llms: { found: boolean; exists?: boolean; skipped?: boolean; unread?: boolean };
@@ -39,11 +39,11 @@ export function buildReport(r: ReportInput): Report {
   const items: Item[] = [];
   const n = AI_CRAWLERS.length;
 
-  const noFile = r.robots.status === null || [200, 404, 410].includes(r.robots.status);
+  const noFile = !r.robots.unread && (r.robots.status === null || [200, 404, 410].includes(r.robots.status));
 
   // 1 robots.txt
   if (r.robots.outcome === "ok") items.push(item("robots", "ok", "robots.txt가 있어요"));
-  else if (r.robots.outcome === "unavailable") items.push(item("robots", "warn", noFile ? "robots.txt가 없어요. 없어도 괜찮지만 AI 봇을 들일지 적어 두면 좋아요" : `robots.txt 요청에 ${r.robots.status} 응답이 와서 규칙이 없는 것으로 봤어요`));
+  else if (r.robots.outcome === "unavailable") items.push(item("robots", "warn", noFile ? "robots.txt가 없어요. 없어도 괜찮지만 AI 봇을 들일지 적어 두면 좋아요" : r.robots.status === null || r.robots.status < 400 ? "robots.txt 가 계속 다른 주소로 넘어가 읽지 못했어요. 규칙이 없는 것으로 셈했어요" : `robots.txt 요청에 ${r.robots.status} 응답이 와서 규칙이 없는 것으로 봤어요`));
   else if (r.robots.outcome === "unreachable") items.push(item("robots", "bad", "robots.txt가 서버 오류(5xx)를 내서 AI 크롤러가 전부 막힌 것으로 취급돼요"));
   else items.push(item("robots", "na", r.robots.status === 429 ? "robots.txt 요청에 429(요청이 너무 많음)가 와서 읽지 못했어요" : "robots.txt를 읽지 못했어요"));
 
@@ -51,7 +51,7 @@ export function buildReport(r: ReportInput): Report {
   const states = r.perCrawler.map((c) => ({ ua: c.ua, state: c.state, allow: c.allowPaths ?? [] }));
   const closed = states.filter((c) => c.state === "closed").map((c) => c.ua);
   const partial = states.filter((c) => c.state === "partial").map((c) => c.ua);
-  if (states.every((c) => c.state === null)) items.push(item("crawlers", "na", "AI 크롤러 허용 여부를 판정하지 못했어요"));
+  if (r.robots.unread || states.every((c) => c.state === null)) items.push(item("crawlers", "na", "AI 크롤러 허용 여부를 판정하지 못했어요"));
   else if (closed.length) {
     // '/'(홈)이 막혀 있어도 일부 경로를 허용해 둔 경우는 따로 알린다(전부 막았다고 단정하지 않는다)
     const withAllow = states.filter((c) => c.state === "closed" && c.allow.length > 0);
@@ -102,14 +102,19 @@ export function buildReport(r: ReportInput): Report {
   ].filter((x): x is string => !!x);
   // 서버가 점검 요청을 거절했고 막은 규칙은 없으면, 읽힌다고도 막혔다고도 말하지 않는다.
   const refused = !blocked && p?.state === "done" && p.baseline?.kind === "blocked";
-  const { grade, label } = refused ? { grade: "na" as const, label: "서버가 거절해 일부만 확인했어요" } : gradeOf(r.score, hasBad, blocked, missing);
+  const graded = refused ? { grade: "na" as const, label: "서버가 거절해 일부만 확인했어요" } : gradeOf(r.score, hasBad, blocked, missing);
+  // 학습용 봇만 막은 것은 고칠 일이 아니라 의도를 확인할 일이다.
+  const searchClosed = r.perCrawler.some((c) => c.state === "closed" && AI_CRAWLERS.some((x) => x.token === c.token && x.kind !== "train"));
+  // 점수가 높아도 검색 봇이나 서버가 막고 있으면 바로 아래 네 문, 항목과 어긋나게 '읽혀요'라고 하지 않는다.
+  const { grade } = graded;
+  const label = grade !== "fair" ? graded.label : searchClosed ? "검색 봇 일부를 막고 있어요" : serverBlocked.length ? "서버가 AI 봇 일부를 거절해요" : graded.label;
 
   // 지금 할 일 1개: 가장 큰 문제 순
   let todo: Todo;
   const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
-  // 학습용 봇만 막은 것은 고칠 일이 아니라 의도를 확인할 일이다.
-  const searchClosed = r.perCrawler.some((c) => c.state === "closed" && AI_CRAWLERS.some((x) => x.token === c.token && x.kind !== "train"));
-  if (byKey.robots.tone === "bad" || searchClosed) todo = { key: "bot-block", text: "검색용 AI 봇을 여는 줄을 robots.txt에 더하기", file: "robots" };
+  // 파일이 서버 오류로 안 열리면 줄을 더해도 낫지 않는다
+  if (r.robots.outcome === "unreachable") todo = { key: "server", text: "robots.txt 가 열리게 서버 오류를 먼저 고치기" };
+  else if (byKey.robots.tone === "bad" || searchClosed) todo = { key: "bot-block", text: "검색용 AI 봇을 여는 줄을 robots.txt에 더하기", file: "robots" };
   else if (byKey.server.tone === "bad") todo = { key: "server", text: "서버의 방화벽이나 CDN이 AI 봇 요청을 거절하는지 확인하기" };
   else if (r.robots.outcome === "unknown") todo = { key: "server", text: "잠시 뒤 다시 점검하기. 계속 같으면 서버의 요청 제한 설정 확인하기" };
   else if (p?.baseline?.kind === "blocked") todo = { key: "server", text: "서버나 방화벽이 자동 요청을 거절하는지 확인하기" };
