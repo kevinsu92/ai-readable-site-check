@@ -4,6 +4,7 @@ import AskGap from "./AskGap";
 import Facade from "./Facade";
 import WatchLinks from "./WatchLinks";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { genrankCategoryUrl, genrankQuestionUrl, genrankSourcesUrl } from "@/lib/genrank";
 import type { Mine, MineHit, Move } from "@/lib/footnotes/mine";
 import keptDomains from "../../data/derived/kept-domains.json";
@@ -28,7 +29,7 @@ function Hit({ g }: { g: ReturnType<typeof group>[number] }) {
     <li>
       {g.isNew && <span className="new">새로</span>}
       {SUBJECT[h.family]} &lsquo;<Link href={`/footnotes/${h.slug}`}>{h.question}</Link>&rsquo; 답에 {n > 1 ? `글 ${n}개를 ` : ""}실었어요{shut ? `. 그중 ${shut}개는 그 AI에게 막아 둔 글이에요.` : "."}
-      <small><a href={genrankQuestionUrl(h.slug)} rel="noopener">GenRank.com 이 질문</a>, <a href={genrankCategoryUrl(h.categoryKey)} rel="noopener">{h.categoryName} 순위</a></small>
+      <small><a href={genrankQuestionUrl(h.slug)} rel="noopener">GenRank.com 질문: {h.question}</a>, <a href={genrankCategoryUrl(h.categoryKey)} rel="noopener">{h.categoryName} 순위</a></small>
     </li>
   );
 }
@@ -51,7 +52,7 @@ function Moved({ v, week, domain }: { v: Move; week: string; domain: string }) {
  * 결과 맨 위의 '이번 주 각주에 몇 번'. 0번이면 대신 실린 곳을 보여 준다.
  * 0번인 사이트는 횟수 두 줄(head)만 도장 위에 두고, 대신 실린 곳(rest)은 할 일 아래에 둔다.
  */
-export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m: Mine; fresh: string[]; host: string; watch?: boolean; only?: "head" | "rest" }) {
+export default function MyFootnotes({ m, fresh, host, watch = true, only, door, plate }: { m: Mine; fresh: string[]; host: string; watch?: boolean; only?: "head" | "rest"; /** 창 아래 1층에 놓는 문 */ door?: ReactNode; /** 건물 바로 아래 문패 */ plate?: ReactNode }) {
   if (!m.answers) return only === "head" ? null : <EmptyState id="my-footnotes" />;
   const rows = group(m.hits, fresh);
   const domain = host.replace(/^www\./, "");
@@ -67,14 +68,16 @@ export default function MyFootnotes({ m, fresh, host, watch = true, only }: { m:
       {only === "rest" ? null : m.hits.length === 0 ? (
         <>
         <p className="mine-zero">이 사이트가 실린 횟수 <b data-testid="mine-hits">0번</b></p>
-        <Facade cols={16} parts={move?.gone ? [["dark", move.gone]] : [["unknown", 16]]} />
+        <div className="house"><Facade cols={16} parts={move?.gone ? [["dark", move.gone]] : [["unknown", 16]]} />{door}</div>
         <p className="mine-panes">{move?.gone ? "이번 주에는 켜진 내 창이 없어요" : "각주 건물에 내 창은 아직 없어요"}</p>
+        {plate}
         </>
       ) : (
         <>
         <p className="mine-say"><span>AI 각주에 <b data-testid="mine-hits">{m.hits.length}번</b> 실렸고</span> <span>막아 둔 AI에 실린 건 <b className="shut">{m.shut}번</b>이에요.</span>{pages < m.hits.length && <small>{`서로 다른 글로는 ${pages}쪽이에요.`}</small>}</p>
-        <Facade cols={16} parts={[["shut", down], ["lit", pages - down], ["dark", move?.gone ?? 0]]} />
+        <div className="house"><Facade cols={16} parts={[["shut", down], ["lit", pages - down], ["dark", move?.gone ?? 0]]} />{door}</div>
         <p className="mine-panes">AI 답에 꽂힌 내 창 {pages}개{down ? `, 덧문 내린 창 ${down}개` : ", 덧문 내린 창은 없어요"}</p>
+        {plate}
         </>
       )}
       {only !== "rest" && move && <Moved v={move} week={m.week} domain={domain} />}

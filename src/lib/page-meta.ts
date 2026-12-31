@@ -2,7 +2,7 @@
 // 주소가 고정된 화면은 PAGES 표와 pageMeta, 값에 따라 늘어나는 화면은 brandMeta, categoryMeta, questionMeta, weekMeta, keptMeta, checkMeta 다.
 // page-meta.test.ts 는 겹치거나 빠진 주소를, evidence.test.ts 는 함수마다 채워지는 값을 본다.
 import type { Metadata } from "next";
-import { HOME, homeHeadline } from "./home-headline.ts";
+import { HOME } from "./home-headline.ts";
 import { brandTitle } from "./brand-meta.ts";
 import { cardImage } from "./cards.ts";
 import { categoryLabel } from "./labels.ts";
@@ -14,13 +14,13 @@ export interface PageMeta { title: string; description: string; image: string }
 
 export const PAGES = {
   "/": {
-    title: homeHeadline,
-    description: `내 사이트를 AI 검색 봇이 읽을 수 있는지 점검해 고칠 파일을 받아 가세요. ${HOME.week} 주 AI 답 각주에서 구글, 네이버, 유튜브, 레딧 글을 뺀 ${HOME.total}쪽 중 ${HOME.shut}쪽은 구글, 네이버, GPT, Claude 검색 봇 중 하나 이상에게 닫혀 있었어요. 데이터 GenRank.com.`,
+    title: "AI 답 각주에 내 글이 몇 번 실렸는지 확인",
+    description: `내 사이트 주소를 넣으면 AI 답의 각주에 내 글이 몇 번 실렸는지와 검색 봇을 막아 뒀는지 알려 드려요. ${HOME.week} 주 AI 답 각주에서 구글, 네이버, 유튜브, 레딧 글을 뺀 ${HOME.total}쪽 중 ${HOME.shut}쪽은 구글, 네이버, GPT, Claude 검색 봇 중 하나 이상에게 닫혀 있었어요. 데이터 GenRank.com.`,
     image: "/opengraph-image",
   },
   "/check": {
-    title: "AI 크롤러 차단 확인: 내 사이트의 GPTBot과 ClaudeBot 점검",
-    description: "도메인만 넣으면 GPTBot, ClaudeBot, Google-Extended 같은 AI 크롤러가 내 사이트를 읽을 수 있는지 robots.txt와 llms.txt, sitemap으로 점검하고, 바로 복사할 수정안을 드립니다.",
+    title: "내 사이트 각주 횟수와 AI 크롤러 차단 확인",
+    description: "도메인을 넣으면 AI 답의 각주에 내 글이 몇 번 실렸는지 알려 드려요. GPTBot, ClaudeBot 같은 AI 크롤러를 막았는지도 보고 바로 복사할 수정안을 드립니다.",
     image: "/card/check",
   },
   "/write": {
@@ -159,7 +159,7 @@ export const keptMeta = (k: { id: string; domain: string; question: string; ai: 
 export function checkMeta(domain: string, probe: boolean): Metadata {
   // 시뮬레이션을 끈 링크(probe=0)는 공유 카드를 그릴 때도 AI 봇 요청을 보내지 않는다.
   const img = `/api/og?domain=${encodeURIComponent(domain)}${probe ? "&probe=1" : ""}`;
-  const title = `${domain} AI 크롤러 점검 결과`;
-  const description = `${domain}의 robots.txt와 llms.txt, sitemap을 읽어 AI 크롤러가 들어올 수 있는지 점검한 결과입니다.`;
+  const title = `${domain}: AI 각주에 실린 횟수와 검색 봇 차단`;
+  const description = `${domain}의 글이 AI 답의 각주에 몇 번 실렸는지와, robots.txt로 AI 검색 봇을 막았는지 살펴본 결과입니다.`;
   return { ...pageMeta("/check"), title, description, openGraph: { ...OG, url: `/check?domain=${encodeURIComponent(domain)}`, title, description, images: [{ url: img, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", images: [img] }, robots: { index: false } };
 }

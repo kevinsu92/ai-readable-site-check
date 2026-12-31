@@ -110,3 +110,54 @@ test("robots.txt 를 403 이나 넘어가기 반복으로 못 읽으면 도장�
   fakeSites({ "none.test/robots.txt": { status: 404 } });
   assert.equal((await check("none.test")).robots.unread, false);
 });
+
+test("첫 화면이 500, 404, 무응답이면 읽힌다고 하지 않고 점수도 매기지 않는다", async () => {
+  for (const [host, home] of [["h500.test", { status: 500 }], ["h404.test", { status: 404 }], ["hslow.test", { error: "timeout" }]] as const) {
+    for (const withProbe of [false, true]) {
+      fakeSites({ ...openSite(host), [`${host}/`]: home });
+      const r = await check(host, { withProbe });
+      assert.equal(r.score, null, host);
+      assert.equal(r.report.grade, "na", host);
+      assert.equal(r.report.label, "첫 화면을 읽지 못해 일부만 확인했어요", host);
+      assert.equal(r.report.todo.text, "첫 화면이 정상으로 열리는지 확인하기", host);
+    }
+  }
+});
+
+test("첫 화면을 거절해도 점수 대신 거절이라고 말한다", async () => {
+  fakeSites({ ...openSite("h403.test"), "h403.test/": { status: 403 } });
+  const r = await check("h403.test");
+  assert.equal(r.score, null);
+  assert.equal(r.report.label, "서버가 거절해 일부만 확인했어요");
+});
+
+test("robots.txt 가 계속 넘어가 다른 것을 요청하지 못하면 점수를 매기지 않는다", async () => {
+  fakeSites({ "loop.test/robots.txt": { status: 302, headers: { location: "https://loop.test/robots.txt" } } });
+  const r = await check("loop.test", { withProbe: true });
+  assert.equal(r.score, null);
+  assert.equal(r.report.grade, "na");
+  assert.equal(r.report.label, "robots.txt를 읽지 못해 판정하지 못했어요");
+});
+
+test("JavaScript 없이 본문이 빈 첫 화면은 '읽혀요'라고 하지 않는다", async () => {
+  for (const withProbe of [false, true]) {
+    fakeSites({ ...openSite("spa.test"), "spa.test/": { body: '<!doctype html><html><head><title>앱</title></head><body><div id="root"></div><script src="/a.js"></script></body></html>', headers: { "content-type": "text/html" } } });
+    const r = await check("spa.test", { withProbe });
+    assert.equal(r.report.label, "AI 봇에게 비어 보일 수 있어요");
+    assert.notEqual(r.report.grade, "good");
+    assert.equal(r.report.todo.text, "첫 화면 본문이 JavaScript 없이도 보이게 하기");
+  }
+});
+
+test("429 는 사이트가 고칠 일이 아니라 나중에 다시 볼 일이라고 말한다", async () => {
+  for (const path of ["/", "/robots.txt"]) {
+    for (const withProbe of [false, true]) {
+      fakeSites({ ...openSite("h429.test"), [`h429.test${path}`]: { status: 429 } });
+      const r = await check("h429.test", { withProbe });
+      assert.equal(r.score, null);
+      assert.equal(r.report.label, "요청이 많다고 거절해 못 봤어요");
+      assert.equal(r.report.todo.text, "나중에 다시 점검하기");
+      assert.equal(r.report.fixesNeeded, false);
+    }
+  }
+});

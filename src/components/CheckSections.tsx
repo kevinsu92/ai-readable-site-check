@@ -188,7 +188,7 @@ export function ProbeLine({ p, onOpen }: { p?: ProbeSummary; onOpen: () => void 
   if (!p || p.state === "skipped") return <>AI 봇으로 요청한 응답은 확인하지 않았어요(AI 봇 접속을 껐어요).</>;
   if (p.state === "rate_limited") return <>AI 봇으로 요청한 응답은 요청이 많아 확인하지 못했어요. 잠시 뒤 다시 점검해 보세요.</>;
   if (p.baseline?.kind === "not_sent") return <>robots.txt가 막아 두었거나 읽지 못해 홈페이지를 요청하지 않았어요.</>;
-  if (p.baseline?.kind !== "allowed") return <>서버가 일반 브라우저 요청도 허용하지 않아 AI 봇 응답을 비교하지 못했어요.</>;
+  if (p.baseline?.kind !== "allowed") return <>{p.baseline?.kind === "blocked" ? "서버가 일반 브라우저 요청도 허용하지 않아" : p.baseline?.status === 429 ? "요청이 많다고 거절해" : "첫 화면이 정상 응답을 주지 않아"} AI 봇 응답을 비교하지 못했어요.</>;
   const sent = p.rows.filter((x) => x.actual.kind !== "not_sent");
   const held = p.rows.length - sent.length;
   const refused = sent.filter((x) => x.mismatch).length;

@@ -2,9 +2,12 @@
 import { DoorSlot } from "./DoorSlot";
 import { genrankSourcesUrl } from "@/lib/genrank";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { doorsSay } from "@/lib/footnotes/doors-say";
+import { recheckIcs, type LastSeen } from "@/lib/recheck-ics";
+import type { StoredCount } from "@/lib/footnotes/stored-count";
 import CopyBlock from "./CopyBlock";
-import { addOneDay, addOneMonth, kstDate, kstDateTime, monthDay } from "@/lib/date";
+import { addOneMonth, kstDate, kstDateTime, monthDay, reflectDay } from "@/lib/date";
 import { doorChanges, mergeSnapshot, parseHist, type Snap } from "@/lib/history";
 import MyFootnotes from "./MyFootnotes";
 import WatchLinks from "./WatchLinks";
@@ -54,15 +57,7 @@ function diffText(prev: Snap, r: CheckResult): string[] {
   return out;
 }
 
-export function icsFor(host: string, origin: string, monthly: boolean): string {
-  const start = addOneMonth(kstDate(new Date())); // 달력 기준 한 달 뒤(KST)
-  const compact = (ymd: string) => ymd.replace(/-/g, "");
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI readable site check//KO", "BEGIN:VEVENT", `UID:${host}-${Date.now()}@ai-readable-site-check`, `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${compact(start)}`, `DTEND;VALUE=DATE:${compact(addOneDay(start))}`, `SUMMARY:AI 크롤러 재점검: ${host}`,
-    ...(monthly ? ["RRULE:FREQ=MONTHLY"] : []),
-    `DESCRIPTION:${host}의 robots.txt가 바뀌었는지 다시 점검: ${origin}/check?domain=${encodeURIComponent(host)}`, `URL:${origin}/check?domain=${encodeURIComponent(host)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-}
+export const icsFor = (host: string, origin: string, monthly: boolean, last?: LastSeen | null) => recheckIcs({ host, origin, monthly, today: kstDate(new Date()), last });
 
 const SCOPE_TEXT = (d: CitedDomain) =>
   d.scope === "full" ? `핵심 AI 크롤러 4종 중 ${d.core_blocked}종을 사이트 전체 차단${d.closed.length ? `(${d.closed.map((x) => CORE[x] ?? x).join(", ")})` : ""}`
@@ -70,7 +65,7 @@ const SCOPE_TEXT = (d: CitedDomain) =>
 const CORE: Record<string, string> = { gptbot: "GPTBot", claudebot: "ClaudeBot", "google-extended": "Google-Extended", perplexitybot: "PerplexityBot" };
 /** 허가증에 보이는 순위의 측정 주. 순위가 없는 사이트에는 주도 없다(인용 출처 집계 주를 대신 쓰지 않는다). */
 const rankWeek = (r: CheckResult) => (r.verdict?.state !== "found" ? null : (r.verdict.source === "live" ? r.genrankLive?.week : r.savedWeek) ?? null);
-type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string; retryable: boolean } | { kind: "done"; r: CheckResult };
+type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string; retryable: boolean; field?: boolean } | { kind: "done"; r: CheckResult };
 
 // 서버가 첫 HTML 에 입력창·예시 링크를 그대로 렌더링한다(useSearchParams 를 쓰지 않는다). JS 가 없으면 form 이 /check?domain= 으로 이동하고,
 // /check 페이지는 서버에서 점검 결과를 렌더링해 initialResult 로 넘긴다. JS 가 있으면 같은 form 이 제자리에서 결과를 보여 준다(점진적 향상).
@@ -80,7 +75,7 @@ const ROBOTS_NOTE = {
   append: "원문을 읽지 못해 합치지 못했어요. 파일을 덮어쓰지 말고 아래 줄만 덧붙이세요. 모든 봇(*)에게 막아 둔 경로가 있으면 이 묶음에도 같은 Disallow를 적어 주세요.",
 };
 
-export default function CheckClient({ watch, embedded = false, initialDomain = "", initialQuery = "", initialResult = null, initialError = null, initialRetryable = false, selfHost = "", building = null }: { watch?: React.ReactNode; building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialQuery?: string; initialResult?: CheckResult | null; initialError?: string | null; initialRetryable?: boolean; selfHost?: string; }) {
+export default function CheckClient({ watch, embedded = false, initialDomain = "", initialQuery = "", initialResult = null, initialError = null, initialRetryable = false, selfHost = "", building = null, nextWeek = "" }: { watch?: React.ReactNode; building?: React.ReactNode; embedded?: boolean; initialDomain?: string; initialQuery?: string; initialResult?: CheckResult | null; initialError?: string | null; initialRetryable?: boolean; selfHost?: string; nextWeek?: string; }) {
   const [domain, setDomain] = useState(initialDomain);
   const [state, setState] = useState<State>(initialResult ? { kind: "done", r: initialResult } : initialError ? { kind: "error", message: initialError, retryable: initialRetryable } : { kind: "idle" });
   const ran = useRef(initialResult || initialError ? initialDomain : "");
@@ -93,19 +88,27 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
   const [shareMsg, setShareMsg] = useState("");
   const [skipProbe, setSkipProbe] = useState(false);
   const seq = useRef(0);
+  // 사이트를 읽는 5~10초보다 먼저 보이는 저장 자료의 횟수
+  const [stored, setStored] = useState<(StoredCount & { host: string }) | null>(null);
 
   const [again, setAgain] = useState<{ score: number | null } | null>(null);
   async function run(d: string, before: { score: number | null } | null = null, off = skipProbe) {
     const my = ++seq.current;
     setAgain(before);
     setState({ kind: "loading" });
+    setStored(null);
+    fetch(`/api/mine?domain=${encodeURIComponent(d)}`).then((res) => (res.ok ? res.json() : null)).then((j) => {
+      if (my === seq.current && typeof j?.hits === "number") setStored({ ...j, host: d.replace(/^([a-z]+:)?\/\//i, "").split(/[/?#]/)[0] });
+    }).catch(() => { /* 먼저 보이는 값일 뿐이라 없어도 점검은 이어진다 */ });
     try {
       // 서버 한도(40초)를 넘겨도 답이 없으면 끊고 다시 시도를 내놓는다
       const res = await fetch(`/api/check?domain=${encodeURIComponent(d)}${off ? "&probe=0" : ""}`, { signal: AbortSignal.timeout(45_000) });
       const j = await res.json().catch(() => null);
       if (my !== seq.current) return;
       // 중간 장비가 200 으로 다른 것을 돌려주는 경우까지 결과 모양으로 가린다
-      if (!res.ok || !Array.isArray(j?.perCrawler)) setState({ kind: "error", message: j?.message ?? "점검하지 못했어요.", retryable: res.ok || res.status >= 429 });
+      // 적은 주소가 틀린 것은 입력칸 바로 아래에 말하고 초점을 돌려놓는다
+      if (res.status === 400 && j?.error === "bad_domain") { setState({ kind: "error", message: j.message, retryable: false, field: true }); inputRef.current?.focus(); }
+      else if (!res.ok || !Array.isArray(j?.perCrawler)) setState({ kind: "error", message: j?.message ?? "점검하지 못했어요.", retryable: res.ok || res.status >= 429 });
       else setState({ kind: "done", r: j });
     } catch {
       if (my === seq.current) setState({ kind: "error", message: "네트워크 문제로 점검하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", retryable: true });
@@ -165,9 +168,17 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
   }
   const [intent, setIntent] = useState<Intent | null>(null);
   const [signal, setSignal] = useState(true);
-  function downloadIcs(host: string) {
+  /** 달력 일정에 적을 지난 값. 0번이면 결과에서 지금 골라 둔 질문을 적는다 */
+  function lastSeen(r: CheckResult): LastSeen | null {
+    if (!r.mine?.answers || platformOf(r.host)) return null;
+    const slug = document.querySelector<HTMLSelectElement>("[data-testid=ask-gap] select")?.value;
+    const q = r.mine.asks?.find((x) => x.slug === slug) ?? r.mine.asks?.[0];
+    return { when: `${monthDay(r.mine.week)} 주`, hits: r.mine.hits.length, pages: new Set(r.mine.hits.map((x) => x.url)).size, question: q && { slug: q.slug, text: q.text } };
+  }
+  function downloadIcs(r: CheckResult) {
+    const host = r.host;
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([icsFor(host, location.origin, monthly)], { type: "text/calendar;charset=utf-8" }));
+    a.href = URL.createObjectURL(new Blob([icsFor(host, location.origin, monthly, lastSeen(r))], { type: "text/calendar;charset=utf-8" }));
     a.download = `recheck-${host}.ics`;
     a.click();
     URL.revokeObjectURL(a.href);
@@ -221,7 +232,9 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
     e.preventDefault();
     const d = domain.trim();
     if (!d) {
-      setState({ kind: "error", message: "도메인을 입력해 주세요. 예: myshop.co.kr", retryable: false });
+      seq.current++;
+      setStored(null);
+      setState({ kind: "error", message: "도메인을 입력해 주세요. 예: myshop.co.kr", retryable: false, field: true });
       inputRef.current?.focus();
       return;
     }
@@ -250,35 +263,48 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
           {([...(selfHost ? [[selfHost, "이 사이트"]] : []), ["genrank.com", "GenRank"]] as const).map(([d, n]) => (
             <a key={d} href={`/check?domain=${d}`} className="btn ghost" data-testid="example-domain" onClick={(e) => { e.preventDefault(); runExample(d); }}><span>{embedded ? n : `${n} 점검 결과 보기`}</span><small>{d}</small></a>
           ))}
+          {nextWeek && <a className="next-week" href="#question-watch" onClick={() => { const d = document.getElementById("question-watch"); if (d instanceof HTMLDetailsElement) d.open = true; }}>{nextWeek}에 새 주</a>}
         </p>
       )
   );
 
-  const formEl = (
-      <form className="checkform" action="/check" method="get" onSubmit={submit}>
-        <label htmlFor="dom">{embedded ? "내 사이트 주소" : "내 사이트 도메인"}</label>
-        <div className="row">
-          <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "도메인만 적어도 돼요" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby="dom-h" />
-          <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
-        </div>
+  // 첫 화면에서는 입력칸 아래에 예시만 두고 질문 맡기기와 봇 접속 안내는 건물 아래로 내린다
+  const inBuilding = !r && embedded && !!building;
+  const extras = (
+      <>
         {watch}
-        {embedded && examples}
         <details className="simnote">
-          <summary>AI 봇 접속은 robots.txt가 허용할 때만 (끌 수 있어요)</summary>
+          <summary>AI 봇 접속 끄기</summary>
           <p id="dom-h" className="hint">robots.txt, llms.txt, sitemap, 첫 화면을 읽고 저장하지 않아요.</p>
           <p className="hint probe-notice" data-testid="probe-notice">
-            브라우저와 AI 봇 이름으로 첫 화면을 최대 6번 요청해요. <a href="/about#ua-simulation">방식 설명</a>{" "}
-            <label className="check"><input type="checkbox" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>AI 봇 접속 끄기</span></label>
+            AI 봇 접속은 robots.txt가 허용할 때만 해요. 브라우저와 AI 봇 이름으로 첫 화면을 최대 6번 요청해요. <a href="/about#ua-simulation">방식 설명</a>{" "}
+            <label className="check"><input type="checkbox" form="checkform" name="probe" value="0" checked={skipProbe} onChange={(e) => setSkipProbe(e.target.checked)} /> <span>AI 봇 접속 끄기</span></label>
           </p>
         </details>
+      </>
+  );
+
+  const formEl = (
+      <form id="checkform" className="checkform" action="/check" method="get" onSubmit={submit}>
+        <label htmlFor="dom">{embedded ? "내 사이트 주소" : "내 사이트 도메인"}</label>
+        <div className="row">
+          <input id="dom" name="domain" data-testid="domain-input" ref={inputRef} aria-invalid={state.kind === "error"} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={embedded ? "도메인만 적어도 돼요" : "내 쇼핑몰이나 블로그 주소"} inputMode="url" autoComplete="off" aria-describedby={state.kind === "error" && state.field ? "dom-err dom-h" : "dom-h"} />
+          <button type="submit" data-testid="check-submit" disabled={state.kind === "loading"}>{state.kind === "loading" ? "점검 중…" : embedded ? "확인" : "점검하기"}</button>
+        </div>
+        {state.kind === "error" && state.field && <p className="field-error" id="dom-err" role="alert">{state.message}</p>}
+        {embedded && examples}
+        {!(inBuilding && !r) && extras}
       </form>
   );
 
   const status = (
     <>
       <div aria-live="polite">
+        {(state.kind === "loading" || (state.kind === "error" && !!stored?.hits)) && stored && (
+          <p className="stored" data-testid="stored-count"><b>{stored.host}</b>: {monthDay(stored.week)} 주 AI 답 {stored.answers}개의 각주에 <b>{stored.hits}번</b> 실렸어요{stored.pages < stored.hits ? ` (서로 다른 글 ${stored.pages}쪽)` : ""}. <span className="hint">저장해 둔 표본이에요. <a href={genrankSourcesUrl()} rel="noopener">GenRank.com 원문</a></span></p>
+        )}
         {state.kind === "loading" && <p className="hint" aria-busy="true">파일 세 개를 읽고 AI 봇에게 어떻게 답하는지 확인하고 있어요(보통 5~10초).</p>}
-        {state.kind === "error" && (
+        {state.kind === "error" && !state.field && (
           <div className="empty" role="alert">
             <h2>점검하지 못했어요</h2>
             <p>{state.message}</p>
@@ -293,13 +319,13 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
     </>
   );
   // 홈은 입력창과 진행 안내를 건물 안(그림 바로 아래)에 넣는다
-  const inBuilding = !r && embedded && !!building;
 
   return (
     <>
       {r || inBuilding ? null : formEl}
       {/* 각주 건물: 결과가 없으면 입력창을 품고 먼저 나오고, 결과가 있으면 결과 뒤에 둔다 */}
       {!r && (inBuilding ? <DoorSlot.Provider value={<>{formEl}{status}</>}>{building}</DoorSlot.Provider> : building)}
+      {!r && inBuilding && <div className="after-bld">{extras}</div>}
 
       {!embedded && recent.length > 0 && state.kind === "idle" && (
         <p className="hint">최근 점검: {recent.map((h, i) => <span key={h}>{i ? ", " : ""}<Link href={`/check?domain=${encodeURIComponent(h)}`}>{h}</Link></span>)}</p>
@@ -313,29 +339,39 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
           <div className="cert">
             <div className="cert-head">
               <span className="cert-tab">열람 허가증</span>
-              <span className="cert-when">{certWeek && <span>GenRank 순위 측정 주 {certWeek}</span>}<span>점검 {kstDateTime(r.checkedAt)}</span></span>
+              <span className="cert-when">{certWeek && <span>GenRank 순위 측정 주 {certWeek}</span>}<span>점검 {kstDateTime(r.checkedAt)}</span>{reflectDay(r.mine?.week ?? r.savedWeek) >= kstDate(r.checkedAt) && <span>다음 자료 반영 {monthDay(reflectDay(r.mine?.week ?? r.savedWeek))}</span>}</span>
             </div>
-            <h2 className="vhost" id="res" tabIndex={-1}>{r.host}</h2>
-            {again && <p className="since" role="status">방금 다시 읽었어요. 점수는 {again.score === r.score ? `${r.score ?? "—"}점 그대로예요.` : `${again.score ?? "—"}점에서 ${r.score ?? "—"}점이 됐어요.`}</p>}
+            {/* 긴 주소는 낱말 가운데가 아니라 점과 줄표 뒤에서 끊는다 */}
+            <h2 className={r.host.length > 20 ? "vhost long" : "vhost"} id="res" tabIndex={-1}>{r.host.split(/(?<=[.-])/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</h2>
+            {again && <p className="since" role="status">방금 다시 읽었어요. {r.score === null ? "이번에는 점수를 매기지 못했어요." : again.score === r.score ? `점수는 ${r.score}점 그대로예요.` : `점수는 ${again.score ?? "—"}점에서 ${r.score}점이 됐어요.`}</p>}
             {diff && (
               <aside className="since" aria-label="지난번 점검과 비교" data-testid="since-last">
                 <h3>지난번({kstDate(diff.at)})과 달라진 것</h3>
                 {diff.lines.length ? <ul>{diff.lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p>네 문과 점검 항목, 실린 각주가 지난번 그대로예요.</p>}
               </aside>
             )}
-            {/* 점수 도장보다 이번 주 각주 횟수와 막아 둔 글을 먼저 보인다 */}
-            {r.mine && !platformOf(r.host) && (r.mine.hits.length ? <MyFootnotes m={r.mine} fresh={fresh} host={r.host} watch={false} /> : <MyFootnotes m={r.mine} fresh={fresh} host={r.host} only="head" />)}
-            <div className={`vgrade ${rep!.grade}`} data-testid="grade">
-              <span className="gtext"><b className="gname">{permitName(rep!.grade, rep!.blocked)}</b><span className="vlabel">{rep!.label} <small className="vscore">{r.score ?? "—"}점</small></span></span>
-            </div>
-            {r.doors && (
-              <div data-testid="check-doors">
-                <FourDoors doors={r.doors.doors} big />
-                {embedded && building && <p><a className="btn ghost" href="#my-building">각주 건물 옥상에 단 내 창 보기</a></p>}
-                {r.score !== null && r.score < 70 && Object.values(r.doors.doors).every((d) => d === "open") && <p className="hint">위의 네 문은 검색용 봇만 본 결과예요. 도장 점수는 봇 9종의 경로 제한과 llms.txt, sitemap까지 봐서 더 낮게 나왔어요.</p>}
-                <details className="doors-why"><summary>이 네 문은 사이트 첫 화면(/)에 검색용 봇이 들어올 수 있는지를 보여 줘요</summary><p className="hint">위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p></details>
-              </div>
-            )}
+            {/* 내 건물 한 채: 창(각주) 아래 1층에 네 문(검색 봇), 그 아래 문패(판정). 각주 수를 셀 수 없는 곳은 문만 있는 1층을 보인다 */}
+            {(() => {
+              const door = r.doors && <div className="house-door"><FourDoors doors={r.doors.doors} big /></div>;
+              const plate = (
+                <>
+                  <div className={`vgrade ${rep!.grade}`} data-testid="grade">
+                    <b className="gname">{permitName(rep!.grade, rep!.blocked)}</b><span className="vlabel">{rep!.label}{r.score !== null && <> <small className="vscore">{r.score}점</small></>}</span>
+                  </div>
+                  {r.doors && (
+                    <div data-testid="check-doors">
+                      <p className="doors-say">{doorsSay(r.doors.doors)}</p>
+                      {embedded && building && <p><a className="btn ghost" href="#my-building">각주 건물 옥상에 단 내 창 보기</a></p>}
+                      {r.score !== null && r.score < 70 && Object.values(r.doors.doors).every((d) => d === "open") && <p className="hint">위의 네 문은 검색용 봇만 본 결과예요. 도장 점수는 봇 9종의 경로 제한과 llms.txt, sitemap까지 봐서 더 낮게 나왔어요.</p>}
+                      <details className="doors-why"><summary>이 네 문은 사이트 첫 화면(/)에 검색용 봇이 들어올 수 있는지를 보여 줘요</summary><p className="hint">위 판정은 학습용 봇까지 9종과 서버 응답도 함께 봐서 네 문이 열려 있어도 낮게 나올 수 있어요. {DOORS_NOTE}</p></details>
+                    </div>
+                  )}
+                </>
+              );
+              return r.mine?.answers && !platformOf(r.host)
+                ? <MyFootnotes m={r.mine} fresh={fresh} host={r.host} watch={false} only={r.mine.hits.length ? undefined : "head"} door={door} plate={plate} />
+                : <>{r.mine && !platformOf(r.host) && <MyFootnotes m={r.mine} fresh={fresh} host={r.host} only="head" />}{door && <div className="house">{door}</div>}{plate}</>;
+            })()}
           </div>
           {platformOf(r.host) ? <PlatformRecord platform={platformOf(r.host)!} /> : (
             <TodoActions text={rep!.todo.text} file={rep!.todo.file} fileText={rep!.todo.file === "llms" ? llmsFix : robotsFix} note={rep!.todo.file === "robots" ? robotsNote : undefined} changes={rep!.todo.file === "robots" && fix?.mode === "merged" ? { added: fix.added ?? "", removed: fix.removed ?? [] } : undefined} fileName={rep!.todo.file === "robots" && fix?.mode === "append" ? "robots-add.txt" : undefined} needsInput={r.llmsDraft.needsInput}
@@ -458,7 +494,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
               <img src={`/api/og?domain=${encodeURIComponent(r.host)}${r.probe && r.probe.state !== "skipped" ? "&probe=1" : ""}`} alt={`${r.host} 점검 결과 공유 카드`} width={1200} height={630} loading="lazy" />
               <figcaption>이 카드를 공유하면 받는 사람에게 {r.host}의 열림 점수와 표시 세 칸이 보여요.</figcaption>
               <div className="actions">
-                <button type="button" className="ghost" onClick={() => downloadIcs(r.host)}>한 달 뒤({addOneMonth(kstDate(new Date()))}) 재점검 일정(.ics)</button>
+                <button type="button" className="ghost" onClick={() => downloadIcs(r)}>한 달 뒤({addOneMonth(kstDate(new Date()))}) 재점검 일정(.ics)</button>
                 <label className="check"><input type="checkbox" checked={monthly} onChange={(e) => setMonthly(e.target.checked)} /> 매달 반복</label>
               </div>
             </figure>
@@ -467,7 +503,7 @@ export default function CheckClient({ watch, embedded = false, initialDomain = "
       )}
       </div>
       {r && <details className="recheck"><summary>다른 도메인 점검하기</summary>{formEl}</details>}
-      {r ? <ThumbBar key={r.host} host={r.host} todo={!platformOf(r.host)} note={shareMsg.startsWith("링크를") ? "링크를 복사했어요." : shareMsg} onShare={() => share(r.host)} input={inputRef} />
+      {r ? <ThumbBar key={r.host} host={r.host} todo={!platformOf(r.host) && rep!.fixesNeeded} note={shareMsg.startsWith("링크를") ? "링크를 복사했어요." : shareMsg} onShare={() => share(r.host)} input={inputRef} />
         : inBuilding && <ThumbBar input={inputRef} />}
       {r && building}
     </>

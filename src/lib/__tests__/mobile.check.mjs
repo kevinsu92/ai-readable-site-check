@@ -54,6 +54,27 @@ for (const width of [320, 390]) {
     console.log(`${problems.length ? "FAIL" : "ok  "} ${width}px ${path}${problems.length ? `\n     ${problems.join("\n     ")}` : ""}`);
   }
 }
+// 긴 주소의 점검 결과. 결과 뒤에 늦게 붙는 단추까지 그려야 넘침이 보인다. 점검 응답은 저장해 둔 것을 돌려줘 남의 사이트를 부르지 않는다
+{
+  const result = (await import("node:fs")).readFileSync(new URL("./fixtures/check-long-host.json", import.meta.url), "utf8");
+  const host = JSON.parse(result).host;
+  for (const width of [320, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: true, isMobile: true });
+    await context.route("**/api/check?*", (r) => r.fulfill({ contentType: "application/json", body: result }));
+    const page = await context.newPage();
+    await page.goto(BASE + "/check", { waitUntil: "networkidle" });
+    await page.fill("#dom", host);
+    await page.click("[data-testid=check-submit]");
+    await page.locator("[data-testid=bench-mine]").waitFor({ state: "attached", timeout: 15_000 });
+    await page.waitForTimeout(800);
+    // 넘친 적이 있으면 휴대폰은 화면 폭을 넓힌 채로 남는다
+    const wide = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth));
+    const problems = wide > width ? [`가로 넘침 ${wide - width}px`] : [];
+    bad += problems.length;
+    console.log(`${problems.length ? "FAIL" : "ok  "} ${width}px /check 긴 주소 결과${problems.length ? `\n     ${problems.join("\n     ")}` : ""}`);
+    await context.close();
+  }
+}
 await browser.close();
-console.log(bad ? `\n실패 ${bad}건` : `\n${PATHS.length}개 화면 × 320px, 390px: 가로 넘침 0, 44px 미만 0`);
+console.log(bad ? `\n실패 ${bad}건` : `\n${PATHS.length}개 화면과 긴 주소 결과 × 320px, 390px: 가로 넘침 0, 44px 미만 0`);
 process.exit(bad ? 1 : 0);

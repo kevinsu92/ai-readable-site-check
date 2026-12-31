@@ -40,8 +40,8 @@ export default async function CheckPage({ searchParams }: { searchParams: Promis
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "AI에게 읽히는 사이트인가", inLanguage: "ko", url: `${SITE_URL}/check`, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": { "@type": "Offer", price: "0", priceCurrency: "KRW" } }} />
       <Crumbs items={[{ href: "/", label: "홈" }, { label: "내 사이트 점검" }]} />
-      <h1 className={c.result ? "h1-compact" : undefined}>AI 크롤러 차단 확인: 내 사이트, AI가 읽을 수 있을까?</h1>
-      {!c.result && <p className="moment">도메인을 넣으면 AI 크롤러가 읽을 수 있는지 알려 드려요.</p>}
+      <h1 className={c.result ? "h1-compact" : undefined}>AI 각주에 내 글이 몇 번 실렸을까?</h1>
+      {!c.result && <p className="moment">도메인을 넣으면 각주에 실린 횟수와 검색 봇을 막았는지 알려 드려요.</p>}
       <h2 className="sr">도메인 점검</h2>
       <CheckClient selfHost={selfHost()} initialDomain={c.domain} initialQuery={typeof d === "string" ? d : ""} initialResult={c.result ?? null} initialError={c.error ?? null} initialRetryable={c.retryable ?? false} />
       {/* 도메인 결과 아래의 예시 판정이 그 사이트 결과로 읽히지 않게 접어 둔다 */}

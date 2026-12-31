@@ -143,9 +143,12 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     https: true, // https 로 먼저 요청하고, 응답이 없으면 위에서 이미 돌려보냈다
   };
   const llmsDraft = buildLlmsDraft(host, home.status === 200 ? parseHome(home.text, host) : null, sitemapOk || sitemapListed);
+  const homeOk = home.status !== null && home.status >= 200 && home.status < 300;
+  const seenHome = botView.state === "done" ? botView.judge : homeOk && (!home.contentType || /html/i.test(home.contentType)) ? judgeBotView(extractBotView(home.text)) : null;
   // robots.txt 를 429 로 못 읽으면 아무것도 확인하지 못했으므로 점수를 매기지 않는다.
   const score = outcome === "unknown" ? null : readiness(reading);
   const report = buildReport({
+    homeFailed: !skipped.home && !homeOk ? { status: home.status } : null, unjudged: robotsUnread && noRules, emptyHome: seenHome?.level === "empty",
     score, https: reading.https, robots: { status: robots.status, outcome, unread: robotsUnread }, sitemap: { found: sitemapOk, listedInRobots: sitemapListed, skipped: skipped.sitemap && !noRules, unread: sitemapUnread }, llms: { found: llmsOk, exists: llmsCheck.exists, skipped: skipped.llms && !noRules, unread: llmsUnread }, noRules,
     perCrawler: AI_CRAWLERS.map((c) => ({ token: c.token, ua: c.ua, state: crawlers?.[c.token] ?? null, allowPaths: parsed && crawlers?.[c.token] === "closed" ? allowedPaths(parsed.groups, c.ua) : [] })), probe,
   });
@@ -161,8 +164,8 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
   const compare = opts.withGenrank === false
     ? { state: "unavailable" as const, rows: [], sample: null }
     : verdict.state === "unknown"
-      ? { state: "unavailable" as const, message: "GenRank 조회가 되지 않아 같은 카테고리 비교를 하지 못했습니다. 아래 저장 표본 안의 위치만 보여 드립니다.", rows: [], sample: sampleStanding(score) }
-      : await compareWithCategory({ score, youId: verdict.id, category: cat ? { key: cat.key, name: cat.name } : undefined });
+      ? { state: "unavailable" as const, message: "GenRank 조회가 되지 않아 같은 카테고리 비교를 하지 못했습니다. 아래 저장 표본 안의 위치만 보여 드립니다.", rows: [], sample: sampleStanding(report.score) }
+      : await compareWithCategory({ score: report.score, youId: verdict.id, category: cat ? { key: cat.key, name: cat.name } : undefined });
   return {
     host,
     checkedAt: new Date().toISOString(),
@@ -182,7 +185,7 @@ export async function runCheck(host: string, opts: { withGenrank?: boolean; with
     preview: previewFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsSeen }),
     mine: { ...mineFor(getFootnotes(), host, { categoryKey: cat?.key, robots: robotsSeen }), move: lastWeek(host) },
     sitemap: { status: sitemap.status, found: sitemapOk, listedInRobots: sitemapListed, note: sitemap.status === 200 && !sitemapOk ? "200 응답이지만 <urlset>/<sitemapindex> 가 없어 sitemap 으로 보지 않았습니다" : undefined },
-    score,
+    score: report.score,
     // 요청하지 않은 파일은 '없음'이 아니라 '미확인' 도장이다.
     stamps: { ...stamps(reading), ...(robotsUnread && { robots: "unknown" as const }), ...((skipped.llms || llmsUnread) && { llms: "unknown" as const }), ...((skipped.sitemap || sitemapUnread) && !sitemapListed && { sitemap: "unknown" as const }) },
     fixes: fixes(reading),

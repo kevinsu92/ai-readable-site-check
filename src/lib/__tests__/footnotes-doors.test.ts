@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { excludedReason, familyOf, findRule, judgeAll, judgeDoor, namedAllowed } from "../footnotes/doors.ts";
+import { doorsSay } from "../footnotes/doors-say.ts";
 
 test("모든 봇 금지는 Claude 와 GPT 에게 막힘", () => {
   const r = "User-agent: *\nDisallow: /";
@@ -49,4 +50,11 @@ test("이름을 적어 따로 열어 둔 봇은 원문 표기대로 돌려주고
   const txt = "User-agent: Googlebot\nUser-agent: Yeti\nAllow: /\n\nUser-agent: BadBot\nDisallow: /\n\nUser-agent: *\nDisallow: /";
   assert.deepEqual(namedAllowed(txt, "/products/a"), ["Googlebot", "Yeti"]);
   assert.deepEqual(namedAllowed("User-agent: *\nDisallow: /", "/"), []);
+});
+
+test("네 문 위 한 줄은 닫힌 문 이름만 대고, 닫힌 문이 없거나 못 읽었을 때 거짓이 아니다", () => {
+  const some = doorsSay({ claude: "shut", gpt: "shut", google: "open", naver: "open" });
+  assert.equal(some, "robots.txt에 Claude, GPT의 검색 봇은 첫 화면에 들어오지 말라고 적혀 있다는 뜻이에요.");
+  assert.equal(doorsSay({ claude: "open", gpt: "open", google: "open", naver: "open" }), "robots.txt에 네 회사의 검색 봇을 첫 화면에서 막는 줄이 없다는 뜻이에요.");
+  assert.equal(doorsSay({ claude: "unknown", gpt: "unknown", google: "unknown", naver: "unknown" }), "robots.txt를 읽지 못해 네 문이 열렸는지는 몰라요.");
 });

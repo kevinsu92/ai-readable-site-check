@@ -47,7 +47,7 @@ export function buildAgentPrompt(i: PromptInput): string {
   return [
     `내 사이트 ${i.host} 를 AI 크롤러가 읽을 수 있도록 고쳐 줘.`,
     "",
-    `[점검 결과] 준비도 ${i.score ?? "측정 못 함"}점 (${i.label}). 점검 도구: AI에게 읽히는 사이트인가.`,
+    `[점검 결과] ${i.score === null || i.score === undefined ? "준비도 측정 못 함" : `준비도 ${i.score}점`} (${i.label}). 점검 도구: AI에게 읽히는 사이트인가.`,
     problems.length ? "고쳐야 할 것:" : "고칠 것은 크게 없지만 아래 파일을 확인해 줘.",
     ...problems,
     `가장 먼저 할 일: ${i.todo}`,

@@ -91,7 +91,7 @@ main>section>h2:first-child{margin-top:0}
 .checkform .row{display:flex;gap:var(--s2)}
 .checkform .row input{flex:1;min-width:0;min-height:56px;font-size:20px;padding:0 var(--s3);border:2px solid var(--ink);margin:0}
 .checkform .row button{flex:none;min-height:56px;padding:0 var(--s4);font-size:16px;background:var(--stamp);border-color:var(--stamp);color:var(--card)}
-.checkform .row button:not(:disabled):hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+@media (hover:hover){.checkform .row button:not(:disabled):hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}}
 @media (max-width:520px){.checkform .row{flex-direction:column}.checkform .row button{width:100%}.checkform .row input,.checkform .row button{min-height:52px}}
 .homecheck .hint{margin:var(--s2) 0 0}
 .examples{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:var(--s2) 0 0;font-size:var(--t-small);color:var(--mute)}
@@ -222,7 +222,7 @@ details>:not(summary){margin-bottom:var(--s3)}
 
 /* ---- 7. 폼·버튼 ---------------------------------------------- */
 .btn,button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--hit);padding:0 var(--s3);font:600 15px/1.2 var(--font);letter-spacing:-.01em;color:var(--card);background:var(--stamp);border:1.5px solid var(--stamp);border-radius:var(--r-ctl);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .12s,border-color .12s,color .12s}
-.btn:hover,button:not(:disabled):hover{filter:brightness(.9)}
+@media (hover:hover){.btn:hover,button:not(:disabled):hover{filter:brightness(.9)}}
 .btn.ghost,button.ghost{background:transparent;color:var(--fg);border-color:var(--ctl)}
 .btn.ghost:hover,button.ghost:hover{background:transparent;color:var(--stamp);border-color:var(--stamp)}
 button:disabled{opacity:.45;cursor:not-allowed}

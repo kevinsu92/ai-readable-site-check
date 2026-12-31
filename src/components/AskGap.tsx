@@ -18,9 +18,9 @@ export default function AskGap({ asks, host, week }: { asks: Ask[]; host: string
       <ul>
         {q.pages.map((p) => <li key={p.domain}><a href={p.url} rel="noopener nofollow">{p.domain}</a></li>)}
         {q.total > q.pages.length && <li>그 밖에 {q.total - q.pages.length}곳</li>}
-        <li className="askgap-me"><b>{host}</b> 빈자리</li>
+        <li className="askgap-me"><b>{host}</b> <span>빈자리</span></li>
       </ul>
-      <p className="tap"><a href={genrankQuestionUrl(q.slug)} rel="noopener">GenRank.com 이 질문</a> <Link href={`/write?q=${q.slug}`} prefetch={false}>이 질문에 답하는 글 준비하기</Link></p>
+      <p className="tap"><a href={genrankQuestionUrl(q.slug)} rel="noopener">GenRank.com 질문: {q.text}</a> <Link href={`/write?q=${q.slug}`} prefetch={false}>이 질문에 답하는 글 준비하기</Link></p>
       <p className="hint">글을 써도 각주에 실린다는 뜻은 아니에요.</p>
     </div>
   );

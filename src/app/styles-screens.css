@@ -376,7 +376,6 @@ details.qw{margin:0;border:0}
 details.qw>summary{min-height:var(--hit);justify-content:flex-start;gap:8px;font-size:15px;color:var(--accent)}
 details.qw[open]{margin-bottom:var(--s3);border-bottom:1px solid var(--rule)}
 details.qw>.qw-row{margin-bottom:0}
-.homecheck.home .checkform .qw+.examples{margin-top:0}
 @media (min-width:360px) and (max-width:520px){.homecheck.home .bld svg{width:calc(100% - 14px);margin-inline:auto}}
 .qw-row{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s1)}
 .qw-row button{min-height:var(--hit)}
@@ -442,3 +441,6 @@ details.qw>.qw-row{margin-bottom:0}
   .homecheck.home .bldwrap>:not(.bld){max-width:none;break-inside:avoid}
   .homecheck.home .bldwrap>[data-testid=blog-find]{margin-top:var(--s4)}
 }
+.bench p button{max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.doors-say{margin:0 0 var(--s3);font-weight:700}
+.stored{margin:var(--s3) 0 0;padding:var(--s2) var(--s3);border:2px solid var(--ink);overflow-wrap:anywhere}.stored .hint{display:block;margin:0}

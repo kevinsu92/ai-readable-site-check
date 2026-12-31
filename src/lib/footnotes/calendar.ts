@@ -5,6 +5,9 @@ import { familyOf } from "./doors.ts";
 import { bareHost, mineFor } from "./mine.ts";
 import type { Footnotes } from "./summary.ts";
 import type { Week } from "./weekly.ts";
+import { fold, icsText as text } from "../ics.ts";
+
+export { fold };
 
 /** 주소에 쓸 수 있는 도메인만 받는다. 아니면 null. */
 export function watchHost(raw: string): string | null {
@@ -12,18 +15,6 @@ export function watchHost(raw: string): string | null {
   return h.length <= 253 && /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,}$/.test(h) ? h : null;
 }
 
-const text = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
-/** RFC 5545: 한 줄은 75바이트까지. 글자 중간에서 자르지 않고 접는다. */
-export function fold(line: string): string {
-  const out: string[] = [];
-  let cur = "", n = 0;
-  for (const c of line) {
-    const b = Buffer.byteLength(c);
-    if (n + b > 75) { out.push(cur); cur = " "; n = 1; }
-    cur += c; n += b;
-  }
-  return [...out, cur].join("\r\n");
-}
 const ymd = (week: string, plus: number) => new Date(Date.parse(`${week}T00:00:00Z`) + plus * 86400000).toISOString().slice(0, 10).replace(/-/g, "");
 
 export function watchCalendar(d: Footnotes, weeks: Week[], host: string, origin: string): string {

@@ -72,8 +72,6 @@ main>.empty{margin-top:var(--s5)}
   .hero h1{font-size:clamp(25px,7.4vw,31px);line-height:1.26;letter-spacing:-.04em;margin-bottom:var(--s3)}
   .homecheck.home .checkform{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s2)}
   .homecheck.home .checkform>*{grid-column:1/-1;min-width:0}
-  .homecheck.home .checkform>.qw:not([open]){grid-column:1;align-self:center;margin-top:var(--s2)}
-  .homecheck.home .checkform>.qw:not([open])+.examples{grid-column:2;align-self:center;flex-wrap:nowrap;margin-top:var(--s2)}
   .bld-lead{align-items:flex-end}.bld-lead b{font-size:72px;line-height:.9;letter-spacing:-.05em}
   /* 결과: 도메인, 두 수, 도장을 크게 */
   .cert .vhost{font-size:34px;letter-spacing:-.045em}
@@ -82,8 +80,6 @@ main>.empty{margin-top:var(--s5)}
   
   .cert .gname{font-size:28px}
 }
-/* 좁은 화면에서는 새 각주 접기와 예시를 한 줄에 눌러 담지 않고 두 줄로 */
-@media (max-width:419px){.homecheck.home .checkform>.qw:not([open]),.homecheck.home .checkform>.qw:not([open])+.examples{grid-column:1/-1}}
 @media (min-width:360px) and (max-width:520px){
   .homecheck.home .bld svg{width:calc(100% + 2 * var(--s3));max-width:none;margin-inline:calc(-1 * var(--s3));display:block}
 }
@@ -400,15 +396,8 @@ table.bfront tr>:last-child>*{background:var(--card)}
   .share-row button{width:100%;margin:0}
   .share-row [role=status]:empty{display:none}
 }
-@media (min-width:360px) and (max-width:419px){
-  .homecheck.home .checkform>.qw:not([open]){grid-column:1}
-  .homecheck.home .checkform>.qw:not([open])+.examples{grid-column:2}
-}
 @media (max-width:359px){
   .top nav a{font-size:12px;padding-inline:1px;letter-spacing:-.03em}
-  .homecheck.home .checkform>.qw:not([open]){grid-column:1}
-  .homecheck.home .checkform>.qw:not([open])+.examples{grid-column:2;font-size:12.5px}
-  .homecheck.home .checkform>.qw>summary{font-size:13.5px;gap:4px;letter-spacing:-.02em}
   .homecheck.home .simnote>summary{font-size:12px;letter-spacing:-.035em}
 }
 
@@ -425,7 +414,7 @@ table.bfront tr>:last-child>*{background:var(--card)}
   /* 첫 화면: 입력창을 더 크게, 덧붙는 안내는 작게 */
   .homecheck.home .checkform .row input{min-height:58px;font-size:18px}
   .homecheck.home .checkform .row button{min-height:58px;min-width:84px;font-size:18px}
-  .homecheck.home .checkform .simnote summary{font-size:12px;color:var(--mute)}
+  .homecheck.home .simnote summary{font-size:12px;color:var(--mute)}
   /* 결과: 카드 옆 테두리를 없애 글 폭을 넓히고, 설명 줄은 작게, 수는 크게 */
   .cert{margin-inline:calc(-1 * var(--s3));border-inline:0;border-radius:0}
   .mine-h{font-size:13.5px;font-weight:400;color:var(--mute)}
@@ -455,11 +444,7 @@ table.bfront tr>:last-child>*{background:var(--card)}
   main:has(.linepreview) .crumbs+h1{margin-top:var(--s5)}
   .lp-lines{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lp-chips span{border-radius:0}
-  /* 점검 결과: 달력과 복사 단추는 글이 한 줄에 들어갈 때만 나란히, 묻는 것 목록은 낮게 */
-  .cert-more .watch,.cert-more .share-row{display:flex;flex-wrap:wrap;gap:var(--s2)}
-  .cert-more .watch>*{margin:0;min-width:0}.cert-more .watch>details{flex-basis:100%}
-  .cert-more .watch>.btn,.cert-more .watch>button,.cert-more .share-row button{flex:1 1 auto;width:auto;margin:0;justify-content:center;text-align:center;white-space:normal;word-break:keep-all;line-height:1.35}
-  .cert-more .share-row [role=status]{flex-basis:100%}
+  /* 점검 결과: 묻는 것 목록은 낮게 */
   .faqitem{padding-left:0}.faqitem::before{content:none}
 }
 @media (max-width:359px){.lp-lines label{font-size:13px;padding-inline:6px;gap:5px;letter-spacing:-.03em}}
@@ -474,3 +459,46 @@ table.bfront tr>:last-child>*{background:var(--card)}
 .askgap .tap a{display:inline-flex;align-items:center;min-height:var(--hit);margin-right:var(--s3)}
 .fc-guess{display:block}
 .seat-list{list-style:none;margin:0 0 var(--s2);padding:0;font-size:14px}.seat-list a{display:flex;align-items:center;min-height:var(--hit)}
+
+/* 점검 결과는 내 건물 한 채다: 지붕 턱, 창, 1층 문, 바닥선 */
+.house{max-width:440px;margin:var(--s4) 0 var(--s2);background:var(--night);border-top:8px solid var(--ink);border-bottom:5px solid var(--ink);position:relative}
+.house::before,.house::after{content:"";position:absolute;width:6px;background:var(--ink)}
+.house::before{left:0;top:-8px;bottom:-5px;margin-left:-6px}.house::after{right:0;top:-8px;bottom:-5px;margin-right:-6px}
+.house{margin-inline:6px}
+.house .facade{max-width:none}
+.house-door{padding:10px 10px 0;border-top:2px solid #4A453C}
+.house>.house-door:only-child{border-top:0;padding-top:14px}
+.house .doors-big{max-width:none;margin:0;gap:10px;align-items:end}
+.house .door-cell{border:0;border-radius:22px 22px 0 0;padding:10px 2px 8px;background:var(--pane);color:var(--night)}
+.house .door-cell.door-shut{background:repeating-linear-gradient(#B02A1C 0 6px,var(--night) 6px 7px);color:#fff}
+.house .door-shut>span:not(.sr),.house .door-shut>b,.house .door-shut>.dicon{background:#B02A1C}
+.house .door-cell.door-unknown{background:none;border:2px dashed #B5AE9F;border-bottom:0;color:#F5F1E8}
+/* 판정은 점수 카드가 아니라 건물에 건 문패 */
+.cert .vgrade{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:var(--s2) var(--s3);border:0;border-radius:0;padding:0;margin:var(--s3) 0 var(--s2);transform:none}
+.cert .vgrade .gname{font-size:18px;line-height:1.2;padding:6px 10px;border:3px double currentColor;border-radius:var(--r);transform:rotate(-1.5deg)}
+.cert .vgrade .vlabel{font-size:15px}
+/* 지금 할 일은 문 앞에 붙인 쪽지 */
+.verdict .todo{position:relative;margin-top:var(--s5);padding-top:var(--s4);border:0;border-block:1.5px dashed var(--ink);border-radius:0}
+.verdict .todo::before{content:"";position:absolute;left:50%;top:-10px;width:72px;height:18px;margin-left:-36px;background:var(--rule);opacity:.85;transform:rotate(-2deg)}
+/* 다시 받기와 보내기는 단추 더미가 아니라 안내판의 줄 */
+.cert-more .watch,.cert-more .share-row{display:block;margin:0}
+.cert-more .watch>.btn,.cert-more .watch>button,.cert-more .share-row button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin:0;padding:6px 0;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;color:var(--ink);font-size:16px;text-align:left;white-space:normal;word-break:keep-all}
+.cert-more .watch>.btn,.cert-more .watch>button,.cert-more .share-row button{color:var(--info);text-decoration:underline;text-underline-offset:3px}
+.cert-more .watch>details{margin:0}
+.cert-more .share-row [role=status]{display:block}
+/* 지붕 턱과 옥탑, 건물이 서 있는 바닥선 */
+.house{margin:var(--s6,32px) 8px 0;border-top:0;border-bottom:0}
+.house::before{left:-8px;right:-8px;top:-8px;bottom:auto;width:auto;height:8px;margin:0;background:var(--night)}
+.house::after{right:28px;top:-22px;bottom:auto;width:64px;height:14px;margin:0;background:var(--night)}
+.house+.mine-panes{margin-top:0;padding-top:var(--s2);border-top:4px solid var(--ink)}
+.house+.vgrade{border-top:4px solid var(--ink)!important;padding-top:var(--s3)!important;margin-top:0!important}
+.house+.mine-panes,.house+.vgrade{max-width:456px}
+@media (max-width:359px){.house-door{padding-inline:6px}.house .doors-big{gap:6px}.house .doors-big .door-cell{font-size:13px;padding-inline:0}}
+/* 휴대폰 마감: 화면마다 같은 제목 위 여백, 적은 주소의 오류, 긴 주소, 붙어 보이던 줄 */
+@media (max-width:520px){.crumbs{display:none}#main .crumbs+h1,#main>h1:first-of-type{margin-top:24px}}
+.field-error{margin:var(--s2) 0 0;font-weight:700;color:var(--stamp);grid-column:1/-1}
+.doors-say{margin-top:12px}
+.askgap .askgap-me{padding-inline:var(--s3)}.askgap-me span{white-space:nowrap}
+.cert .vhost{word-break:normal;overflow-wrap:anywhere}.cert .vhost.long{font-size:24px}
+@media (max-width:359px){.bld-who label+label span{border-left:1px solid var(--rule)}}
+.after-bld{margin:var(--s3) 0 0}.examples .next-week{margin-left:auto;display:inline-flex;align-items:center;min-height:var(--hit)}

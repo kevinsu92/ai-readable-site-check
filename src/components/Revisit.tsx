@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { icsFor, loadHist } from "./CheckClient";
 import { kstDate } from "@/lib/date";
+import { platformOf } from "@/lib/footnotes/platforms";
 import { checkedBefore, type Snap } from "@/lib/history";
 
-interface Rec { host: string; at: string; score: number | null; prev: number | null; genrank: Snap["genrank"] }
+interface Rec { host: string; at: string; score: number | null; prev: number | null; genrank: Snap["genrank"]; cited?: string[] }
 
 function change(r: Rec): string {
   if (r.score === null) return "점수 없음";
@@ -31,11 +32,13 @@ export default function Revisit({ latest = null }: { latest?: { week: string; si
   const [recs, setRecs] = useState<Rec[] | null>(null);
   useEffect(() => {
     const h = loadHist();
-    setRecs(Object.entries(h).map(([host, a]) => { const last = a[a.length - 1]; const before = a[a.length - 2]; return { host, at: last?.at ?? "", score: last?.score ?? null, prev: before?.score ?? null, genrank: last?.genrank ?? null }; }).filter((r) => r.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 4));
+    setRecs(Object.entries(h).map(([host, a]) => { const last = a[a.length - 1]; const before = a[a.length - 2]; return { host, at: last?.at ?? "", score: last?.score ?? null, prev: before?.score ?? null, genrank: last?.genrank ?? null, cited: last?.cited }; }).filter((r) => r.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 4));
   }, []);
-  function ics(host: string) {
+  function ics({ host, at, cited }: Rec) {
+    // 지난 점검에 남긴 각주 열쇠(질문|AI|주소)에서 횟수와 창 수를 센다. 기록이 없으면 숫자를 적지 않는다
+    const last = cited && !platformOf(host) ? { when: `${kstDate(at)} 점검 때`, hits: cited.length, pages: new Set(cited.map((k) => k.split("|").slice(2).join("|"))).size } : null;
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([icsFor(host, location.origin, false)], { type: "text/calendar;charset=utf-8" }));
+    a.href = URL.createObjectURL(new Blob([icsFor(host, location.origin, false, last)], { type: "text/calendar;charset=utf-8" }));
     a.download = `recheck-${host}.ics`;
     a.click();
     URL.revokeObjectURL(a.href);
@@ -52,7 +55,7 @@ export default function Revisit({ latest = null }: { latest?: { week: string; si
       <details>
         <summary>다른 기록과 알림</summary>
         {rest.length > 0 && <ul>{rest.map((r) => <li key={r.host}><a href={`/check?domain=${encodeURIComponent(r.host)}`}>{r.host}: {change(r)}</a> <Basis r={r} /></li>)}</ul>}
-        <button type="button" className="linkbtn" onClick={() => ics(first.host)}>{first.host} 한 달 뒤 재점검 알림(.ics)</button>
+        <button type="button" className="linkbtn" onClick={() => ics(first)}>{first.host} 한 달 뒤 재점검 알림(.ics)</button>
       </details>
     </div>
   );
