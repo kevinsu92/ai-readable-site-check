@@ -6,7 +6,7 @@
 
 **AI가 자기 검색 봇에게 오지 말라고 적어 둔 글을 답의 각주로 달았습니다.** 2026-12-27 주 답 252개 가운데 12개가 그랬습니다([사례 질문의 GenRank.com 원문](https://www.genrank.com/ko-kr/q/baby-nursery-best-kids-desk-chair)). 읽었다는 뜻은 아닙니다. 12개 가운데 일부는 [글이 아닌 상품 화면이나 연결 주소](#genrank-자료-원문-링크-측정-주-갱신)였습니다. 데이터 [GenRank.com](https://www.genrank.com)
 
-**[바로 써 보기][app]** (가입 없음): [내 주소 점검][check], [답 검문][gate], [막았는데 실림][footnotes], [시연 영상](https://youtube.com/shorts/74FTWk-RIu8)
+**[바로 써 보기][app]** (가입 없음): [내 주소 점검][check], [답 검문][gate], [막았는데 실림][footnotes], [시연 영상](https://youtube.com/shorts/q4SFZ5UV2Ho)
 
 <img src="public/screenshots/result-390.png" width="200" alt="이 서비스의 배포 주소를 실제로 점검한 결과 화면. 각주에 실린 횟수 0번, 빈 창 띠와 열린 네 문, 열람 허가 도장 100점, 아래에 고정된 결과 보내기와 다른 주소 단추">
 
